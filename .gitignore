@@ -1,0 +1,16 @@
+.venv/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+debug/
+downloads/
+gui/
+release/
+android/sdk/
+android/MaaFwApp/
+android/.gradle/
+android/*.jks
+android/pi_assets/resource/
+*.log
+.DS_Store
+Thumbs.db

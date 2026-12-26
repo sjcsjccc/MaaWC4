@@ -1,0 +1,112 @@
+{
+  "WC4_InvasionAuto": {
+    "doc": "自动入侵流程入口：扫描统治界面的入侵图标并逐个出击",
+    "next": [
+      "WC4_FindInvasionIcon",
+      "WC4_EnterDomination"
+    ]
+  },
+  "WC4_FindInvasionIcon": {
+    "doc": "在统治大地图中查找可攻打的入侵图标",
+    "recognition": "TemplateMatch",
+    "template": [
+      "invasion/icon_invasion.png"
+    ],
+    "threshold": 0.75,
+    "action": "Click",
+    "post_delay": 1000,
+    "next": [
+      "WC4_InvasionConfirmStart"
+    ]
+  },
+  "WC4_InvasionConfirmStart": {
+    "doc": "点击进入入侵战场",
+    "recognition": "TemplateMatch",
+    "template": [
+      "invasion/btn_attack.png",
+      "common/btn_confirm.png"
+    ],
+    "threshold": 0.78,
+    "action": "Click",
+    "post_delay": 2500,
+    "next": [
+      "WC4_InvasionBattleLoop"
+    ]
+  },
+  "WC4_InvasionBattleLoop": {
+    "doc": "入侵战斗主循环",
+    "action": "DoNothing",
+    "next": [
+      "WC4_BattleVictory",
+      "WC4_BattleDefeat",
+      "WC4_ToggleGameAutoBattle",
+      "WC4_BattleNextTurn"
+    ]
+  },
+  "WC4_ToggleGameAutoBattle": {
+    "doc": "开启游戏内置自动战斗按钮（若未开启）",
+    "recognition": "TemplateMatch",
+    "template": [
+      "battle/btn_auto_off.png"
+    ],
+    "threshold": 0.8,
+    "action": "Click",
+    "post_delay": 1500,
+    "next": [
+      "WC4_InvasionBattleLoop"
+    ]
+  },
+  "WC4_CustomTacticalStep": {
+    "doc": "调用 Python 自定义识别与战术动作执行单步操作",
+    "recognition": "Custom",
+    "custom_recognition": "WC4_BattleHudRecognizer",
+    "action": "Custom",
+    "custom_action": "WC4_TacticalStepAction",
+    "custom_action_param": {
+      "prefer_attack": true,
+      "max_actions_per_step": 3
+    },
+    "post_delay": 800,
+    "next": [
+      "WC4_InvasionBattleLoop"
+    ]
+  },
+  "WC4_BattleNextTurn": {
+    "doc": "点击右下角结束回合按钮",
+    "recognition": "TemplateMatch",
+    "template": [
+      "battle/btn_next_turn.png"
+    ],
+    "threshold": 0.78,
+    "action": "Click",
+    "post_delay": 2500,
+    "next": [
+      "WC4_InvasionBattleLoop"
+    ]
+  },
+  "WC4_BattleVictory": {
+    "doc": "识别胜利结算界面并返回",
+    "recognition": "TemplateMatch",
+    "template": [
+      "battle/banner_victory.png"
+    ],
+    "threshold": 0.78,
+    "action": "Click",
+    "target": [640, 620, 40, 20],
+    "post_delay": 2000,
+    "next": [
+      "WC4_InvasionAuto"
+    ]
+  },
+  "WC4_BattleDefeat": {
+    "doc": "识别失败结算界面并退出",
+    "recognition": "TemplateMatch",
+    "template": [
+      "battle/banner_defeat.png"
+    ],
+    "threshold": 0.78,
+    "action": "Click",
+    "target": [640, 620, 40, 20],
+    "post_delay": 2000
+  }
+}

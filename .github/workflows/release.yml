@@ -1,0 +1,144 @@
+name: Build & Publish MaaWC4 Release
+
+on:
+  push:
+    tags:
+      - "v*"
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: "Release tag (e.g. v0.2.0)"
+        required: true
+        default: "v0.2.0"
+
+permissions:
+  contents: write
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - name: Install dependencies and run tests
+        run: |
+          python -m pip install --upgrade pip
+          pip install -r requirements.txt pytest
+          pytest -v
+
+  build-pc:
+    needs: test
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - name: Resolve version
+        id: ver
+        run: |
+          TAG="${{ github.event.inputs.tag || github.ref_name }}"
+          echo "tag=${TAG}" >> "$GITHUB_OUTPUT"
+          echo "version=${TAG#v}" >> "$GITHUB_OUTPUT"
+      - name: Download latest MFAAvalonia win-x64
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          mkdir -p gui
+          MFA_TAG=$(gh release view -R MaaXYZ/MFAAvalonia --json tagName -q .tagName)
+          echo "Using MFAAvalonia ${MFA_TAG}"
+          curl -fL -o mfa.zip "https://github.com/MaaXYZ/MFAAvalonia/releases/download/${MFA_TAG}/MFAAvalonia-${MFA_TAG}-win-x64.zip"
+          unzip -q mfa.zip -d gui
+      - name: Package MaaWC4 PC zip
+        run: |
+          python tools/package_release.py --version "${{ steps.ver.outputs.version }}"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: pc-release
+          path: release/MaaWC4-win-x64-v*.zip
+
+  build-android:
+    needs: test
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "21"
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - uses: android-actions/setup-android@v3
+      - name: Resolve version
+        id: ver
+        run: |
+          TAG="${{ github.event.inputs.tag || github.ref_name }}"
+          echo "tag=${TAG}" >> "$GITHUB_OUTPUT"
+          echo "version=${TAG#v}" >> "$GITHUB_OUTPUT"
+      - name: Prepare Android assets and MaaFwApp
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          cp -r assets/resource android/pi_assets/resource
+          git clone --depth 1 https://github.com/Aliothmoon/MaaFwApp.git android/MaaFwApp
+          python android/MaaFwApp/scripts/setup_maa_framework.py --abi arm64-v8a
+      - name: Install Android SDK 37 & CMake
+        run: |
+          yes | sdkmanager --licenses >/dev/null || true
+          sdkmanager "platform-tools" "platforms;android-37.0" "build-tools;37.0.0" "cmake;3.22.1"
+      - name: Configure signing and local.properties
+        env:
+          KEYSTORE_BASE64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
+          KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+          KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
+          KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
+        run: |
+          cat <<EOF > android/MaaFwApp/local.properties
+          pi.profile=../pi-profile.yaml
+          build.debugAbi=arm64-v8a
+          build.releaseAbi=arm64-v8a
+          build.versionName=${{ steps.ver.outputs.version }}
+          EOF
+          if [ -n "$KEYSTORE_BASE64" ]; then
+            echo "$KEYSTORE_BASE64" | base64 -d > android/release.jks
+            cat <<EOF >> android/MaaFwApp/local.properties
+          KEYSTORE_PATH=${GITHUB_WORKSPACE}/android/release.jks
+          KEYSTORE_PASSWORD=${KEYSTORE_PASSWORD}
+          KEY_ALIAS=${KEY_ALIAS}
+          KEY_PASSWORD=${KEY_PASSWORD}
+          EOF
+          fi
+      - name: Build arm64-v8a APK
+        working-directory: android/MaaFwApp
+        run: |
+          chmod +x gradlew
+          ./gradlew :app:assembleRelease --no-daemon
+      - name: Rename APK artifact
+        run: |
+          mkdir -p release
+          cp android/MaaFwApp/app/build/outputs/apk/release/*.apk "release/MaaWC4-android-arm64-v8a-v${{ steps.ver.outputs.version }}.apk"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: android-release
+          path: release/MaaWC4-android-arm64-v8a-v*.apk
+
+  publish-release:
+    needs: [build-pc, build-android]
+    runs-on: ubuntu-latest
+    if: startsWith(github.ref, 'refs/tags/v')
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          path: dist
+          merge-multiple: true
+      - name: Generate SHA256SUMS
+        working-directory: dist
+        run: sha256sum * > SHA256SUMS.txt
+      - name: Publish GitHub Release
+        uses: softprops/action-gh-release@v2
+        with:
+          files: dist/*
+          generate_release_notes: true

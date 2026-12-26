@@ -1,0 +1,14 @@
+[project]
+name = "maawc4"
+version = "0.1.0"
+description = "World Conqueror 4 automation assistant built on MaaFramework for BlueStacks"
+requires-python = ">=3.9"
+dependencies = [
+    "maafw==5.14.3",
+    "opencv-python-headless>=4.10.0",
+    "pillow>=10.0.0",
+]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["."]

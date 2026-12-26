@@ -1,0 +1,56 @@
+{
+  "WC4_DailyRoutine": {
+    "doc": "日常收菜入口：进入统治(Domination)界面处理每日任务与资源派遣",
+    "next": [
+      "WC4_EnterDomination",
+      "WC4_InDominationScreen"
+    ]
+  },
+  "WC4_EnterDomination": {
+    "recognition": "TemplateMatch",
+    "template": [
+      "lobby/btn_domination.png"
+    ],
+    "threshold": 0.78,
+    "action": "Click",
+    "post_delay": 1200,
+    "next": [
+      "WC4_InDominationScreen"
+    ]
+  },
+  "WC4_InDominationScreen": {
+    "recognition": "TemplateMatch",
+    "template": [
+      "domination/tab_tasks.png"
+    ],
+    "threshold": 0.78,
+    "action": "Click",
+    "post_delay": 800,
+    "next": [
+      "WC4_ClaimTaskReward",
+      "WC4_DailyFinish"
+    ]
+  },
+  "WC4_ClaimTaskReward": {
+    "doc": "循环领取已完成的奇观/资源任务奖励",
+    "recognition": "TemplateMatch",
+    "template": [
+      "domination/btn_claim.png"
+    ],
+    "threshold": 0.78,
+    "action": "Click",
+    "post_delay": 1000,
+    "next": [
+      "WC4_ClosePopup",
+      "WC4_ClaimTaskReward",
+      "WC4_DailyFinish"
+    ]
+  },
+  "WC4_DailyFinish": {
+    "doc": "日常收菜结束收尾节点",
+    "action": "DoNothing",
+    "next": [
+      "WC4_ReturnHome"
+    ]
+  }
+}

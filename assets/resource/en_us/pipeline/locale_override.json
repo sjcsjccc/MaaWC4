@@ -1,0 +1,8 @@
+{
+  "WC4_TapToStart": {
+    "doc": "英文界面覆盖示例：如需英文 OCR 或不同贴图可在此覆盖",
+    "template": [
+      "startup/title_start.png"
+    ]
+  }
+}

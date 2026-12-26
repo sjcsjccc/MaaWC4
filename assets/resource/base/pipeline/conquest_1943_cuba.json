@@ -1,0 +1,300 @@
+{
+  "WC4_Conquest1943Cuba": {
+    "doc": "1943 挑战征服 - 古巴开局一直跳过回合直至结算（兼容 16:9 模拟器与 20:9 全面屏手机，支持任意页面启动）",
+    "next": [
+      "WC4_CubaVictoryBanner",
+      "WC4_CubaAlreadyInBattle",
+      "WC4_ConfirmStartCuba",
+      "WC4_ClickCubaFlag",
+      "WC4_AlreadyInChallengeMode",
+      "WC4_SwitchToChallenge",
+      "WC4_EnterConquest"
+    ]
+  },
+  "WC4_AlreadyInChallengeMode": {
+    "doc": "通过底部【挑战】页签蓝色高亮背景确认当前已在挑战征服界面（兼容 16:9 与 20:9 居中布局）",
+    "recognition": "ColorMatch",
+    "roi": [620, -55, 460, 42],
+    "method": 4,
+    "lower": [
+      [28, 58, 82]
+    ],
+    "upper": [
+      [75, 108, 150]
+    ],
+    "count": 800,
+    "action": "DoNothing",
+    "next": [
+      "WC4_SelectYear1943"
+    ]
+  },
+  "WC4_CubaAlreadyInBattle": {
+    "doc": "若启动时已在战场内（右上角暂停图标可见），直接进入跳过回合循环",
+    "recognition": "TemplateMatch",
+    "template": [
+      "battle/btn_pause.png"
+    ],
+    "roi": [-140, 0, 0, 110],
+    "threshold": 0.78,
+    "action": "DoNothing",
+    "next": [
+      "WC4_CubaSkipLoop"
+    ]
+  },
+  "WC4_EnterConquest": {
+    "doc": "从主大厅点击【征服】卡片（全宽兼容 16:9 与 20:9 居中卡片）",
+    "recognition": "TemplateMatch",
+    "template": [
+      "lobby/btn_conquest.png"
+    ],
+    "roi": [0, 180, 0, 120],
+    "threshold": 0.8,
+    "action": "Click",
+    "post_delay": 3500,
+    "timeout": 30000,
+    "next": [
+      "WC4_AlreadyInChallengeMode",
+      "WC4_SwitchToChallenge",
+      "WC4_ClickCubaFlag"
+    ]
+  },
+  "WC4_SwitchToChallenge": {
+    "doc": "切换到【挑战】征服页签（底部居中全宽搜索）",
+    "recognition": "TemplateMatch",
+    "template": [
+      "conquest/tab_challenge_unselected.png"
+    ],
+    "roi": [0, -85, 0, 0],
+    "threshold": 0.82,
+    "action": "Click",
+    "post_delay": 1200,
+    "next": [
+      "WC4_SelectYear1943"
+    ]
+  },
+  "WC4_SelectYear1943": {
+    "doc": "点击右侧【1943】剧本卡片（右侧边缘相对坐标）",
+    "recognition": "TemplateMatch",
+    "template": [
+      "conquest/year_1943.png",
+      "conquest/year_1943_selected.png"
+    ],
+    "roi": [-300, 95, 0, 100],
+    "threshold": 0.78,
+    "action": "Click",
+    "post_delay": 1500,
+    "next": [
+      "WC4_ClickCubaFlag",
+      "WC4_InitialPanToCaribbean"
+    ]
+  },
+  "WC4_InitialPanToCaribbean": {
+    "doc": "从 1943 默认欧洲视角向西南方向大幅滑动一次定位加勒比海/古巴",
+    "recognition": "TemplateMatch",
+    "template": [
+      "conquest/tab_challenge_selected.png"
+    ],
+    "roi": [0, -85, 0, 0],
+    "threshold": 0.8,
+    "action": "Swipe",
+    "begin": [320, 560, 1, 1],
+    "end": [900, 160, 1, 1],
+    "duration": 380,
+    "post_delay": 600,
+    "next": [
+      "WC4_ClickCubaFlag",
+      "WC4_SearchCubaPanWest"
+    ]
+  },
+  "WC4_SearchCubaPanWest": {
+    "doc": "向西南方向逐步滑动寻找古巴国旗（西边界锁死后古巴稳居画面中下部）",
+    "recognition": "TemplateMatch",
+    "template": [
+      "conquest/tab_challenge_selected.png"
+    ],
+    "roi": [0, -85, 0, 0],
+    "threshold": 0.8,
+    "action": "Swipe",
+    "begin": [320, 520, 1, 1],
+    "end": [900, 220, 1, 1],
+    "duration": 380,
+    "post_delay": 600,
+    "next": [
+      "WC4_ClickCubaFlag",
+      "WC4_SearchCubaPanWest"
+    ]
+  },
+  "WC4_ClickCubaFlag": {
+    "doc": "识别并点击地图上的古巴（哈瓦那）国旗（避开顶部栏与底部栏，兼容 16:9 与 20:9）",
+    "recognition": "TemplateMatch",
+    "template": [
+      "conquest/flag_cuba.png"
+    ],
+    "roi": [0, 70, 0, 595],
+    "threshold": 0.78,
+    "action": "Click",
+    "post_delay": 1000,
+    "next": [
+      "WC4_ConfirmStartCuba"
+    ]
+  },
+  "WC4_ConfirmStartCuba": {
+    "doc": "校验选中国家为古巴并点击红色对勾进入 1943 挑战征服战场",
+    "recognition": "And",
+    "all_of": [
+      {
+        "recognition": "TemplateMatch",
+        "template": [
+          "conquest/label_cuba.png"
+        ],
+        "roi": [0, 340, 0, 120],
+        "threshold": 0.78
+      },
+      {
+        "recognition": "TemplateMatch",
+        "template": [
+          "common/btn_confirm.png"
+        ],
+        "roi": [0, 420, 0, 130],
+        "threshold": 0.78
+      }
+    ],
+    "box_index": 1,
+    "action": "Click",
+    "post_delay": 4500,
+    "next": [
+      "WC4_CubaSkipLoop"
+    ]
+  },
+  "WC4_CubaSkipLoop": {
+    "doc": "1943 古巴挂机主循环：优先检测胜利结算/退回菜单，其次清弹窗、AI 回合自动点左下角加速，否则点沙漏跳过回合",
+    "action": "DoNothing",
+    "timeout": 300000,
+    "rate_limit": 500,
+    "next": [
+      "WC4_CubaVictoryBanner",
+      "WC4_CubaFinishedBackToConquest",
+      "WC4_CubaFinishedBackToLobby",
+      "WC4_CubaConfirmPopup",
+      "WC4_CubaClosePopup",
+      "WC4_CubaSpeedupAi",
+      "WC4_CubaSkipTurn"
+    ]
+  },
+  "WC4_CubaVictoryBanner": {
+    "doc": "识别到 VICTORY 胜利结算画面（皇冠/大字），点击屏幕继续结算",
+    "recognition": "TemplateMatch",
+    "template": [
+      "battle/banner_victory_crown.png",
+      "battle/banner_victory.png"
+    ],
+    "roi": [0, 15, 0, 250],
+    "threshold": 0.75,
+    "action": "Click",
+    "target": [640, 360, 40, 40],
+    "post_delay": 3500,
+    "next": [
+      "WC4_CubaPostVictoryLoop"
+    ]
+  },
+  "WC4_CubaPostVictoryLoop": {
+    "doc": "点击 VICTORY 后的收尾循环：清掉可能出现的奖励/确认弹窗直至回到征服大地图或主大厅",
+    "action": "DoNothing",
+    "timeout": 45000,
+    "rate_limit": 600,
+    "next": [
+      "WC4_CubaFinishedBackToConquest",
+      "WC4_CubaFinishedBackToLobby",
+      "WC4_CubaVictoryBanner",
+      "WC4_CubaConfirmPopup",
+      "WC4_CubaClosePopup"
+    ]
+  },
+  "WC4_CubaConfirmPopup": {
+    "doc": "自动点击开局简报、各国参战/宣战/历史事件提示、【是否结束当前回合?】确认框及结算界面底部的红色对勾按钮",
+    "recognition": "TemplateMatch",
+    "template": [
+      "common/btn_confirm.png",
+      "common/btn_confirm_wide.png"
+    ],
+    "roi": [0, 390, 0, 325],
+    "threshold": 0.78,
+    "action": "Click",
+    "post_delay": 500,
+    "next": [
+      "WC4_CubaSkipLoop"
+    ]
+  },
+  "WC4_CubaClosePopup": {
+    "doc": "兜底关闭意外弹出的带红叉弹窗",
+    "recognition": "TemplateMatch",
+    "template": [
+      "common/btn_close.png"
+    ],
+    "roi": [0, 40, 0, 220],
+    "threshold": 0.82,
+    "action": "Click",
+    "post_delay": 600,
+    "next": [
+      "WC4_CubaSkipLoop"
+    ]
+  },
+  "WC4_CubaSpeedupAi": {
+    "doc": "AI 行动回合时点击左下角快进按钮加速/跳过 AI 动画",
+    "recognition": "TemplateMatch",
+    "template": [
+      "battle/btn_ai_speedup.png"
+    ],
+    "roi": [0, -110, 150, 0],
+    "threshold": 0.85,
+    "action": "Click",
+    "post_delay": 500,
+    "next": [
+      "WC4_CubaSkipLoop"
+    ]
+  },
+  "WC4_CubaSkipTurn": {
+    "doc": "点击右下角沙漏按钮跳过当前回合（高阈值避免在弹窗黑幕压暗时误点）",
+    "recognition": "TemplateMatch",
+    "template": [
+      "battle/btn_next_turn.png"
+    ],
+    "roi": [-140, -115, 0, 0],
+    "threshold": 0.85,
+    "action": "Click",
+    "post_delay": 900,
+    "next": [
+      "WC4_CubaSkipLoop"
+    ]
+  },
+  "WC4_CubaFinishedBackToConquest": {
+    "doc": "检测到右下角红色 EXIT 按钮，说明本局已完成结算并退回征服地图",
+    "recognition": "TemplateMatch",
+    "template": [
+      "common/btn_exit_red.png"
+    ],
+    "roi": [-210, -100, 0, 0],
+    "threshold": 0.82,
+    "action": "DoNothing",
+    "next": [
+      "WC4_CubaRoundComplete"
+    ]
+  },
+  "WC4_CubaFinishedBackToLobby": {
+    "doc": "检测到主大厅界面，说明本局已完成结算并回到大厅",
+    "recognition": "TemplateMatch",
+    "template": [
+      "lobby/btn_conquest.png"
+    ],
+    "roi": [0, 180, 0, 120],
+    "threshold": 0.82,
+    "action": "DoNothing",
+    "next": [
+      "WC4_CubaRoundComplete"
+    ]
+  },
+  "WC4_CubaRoundComplete": {
+    "doc": "单局 1943 挑战征服古巴结算完成收尾节点（默认结束，也可在选项中开启无限循环）",
+    "action": "DoNothing"
+  }
+}

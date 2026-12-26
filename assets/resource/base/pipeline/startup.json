@@ -1,0 +1,88 @@
+{
+  "WC4_StartUp": {
+    "doc": "启动世界征服者4谷歌国际服并等待主界面就绪",
+    "action": "StartApp",
+    "package": "com.easytech.wc4.android",
+    "post_delay": 3000,
+    "next": [
+      "WC4_ClosePopup",
+      "WC4_GooglePlayPrompt",
+      "WC4_TapToStart",
+      "WC4_AtMainLobby"
+    ]
+  },
+  "WC4_StopGame": {
+    "doc": "强制关闭世界征服者4",
+    "action": "StopApp",
+    "package": "com.easytech.wc4.android"
+  },
+  "WC4_GooglePlayPrompt": {
+    "doc": "处理谷歌账号登录或云存档同步提示（模板图待采集）",
+    "recognition": "TemplateMatch",
+    "template": [
+      "common/google_play_confirm.png"
+    ],
+    "threshold": 0.78,
+    "action": "Click",
+    "post_delay": 1500,
+    "next": [
+      "WC4_ClosePopup",
+      "WC4_TapToStart",
+      "WC4_AtMainLobby"
+    ]
+  },
+  "WC4_ClosePopup": {
+    "doc": "关闭开屏公告/活动礼包/每日弹窗",
+    "recognition": "TemplateMatch",
+    "template": [
+      "common/btn_close.png",
+      "common/btn_confirm.png"
+    ],
+    "threshold": 0.8,
+    "action": "Click",
+    "post_delay": 800,
+    "next": [
+      "WC4_ClosePopup",
+      "WC4_TapToStart",
+      "WC4_AtMainLobby"
+    ]
+  },
+  "WC4_TapToStart": {
+    "doc": "点击标题画面进入主大厅",
+    "recognition": "TemplateMatch",
+    "template": [
+      "startup/title_start.png"
+    ],
+    "threshold": 0.75,
+    "action": "Click",
+    "post_delay": 2000,
+    "next": [
+      "WC4_ClosePopup",
+      "WC4_AtMainLobby"
+    ]
+  },
+  "WC4_AtMainLobby": {
+    "doc": "确认已经处于主界面（战役/征服/统治入口可见）",
+    "recognition": "TemplateMatch",
+    "template": [
+      "lobby/btn_domination.png",
+      "lobby/btn_scenario.png"
+    ],
+    "threshold": 0.78,
+    "action": "DoNothing"
+  },
+  "WC4_ReturnHome": {
+    "doc": "返回主界面",
+    "recognition": "TemplateMatch",
+    "template": [
+      "common/btn_back.png"
+    ],
+    "threshold": 0.8,
+    "action": "Click",
+    "post_delay": 800,
+    "next": [
+      "WC4_AtMainLobby",
+      "WC4_ReturnHome"
+    ]
+  }
+}

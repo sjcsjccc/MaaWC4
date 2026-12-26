@@ -1,0 +1,135 @@
+{
+  "interface_version": 2,
+  "name": "MaaWC4",
+  "label": "MaaWC4 - 世界征服者4助手",
+  "version": "0.2.0",
+  "github": "https://github.com/sjcsjccc/MaaWC4",
+  "description": "基于 MaaFramework 的《世界征服者4》(World Conqueror 4) 谷歌国际服安卓端自动化助手，支持 1943 挑战征服古巴全自动加速跳过至结算。",
+  "welcome": "使用说明（红米/澎湃 OS）：\n1. 先安装并激活 Shizuku（开发者选项开启 USB 调试、无线调试、USB 调试安全设置）。\n2. 推荐使用【后台模式 720P 虚拟屏】，并同时勾选「启动游戏」与「1943挑战征服-古巴挂机跳过」。\n3. 前台模式也已兼容 20:9 全面屏，可直接从大厅/征服页/战场内任意位置启动。",
+  "controller": [
+    {
+      "name": "Android",
+      "type": "Adb",
+      "display_short_side": 720
+    }
+  ],
+  "resource": [
+    {
+      "name": "谷歌国际服 (中文)",
+      "path": [
+        "resource/base"
+      ]
+    },
+    {
+      "name": "Global (English)",
+      "path": [
+        "resource/base",
+        "resource/en_us"
+      ]
+    }
+  ],
+  "task": [
+    {
+      "name": "启动游戏",
+      "entry": "WC4_StartUp",
+      "check": true,
+      "doc": "在虚拟屏或前台启动谷歌国际服《世界征服者4》(com.easytech.wc4.android) 并等待主界面就绪（后台虚拟屏模式必选）。"
+    },
+    {
+      "name": "1943挑战征服-古巴挂机跳过",
+      "entry": "WC4_Conquest1943Cuba",
+      "check": true,
+      "repeatable": true,
+      "repeat_count": 1,
+      "doc": "自动选 1943 挑战征服古巴开局，自动清参战/事件/确认弹窗、点左下角加速并一直跳过回合直至 VICTORY 结算。",
+      "option": [
+        "古巴结算后动作",
+        "跳过回合节奏"
+      ]
+    },
+    {
+      "name": "日常收菜",
+      "entry": "WC4_DailyRoutine",
+      "check": false,
+      "doc": "进入统治界面领取日常任务奖励。",
+      "option": [
+        "领奖后返回主界面"
+      ]
+    }
+  ],
+  "option": {
+    "古巴结算后动作": {
+      "default_case": "单局结算后停止",
+      "cases": [
+        {
+          "name": "单局结算后停止",
+          "pipeline_override": {
+            "WC4_CubaRoundComplete": {
+              "next": []
+            }
+          }
+        },
+        {
+          "name": "自动循环开下一把",
+          "pipeline_override": {
+            "WC4_CubaRoundComplete": {
+              "next": [
+                "WC4_Conquest1943Cuba"
+              ]
+            }
+          }
+        }
+      ]
+    },
+    "跳过回合节奏": {
+      "default_case": "标准稳定",
+      "cases": [
+        {
+          "name": "标准稳定",
+          "pipeline_override": {
+            "WC4_CubaConfirmPopup": {
+              "post_delay": 500
+            },
+            "WC4_CubaSkipTurn": {
+              "post_delay": 900
+            }
+          }
+        },
+        {
+          "name": "极速连点",
+          "pipeline_override": {
+            "WC4_CubaConfirmPopup": {
+              "post_delay": 300
+            },
+            "WC4_CubaSkipTurn": {
+              "post_delay": 600
+            }
+          }
+        }
+      ]
+    },
+    "领奖后返回主界面": {
+      "default_case": "是",
+      "cases": [
+        {
+          "name": "是",
+          "pipeline_override": {
+            "WC4_DailyFinish": {
+              "next": [
+                "WC4_ReturnHome"
+              ]
+            }
+          }
+        },
+        {
+          "name": "否",
+          "pipeline_override": {
+            "WC4_DailyFinish": {
+              "next": []
+            }
+          }
+        }
+      ]
+    }
+  }
+}

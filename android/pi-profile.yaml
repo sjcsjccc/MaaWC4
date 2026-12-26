@@ -1,0 +1,27 @@
+assets: ./pi_assets
+
+include:
+  - interface.json
+  - resource/**
+
+exclude:
+  - resource/OCR_GUIDE.md
+  - resource/**/README.md
+
+inference: onnx
+
+display:
+  foreground: true
+  presets:
+    - label: 720P (推荐)
+      width: 1280
+      height: 720
+      dpi: 240
+    - label: 1080P
+      width: 1920
+      height: 1080
+      dpi: 320
+
+app:
+  id: wc4
+  label: MaaWC4

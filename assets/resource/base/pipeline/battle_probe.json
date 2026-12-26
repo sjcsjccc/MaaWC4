@@ -1,0 +1,51 @@
+{
+  "WC4_BattleProbe": {
+    "doc": "调试入口：依次检测战场 HUD 与敌我单位圆环标记，不执行危险点击",
+    "recognition": "Custom",
+    "custom_recognition": "WC4_BattleHudRecognizer",
+    "custom_recognition_param": {
+      "verbose": true
+    },
+    "action": "DoNothing",
+    "next": [
+      "WC4_ProbeFriendlyUnits",
+      "WC4_ProbeEnemyUnits"
+    ]
+  },
+  "WC4_ProbeFriendlyUnits": {
+    "doc": "检测战场上友军/可行动单位标记",
+    "recognition": "Custom",
+    "custom_recognition": "WC4_UnitMarkerRecognizer",
+    "custom_recognition_param": {
+      "faction": "friendly",
+      "min_area": 60,
+      "max_area": 8000
+    },
+    "action": "DoNothing",
+    "next": [
+      "WC4_ProbeEnemyUnits"
+    ]
+  },
+  "WC4_ProbeEnemyUnits": {
+    "doc": "检测战场上敌军红色标记",
+    "recognition": "Custom",
+    "custom_recognition": "WC4_UnitMarkerRecognizer",
+    "custom_recognition_param": {
+      "faction": "enemy",
+      "min_area": 60,
+      "max_area": 8000
+    },
+    "action": "DoNothing"
+  },
+  "WC4_ResetCamera": {
+    "doc": "将战场地图拖动归位到左上角或指定锚点区域",
+    "recognition": "DirectHit",
+    "action": "Custom",
+    "custom_action": "WC4_CameraControlAction",
+    "custom_action_param": {
+      "mode": "pan_to_corner",
+      "corner": "top_left",
+      "steps": 3
+    }
+  }
+}

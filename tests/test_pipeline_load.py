@@ -1,0 +1,108 @@
+"""Verify MaaFramework C++ Resource loading and PI v2 interface.json integrity."""
+
+from __future__ import annotations
+
+import json
+from pathlib import Path
+
+from agent.registry import CUSTOM_ACTIONS, CUSTOM_RECOGNITIONS
+from tools.bluestacks import parse_bluestacks_ports
+from tools.run_cli import load_wc4_resource
+
+PROJECT_ROOT = Path(__file__).resolve().parent.parent
+
+
+def test_resource_bundle_and_custom_handlers_load() -> None:
+    resource = load_wc4_resource(locale="zh_cn")
+    nodes = set(resource.node_list)
+
+    expected_entries = {
+        "WC4_StartUp",
+        "WC4_DailyRoutine",
+        "WC4_InvasionAuto",
+        "WC4_BattleProbe",
+        "WC4_ResetCamera",
+        "WC4_Conquest1943Cuba",
+        "WC4_CubaSkipLoop",
+    }
+    assert expected_entries.issubset(nodes)
+
+    # Ensure every custom recognition/action referenced by Pipeline exists in registry.
+    for node_name in nodes:
+        data = resource.get_node_data(node_name)
+        assert data is not None
+        reco_param = data.get("recognition", {})
+        if isinstance(reco_param, dict) and reco_param.get("type") == "Custom":
+            custom_name = reco_param.get("param", {}).get("custom_recognition")
+            assert custom_name in CUSTOM_RECOGNITIONS
+
+        act_param = data.get("action", {})
+        if isinstance(act_param, dict) and act_param.get("type") == "Custom":
+            custom_name = act_param.get("param", {}).get("custom_action")
+            assert custom_name in CUSTOM_ACTIONS
+
+
+def test_cuba_1943_templates_exist() -> None:
+    img_root = PROJECT_ROOT / "assets" / "resource" / "base" / "image"
+    required_templates = [
+        "lobby/btn_conquest.png",
+        "conquest/tab_challenge_unselected.png",
+        "conquest/tab_challenge_selected.png",
+        "conquest/year_1943.png",
+        "conquest/year_1943_selected.png",
+        "conquest/flag_cuba.png",
+        "conquest/label_cuba.png",
+        "common/btn_confirm.png",
+        "common/btn_confirm_wide.png",
+        "common/btn_close.png",
+        "common/btn_exit_red.png",
+        "battle/btn_next_turn.png",
+        "battle/btn_pause.png",
+        "battle/btn_ai_speedup.png",
+        "battle/banner_victory.png",
+        "battle/banner_victory_crown.png",
+    ]
+    for rel in required_templates:
+        assert (img_root / rel).exists(), f"Missing captured template: {rel}"
+
+
+def test_en_us_overlay_loads() -> None:
+    resource = load_wc4_resource(locale="en_us")
+    assert "WC4_TapToStart" in set(resource.node_list)
+
+
+def test_interface_json_entries_match_pipeline() -> None:
+    interface_path = PROJECT_ROOT / "assets" / "interface.json"
+    interface_data = json.loads(interface_path.read_text(encoding="utf-8"))
+
+    assert interface_data["interface_version"] == 2
+    assert interface_data["name"] == "MaaWC4"
+
+    resource = load_wc4_resource(locale="zh_cn")
+    nodes = set(resource.node_list)
+
+    for task in interface_data["task"]:
+        assert task["entry"] in nodes, f"Missing task entry in pipeline: {task['entry']}"
+
+    for opt_name, opt_cfg in interface_data.get("option", {}).items():
+        for case in opt_cfg.get("cases", []):
+            for override_node in case.get("pipeline_override", {}).keys():
+                assert override_node in nodes, (
+                    f"Option {opt_name!r} case {case['name']!r} overrides unknown node {override_node!r}"
+                )
+
+
+def test_parse_bluestacks_conf_ports(tmp_path: Path) -> None:
+    conf = tmp_path / "bluestacks.conf"
+    conf.write_text(
+        '\n'.join(
+            [
+                'bst.instance.Pie64.status.adb_port="5555"',
+                'bst.instance.Pie64_1.status.adb_port="5565"',
+                'bst.instance.Nougat32.status.adb_port="0"',
+            ]
+        ),
+        encoding="utf-8",
+    )
+    ports = parse_bluestacks_ports(conf)
+    assert ports == [("Pie64", 5555), ("Pie64_1", 5565)]
