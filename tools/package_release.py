@@ -10,7 +10,7 @@ import zipfile
 from pathlib import Path
 
 PROJECT_ROOT = Path(__file__).resolve().parent.parent
-DEFAULT_VERSION = "0.2.0"
+DEFAULT_VERSION = "0.2.1"
 
 # Clean PC release interface.json (zero-Python standalone bundle for end users).
 PC_RELEASE_TASKS = [
@@ -71,6 +71,7 @@ def build_pc_interface(version: str) -> dict:
         "name": "MaaWC4",
         "label": "MaaWC4 - 世界征服者4自动化助手",
         "version": version,
+        "github": src_iface.get("github", "https://github.com/sjcsjccc/MaaWC4"),
         "description": src_iface.get("description", ""),
         "controller": [
             {
