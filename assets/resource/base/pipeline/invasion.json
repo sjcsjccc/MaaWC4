@@ -1,16 +1,52 @@
 {
   "WC4_InvasionAuto": {
-    "doc": "自动入侵总入口：支持从大厅/统治/入侵弹窗/战前部署/战场任意界面启动，四兵种统一优先单编超级兵种→多编下一级兵种补满（步4/坦3/炮3/海2），严禁覆盖已部署格并防呼吸动画误判提前开战，将领优先上超级兵种并开启 AI 自动战斗（兼容 16:9 与 20:9）",
+    "doc": "自动入侵总入口：支持从大厅/统治/入侵弹窗/战前部署/战场任意界面启动，四兵种统一优先单编超级兵种→多编下一级兵种补满（步4/坦3/炮3/海2），严禁覆盖已部署格并防呼吸动画误判提前开战，将领优先上超级兵种并开启 AI 自动战斗，支持战后自动补兵与失败自动重试 1 次（兼容 16:9 与 20:9）",
+    "action": "DoNothing",
+    "pre_delay": 0,
+    "post_delay": 0,
+    "next": [
+      "WC4_InvasionAttempt1"
+    ]
+  },
+  "WC4_InvasionAttempt1": {
+    "doc": "当前入侵第 1 次正常尝试调度节点：通过 [JumpBack] 执行入场/部署/战斗，胜利则结算补兵并进入下一场；若战败则补兵并转入 WC4_InvasionAttempt2 重试 1 次",
+    "action": "DoNothing",
+    "pre_delay": 0,
+    "post_delay": 0,
     "next": [
       "WC4_InvasionVictory",
-      "WC4_InvasionAnchorPanel",
-      "WC4_InvasionConfirmStart",
-      "WC4_InvasionAutoConfirm",
-      "WC4_InvasionAlreadyInBattle",
-      "WC4_InvasionDismissWonderReward",
-      "WC4_InvasionFindInDomination",
-      "WC4_InvasionEnterDomination",
-      "WC4_InvasionAllDone"
+      "[JumpBack]WC4_InvasionAnchorPanel",
+      "[JumpBack]WC4_InvasionConfirmStart",
+      "[JumpBack]WC4_InvasionAutoConfirm",
+      "[JumpBack]WC4_InvasionAlreadyInBattle",
+      "[JumpBack]WC4_InvasionDismissWonderReward",
+      "[JumpBack]WC4_InvasionFindInDomination",
+      "[JumpBack]WC4_InvasionEnterDomination",
+      "WC4_InvasionAllDone",
+      "WC4_InvasionNotOnDominationStop",
+      "WC4_InvasionDefeatFirst"
+    ]
+  },
+  "WC4_InvasionAttempt2": {
+    "doc": "当前入侵战败后的第 1 次自动重试调度节点：重试胜利则正常结算补兵并恢复为下一场入侵的第 1 次尝试；若重试后仍战败则补兵并停止任务，防止死循环",
+    "action": "DoNothing",
+    "pre_delay": 0,
+    "post_delay": 0,
+    "focus": {
+      "Node.Action.Succeeded": "开始重试当前入侵关卡（第 1 次重试）..."
+    },
+    "next": [
+      "WC4_InvasionVictoryAfterRetry",
+      "[JumpBack]WC4_InvasionAnchorPanel",
+      "[JumpBack]WC4_InvasionConfirmStart",
+      "[JumpBack]WC4_InvasionAutoConfirm",
+      "[JumpBack]WC4_InvasionAlreadyInBattle",
+      "[JumpBack]WC4_InvasionDismissWonderReward",
+      "[JumpBack]WC4_InvasionFindInDomination",
+      "[JumpBack]WC4_InvasionEnterDomination",
+      "WC4_InvasionAllDone",
+      "WC4_InvasionNotOnDominationStop",
+      "WC4_InvasionDefeatRetryExhausted"
     ]
   },
   "WC4_InvasionEnterDomination": {
@@ -28,9 +64,7 @@
     "threshold": 0.8,
     "action": "Click",
     "post_delay": 2500,
-    "next": [
-      "WC4_InvasionAuto"
-    ]
+    "next": []
   },
   "WC4_InvasionDismissWonderReward": {
     "doc": "关闭进入统治时自动弹出的【奇观奖励】窗口",
@@ -53,9 +87,7 @@
       20
     ],
     "post_delay": 800,
-    "next": [
-      "WC4_InvasionAuto"
-    ]
+    "next": []
   },
   "WC4_InvasionFindInDomination": {
     "doc": "在统治界面右侧任务栏查找红色双剑【入侵】图标并点击",
@@ -111,8 +143,7 @@
     "action": "Click",
     "post_delay": 3200,
     "next": [
-      "WC4_InvasionAnchorPanel",
-      "WC4_InvasionAuto"
+      "WC4_InvasionAnchorPanel"
     ]
   },
   "WC4_InvasionAnchorPanel": {
@@ -233,19 +264,38 @@
     ]
   },
   "WC4_InvasionAutoConfirm": {
-    "doc": "确认【是否开启自动模式?】或战斗内带红色对勾的提示/简报弹窗",
-    "recognition": "TemplateMatch",
-    "template": [
-      "common/btn_confirm_wide.png",
-      "common/btn_confirm.png"
+    "doc": "确认战斗内的【是否开启自动模式?】或简报提示弹窗（要求右上角暂停图标仍存在，防止误吞战败结算按钮）",
+    "recognition": "And",
+    "all_of": [
+      {
+        "recognition": "TemplateMatch",
+        "template": [
+          "battle/btn_pause.png"
+        ],
+        "roi": [
+          -140,
+          0,
+          0,
+          110
+        ],
+        "threshold": 0.68
+      },
+      {
+        "recognition": "TemplateMatch",
+        "template": [
+          "common/btn_confirm_wide.png",
+          "common/btn_confirm.png"
+        ],
+        "roi": [
+          0,
+          440,
+          0,
+          230
+        ],
+        "threshold": 0.78
+      }
     ],
-    "roi": [
-      0,
-      440,
-      0,
-      230
-    ],
-    "threshold": 0.78,
+    "box_index": 1,
     "action": "Click",
     "post_delay": 1200,
     "next": [
@@ -254,16 +304,101 @@
     ]
   },
   "WC4_InvasionBattleLoop": {
-    "doc": "AI 自动战斗监控循环：检测 VICTORY 结算、返回统治界面、清弹窗并自动点左下角快进加速（绝不重复点击右上角 AUTO）",
+    "doc": "AI 自动战斗监控循环：检测 VICTORY 胜利、退回统治、战斗内弹窗、左下角快进加速；当右上角暂停按钮消失超过 2.8s 且非胜利/非统治时判定战败并交由上层调度重试",
     "action": "DoNothing",
     "timeout": 300000,
     "rate_limit": 500,
     "next": [
-      "WC4_InvasionVictory",
-      "WC4_InvasionBackToDomination",
+      "WC4_InvasionBattleEndedVictory",
+      "WC4_InvasionBattleEndedDomination",
       "WC4_InvasionAutoConfirm",
-      "WC4_InvasionSpeedupAi"
+      "WC4_InvasionSpeedupAi",
+      "WC4_InvasionStillInBattle",
+      "WC4_InvasionDefeatSuspect"
     ]
+  },
+  "WC4_InvasionBattleEndedVictory": {
+    "doc": "战斗循环内检测到 VICTORY 胜利横幅/皇冠，立即结束 [JumpBack] 子流程交由上层结算",
+    "recognition": "TemplateMatch",
+    "template": [
+      "battle/banner_victory_crown.png",
+      "battle/banner_victory.png"
+    ],
+    "roi": [
+      0,
+      15,
+      0,
+      380
+    ],
+    "threshold": 0.75,
+    "action": "DoNothing",
+    "pre_delay": 0,
+    "post_delay": 0,
+    "next": []
+  },
+  "WC4_InvasionBattleEndedDomination": {
+    "doc": "战斗循环内检测到已回到统治界面，结束 [JumpBack] 子流程交由上层继续",
+    "recognition": "TemplateMatch",
+    "template": [
+      "domination/icon_troops.png"
+    ],
+    "roi": [
+      -340,
+      0,
+      120,
+      90
+    ],
+    "threshold": 0.8,
+    "action": "DoNothing",
+    "pre_delay": 0,
+    "post_delay": 0,
+    "next": []
+  },
+  "WC4_InvasionStillInBattle": {
+    "doc": "右上角暂停按钮仍可见，确认战斗正在进行中，继续轮询",
+    "recognition": "TemplateMatch",
+    "template": [
+      "battle/btn_pause.png"
+    ],
+    "roi": [
+      -140,
+      0,
+      0,
+      110
+    ],
+    "threshold": 0.65,
+    "action": "DoNothing",
+    "pre_delay": 0,
+    "post_delay": 700,
+    "next": [
+      "WC4_InvasionBattleLoop"
+    ]
+  },
+  "WC4_InvasionDefeatSuspect": {
+    "doc": "战斗 HUD 暂停按钮已消失且暂未见 VICTORY/统治界面：等待 2.8s 排除过渡黑屏或胜利动画延迟后二次确认是否战败",
+    "recognition": "DirectHit",
+    "action": "DoNothing",
+    "pre_delay": 0,
+    "post_delay": 2800,
+    "next": [
+      "WC4_InvasionBattleEndedVictory",
+      "WC4_InvasionBattleEndedDomination",
+      "WC4_InvasionAutoConfirm",
+      "WC4_InvasionSpeedupAi",
+      "WC4_InvasionStillInBattle",
+      "WC4_InvasionBattleEndedDefeat"
+    ]
+  },
+  "WC4_InvasionBattleEndedDefeat": {
+    "doc": "二次确认后仍处于非战斗、非胜利、非统治的战败结算画面，结束 [JumpBack] 子流程交由上层执行战败重试/停止逻辑",
+    "recognition": "DirectHit",
+    "action": "DoNothing",
+    "pre_delay": 0,
+    "post_delay": 0,
+    "focus": {
+      "Node.Action.Succeeded": "检测到本场入侵战斗战败，准备退出结算..."
+    },
+    "next": []
   },
   "WC4_InvasionSpeedupAi": {
     "doc": "点击左下角快进按钮加速跳过敌方动画",
@@ -306,6 +441,38 @@
       40
     ],
     "post_delay": 2200,
+    "focus": {
+      "Node.Action.Succeeded": "本场入侵胜利，正在结算..."
+    },
+    "next": [
+      "WC4_InvasionPostVictory"
+    ]
+  },
+  "WC4_InvasionVictoryAfterRetry": {
+    "doc": "重试后获得入侵胜利，点击屏幕中央结算并恢复为正常首次尝试状态",
+    "recognition": "TemplateMatch",
+    "template": [
+      "battle/banner_victory_crown.png",
+      "battle/banner_victory.png"
+    ],
+    "roi": [
+      0,
+      15,
+      0,
+      380
+    ],
+    "threshold": 0.75,
+    "action": "Click",
+    "target": [
+      640,
+      360,
+      40,
+      40
+    ],
+    "post_delay": 2200,
+    "focus": {
+      "Node.Action.Succeeded": "入侵重试胜利！正在结算并返回统治界面..."
+    },
     "next": [
       "WC4_InvasionPostVictory"
     ]
@@ -337,7 +504,7 @@
     ]
   },
   "WC4_InvasionBackToDomination": {
-    "doc": "检测到右上角紫色【部队】图标，说明本场入侵已结算并退回统治界面",
+    "doc": "检测到右上角紫色【部队】图标，说明本场入侵已胜利结算并退回统治界面",
     "recognition": "TemplateMatch",
     "template": [
       "domination/icon_troops.png"
@@ -356,7 +523,7 @@
     ]
   },
   "WC4_InvasionPostBattleReplenish": {
-    "doc": "战后补兵开关节点（默认开启自动打开【部队】补满全部缺编兵种，可在选项中关闭）",
+    "doc": "战后补兵开关节点（胜利后默认开启自动打开【部队】补满全部缺编兵种，可在选项中关闭）",
     "action": "DoNothing",
     "next": [
       "WC4_InvasionOpenTroops",
@@ -379,9 +546,271 @@
     "action": "Click",
     "post_delay": 900,
     "next": [
-      "WC4_InvasionTroopsAnchor",
+      "WC4_InvasionVictoryTroopsRun"
+    ]
+  },
+  "WC4_InvasionVictoryTroopsRun": {
+    "doc": "通过 [JumpBack] 执行 19 种部队自动补兵后进入单场完成节点",
+    "action": "DoNothing",
+    "pre_delay": 0,
+    "post_delay": 0,
+    "next": [
+      "[JumpBack]WC4_InvasionTroopsAnchor",
       "WC4_InvasionRoundDone"
     ]
+  },
+  "WC4_InvasionDefeatFirst": {
+    "doc": "第 1 次入侵战败处理：点击战败结算画面退回统治界面，自动补兵后重试 1 次（可在选项中改为失败后直接停止）",
+    "recognition": "DirectHit",
+    "action": "Click",
+    "target": [
+      640,
+      360,
+      40,
+      40
+    ],
+    "post_delay": 2200,
+    "focus": {
+      "Node.Action.Succeeded": "本场入侵战败，退出结算并补兵后自动重试 1 次"
+    },
+    "next": [
+      "WC4_InvasionPostDefeatRetry"
+    ]
+  },
+  "WC4_InvasionPostDefeatRetry": {
+    "doc": "首次战败结算收尾：优先点击确认按钮或补点屏幕中央直至回到统治界面",
+    "action": "DoNothing",
+    "timeout": 30000,
+    "rate_limit": 600,
+    "next": [
+      "WC4_InvasionDefeatRetryBackToDomination",
+      "WC4_InvasionDefeatRetryConfirmBtn",
+      "WC4_InvasionDefeatRetryTap"
+    ]
+  },
+  "WC4_InvasionDefeatRetryConfirmBtn": {
+    "doc": "若战败结算页底部存在红色确认按钮则点击退出",
+    "recognition": "TemplateMatch",
+    "template": [
+      "common/btn_confirm_wide.png",
+      "common/btn_confirm.png"
+    ],
+    "roi": [
+      0,
+      420,
+      0,
+      260
+    ],
+    "threshold": 0.78,
+    "action": "Click",
+    "post_delay": 1800,
+    "next": [
+      "WC4_InvasionDefeatRetryBackToDomination",
+      "WC4_InvasionPostDefeatRetry"
+    ]
+  },
+  "WC4_InvasionDefeatRetryTap": {
+    "doc": "补点屏幕中央跳过战败结算动画返回统治界面",
+    "action": "Click",
+    "target": [
+      640,
+      360,
+      40,
+      40
+    ],
+    "post_delay": 1800,
+    "next": [
+      "WC4_InvasionDefeatRetryBackToDomination",
+      "WC4_InvasionPostDefeatRetry"
+    ]
+  },
+  "WC4_InvasionDefeatRetryBackToDomination": {
+    "doc": "首次战败后已回到统治界面，准备补兵并开始第 1 次重试",
+    "recognition": "TemplateMatch",
+    "template": [
+      "domination/icon_troops.png"
+    ],
+    "roi": [
+      -340,
+      0,
+      120,
+      90
+    ],
+    "threshold": 0.8,
+    "action": "DoNothing",
+    "post_delay": 800,
+    "next": [
+      "WC4_InvasionDefeatRetryReplenish"
+    ]
+  },
+  "WC4_InvasionDefeatRetryReplenish": {
+    "doc": "战败重试前自动补兵开关节点（默认补满损失部队后再重打）",
+    "action": "DoNothing",
+    "next": [
+      "WC4_InvasionDefeatRetryOpenTroops",
+      "WC4_InvasionAttempt2"
+    ]
+  },
+  "WC4_InvasionDefeatRetryOpenTroops": {
+    "doc": "战败重试前点击统治界面右上角【部队】图标补满缺编兵种",
+    "recognition": "TemplateMatch",
+    "template": [
+      "domination/icon_troops.png"
+    ],
+    "roi": [
+      -340,
+      0,
+      120,
+      90
+    ],
+    "threshold": 0.8,
+    "action": "Click",
+    "post_delay": 900,
+    "next": [
+      "WC4_InvasionDefeatRetryTroopsRun"
+    ]
+  },
+  "WC4_InvasionDefeatRetryTroopsRun": {
+    "doc": "通过 [JumpBack] 执行补兵后转入第 1 次重试（WC4_InvasionAttempt2）",
+    "action": "DoNothing",
+    "pre_delay": 0,
+    "post_delay": 0,
+    "next": [
+      "[JumpBack]WC4_InvasionTroopsAnchor",
+      "WC4_InvasionAttempt2"
+    ]
+  },
+  "WC4_InvasionDefeatRetryExhausted": {
+    "doc": "重试后再次战败（已达 1 次重试上限）：退出结算、战后补兵并停止任务，防止卡死循环",
+    "recognition": "DirectHit",
+    "action": "Click",
+    "target": [
+      640,
+      360,
+      40,
+      40
+    ],
+    "post_delay": 2200,
+    "focus": {
+      "Node.Action.Succeeded": "入侵重试后仍失败（已达 1 次重试上限），退出结算并补兵后停止自动入侵"
+    },
+    "next": [
+      "WC4_InvasionPostDefeatStop"
+    ]
+  },
+  "WC4_InvasionPostDefeatStop": {
+    "doc": "最终战败结算收尾：退出结算回到统治界面",
+    "action": "DoNothing",
+    "timeout": 30000,
+    "rate_limit": 600,
+    "next": [
+      "WC4_InvasionDefeatStopBackToDomination",
+      "WC4_InvasionDefeatStopConfirmBtn",
+      "WC4_InvasionDefeatStopTap"
+    ]
+  },
+  "WC4_InvasionDefeatStopConfirmBtn": {
+    "doc": "若最终战败结算页存在红色确认按钮则点击退出",
+    "recognition": "TemplateMatch",
+    "template": [
+      "common/btn_confirm_wide.png",
+      "common/btn_confirm.png"
+    ],
+    "roi": [
+      0,
+      420,
+      0,
+      260
+    ],
+    "threshold": 0.78,
+    "action": "Click",
+    "post_delay": 1800,
+    "next": [
+      "WC4_InvasionDefeatStopBackToDomination",
+      "WC4_InvasionPostDefeatStop"
+    ]
+  },
+  "WC4_InvasionDefeatStopTap": {
+    "doc": "补点屏幕中央跳过最终战败结算回到统治界面",
+    "action": "Click",
+    "target": [
+      640,
+      360,
+      40,
+      40
+    ],
+    "post_delay": 1800,
+    "next": [
+      "WC4_InvasionDefeatStopBackToDomination",
+      "WC4_InvasionPostDefeatStop"
+    ]
+  },
+  "WC4_InvasionDefeatStopBackToDomination": {
+    "doc": "最终战败后已回到统治界面，执行战后补兵并结束自动入侵",
+    "recognition": "TemplateMatch",
+    "template": [
+      "domination/icon_troops.png"
+    ],
+    "roi": [
+      -340,
+      0,
+      120,
+      90
+    ],
+    "threshold": 0.8,
+    "action": "DoNothing",
+    "post_delay": 800,
+    "next": [
+      "WC4_InvasionDefeatStopReplenish"
+    ]
+  },
+  "WC4_InvasionDefeatStopReplenish": {
+    "doc": "最终战败停止前补兵开关节点",
+    "action": "DoNothing",
+    "next": [
+      "WC4_InvasionDefeatStopOpenTroops",
+      "WC4_InvasionDefeatStop"
+    ]
+  },
+  "WC4_InvasionDefeatStopOpenTroops": {
+    "doc": "最终战败停止前点击【部队】补满缺编兵种",
+    "recognition": "TemplateMatch",
+    "template": [
+      "domination/icon_troops.png"
+    ],
+    "roi": [
+      -340,
+      0,
+      120,
+      90
+    ],
+    "threshold": 0.8,
+    "action": "Click",
+    "post_delay": 900,
+    "next": [
+      "WC4_InvasionDefeatStopTroopsRun"
+    ]
+  },
+  "WC4_InvasionDefeatStopTroopsRun": {
+    "doc": "通过 [JumpBack] 执行补兵后安全结束任务",
+    "action": "DoNothing",
+    "pre_delay": 0,
+    "post_delay": 0,
+    "next": [
+      "[JumpBack]WC4_InvasionTroopsAnchor",
+      "WC4_InvasionDefeatStop"
+    ]
+  },
+  "WC4_InvasionDefeatStop": {
+    "doc": "入侵失败重试已耗尽且已完成补兵，安全结束自动入侵任务",
+    "recognition": "DirectHit",
+    "action": "DoNothing",
+    "pre_delay": 0,
+    "post_delay": 0,
+    "focus": {
+      "Node.Action.Succeeded": "当前入侵重试失败已安全停止，避免重复翻车死循环"
+    },
+    "next": []
   },
   "WC4_InvasionTroopsAnchor": {
     "doc": "锚定【部队】弹窗顶部标题（兼容 16:9 与 20:9），依次扫描全部 19 种部队并点击亮红补兵按钮直至满编",
@@ -404,7 +833,7 @@
     ]
   },
   "WC4_InvasionTroopsClose": {
-    "doc": "全部 19 种部队补满后，点击左上角红叉关闭【部队】弹窗",
+    "doc": "全部 19 种部队补满后，点击左上角红叉关闭【部队】弹窗并返回上层流程",
     "recognition": "TemplateMatch",
     "template": [
       "common/btn_close.png"
@@ -418,20 +847,54 @@
     "threshold": 0.8,
     "action": "Click",
     "post_delay": 700,
-    "next": [
-      "WC4_InvasionRoundDone"
-    ]
+    "next": []
   },
   "WC4_InvasionRoundDone": {
-    "doc": "单场入侵完成节点（默认继续自动攻打下一场入侵，可在选项中改为仅打一场后停止）",
+    "doc": "单场入侵胜利完成节点（默认继续自动攻打下一场入侵，可在选项中改为仅打一场后停止）",
     "action": "DoNothing",
+    "pre_delay": 0,
+    "post_delay": 0,
     "next": [
       "WC4_InvasionAuto"
     ]
   },
   "WC4_InvasionAllDone": {
     "doc": "统治界面已无剩余入侵关卡，自动入侵任务正常结束",
-    "action": "DoNothing"
+    "recognition": "TemplateMatch",
+    "template": [
+      "domination/icon_troops.png"
+    ],
+    "roi": [
+      -340,
+      0,
+      120,
+      90
+    ],
+    "threshold": 0.8,
+    "action": "DoNothing",
+    "focus": {
+      "Node.Action.Succeeded": "统治界面已无剩余入侵关卡，自动入侵全部完成"
+    },
+    "next": []
+  },
+  "WC4_InvasionNotOnDominationStop": {
+    "doc": "若在 HQ/征服/剧本等非统治子界面误启动任务（右下角可见 EXIT），安全提示并结束而不误判为战败",
+    "recognition": "TemplateMatch",
+    "template": [
+      "common/btn_exit_red.png"
+    ],
+    "roi": [
+      -210,
+      -100,
+      0,
+      0
+    ],
+    "threshold": 0.8,
+    "action": "DoNothing",
+    "focus": {
+      "Node.Action.Succeeded": "当前不在大厅/统治/入侵界面，请先返回主界面或统治界面后再启动自动入侵"
+    },
+    "next": []
   },
   "WC4_InvasionSelectTankSuper": {
     "doc": "优先检测坦克单编超级兵种【超重坦】是否亮色可用，可用则优先部署单编超重坦，再用3编重坦补满剩余空蓝格",

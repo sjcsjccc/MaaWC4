@@ -10,7 +10,7 @@ import zipfile
 from pathlib import Path
 
 PROJECT_ROOT = Path(__file__).resolve().parent.parent
-DEFAULT_VERSION = "0.2.8"
+DEFAULT_VERSION = "0.2.9"
 
 # Clean PC release interface.json (zero-Python standalone bundle for end users).
 PC_RELEASE_TASKS = [
@@ -47,10 +47,11 @@ PC_RELEASE_TASKS = [
         "name": "自动入侵",
         "entry": "WC4_InvasionAuto",
         "check": False,
-        "doc": "自动扫描统治界面的入侵关卡，按兵种部署最高级部队、识别头像自动上对应兵种将领，并开启 AI 自动战斗与加速直至结算。",
+        "doc": "自动扫描统治界面的入侵关卡，按兵种部署最高级部队、识别头像自动上对应兵种将领，并开启 AI 自动战斗与加速直至结算，支持战后自动补兵与失败自动重试 1 次。",
         "option": [
             "入侵执行模式",
             "战后自动补兵",
+            "入侵失败处理",
             "坦克入侵主将",
             "火炮入侵主将",
             "步兵入侵主将",
@@ -73,6 +74,15 @@ PC_RELEASE_TASKS = [
         "doc": "自动进入 HQ 精英部队界面依次遍历步兵、装甲、火炮、舰船、空军全部 47 种精英部队，识别解锁状态与等级（Lv.1~Lv.12）并导出 elite_forces.json。",
         "option": [
             "扫描精英部队后退出",
+        ],
+    },
+    {
+        "name": "账号Box完整导出",
+        "entry": "WC4_ScanAccountBox",
+        "check": False,
+        "doc": "一键完成账号全量盘点：采集指挥官等级、遍历全部 103 位将领与 47 种精英部队等级，合并导出 account_box.json 与 account_box.md 可读清单。",
+        "option": [
+            "Box扫描后返回主界面",
         ],
     },
 ]
@@ -141,12 +151,14 @@ def build_pc_interface(version: str) -> dict:
                 "领奖后返回主界面",
                 "入侵执行模式",
                 "战后自动补兵",
+                "入侵失败处理",
                 "坦克入侵主将",
                 "火炮入侵主将",
                 "步兵入侵主将",
                 "海军入侵主将",
                 "扫描后关闭招募窗口",
                 "扫描精英部队后退出",
+                "Box扫描后返回主界面",
             }
         },
     }

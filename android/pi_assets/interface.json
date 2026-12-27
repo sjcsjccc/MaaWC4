@@ -2,7 +2,7 @@
   "interface_version": 2,
   "name": "MaaWC4",
   "label": "MaaWC4 - 世界征服者4助手",
-  "version": "0.2.8",
+  "version": "0.2.9",
   "github": "https://github.com/sjcsjccc/MaaWC4",
   "description": "基于 MaaFramework 的《世界征服者4》(World Conqueror 4) 谷歌国际服安卓端自动化助手，支持 1943 挑战征服古巴全自动加速跳过至结算。",
   "welcome": "使用说明（红米/澎湃 OS）：\n1. 先安装并激活 Shizuku（开发者选项开启 USB 调试、无线调试、USB 调试安全设置）。\n2. 推荐使用【后台模式 720P 虚拟屏】，并同时勾选「启动游戏」与「1943挑战征服-古巴挂机跳过」。\n3. 前台模式也已兼容 20:9 全面屏，可直接从大厅/征服页/战场内任意位置启动。",
@@ -62,10 +62,11 @@
       "name": "自动入侵",
       "entry": "WC4_InvasionAuto",
       "check": false,
-      "doc": "自动扫描统治界面的入侵关卡，按兵种部署最高级部队、识别头像自动上对应兵种将领，并开启 AI 自动战斗与加速直至结算。",
+      "doc": "自动扫描统治界面的入侵关卡，按兵种部署最高级部队、识别头像自动上对应兵种将领，并开启 AI 自动战斗与加速直至结算，支持战后自动补兵与失败自动重试 1 次。",
       "option": [
         "入侵执行模式",
         "战后自动补兵",
+        "入侵失败处理",
         "坦克入侵主将",
         "火炮入侵主将",
         "步兵入侵主将",
@@ -88,6 +89,15 @@
       "doc": "自动进入 HQ 精英部队界面依次遍历步兵、装甲、火炮、舰船、空军全部 47 种精英部队，识别解锁状态与等级（Lv.1~Lv.12），在日志逐条输出并导出 JSON 文件（电脑端 elite_forces.json / 手机端 /sdcard/Download/MaaWC4_elite_forces.json）。",
       "option": [
         "扫描精英部队后退出"
+      ]
+    },
+    {
+      "name": "账号Box完整导出",
+      "entry": "WC4_ScanAccountBox",
+      "check": false,
+      "doc": "一键完成账号全量盘点：采集指挥官等级、遍历全部 103 位将领与 47 种精英部队等级，合并导出 JSON 与可读文本清单（/sdcard/Download/MaaWC4_account_box.json 与 .txt）。",
+      "option": [
+        "Box扫描后返回主界面"
       ]
     }
   ],
@@ -1312,6 +1322,18 @@
                 "WC4_InvasionOpenTroops",
                 "WC4_InvasionRoundDone"
               ]
+            },
+            "WC4_InvasionDefeatRetryReplenish": {
+              "next": [
+                "WC4_InvasionDefeatRetryOpenTroops",
+                "WC4_InvasionAttempt2"
+              ]
+            },
+            "WC4_InvasionDefeatStopReplenish": {
+              "next": [
+                "WC4_InvasionDefeatStopOpenTroops",
+                "WC4_InvasionDefeatStop"
+              ]
             }
           }
         },
@@ -1321,6 +1343,41 @@
             "WC4_InvasionPostBattleReplenish": {
               "next": [
                 "WC4_InvasionRoundDone"
+              ]
+            },
+            "WC4_InvasionDefeatRetryReplenish": {
+              "next": [
+                "WC4_InvasionAttempt2"
+              ]
+            },
+            "WC4_InvasionDefeatStopReplenish": {
+              "next": [
+                "WC4_InvasionDefeatStop"
+              ]
+            }
+          }
+        }
+      ]
+    },
+    "入侵失败处理": {
+      "default_case": "失败后重试1次",
+      "cases": [
+        {
+          "name": "失败后重试1次",
+          "pipeline_override": {}
+        },
+        {
+          "name": "失败后直接停止",
+          "pipeline_override": {
+            "WC4_InvasionDefeatFirst": {
+              "action": "DoNothing",
+              "pre_delay": 0,
+              "post_delay": 0,
+              "focus": {
+                "Node.Action.Succeeded": "本场入侵失败，按设置不重试并准备退出结算..."
+              },
+              "next": [
+                "WC4_InvasionDefeatRetryExhausted"
               ]
             }
           }
@@ -1357,6 +1414,25 @@
             "WC4_ScanEliteExit": {
               "recognition": "DirectHit",
               "action": "DoNothing"
+            }
+          }
+        }
+      ]
+    },
+    "Box扫描后返回主界面": {
+      "default_case": "否",
+      "cases": [
+        {
+          "name": "否",
+          "pipeline_override": {}
+        },
+        {
+          "name": "是",
+          "pipeline_override": {
+            "WC4_ScanBoxExitHQ": {
+              "next": [
+                "WC4_ScanBoxClickExitHQ"
+              ]
             }
           }
         }

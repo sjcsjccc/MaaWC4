@@ -14,5 +14,7 @@ android/pi_assets/resource/
 *.log
 owned_generals.json
 elite_forces.json
+account_box.json
+account_box.md
 .DS_Store
 Thumbs.db

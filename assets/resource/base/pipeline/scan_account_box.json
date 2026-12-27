@@ -1,0 +1,854 @@
+{
+  "WC4_ScanAccountBox": {
+    "doc": "账号 Box 完整导出总入口：支持从大厅/统治/征服/剧本/HQ/招募/精英部队任意界面启动，自动采集指挥官等级（及资源）、遍历全部 103 位将领与 47 种精英部队等级，合并导出 JSON 与可读清单（兼容 16:9 与 20:9）",
+    "action": "DoNothing",
+    "pre_delay": 0,
+    "post_delay": 0,
+    "next": [
+      "WC4_ScanBoxCloseEliteDetail",
+      "WC4_ScanBoxExitEliteToHQ",
+      "WC4_ScanBoxCloseRecruitToHQ",
+      "WC4_ScanBoxOnHQMain",
+      "WC4_ScanBoxEnterHQFromLobby",
+      "WC4_ScanBoxEnterHQFromMap"
+    ]
+  },
+  "WC4_ScanBoxCloseEliteDetail": {
+    "doc": "若当前打开了【精英部队介绍】详情弹窗，先关闭弹窗",
+    "recognition": "TemplateMatch",
+    "template": [
+      "elite/btn_close_detail.png"
+    ],
+    "roi": [
+      120,
+      100,
+      350,
+      100
+    ],
+    "threshold": 0.8,
+    "action": "Click",
+    "post_delay": 600,
+    "next": [
+      "WC4_ScanAccountBox"
+    ]
+  },
+  "WC4_ScanBoxExitEliteToHQ": {
+    "doc": "若当前位于精英部队总览界面，先点击右下角 EXIT 返回 HQ 主界面以采集顶栏等级与资源",
+    "recognition": "And",
+    "all_of": [
+      {
+        "recognition": "TemplateMatch",
+        "template": [
+          "elite/btn_exchange_shop.png"
+        ],
+        "roi": [
+          -220,
+          0,
+          0,
+          100
+        ],
+        "threshold": 0.8
+      },
+      {
+        "recognition": "TemplateMatch",
+        "template": [
+          "common/btn_exit_red.png"
+        ],
+        "roi": [
+          -210,
+          -100,
+          0,
+          0
+        ],
+        "threshold": 0.8
+      }
+    ],
+    "box_index": 1,
+    "action": "Click",
+    "post_delay": 900,
+    "next": [
+      "WC4_ScanAccountBox"
+    ]
+  },
+  "WC4_ScanBoxCloseRecruitToHQ": {
+    "doc": "若当前停留在【招募】弹窗，先关闭弹窗返回 HQ 主界面以采集清晰的顶栏等级与资源",
+    "recognition": "TemplateMatch",
+    "template": [
+      "hq/title_recruit.png"
+    ],
+    "roi": [
+      0,
+      15,
+      0,
+      80
+    ],
+    "threshold": 0.8,
+    "action": "Click",
+    "target_offset": [
+      -405,
+      15,
+      -40,
+      -10
+    ],
+    "post_delay": 700,
+    "next": [
+      "WC4_ScanAccountBox"
+    ]
+  },
+  "WC4_ScanBoxEnterHQFromLobby": {
+    "doc": "从主大厅点击【HQ】卡片进入总部",
+    "recognition": "TemplateMatch",
+    "template": [
+      "lobby/btn_hq.png"
+    ],
+    "roi": [
+      0,
+      440,
+      0,
+      260
+    ],
+    "threshold": 0.8,
+    "action": "Click",
+    "post_delay": 1600,
+    "next": [
+      "WC4_ScanAccountBox"
+    ]
+  },
+  "WC4_ScanBoxEnterHQFromMap": {
+    "doc": "从统治/剧本/征服等地图界面左下角点击【HQ】按钮进入总部",
+    "recognition": "TemplateMatch",
+    "template": [
+      "domination/btn_hq_bottom.png"
+    ],
+    "roi": [
+      0,
+      -110,
+      220,
+      0
+    ],
+    "threshold": 0.78,
+    "action": "Click",
+    "post_delay": 1600,
+    "next": [
+      "WC4_ScanAccountBox"
+    ]
+  },
+  "WC4_ScanBoxOnHQMain": {
+    "doc": "确认已处于无遮挡的 HQ 主界面，开始全量 Box 采集",
+    "recognition": "And",
+    "all_of": [
+      {
+        "recognition": "TemplateMatch",
+        "template": [
+          "hq/btn_recruit_generals.png"
+        ],
+        "roi": [
+          0,
+          70,
+          260,
+          130
+        ],
+        "threshold": 0.8
+      },
+      {
+        "recognition": "TemplateMatch",
+        "template": [
+          "elite/tab_elite_bottom.png"
+        ],
+        "roi": [
+          0,
+          -110,
+          210,
+          0
+        ],
+        "threshold": 0.78
+      }
+    ],
+    "box_index": 0,
+    "action": "DoNothing",
+    "pre_delay": 0,
+    "post_delay": 200,
+    "next": [
+      "WC4_ScanBoxStartMarker"
+    ]
+  },
+  "WC4_ScanBoxStartMarker": {
+    "doc": "本次账号 Box 完整扫描起始标记（用于精准截取本次运行的日志记录）",
+    "recognition": "DirectHit",
+    "action": "DoNothing",
+    "pre_delay": 0,
+    "post_delay": 0,
+    "focus": {
+      "Node.Action.Succeeded": "开始账号 Box 完整盘点（指挥官等级 + 103 将领 + 47 精英部队）..."
+    },
+    "next": [
+      "WC4_ScanBoxCaptureTopBar"
+    ]
+  },
+  "WC4_ScanBoxCaptureTopBar": {
+    "doc": "在 Python Agent 模式下额外采集顶部金币/勋章/工业/能源/科技实时数值；无 Python 环境自动跳过",
+    "recognition": "DirectHit",
+    "action": "Custom",
+    "custom_action": "WC4_CaptureTopBarResources",
+    "pre_delay": 0,
+    "post_delay": 0,
+    "next": [
+      "WC4_ScanBoxReadHqLevel",
+      "WC4_ScanBoxPhaseGenerals"
+    ],
+    "on_error": [
+      "WC4_ScanBoxReadHqLevel",
+      "WC4_ScanBoxPhaseGenerals"
+    ]
+  },
+  "WC4_ScanBoxReadHqLevel": {
+    "doc": "锚定顶部居中【HQ Lv】徽章（兼容 16:9 与 20:9），纯模板匹配读取指挥官等级（Lv.1~Lv.50）",
+    "recognition": "TemplateMatch",
+    "template": [
+      "hq/badge_hq_lv.png"
+    ],
+    "roi": [
+      0,
+      0,
+      0,
+      60
+    ],
+    "threshold": 0.84,
+    "action": "DoNothing",
+    "pre_delay": 0,
+    "post_delay": 0,
+    "next": [
+      "WC4_ScanBoxHqD1_8",
+      "WC4_ScanBoxHqD1_6",
+      "WC4_ScanBoxHqD1_9",
+      "WC4_ScanBoxHqD1_5",
+      "WC4_ScanBoxHqD1_3",
+      "WC4_ScanBoxHqD1_2",
+      "WC4_ScanBoxHqD1_4",
+      "WC4_ScanBoxHqD1_7",
+      "WC4_ScanBoxHqD1_1",
+      "WC4_ScanBoxPhaseGenerals"
+    ]
+  },
+  "WC4_ScanBoxReadHqD2": {
+    "doc": "读取指挥官等级第 2 位数字（若为个位数等级则直接进入将领扫描）",
+    "recognition": "DirectHit",
+    "action": "DoNothing",
+    "pre_delay": 0,
+    "post_delay": 0,
+    "next": [
+      "WC4_ScanBoxHqD2_8",
+      "WC4_ScanBoxHqD2_6",
+      "WC4_ScanBoxHqD2_9",
+      "WC4_ScanBoxHqD2_0",
+      "WC4_ScanBoxHqD2_5",
+      "WC4_ScanBoxHqD2_3",
+      "WC4_ScanBoxHqD2_2",
+      "WC4_ScanBoxHqD2_4",
+      "WC4_ScanBoxHqD2_7",
+      "WC4_ScanBoxHqD2_1",
+      "WC4_ScanBoxPhaseGenerals"
+    ]
+  },
+  "WC4_ScanBoxHqD1_8": {
+    "doc": "识别指挥官等级第 1 位数字为 8",
+    "recognition": "TemplateMatch",
+    "template": [
+      "hq/digits/d_8.png"
+    ],
+    "roi": "WC4_ScanBoxReadHqLevel",
+    "roi_offset": [
+      73,
+      1,
+      -60,
+      -7
+    ],
+    "threshold": 0.87,
+    "action": "DoNothing",
+    "pre_delay": 0,
+    "post_delay": 0,
+    "rate_limit": 50,
+    "max_hit": 1,
+    "next": [
+      "WC4_ScanBoxReadHqD2"
+    ]
+  },
+  "WC4_ScanBoxHqD1_6": {
+    "doc": "识别指挥官等级第 1 位数字为 6",
+    "recognition": "TemplateMatch",
+    "template": [
+      "hq/digits/d_6.png"
+    ],
+    "roi": "WC4_ScanBoxReadHqLevel",
+    "roi_offset": [
+      73,
+      1,
+      -60,
+      -7
+    ],
+    "threshold": 0.87,
+    "action": "DoNothing",
+    "pre_delay": 0,
+    "post_delay": 0,
+    "rate_limit": 50,
+    "max_hit": 1,
+    "next": [
+      "WC4_ScanBoxReadHqD2"
+    ]
+  },
+  "WC4_ScanBoxHqD1_9": {
+    "doc": "识别指挥官等级第 1 位数字为 9",
+    "recognition": "TemplateMatch",
+    "template": [
+      "hq/digits/d_9.png"
+    ],
+    "roi": "WC4_ScanBoxReadHqLevel",
+    "roi_offset": [
+      73,
+      1,
+      -60,
+      -7
+    ],
+    "threshold": 0.87,
+    "action": "DoNothing",
+    "pre_delay": 0,
+    "post_delay": 0,
+    "rate_limit": 50,
+    "max_hit": 1,
+    "next": [
+      "WC4_ScanBoxReadHqD2"
+    ]
+  },
+  "WC4_ScanBoxHqD1_5": {
+    "doc": "识别指挥官等级第 1 位数字为 5",
+    "recognition": "TemplateMatch",
+    "template": [
+      "hq/digits/d_5.png"
+    ],
+    "roi": "WC4_ScanBoxReadHqLevel",
+    "roi_offset": [
+      73,
+      1,
+      -60,
+      -7
+    ],
+    "threshold": 0.87,
+    "action": "DoNothing",
+    "pre_delay": 0,
+    "post_delay": 0,
+    "rate_limit": 50,
+    "max_hit": 1,
+    "next": [
+      "WC4_ScanBoxReadHqD2"
+    ]
+  },
+  "WC4_ScanBoxHqD1_3": {
+    "doc": "识别指挥官等级第 1 位数字为 3",
+    "recognition": "TemplateMatch",
+    "template": [
+      "hq/digits/d_3.png"
+    ],
+    "roi": "WC4_ScanBoxReadHqLevel",
+    "roi_offset": [
+      73,
+      1,
+      -60,
+      -7
+    ],
+    "threshold": 0.87,
+    "action": "DoNothing",
+    "pre_delay": 0,
+    "post_delay": 0,
+    "rate_limit": 50,
+    "max_hit": 1,
+    "next": [
+      "WC4_ScanBoxReadHqD2"
+    ]
+  },
+  "WC4_ScanBoxHqD1_2": {
+    "doc": "识别指挥官等级第 1 位数字为 2",
+    "recognition": "TemplateMatch",
+    "template": [
+      "hq/digits/d_2.png"
+    ],
+    "roi": "WC4_ScanBoxReadHqLevel",
+    "roi_offset": [
+      73,
+      1,
+      -60,
+      -7
+    ],
+    "threshold": 0.87,
+    "action": "DoNothing",
+    "pre_delay": 0,
+    "post_delay": 0,
+    "rate_limit": 50,
+    "max_hit": 1,
+    "next": [
+      "WC4_ScanBoxReadHqD2"
+    ]
+  },
+  "WC4_ScanBoxHqD1_4": {
+    "doc": "识别指挥官等级第 1 位数字为 4",
+    "recognition": "TemplateMatch",
+    "template": [
+      "hq/digits/d_4.png"
+    ],
+    "roi": "WC4_ScanBoxReadHqLevel",
+    "roi_offset": [
+      73,
+      1,
+      -60,
+      -7
+    ],
+    "threshold": 0.87,
+    "action": "DoNothing",
+    "pre_delay": 0,
+    "post_delay": 0,
+    "rate_limit": 50,
+    "max_hit": 1,
+    "next": [
+      "WC4_ScanBoxReadHqD2"
+    ]
+  },
+  "WC4_ScanBoxHqD1_7": {
+    "doc": "识别指挥官等级第 1 位数字为 7",
+    "recognition": "TemplateMatch",
+    "template": [
+      "hq/digits/d_7.png"
+    ],
+    "roi": "WC4_ScanBoxReadHqLevel",
+    "roi_offset": [
+      73,
+      1,
+      -60,
+      -7
+    ],
+    "threshold": 0.87,
+    "action": "DoNothing",
+    "pre_delay": 0,
+    "post_delay": 0,
+    "rate_limit": 50,
+    "max_hit": 1,
+    "next": [
+      "WC4_ScanBoxReadHqD2"
+    ]
+  },
+  "WC4_ScanBoxHqD1_1": {
+    "doc": "识别指挥官等级第 1 位数字为 1",
+    "recognition": "TemplateMatch",
+    "template": [
+      "hq/digits/d_1.png"
+    ],
+    "roi": "WC4_ScanBoxReadHqLevel",
+    "roi_offset": [
+      73,
+      1,
+      -60,
+      -7
+    ],
+    "threshold": 0.87,
+    "action": "DoNothing",
+    "pre_delay": 0,
+    "post_delay": 0,
+    "rate_limit": 50,
+    "max_hit": 1,
+    "next": [
+      "WC4_ScanBoxReadHqD2"
+    ]
+  },
+  "WC4_ScanBoxHqD2_8": {
+    "doc": "识别指挥官等级第 2 位数字为 8",
+    "recognition": "TemplateMatch",
+    "template": [
+      "hq/digits/d_8.png"
+    ],
+    "roi": "WC4_ScanBoxReadHqLevel",
+    "roi_offset": [
+      83,
+      1,
+      -59,
+      -7
+    ],
+    "threshold": 0.87,
+    "action": "DoNothing",
+    "pre_delay": 0,
+    "post_delay": 0,
+    "rate_limit": 50,
+    "max_hit": 1,
+    "next": [
+      "WC4_ScanBoxPhaseGenerals"
+    ]
+  },
+  "WC4_ScanBoxHqD2_6": {
+    "doc": "识别指挥官等级第 2 位数字为 6",
+    "recognition": "TemplateMatch",
+    "template": [
+      "hq/digits/d_6.png"
+    ],
+    "roi": "WC4_ScanBoxReadHqLevel",
+    "roi_offset": [
+      83,
+      1,
+      -59,
+      -7
+    ],
+    "threshold": 0.87,
+    "action": "DoNothing",
+    "pre_delay": 0,
+    "post_delay": 0,
+    "rate_limit": 50,
+    "max_hit": 1,
+    "next": [
+      "WC4_ScanBoxPhaseGenerals"
+    ]
+  },
+  "WC4_ScanBoxHqD2_9": {
+    "doc": "识别指挥官等级第 2 位数字为 9",
+    "recognition": "TemplateMatch",
+    "template": [
+      "hq/digits/d_9.png"
+    ],
+    "roi": "WC4_ScanBoxReadHqLevel",
+    "roi_offset": [
+      83,
+      1,
+      -59,
+      -7
+    ],
+    "threshold": 0.87,
+    "action": "DoNothing",
+    "pre_delay": 0,
+    "post_delay": 0,
+    "rate_limit": 50,
+    "max_hit": 1,
+    "next": [
+      "WC4_ScanBoxPhaseGenerals"
+    ]
+  },
+  "WC4_ScanBoxHqD2_0": {
+    "doc": "识别指挥官等级第 2 位数字为 0",
+    "recognition": "TemplateMatch",
+    "template": [
+      "hq/digits/d_0.png"
+    ],
+    "roi": "WC4_ScanBoxReadHqLevel",
+    "roi_offset": [
+      83,
+      1,
+      -59,
+      -7
+    ],
+    "threshold": 0.87,
+    "action": "DoNothing",
+    "pre_delay": 0,
+    "post_delay": 0,
+    "rate_limit": 50,
+    "max_hit": 1,
+    "next": [
+      "WC4_ScanBoxPhaseGenerals"
+    ]
+  },
+  "WC4_ScanBoxHqD2_5": {
+    "doc": "识别指挥官等级第 2 位数字为 5",
+    "recognition": "TemplateMatch",
+    "template": [
+      "hq/digits/d_5.png"
+    ],
+    "roi": "WC4_ScanBoxReadHqLevel",
+    "roi_offset": [
+      83,
+      1,
+      -59,
+      -7
+    ],
+    "threshold": 0.87,
+    "action": "DoNothing",
+    "pre_delay": 0,
+    "post_delay": 0,
+    "rate_limit": 50,
+    "max_hit": 1,
+    "next": [
+      "WC4_ScanBoxPhaseGenerals"
+    ]
+  },
+  "WC4_ScanBoxHqD2_3": {
+    "doc": "识别指挥官等级第 2 位数字为 3",
+    "recognition": "TemplateMatch",
+    "template": [
+      "hq/digits/d_3.png"
+    ],
+    "roi": "WC4_ScanBoxReadHqLevel",
+    "roi_offset": [
+      83,
+      1,
+      -59,
+      -7
+    ],
+    "threshold": 0.87,
+    "action": "DoNothing",
+    "pre_delay": 0,
+    "post_delay": 0,
+    "rate_limit": 50,
+    "max_hit": 1,
+    "next": [
+      "WC4_ScanBoxPhaseGenerals"
+    ]
+  },
+  "WC4_ScanBoxHqD2_2": {
+    "doc": "识别指挥官等级第 2 位数字为 2",
+    "recognition": "TemplateMatch",
+    "template": [
+      "hq/digits/d_2.png"
+    ],
+    "roi": "WC4_ScanBoxReadHqLevel",
+    "roi_offset": [
+      83,
+      1,
+      -59,
+      -7
+    ],
+    "threshold": 0.87,
+    "action": "DoNothing",
+    "pre_delay": 0,
+    "post_delay": 0,
+    "rate_limit": 50,
+    "max_hit": 1,
+    "next": [
+      "WC4_ScanBoxPhaseGenerals"
+    ]
+  },
+  "WC4_ScanBoxHqD2_4": {
+    "doc": "识别指挥官等级第 2 位数字为 4",
+    "recognition": "TemplateMatch",
+    "template": [
+      "hq/digits/d_4.png"
+    ],
+    "roi": "WC4_ScanBoxReadHqLevel",
+    "roi_offset": [
+      83,
+      1,
+      -59,
+      -7
+    ],
+    "threshold": 0.87,
+    "action": "DoNothing",
+    "pre_delay": 0,
+    "post_delay": 0,
+    "rate_limit": 50,
+    "max_hit": 1,
+    "next": [
+      "WC4_ScanBoxPhaseGenerals"
+    ]
+  },
+  "WC4_ScanBoxHqD2_7": {
+    "doc": "识别指挥官等级第 2 位数字为 7",
+    "recognition": "TemplateMatch",
+    "template": [
+      "hq/digits/d_7.png"
+    ],
+    "roi": "WC4_ScanBoxReadHqLevel",
+    "roi_offset": [
+      83,
+      1,
+      -59,
+      -7
+    ],
+    "threshold": 0.87,
+    "action": "DoNothing",
+    "pre_delay": 0,
+    "post_delay": 0,
+    "rate_limit": 50,
+    "max_hit": 1,
+    "next": [
+      "WC4_ScanBoxPhaseGenerals"
+    ]
+  },
+  "WC4_ScanBoxHqD2_1": {
+    "doc": "识别指挥官等级第 2 位数字为 1",
+    "recognition": "TemplateMatch",
+    "template": [
+      "hq/digits/d_1.png"
+    ],
+    "roi": "WC4_ScanBoxReadHqLevel",
+    "roi_offset": [
+      83,
+      1,
+      -59,
+      -7
+    ],
+    "threshold": 0.87,
+    "action": "DoNothing",
+    "pre_delay": 0,
+    "post_delay": 0,
+    "rate_limit": 50,
+    "max_hit": 1,
+    "next": [
+      "WC4_ScanBoxPhaseGenerals"
+    ]
+  },
+  "WC4_ScanBoxPhaseGenerals": {
+    "doc": "阶段 1/2：复用【识别已有将领】全量扫描 103 位将领并自动关闭招募弹窗返回 HQ",
+    "recognition": "DirectHit",
+    "action": "DoNothing",
+    "pre_delay": 0,
+    "post_delay": 0,
+    "next": [
+      "[JumpBack]WC4_ScanBoxStartGenerals",
+      "WC4_ScanBoxPhaseElite"
+    ]
+  },
+  "WC4_ScanBoxStartGenerals": {
+    "doc": "单次触发进入 HQ【将领】招募列表执行 103 将领全量扫描（max_hit=1 防返回后重复触发）",
+    "recognition": "TemplateMatch",
+    "template": [
+      "hq/btn_recruit_generals.png"
+    ],
+    "roi": [
+      0,
+      70,
+      260,
+      130
+    ],
+    "threshold": 0.8,
+    "action": "Click",
+    "post_delay": 1000,
+    "max_hit": 1,
+    "focus": {
+      "Node.Action.Succeeded": "【Box 盘点 1/2】开始扫描全部 103 位将领..."
+    },
+    "next": [
+      "WC4_ScanGenAnchorRecruit",
+      "WC4_ScanGenOpenRecruitFromHQ"
+    ]
+  },
+  "WC4_ScanBoxPhaseElite": {
+    "doc": "阶段 2/2：复用【识别精英部队】全量扫描 47 种精英部队与等级并自动退出返回 HQ",
+    "recognition": "DirectHit",
+    "action": "DoNothing",
+    "pre_delay": 0,
+    "post_delay": 0,
+    "next": [
+      "[JumpBack]WC4_ScanBoxStartElite",
+      "WC4_ScanBoxFinish"
+    ]
+  },
+  "WC4_ScanBoxStartElite": {
+    "doc": "单次触发进入 HQ【精英部队】总览执行 47 种精英部队等级扫描（max_hit=1 防返回后重复触发）",
+    "recognition": "TemplateMatch",
+    "template": [
+      "elite/tab_elite_bottom.png"
+    ],
+    "roi": [
+      0,
+      -110,
+      210,
+      0
+    ],
+    "threshold": 0.78,
+    "action": "Click",
+    "post_delay": 1200,
+    "max_hit": 1,
+    "focus": {
+      "Node.Action.Succeeded": "【Box 盘点 2/2】开始扫描全部 47 种精英部队解锁状态与等级..."
+    },
+    "next": [
+      "WC4_ScanEliteAnchor",
+      "WC4_ScanEliteOpenFromHQ"
+    ]
+  },
+  "WC4_ScanBoxFinish": {
+    "doc": "全部将领与精英部队扫描完成，合并导出统一账号 Box（JSON + 可读清单）",
+    "recognition": "DirectHit",
+    "action": "DoNothing",
+    "pre_delay": 0,
+    "post_delay": 0,
+    "focus": {
+      "Node.Action.Succeeded": "账号 Box 全部扫描完成！正在合并导出完整报告..."
+    },
+    "next": [
+      "WC4_ScanBoxExportJson"
+    ]
+  },
+  "WC4_ScanBoxExportJson": {
+    "doc": "电脑端优先通过 Python Agent 导出完整 account_box.json + account_box.md（含实时资源）；无 Python 环境自动回退",
+    "recognition": "DirectHit",
+    "action": "Custom",
+    "custom_action": "WC4_ExportAccountBox",
+    "focus": {
+      "Node.Action.Succeeded": "已导出完整账号 Box：account_box.json 与 account_box.md"
+    },
+    "next": [
+      "WC4_ScanBoxExitHQ"
+    ],
+    "on_error": [
+      "WC4_ScanBoxExportAndroidJson"
+    ]
+  },
+  "WC4_ScanBoxExportAndroidJson": {
+    "doc": "手机端（MaaFwApp）自动合并本次扫描记录并导出 /sdcard/Download/MaaWC4_account_box.json 与 .txt",
+    "recognition": "DirectHit",
+    "action": "Command",
+    "exec": "/system/bin/sh",
+    "args": [
+      "-c",
+      "LOG=\"\"; for p in /sdcard/Android/data/com.aliothmoon.maafw.wc4/files/log/maafw.log /sdcard/Android/data/*/files/log/maafw.log; do [ -f \"$p\" ] && LOG=\"$p\" && break; done; ROSTER=\"\"; for r in /sdcard/Android/data/com.aliothmoon.maafw.wc4/files/pi/resource/base/image/generals/roster.json /sdcard/Android/data/*/files/pi/resource/base/image/generals/roster.json; do [ -f \"$r\" ] && ROSTER=\"$r\" && break; done; CAT=\"\"; for c in /sdcard/Android/data/com.aliothmoon.maafw.wc4/files/pi/resource/base/image/elite/catalog.json /sdcard/Android/data/*/files/pi/resource/base/image/elite/catalog.json; do [ -f \"$c\" ] && CAT=\"$c\" && break; done; OUTJ=\"/sdcard/Download/MaaWC4_account_box.json\"; OUTT=\"/sdcard/Download/MaaWC4_account_box.txt\"; mkdir -p /sdcard/Download; D1=\"\"; D2=\"\"; GIDS=\"\"; EHITS=\"\"; if [ -n \"$LOG\" ]; then   START=$(grep -n \"WC4_ScanBoxStartMarker\" \"$LOG\" | tail -n 1 | cut -d: -f1);   [ -z \"$START\" ] && START=1;   SLICE=$(tail -n +\"$START\" \"$LOG\" | grep \"PipelineTask node done\");   D1=$(printf \"%s\\n\" \"$SLICE\" | sed -n 's/.*\"name\":\"WC4_ScanBoxHqD1_\\([1-9]\\)\".*/\\1/p' | head -n 1);   D2=$(printf \"%s\\n\" \"$SLICE\" | sed -n 's/.*\"name\":\"WC4_ScanBoxHqD2_\\([0-9]\\)\".*/\\1/p' | head -n 1);   GIDS=$(printf \"%s\\n\" \"$SLICE\" | grep \"WC4_ScanGen_\"     | sed -n 's/.*\"name\":\"WC4_ScanGen_\\([a-z0-9_]*\\)\".*/\\1/p'     | grep -vE \"^(EnterHQ|OpenRecruit|AnchorRecruit|Finish|CloseRecruit|Export)\" | sort -u);   EHITS=$(printf \"%s\\n\" \"$SLICE\"     | sed -n 's/.*\"name\":\"WC4_ScanElite_\\([a-z0-9_]*\\)_Lv\\([0-9]*\\|Unknown\\)\".*/\\1:\\2/p'     | sort -u); fi; HQ_LV=\"null\"; HQ_STR=\"未知\"; if [ -n \"$D1\" ]; then HQ_LV=\"${D1}${D2}\"; HQ_STR=\"Lv.${D1}${D2}\"; fi; TS=$(date +%Y-%m-%dT%H:%M:%S); printf '{\\n  \"schema_version\": 1,\\n  \"game\": \"World Conqueror 4\",\\n  \"scanned_at\": \"%s\",\\n  \"account\": {\"hq_level\": %s, \"resources\": {}},\\n  \"generals\": {\\n    \"total_catalog\": 103,\\n    \"list\": [\\n' \"$TS\" \"$HQ_LV\" > \"$OUTJ\"; GC=0; GLIST_TXT=\"\"; for id in $GIDS; do   NAME=\"$id\"; TIER=\"\"; ROLE=\"\";   if [ -n \"$ROSTER\" ]; then     BLK=$(grep -A 5 \"\\\"id\\\": \\\"$id\\\"\" \"$ROSTER\" | head -n 6);     N=$(printf \"%s\\n\" \"$BLK\" | sed -n 's/.*\"name\": \"\\([^\"]*\\)\".*/\\1/p' | head -n 1);     T=$(printf \"%s\\n\" \"$BLK\" | sed -n 's/.*\"tier\": \"\\([^\"]*\\)\".*/\\1/p' | head -n 1);     R=$(printf \"%s\\n\" \"$BLK\" | sed -n 's/.*\"default_role\": \"\\([^\"]*\\)\".*/\\1/p' | head -n 1);     [ -n \"$N\" ] && NAME=\"$N\"; [ -n \"$T\" ] && TIER=\"$T\"; [ -n \"$R\" ] && ROLE=\"$R\";   fi;   [ $GC -gt 0 ] && printf ',\\n' >> \"$OUTJ\";   printf '      {\"id\": \"%s\", \"name\": \"%s\", \"tier\": \"%s\", \"default_role\": \"%s\"}' \"$id\" \"$NAME\" \"$TIER\" \"$ROLE\" >> \"$OUTJ\";   [ -n \"$GLIST_TXT\" ] && GLIST_TXT=\"${GLIST_TXT}、${NAME}\" || GLIST_TXT=\"$NAME\";   GC=$((GC+1)); done; printf '\\n    ],\\n    \"owned_count\": %d\\n  },\\n  \"elite_forces\": {\\n    \"total_catalog\": 47,\\n    \"unlocked_units\": [\\n' \"$GC\" >> \"$OUTJ\"; EC=0; ELIST_TXT=\"\"; for pair in $EHITS; do   UID_K=\"${pair%%:*}\"; LV_V=\"${pair##*:}\"; LV_S=\"$LV_V\";   [ \"$LV_V\" = \"Unknown\" ] && LV_V=-1 && LV_S=\"?\";   NAME=\"$UID_K\"; CAT_K=\"\"; CAT_CN=\"\";   if [ -n \"$CAT\" ]; then     BLK=$(grep -A 5 \"\\\"id\\\": \\\"$UID_K\\\"\" \"$CAT\" | head -n 6);     N=$(printf \"%s\\n\" \"$BLK\" | sed -n 's/.*\"name\": \"\\([^\"]*\\)\".*/\\1/p' | head -n 1);     CK=$(printf \"%s\\n\" \"$BLK\" | sed -n 's/.*\"category\": \"\\([^\"]*\\)\".*/\\1/p' | head -n 1);     CC=$(printf \"%s\\n\" \"$BLK\" | sed -n 's/.*\"category_cn\": \"\\([^\"]*\\)\".*/\\1/p' | head -n 1);     [ -n \"$N\" ] && NAME=\"$N\"; [ -n \"$CK\" ] && CAT_K=\"$CK\"; [ -n \"$CC\" ] && CAT_CN=\"$CC\";   fi;   [ $EC -gt 0 ] && printf ',\\n' >> \"$OUTJ\";   printf '      {\"id\": \"%s\", \"name\": \"%s\", \"category\": \"%s\", \"category_cn\": \"%s\", \"unlocked\": true, \"level\": %s}' \"$UID_K\" \"$NAME\" \"$CAT_K\" \"$CAT_CN\" \"$LV_V\" >> \"$OUTJ\";   [ -n \"$ELIST_TXT\" ] && ELIST_TXT=\"${ELIST_TXT}、${NAME} Lv.${LV_S}\" || ELIST_TXT=\"${NAME} Lv.${LV_S}\";   EC=$((EC+1)); done; LC=$((47 - EC)); printf '\\n    ],\\n    \"unlocked_count\": %d,\\n    \"locked_count\": %d\\n  }\\n}\\n' \"$EC\" \"$LC\" >> \"$OUTJ\"; printf '《世界征服者4》账号 Box 总览\\n扫描时间: %s\\n指挥官等级: %s\\n已有将领 (%d/103): %s\\n已解锁精英部队 (%d/47): %s\\n' \"$TS\" \"$HQ_STR\" \"$GC\" \"${GLIST_TXT:-无}\" \"$EC\" \"${ELIST_TXT:-无}\" > \"$OUTT\""
+    ],
+    "focus": {
+      "Node.Action.Succeeded": "已导出完整账号 Box：/sdcard/Download/MaaWC4_account_box.json 与 .txt"
+    },
+    "next": [
+      "WC4_ScanBoxExitHQ"
+    ],
+    "on_error": [
+      "WC4_ScanBoxExportWinJson"
+    ]
+  },
+  "WC4_ScanBoxExportWinJson": {
+    "doc": "独立绿色版电脑端（免 Python 环境）通过 PowerShell 导出 account_box.json 与 account_box.md",
+    "recognition": "DirectHit",
+    "action": "Command",
+    "exec": "powershell.exe",
+    "args": [
+      "-NoProfile",
+      "-ExecutionPolicy",
+      "Bypass",
+      "-Command",
+      "$ErrorActionPreference='Stop'; $log = @('debug/maafw.log','../debug/maafw.log') | Where-Object { Test-Path $_ } | Select-Object -First 1; $rp = @('resource/base/image/generals/roster.json','assets/resource/base/image/generals/roster.json') | Where-Object { Test-Path $_ } | Select-Object -First 1; $cp = @('resource/base/image/elite/catalog.json','assets/resource/base/image/elite/catalog.json') | Where-Object { Test-Path $_ } | Select-Object -First 1; $roster = if ($rp) { Get-Content $rp -Raw -Encoding UTF8 | ConvertFrom-Json } else { @() }; $cat = if ($cp) { Get-Content $cp -Raw -Encoding UTF8 | ConvertFrom-Json } else { @() }; $gIds = [System.Collections.Generic.HashSet[string]]::new(); $eLevels = @{}; $d1 = $null; $d2 = $null; if ($log) {   $lines = Get-Content $log -Encoding UTF8;   $start = 0;   for ($i = $lines.Count - 1; $i -ge 0; $i--) { if ($lines[$i] -match 'WC4_ScanBoxStartMarker') { $start = $i; break } }   for ($i = $start; $i -lt $lines.Count; $i++) {     $ln = $lines[$i];     if ($ln -notmatch 'PipelineTask node done') { continue }     if ($null -eq $d1 -and $ln -match '\"name\":\"WC4_ScanBoxHqD1_([1-9])\"') { $d1 = [int]$Matches[1] }     if ($null -eq $d2 -and $ln -match '\"name\":\"WC4_ScanBoxHqD2_([0-9])\"') { $d2 = [int]$Matches[1] }     if ($ln -match '\"name\":\"WC4_ScanGen_([a-z0-9_]+)\"') { [void]$gIds.Add($Matches[1]) }     if ($ln -match '\"name\":\"WC4_ScanElite_([a-z0-9_]+)_Lv([0-9]+|Unknown)\"') {       $u = $Matches[1]; $lv = if ($Matches[2] -eq 'Unknown') { -1 } else { [int]$Matches[2] };       if (-not $eLevels.ContainsKey($u) -or $lv -gt $eLevels[$u]) { $eLevels[$u] = $lv }     }   } } $hqLv = if ($null -ne $d1) { if ($null -ne $d2) { $d1 * 10 + $d2 } else { $d1 } } else { $null }; $byTier = [ordered]@{ gold=@(); silver=@(); bronze=@() }; $byRole = [ordered]@{ tank=@(); artillery=@(); infantry=@(); navy=@(); air=@() }; $gens = @(); foreach ($e in $roster) {   if ($gIds.Contains($e.id)) {     $byTier[$e.tier] += $e.name; $byRole[$e.default_role] += $e.name;     $gens += [ordered]@{ id=$e.id; name=$e.name; tier=$e.tier; default_role=$e.default_role; template=$e.template }   } } $byCat = [ordered]@{ infantry=@(); armor=@(); artillery=@(); navy=@(); air=@() }; $unlocked = @(); $allUnits = @(); foreach ($e in $cat) {   $isU = $eLevels.ContainsKey($e.id); $lv = if ($isU) { $eLevels[$e.id] } else { 0 };   $allUnits += [ordered]@{ id=$e.id; name=$e.name; category=$e.category; category_cn=$e.category_cn; unlocked=$isU; level=$lv };   if ($isU) {     $unlocked += [ordered]@{ id=$e.id; name=$e.name; category=$e.category; category_cn=$e.category_cn; level=$lv };     $byCat[$e.category] += [ordered]@{ id=$e.id; name=$e.name; level=$lv }   } } $ts = Get-Date -Format 'yyyy-MM-ddTHH:mm:ssK'; $payload = [ordered]@{   schema_version=1; game='World Conqueror 4'; scanned_at=$ts;   account=[ordered]@{ hq_level=$hqLv; resources=[ordered]@{} };   summary=[ordered]@{ hq_level=$hqLv; owned_generals=$gens.Count; total_generals_catalog=$roster.Count; unlocked_elite_forces=$unlocked.Count; total_elite_forces_catalog=$cat.Count };   generals=[ordered]@{ total_catalog=$roster.Count; owned_count=$gens.Count; by_tier=$byTier; by_role=$byRole; list=$gens };   elite_forces=[ordered]@{ total_catalog=$cat.Count; unlocked_count=$unlocked.Count; locked_count=($cat.Count - $unlocked.Count); by_category=$byCat; unlocked_units=$unlocked; units=$allUnits } }; $payload | ConvertTo-Json -Depth 6 | Set-Content -Path 'account_box.json' -Encoding UTF8; $hqText = if ($null -ne $hqLv) { 'Lv.' + $hqLv } else { '未知' }; $roleMap = [ordered]@{ tank='坦克'; artillery='火炮'; infantry='步兵'; navy='海军'; air='空军' }; $tierMap = [ordered]@{ gold='金将'; silver='银将'; bronze='铜将' }; $catMap = [ordered]@{ infantry='步兵'; armor='装甲'; artillery='火炮'; navy='舰船'; air='空军' }; $md = @('# 《世界征服者4》账号 Box 总览','',('- **扫描时间**: `' + $ts + '`'),('- **指挥官等级**: ' + $hqText),('- **已有将领**: ' + $gens.Count + ' / ' + $roster.Count),('- **已解锁精英部队**: ' + $unlocked.Count + ' / ' + $cat.Count),'','## 一、已有将领（按兵种）',''); foreach ($rk in $roleMap.Keys) { $arr = $byRole[$rk]; $j = if ($arr.Count -gt 0) { $arr -join '、' } else { '无' }; $md += ('- **' + $roleMap[$rk] + ' (' + $arr.Count + ')**: ' + $j) } $md += @('','### 按品级分布',''); foreach ($tk in $tierMap.Keys) { $arr = $byTier[$tk]; $j = if ($arr.Count -gt 0) { $arr -join '、' } else { '无' }; $md += ('- **' + $tierMap[$tk] + ' (' + $arr.Count + ')**: ' + $j) } $md += @('','## 二、已解锁精英部队（按兵种与等级）',''); foreach ($ck in $catMap.Keys) { $arr = $byCat[$ck]; $j = if ($arr.Count -gt 0) { ($arr | ForEach-Object { $_.name + ' Lv.' + $(if ($_.level -gt 0) { $_.level } else { '?' }) }) -join '、' } else { '无' }; $md += ('- **' + $catMap[$ck] + ' (' + $arr.Count + ')**: ' + $j) } $md -join \"`n\" | Set-Content -Path 'account_box.md' -Encoding UTF8"
+    ],
+    "focus": {
+      "Node.Action.Succeeded": "已导出完整账号 Box：account_box.json 与 account_box.md"
+    },
+    "next": [
+      "WC4_ScanBoxExitHQ"
+    ],
+    "on_error": [
+      "WC4_ScanBoxExitHQ"
+    ]
+  },
+  "WC4_ScanBoxExitHQ": {
+    "doc": "按选项决定扫描完成后是否点击右下角 EXIT 返回主界面（默认停留在 HQ）",
+    "recognition": "DirectHit",
+    "action": "DoNothing",
+    "pre_delay": 0,
+    "post_delay": 0,
+    "next": []
+  },
+  "WC4_ScanBoxClickExitHQ": {
+    "doc": "点击 HQ 右下角红色 EXIT 按钮返回主大厅",
+    "recognition": "TemplateMatch",
+    "template": [
+      "common/btn_exit_red.png"
+    ],
+    "roi": [
+      -210,
+      -100,
+      0,
+      0
+    ],
+    "threshold": 0.8,
+    "action": "Click",
+    "post_delay": 900,
+    "next": []
+  }
+}

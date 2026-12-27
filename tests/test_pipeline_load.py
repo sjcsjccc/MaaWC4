@@ -5,10 +5,16 @@ from __future__ import annotations
 import json
 from pathlib import Path
 
+from agent.custom.box_export import (
+    build_account_box_payload,
+    parse_topbar_from_image,
+    render_account_box_markdown,
+)
 from agent.custom.elite_export import build_elite_forces_payload, load_elite_catalog
 from agent.custom.generals_export import build_owned_generals_payload, load_roster
 from agent.registry import CUSTOM_ACTIONS, CUSTOM_RECOGNITIONS
 from tools.bluestacks import parse_bluestacks_ports
+from tools.package_release import build_pc_interface
 from tools.run_cli import load_wc4_resource
 
 PROJECT_ROOT = Path(__file__).resolve().parent.parent
@@ -24,6 +30,7 @@ def test_resource_bundle_and_custom_handlers_load() -> None:
         "WC4_InvasionAuto",
         "WC4_ScanOwnedGenerals",
         "WC4_ScanEliteForces",
+        "WC4_ScanAccountBox",
         "WC4_BattleProbe",
         "WC4_ResetCamera",
         "WC4_Conquest1943Cuba",
@@ -182,6 +189,12 @@ def test_cuba_conquest_loop_count_max_hit() -> None:
         def click(self, x: int, y: int) -> bool:
             return True
 
+        def touch_down(self, contact: int, x: int, y: int, pressure: int) -> bool:
+            return True
+
+        def touch_up(self, contact: int) -> bool:
+            return True
+
     resource = load_wc4_resource(locale="zh_cn")
     ctrl = _DummyController()
     assert ctrl.post_connection().wait().succeeded
@@ -304,3 +317,252 @@ def test_elite_forces_templates_and_export_payload() -> None:
     assert medic["unlocked"] is True and medic["level"] == 3
     king_tiger = next(u for u in payload["units"] if u["id"] == "king_tiger")
     assert king_tiger["unlocked"] is False and king_tiger["level"] == 0
+
+
+def test_invasion_defeat_retry_state_machine() -> None:
+    """Verify Auto-Invasion defeat recovery via real MaaFramework C++ Tasker:
+    - Fail 1st attempt -> replenish -> retry once -> win -> reset to Attempt1 -> AllDone
+    - Fail 1st attempt -> replenish -> retry once -> fail 2nd attempt -> replenish -> DefeatStop
+    - Option '失败后直接停止' -> 0 retries -> DefeatStop
+    """
+    import cv2
+    import numpy as np
+    from maa.controller import CustomController
+    from maa.tasker import Tasker
+
+    img_root = PROJECT_ROOT / "assets" / "resource" / "base" / "image"
+
+    def _imread(rel: str) -> np.ndarray:
+        return cv2.imdecode(np.fromfile(str(img_root / rel), dtype=np.uint8), cv2.IMREAD_COLOR)
+
+    def _make_canvas(*placements: tuple[str, int, int]) -> np.ndarray:
+        canvas = np.zeros((720, 1280, 3), dtype=np.uint8)
+        for rel, x, y in placements:
+            tpl = _imread(rel)
+            h, w = tpl.shape[:2]
+            canvas[y : y + h, x : x + w] = tpl
+        return canvas
+
+    frame_dom_with_inv = _make_canvas(
+        ("domination/icon_troops.png", 960, 12),
+        ("invasion/icon_invasion.png", 1045, 420),
+    )
+    frame_dom_empty = _make_canvas(("domination/icon_troops.png", 960, 12))
+    frame_victory = _make_canvas(("battle/banner_victory.png", 360, 80))
+    frame_defeat = np.full((720, 1280, 3), 24, dtype=np.uint8)
+
+    class _SimController(CustomController):
+        def __init__(self, outcomes: list[str]) -> None:
+            super().__init__()
+            self.outcomes = list(outcomes)
+            self.state = "dom_inv"
+
+        def connect(self) -> bool:
+            return True
+
+        def request_uuid(self) -> str:
+            return "sim-invasion-defeat"
+
+        def screencap(self) -> np.ndarray:
+            if self.state == "dom_inv":
+                return frame_dom_with_inv
+            if self.state == "dom_empty":
+                return frame_dom_empty
+            if self.state == "victory":
+                return frame_victory
+            if self.state == "defeat":
+                return frame_defeat
+            return frame_dom_empty
+
+        def click(self, x: int, y: int) -> bool:
+            # Clicking invasion icon enters battle and immediately resolves to next scripted outcome
+            if self.state == "dom_inv" and x >= 1000:
+                outcome = self.outcomes.pop(0) if self.outcomes else "victory"
+                self.state = outcome
+            elif self.state == "victory":
+                self.state = "dom_inv" if self.outcomes else "dom_empty"
+            elif self.state == "defeat":
+                self.state = "dom_inv"
+            return True
+
+        def touch_down(self, contact: int, x: int, y: int, pressure: int) -> bool:
+            return self.click(x, y)
+
+        def touch_up(self, contact: int) -> bool:
+            return True
+
+    resource = load_wc4_resource(locale="zh_cn")
+
+    # Fast-forward battle entry & zero delays while keeping real Attempt1/Attempt2/BattleLoop/Defeat logic intact.
+    base_override = {
+        "WC4_InvasionFindInDomination": {
+            "post_delay": 0,
+            "next": ["WC4_InvasionBattleLoop"],
+        },
+        "WC4_InvasionDefeatSuspect": {"post_delay": 0},
+        "WC4_InvasionVictory": {"post_delay": 0},
+        "WC4_InvasionVictoryAfterRetry": {"post_delay": 0},
+        "WC4_InvasionBackToDomination": {"post_delay": 0},
+        "WC4_InvasionPostBattleReplenish": {"next": ["WC4_InvasionRoundDone"]},
+        "WC4_InvasionDefeatFirst": {"post_delay": 0},
+        "WC4_InvasionDefeatRetryBackToDomination": {"post_delay": 0},
+        "WC4_InvasionDefeatRetryReplenish": {"next": ["WC4_InvasionAttempt2"]},
+        "WC4_InvasionDefeatRetryExhausted": {"post_delay": 0},
+        "WC4_InvasionDefeatStopBackToDomination": {"post_delay": 0},
+        "WC4_InvasionDefeatStopReplenish": {"next": ["WC4_InvasionDefeatStop"]},
+    }
+
+    # Case A: Lose once -> Retry -> Win -> AllDone
+    ctrl_a = _SimController(["defeat", "victory"])
+    assert ctrl_a.post_connection().wait().succeeded
+    tasker_a = Tasker()
+    assert tasker_a.bind(resource, ctrl_a)
+    job_a = tasker_a.post_task("WC4_InvasionAuto", base_override).wait()
+    assert job_a.succeeded
+    names_a = [n.name for n in job_a.get().nodes]
+    assert "WC4_InvasionDefeatFirst" in names_a
+    assert "WC4_InvasionAttempt2" in names_a
+    assert "WC4_InvasionVictoryAfterRetry" in names_a
+    assert "WC4_InvasionDefeatStop" not in names_a
+    assert names_a[-1] == "WC4_InvasionAllDone"
+
+    # Case B: Lose once -> Retry -> Lose again -> Stop cleanly (strictly 1 retry, no infinite loop)
+    ctrl_b = _SimController(["defeat", "defeat", "defeat"])
+    assert ctrl_b.post_connection().wait().succeeded
+    tasker_b = Tasker()
+    assert tasker_b.bind(resource, ctrl_b)
+    job_b = tasker_b.post_task("WC4_InvasionAuto", base_override).wait()
+    assert job_b.succeeded
+    names_b = [n.name for n in job_b.get().nodes]
+    assert names_b.count("WC4_InvasionFindInDomination") == 2
+    assert "WC4_InvasionDefeatFirst" in names_b
+    assert "WC4_InvasionAttempt2" in names_b
+    assert "WC4_InvasionDefeatRetryExhausted" in names_b
+    assert names_b[-1] == "WC4_InvasionDefeatStop"
+
+    # Case C: Option '失败后直接停止' -> 0 retries -> DefeatStop immediately
+    iface = json.loads((PROJECT_ROOT / "assets" / "interface.json").read_text(encoding="utf-8"))
+    stop_case = next(
+        c for c in iface["option"]["入侵失败处理"]["cases"] if c["name"] == "失败后直接停止"
+    )
+    override_c = {**base_override, **stop_case["pipeline_override"]}
+    ctrl_c = _SimController(["defeat", "defeat"])
+    assert ctrl_c.post_connection().wait().succeeded
+    tasker_c = Tasker()
+    assert tasker_c.bind(resource, ctrl_c)
+    job_c = tasker_c.post_task("WC4_InvasionAuto", override_c).wait()
+    assert job_c.succeeded
+    names_c = [n.name for n in job_c.get().nodes]
+    assert names_c.count("WC4_InvasionFindInDomination") == 1
+    assert "WC4_InvasionAttempt2" not in names_c
+    assert names_c[-1] == "WC4_InvasionDefeatStop"
+
+
+def test_account_box_templates_pipeline_and_export(tmp_path: Path) -> None:
+    """Verify HQ level digits, Account Box payload/Markdown rendering, and PC interface sync."""
+    import cv2
+    import numpy as np
+    from maa.controller import CustomController
+    from maa.tasker import Tasker
+
+    img_root = PROJECT_ROOT / "assets" / "resource" / "base" / "image"
+    assert (img_root / "hq" / "badge_hq_lv.png").exists()
+    for d in "0123456789":
+        assert (img_root / "hq" / "digits" / f"d_{d}.png").exists()
+        assert (img_root / "hq" / "digits" / f"big_{d}.png").exists()
+
+    # Build a synthetic HQ main screen with badge_hq_lv + Lv43 + btn_recruit_generals + tab_elite_bottom
+    canvas = np.zeros((720, 1280, 3), dtype=np.uint8)
+
+    def _paste(rel: str, x: int, y: int) -> None:
+        tpl = cv2.imdecode(np.fromfile(str(img_root / rel), dtype=np.uint8), cv2.IMREAD_COLOR)
+        h, w = tpl.shape[:2]
+        canvas[y : y + h, x : x + w] = tpl
+
+    _paste("hq/badge_hq_lv.png", 558, 15)
+    _paste("hq/digits/d_4.png", 633, 17)
+    _paste("hq/digits/d_3.png", 644, 17)
+    _paste("hq/btn_recruit_generals.png", 10, 100)
+    _paste("elite/tab_elite_bottom.png", 10, 620)
+
+    parsed_top = parse_topbar_from_image(canvas)
+    assert parsed_top["hq_level"] == 43
+
+    class _BoxController(CustomController):
+        def connect(self) -> bool:
+            return True
+
+        def request_uuid(self) -> str:
+            return "sim-account-box"
+
+        def screencap(self) -> np.ndarray:
+            return canvas
+
+        def click(self, x: int, y: int) -> bool:
+            return True
+
+        def touch_down(self, contact: int, x: int, y: int, pressure: int) -> bool:
+            return True
+
+        def touch_up(self, contact: int) -> bool:
+            return True
+
+    resource = load_wc4_resource(locale="zh_cn")
+    ctrl = _BoxController()
+    assert ctrl.post_connection().wait().succeeded
+    tasker = Tasker()
+    assert tasker.bind(resource, ctrl)
+
+    out_json = tmp_path / "account_box.json"
+    override = {
+        "WC4_ScanBoxOnHQMain": {"post_delay": 0},
+        "WC4_ScanBoxStartGenerals": {
+            "post_delay": 0,
+            "next": [],
+        },
+        "WC4_ScanBoxStartElite": {
+            "post_delay": 0,
+            "next": [],
+        },
+        "WC4_ScanBoxExportJson": {
+            "custom_action_param": {"output_path": str(out_json)},
+        },
+    }
+    job = tasker.post_task("WC4_ScanAccountBox", override).wait()
+    assert job.succeeded
+    names = [n.name for n in job.get().nodes]
+    assert "WC4_ScanBoxHqD1_4" in names
+    assert "WC4_ScanBoxHqD2_3" in names
+    assert "WC4_ScanBoxStartGenerals" in names
+    assert "WC4_ScanBoxStartElite" in names
+    assert out_json.exists()
+    assert out_json.with_suffix(".md").exists()
+
+    exported = json.loads(out_json.read_text(encoding="utf-8"))
+    assert exported["account"]["hq_level"] == 43
+    assert exported["generals"]["total_catalog"] == 103
+    assert exported["elite_forces"]["total_catalog"] == 47
+
+    # Also test full payload & Markdown rendering with populated generals + elite forces + resources
+    roster = load_roster()
+    catalog = load_elite_catalog()
+    rich = build_account_box_payload(
+        {"manstein", "guderian", "konev", "yamaguchi"},
+        roster,
+        {"leopard2": 3, "combat_medic": 3, "spitfire": 2},
+        catalog,
+        hq_level=43,
+        resources={"gold": 60270, "medals": 686, "industry": 50652, "energy": 50263, "tech": 93},
+    )
+    md = render_account_box_markdown(rich)
+    assert "Lv.43" in md
+    assert "60,270" in md
+    assert "曼施坦因" in md
+    assert "豹2主战坦克 Lv.3" in md
+
+    # Verify PC release interface builder stays synchronized with assets/interface.json
+    pc_iface = build_pc_interface("0.2.9")
+    pc_task_entries = {t["entry"] for t in pc_iface["task"]}
+    assert "WC4_ScanAccountBox" in pc_task_entries
+    assert "入侵失败处理" in pc_iface["option"]
+    assert "Box扫描后返回主界面" in pc_iface["option"]
