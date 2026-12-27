@@ -13,5 +13,6 @@ android/*.jks
 android/pi_assets/resource/
 *.log
 owned_generals.json
+elite_forces.json
 .DS_Store
 Thumbs.db

@@ -1,0 +1,425 @@
+[
+  {
+    "id": "brandenburgers",
+    "name": "勃兰登堡特种兵",
+    "category": "infantry",
+    "category_cn": "步兵",
+    "template": "elite/units/brandenburgers.png",
+    "header_offset_x": 38,
+    "header_width": 159
+  },
+  {
+    "id": "hawkeye_force",
+    "name": "鹰眼部队",
+    "category": "infantry",
+    "category_cn": "步兵",
+    "template": "elite/units/hawkeye_force.png",
+    "header_offset_x": 68,
+    "header_width": 98
+  },
+  {
+    "id": "combat_medic",
+    "name": "医疗兵",
+    "category": "infantry",
+    "category_cn": "步兵",
+    "template": "elite/units/combat_medic.png",
+    "header_offset_x": 79,
+    "header_width": 78
+  },
+  {
+    "id": "alpini",
+    "name": "阿尔卑斯山地部队",
+    "category": "infantry",
+    "category_cn": "步兵",
+    "template": "elite/units/alpini.png",
+    "header_offset_x": 28,
+    "header_width": 179
+  },
+  {
+    "id": "rpg_rocketeer",
+    "name": "RPG火箭兵",
+    "category": "infantry",
+    "category_cn": "步兵",
+    "template": "elite/units/rpg_rocketeer.png",
+    "header_offset_x": 58,
+    "header_width": 120
+  },
+  {
+    "id": "combat_engineer",
+    "name": "工程部队",
+    "category": "infantry",
+    "category_cn": "步兵",
+    "template": "elite/units/combat_engineer.png",
+    "header_offset_x": 68,
+    "header_width": 98
+  },
+  {
+    "id": "phantom_force",
+    "name": "幽灵部队",
+    "category": "infantry",
+    "category_cn": "步兵",
+    "template": "elite/units/phantom_force.png",
+    "header_offset_x": 69,
+    "header_width": 98
+  },
+  {
+    "id": "delta_force",
+    "name": "三角洲特种部队",
+    "category": "infantry",
+    "category_cn": "步兵",
+    "template": "elite/units/delta_force.png",
+    "header_offset_x": 38,
+    "header_width": 159
+  },
+  {
+    "id": "t44",
+    "name": "T-44坦克",
+    "category": "armor",
+    "category_cn": "装甲",
+    "template": "elite/units/t44.png",
+    "header_offset_x": 65,
+    "header_width": 104
+  },
+  {
+    "id": "king_tiger",
+    "name": "虎王重型坦克",
+    "category": "armor",
+    "category_cn": "装甲",
+    "template": "elite/units/king_tiger.png",
+    "header_offset_x": 48,
+    "header_width": 138
+  },
+  {
+    "id": "m26_pershing",
+    "name": "M26潘兴坦克",
+    "category": "armor",
+    "category_cn": "装甲",
+    "template": "elite/units/m26_pershing.png",
+    "header_offset_x": 48,
+    "header_width": 140
+  },
+  {
+    "id": "is3",
+    "name": "IS-3重型坦克",
+    "category": "armor",
+    "category_cn": "装甲",
+    "template": "elite/units/is3.png",
+    "header_offset_x": 50,
+    "header_width": 137
+  },
+  {
+    "id": "centurion",
+    "name": "百夫长坦克",
+    "category": "armor",
+    "category_cn": "装甲",
+    "template": "elite/units/centurion.png",
+    "header_offset_x": 58,
+    "header_width": 119
+  },
+  {
+    "id": "t72",
+    "name": "T-72主战坦克",
+    "category": "armor",
+    "category_cn": "装甲",
+    "template": "elite/units/t72.png",
+    "header_offset_x": 45,
+    "header_width": 144
+  },
+  {
+    "id": "m1a1_abrams",
+    "name": "M1A1主战坦克",
+    "category": "armor",
+    "category_cn": "装甲",
+    "template": "elite/units/m1a1_abrams.png",
+    "header_offset_x": 41,
+    "header_width": 153
+  },
+  {
+    "id": "hive_apc",
+    "name": "蜂巢战术装甲车",
+    "category": "armor",
+    "category_cn": "装甲",
+    "template": "elite/units/hive_apc.png",
+    "header_offset_x": 38,
+    "header_width": 159
+  },
+  {
+    "id": "leopard2",
+    "name": "豹2主战坦克",
+    "category": "armor",
+    "category_cn": "装甲",
+    "template": "elite/units/leopard2.png",
+    "header_offset_x": 52,
+    "header_width": 131
+  },
+  {
+    "id": "t90m",
+    "name": "T-90M主战坦克",
+    "category": "armor",
+    "category_cn": "装甲",
+    "template": "elite/units/t90m.png",
+    "header_offset_x": 37,
+    "header_width": 161
+  },
+  {
+    "id": "m7_priest",
+    "name": "M7牧师式自行火炮",
+    "category": "artillery",
+    "category_cn": "火炮",
+    "template": "elite/units/m7_priest.png",
+    "header_offset_x": 23,
+    "header_width": 188
+  },
+  {
+    "id": "schwerer_gustav",
+    "name": "古斯塔夫巨炮",
+    "category": "artillery",
+    "category_cn": "火炮",
+    "template": "elite/units/schwerer_gustav.png",
+    "header_offset_x": 48,
+    "header_width": 138
+  },
+  {
+    "id": "bm21",
+    "name": "BM-21火箭炮",
+    "category": "artillery",
+    "category_cn": "火炮",
+    "template": "elite/units/bm21.png",
+    "header_offset_x": 47,
+    "header_width": 142
+  },
+  {
+    "id": "b4_howitzer",
+    "name": "B-4榴弹炮",
+    "category": "artillery",
+    "category_cn": "火炮",
+    "template": "elite/units/b4_howitzer.png",
+    "header_offset_x": 62,
+    "header_width": 112
+  },
+  {
+    "id": "stuka_zu_fuss",
+    "name": "陆地斯图卡火箭炮",
+    "category": "artillery",
+    "category_cn": "火炮",
+    "template": "elite/units/stuka_zu_fuss.png",
+    "header_offset_x": 28,
+    "header_width": 178
+  },
+  {
+    "id": "auf1",
+    "name": "AuF1自行榴弹炮",
+    "category": "artillery",
+    "category_cn": "火炮",
+    "template": "elite/units/auf1.png",
+    "header_offset_x": 32,
+    "header_width": 171
+  },
+  {
+    "id": "topol_m",
+    "name": "白杨洲际导弹车",
+    "category": "artillery",
+    "category_cn": "火炮",
+    "template": "elite/units/topol_m.png",
+    "header_offset_x": 39,
+    "header_width": 158
+  },
+  {
+    "id": "himars",
+    "name": "M142海马斯火箭炮",
+    "category": "artillery",
+    "category_cn": "火炮",
+    "template": "elite/units/himars.png",
+    "header_offset_x": 22,
+    "header_width": 193
+  },
+  {
+    "id": "flak_88",
+    "name": "88毫米36式高射炮",
+    "category": "artillery",
+    "category_cn": "火炮",
+    "template": "elite/units/flak_88.png",
+    "header_offset_x": 23,
+    "header_width": 189
+  },
+  {
+    "id": "as90",
+    "name": "AS-90自行火炮",
+    "category": "artillery",
+    "category_cn": "火炮",
+    "template": "elite/units/as90.png",
+    "header_offset_x": 38,
+    "header_width": 158
+  },
+  {
+    "id": "type_vii_uboat",
+    "name": "U VII型潜艇",
+    "category": "navy",
+    "category_cn": "舰船",
+    "template": "elite/units/type_vii_uboat.png",
+    "header_offset_x": 59,
+    "header_width": 118
+  },
+  {
+    "id": "hms_prince_of_wales",
+    "name": "威尔士亲王号",
+    "category": "navy",
+    "category_cn": "舰船",
+    "template": "elite/units/hms_prince_of_wales.png",
+    "header_offset_x": 48,
+    "header_width": 138
+  },
+  {
+    "id": "richelieu",
+    "name": "黎塞留号战列舰",
+    "category": "navy",
+    "category_cn": "舰船",
+    "template": "elite/units/richelieu.png",
+    "header_offset_x": 38,
+    "header_width": 159
+  },
+  {
+    "id": "akagi",
+    "name": "赤城号航空母舰",
+    "category": "navy",
+    "category_cn": "舰船",
+    "template": "elite/units/akagi.png",
+    "header_offset_x": 38,
+    "header_width": 160
+  },
+  {
+    "id": "enterprise",
+    "name": "企业号航空母舰",
+    "category": "navy",
+    "category_cn": "舰船",
+    "template": "elite/units/enterprise.png",
+    "header_offset_x": 38,
+    "header_width": 159
+  },
+  {
+    "id": "typhoon_sub",
+    "name": "台风级核潜艇",
+    "category": "navy",
+    "category_cn": "舰船",
+    "template": "elite/units/typhoon_sub.png",
+    "header_offset_x": 49,
+    "header_width": 137
+  },
+  {
+    "id": "yukikaze",
+    "name": "雪风号驱逐舰",
+    "category": "navy",
+    "category_cn": "舰船",
+    "template": "elite/units/yukikaze.png",
+    "header_offset_x": 48,
+    "header_width": 139
+  },
+  {
+    "id": "arleigh_burke",
+    "name": "阿利伯克驱逐舰",
+    "category": "navy",
+    "category_cn": "舰船",
+    "template": "elite/units/arleigh_burke.png",
+    "header_offset_x": 39,
+    "header_width": 159
+  },
+  {
+    "id": "bismarck",
+    "name": "俾斯麦号战列舰",
+    "category": "navy",
+    "category_cn": "舰船",
+    "template": "elite/units/bismarck.png",
+    "header_offset_x": 38,
+    "header_width": 160
+  },
+  {
+    "id": "kuznetsov",
+    "name": "库兹涅佐夫号航空母舰",
+    "category": "navy",
+    "category_cn": "舰船",
+    "template": "elite/units/kuznetsov.png",
+    "header_offset_x": 10,
+    "header_width": 216
+  },
+  {
+    "id": "spitfire",
+    "name": "喷火战斗机",
+    "category": "air",
+    "category_cn": "空军",
+    "template": "elite/units/spitfire.png",
+    "header_offset_x": 58,
+    "header_width": 119
+  },
+  {
+    "id": "ju87_stuka",
+    "name": "斯图卡轰炸机",
+    "category": "air",
+    "category_cn": "空军",
+    "template": "elite/units/ju87_stuka.png",
+    "header_offset_x": 47,
+    "header_width": 140
+  },
+  {
+    "id": "c47_skytrain",
+    "name": "C-47运输机",
+    "category": "air",
+    "category_cn": "空军",
+    "template": "elite/units/c47_skytrain.png",
+    "header_offset_x": 56,
+    "header_width": 124
+  },
+  {
+    "id": "p40_warhawk",
+    "name": "P-40战斗机",
+    "category": "air",
+    "category_cn": "空军",
+    "template": "elite/units/p40_warhawk.png",
+    "header_offset_x": 57,
+    "header_width": 123
+  },
+  {
+    "id": "mi24_hind",
+    "name": "Mi-24雌鹿直升机",
+    "category": "air",
+    "category_cn": "空军",
+    "template": "elite/units/mi24_hind.png",
+    "header_offset_x": 31,
+    "header_width": 175
+  },
+  {
+    "id": "b52_stratofortress",
+    "name": "B-52轰炸机",
+    "category": "air",
+    "category_cn": "空军",
+    "template": "elite/units/b52_stratofortress.png",
+    "header_offset_x": 55,
+    "header_width": 125
+  },
+  {
+    "id": "ah64_apache",
+    "name": "AH-64阿帕奇直升机",
+    "category": "air",
+    "category_cn": "空军",
+    "template": "elite/units/ah64_apache.png",
+    "header_offset_x": 16,
+    "header_width": 202
+  },
+  {
+    "id": "harrier",
+    "name": "鹞式战斗机",
+    "category": "air",
+    "category_cn": "空军",
+    "template": "elite/units/harrier.png",
+    "header_offset_x": 59,
+    "header_width": 119
+  },
+  {
+    "id": "su30v",
+    "name": "Su-30V战斗机",
+    "category": "air",
+    "category_cn": "空军",
+    "template": "elite/units/su30v.png",
+    "header_offset_x": 42,
+    "header_width": 150
+  }
+]

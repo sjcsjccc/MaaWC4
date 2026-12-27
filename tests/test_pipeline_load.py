@@ -5,6 +5,7 @@ from __future__ import annotations
 import json
 from pathlib import Path
 
+from agent.custom.elite_export import build_elite_forces_payload, load_elite_catalog
 from agent.custom.generals_export import build_owned_generals_payload, load_roster
 from agent.registry import CUSTOM_ACTIONS, CUSTOM_RECOGNITIONS
 from tools.bluestacks import parse_bluestacks_ports
@@ -22,6 +23,7 @@ def test_resource_bundle_and_custom_handlers_load() -> None:
         "WC4_DailyRoutine",
         "WC4_InvasionAuto",
         "WC4_ScanOwnedGenerals",
+        "WC4_ScanEliteForces",
         "WC4_BattleProbe",
         "WC4_ResetCamera",
         "WC4_Conquest1943Cuba",
@@ -260,3 +262,45 @@ def test_owned_generals_export_payload() -> None:
     assert payload["by_role"]["tank"] == ["曼施坦因"]
     assert set(payload["by_role"]["artillery"]) == {"科涅夫", "寺内寿一"}
     assert payload["by_role"]["navy"] == ["山口多闻"]
+
+
+def test_elite_forces_templates_and_export_payload() -> None:
+    img_root = PROJECT_ROOT / "assets" / "resource" / "base" / "image"
+    required = [
+        "elite/tab_elite_bottom.png",
+        "elite/btn_exchange_shop.png",
+        "elite/btn_close_detail.png",
+        "elite/badge_lv.png",
+        "elite/catalog.json",
+    ]
+    for cat in ("infantry", "armor", "artillery", "navy", "air"):
+        required.append(f"elite/tab_{cat}.png")
+        required.append(f"elite/tab_{cat}_selected.png")
+    for lvl in range(1, 13):
+        required.append(f"elite/digits/lv_{lvl}.png")
+    for lvl in (1, 2, 3):
+        required.append(f"elite/digits/lv_{lvl}_real.png")
+    for rel in required:
+        assert (img_root / rel).exists(), f"Missing elite template: {rel}"
+
+    catalog = load_elite_catalog()
+    assert len(catalog) == 47
+    for entry in catalog:
+        tpl_path = img_root / entry["template"]
+        assert tpl_path.exists(), f"Missing elite unit header: {entry['template']}"
+
+    payload = build_elite_forces_payload(
+        {"combat_medic": 3, "rpg_rocketeer": 2, "leopard2": 3, "spitfire": 2},
+        catalog,
+    )
+    assert payload["total_catalog"] == 47
+    assert payload["unlocked_count"] == 4
+    assert payload["locked_count"] == 43
+    assert len(payload["units"]) == 47
+    assert len(payload["by_category"]["infantry"]) == 2
+    assert payload["by_category"]["armor"] == [{"id": "leopard2", "name": "豹2主战坦克", "level": 3}]
+    assert payload["by_category"]["air"] == [{"id": "spitfire", "name": "喷火战斗机", "level": 2}]
+    medic = next(u for u in payload["units"] if u["id"] == "combat_medic")
+    assert medic["unlocked"] is True and medic["level"] == 3
+    king_tiger = next(u for u in payload["units"] if u["id"] == "king_tiger")
+    assert king_tiger["unlocked"] is False and king_tiger["level"] == 0
