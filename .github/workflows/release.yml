@@ -142,6 +142,9 @@ jobs:
     runs-on: ubuntu-latest
     if: startsWith(github.ref, 'refs/tags/v')
     steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
       - uses: actions/download-artifact@v4
         with:
           path: dist
@@ -149,8 +152,40 @@ jobs:
       - name: Generate SHA256SUMS
         working-directory: dist
         run: sha256sum * > SHA256SUMS.txt
+      - name: Extract release notes from CHANGELOG.md
+        run: |
+          python3 - <<'PY'
+          import os, re, subprocess
+          from pathlib import Path
+
+          tag = os.environ["GITHUB_REF_NAME"]
+          changelog = Path("CHANGELOG.md")
+          notes = ""
+          if changelog.exists():
+              text = changelog.read_text(encoding="utf-8")
+              pat = rf"^## \[{re.escape(tag)}\][^\n]*\n(.*?)(?=^## \[|\Z)"
+              m = re.search(pat, text, flags=re.M | re.S)
+              if m:
+                  notes = m.group(1).strip()
+
+          if not notes:
+              prev = subprocess.run(
+                  ["git", "describe", "--tags", "--abbrev=0", f"{tag}^"],
+                  capture_output=True, text=True,
+              ).stdout.strip()
+              rev_range = f"{prev}..{tag}" if prev else tag
+              log = subprocess.run(
+                  ["git", "log", rev_range, "--pretty=format:- %s (%h)"],
+                  capture_output=True, text=True,
+              ).stdout.strip()
+              notes = f"### 更新内容\n\n{log}" if log else f"Release {tag}"
+
+          Path("release_notes.md").write_text(notes + "\n", encoding="utf-8")
+          print(notes)
+          PY
       - name: Publish GitHub Release
         uses: softprops/action-gh-release@v2
         with:
           files: dist/*
-          generate_release_notes: true
+          body_path: release_notes.md
+          generate_release_notes: false
