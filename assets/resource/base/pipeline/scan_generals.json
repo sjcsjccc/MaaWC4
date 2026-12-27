@@ -1,0 +1,5972 @@
+{
+  "WC4_ScanOwnedGenerals": {
+    "doc": "识别已有将领总入口：支持从主大厅/统治/HQ/招募任意界面启动，自动进入 HQ 招募页依次遍历金、银、铜全部 103 位将领并输出已拥有将领名单（兼容 16:9 与 20:9）",
+    "next": [
+      "WC4_ScanGenAnchorRecruit",
+      "WC4_ScanGenOpenRecruitFromHQ",
+      "WC4_ScanGenEnterHQFromLobby",
+      "WC4_ScanGenEnterHQFromDomination"
+    ]
+  },
+  "WC4_ScanGenEnterHQFromLobby": {
+    "doc": "从主大厅点击【HQ】卡片进入总部",
+    "recognition": "TemplateMatch",
+    "template": [
+      "lobby/btn_hq.png"
+    ],
+    "roi": [
+      0,
+      440,
+      0,
+      260
+    ],
+    "threshold": 0.8,
+    "action": "Click",
+    "post_delay": 1800,
+    "next": [
+      "WC4_ScanGenOpenRecruitFromHQ",
+      "WC4_ScanOwnedGenerals"
+    ]
+  },
+  "WC4_ScanGenEnterHQFromDomination": {
+    "doc": "从统治界面左下角点击【HQ】按钮进入总部",
+    "recognition": "TemplateMatch",
+    "template": [
+      "domination/btn_hq_bottom.png"
+    ],
+    "roi": [
+      0,
+      -110,
+      220,
+      0
+    ],
+    "threshold": 0.78,
+    "action": "Click",
+    "post_delay": 1800,
+    "next": [
+      "WC4_ScanGenOpenRecruitFromHQ",
+      "WC4_ScanOwnedGenerals"
+    ]
+  },
+  "WC4_ScanGenOpenRecruitFromHQ": {
+    "doc": "在 HQ 界面点击左上角蓝色【将领】按钮打开【招募】列表",
+    "recognition": "TemplateMatch",
+    "template": [
+      "hq/btn_recruit_generals.png"
+    ],
+    "roi": [
+      0,
+      70,
+      260,
+      130
+    ],
+    "threshold": 0.8,
+    "action": "Click",
+    "post_delay": 1000,
+    "next": [
+      "WC4_ScanGenAnchorRecruit",
+      "WC4_ScanGenOpenRecruitFromHQ"
+    ]
+  },
+  "WC4_ScanGenAnchorRecruit": {
+    "doc": "锚定【招募】弹窗顶部标题（兼容 16:9 与 20:9），开始遍历金将/银将/铜将",
+    "recognition": "TemplateMatch",
+    "template": [
+      "hq/title_recruit.png"
+    ],
+    "roi": [
+      0,
+      15,
+      0,
+      80
+    ],
+    "threshold": 0.8,
+    "action": "DoNothing",
+    "post_delay": 200,
+    "focus": {
+      "Node.Action.Succeeded": "开始扫描 HQ 招募列表（全量 103 位将领）..."
+    },
+    "next": [
+      "WC4_ScanTabGold"
+    ]
+  },
+  "WC4_ScanGen_schmidhuber": {
+    "doc": "识别是否已拥有【施米德胡贝尔】（匹配头像且右上角存在绿色对勾徽章）",
+    "recognition": "And",
+    "all_of": [
+      {
+        "sub_name": "portrait",
+        "recognition": "TemplateMatch",
+        "template": [
+          "generals/schmidhuber.png"
+        ],
+        "roi": "WC4_ScanGenAnchorRecruit",
+        "roi_offset": [
+          -440,
+          102,
+          880,
+          506
+        ],
+        "threshold": 0.88
+      },
+      {
+        "recognition": "TemplateMatch",
+        "template": [
+          "hq/badge_owned_check.png"
+        ],
+        "roi": "portrait",
+        "roi_offset": [
+          55,
+          -40,
+          -6,
+          -6
+        ],
+        "threshold": 0.8
+      }
+    ],
+    "box_index": 0,
+    "action": "DoNothing",
+    "pre_delay": 0,
+    "post_delay": 0,
+    "rate_limit": 100,
+    "max_hit": 1,
+    "focus": {
+      "Node.Action.Succeeded": "已拥有将领：[铜·坦克] 施米德胡贝尔"
+    }
+  },
+  "WC4_ScanGen_wainwright": {
+    "doc": "识别是否已拥有【温莱特】（匹配头像且右上角存在绿色对勾徽章）",
+    "recognition": "And",
+    "all_of": [
+      {
+        "sub_name": "portrait",
+        "recognition": "TemplateMatch",
+        "template": [
+          "generals/wainwright.png"
+        ],
+        "roi": "WC4_ScanGenAnchorRecruit",
+        "roi_offset": [
+          -440,
+          102,
+          880,
+          506
+        ],
+        "threshold": 0.88
+      },
+      {
+        "recognition": "TemplateMatch",
+        "template": [
+          "hq/badge_owned_check.png"
+        ],
+        "roi": "portrait",
+        "roi_offset": [
+          55,
+          -40,
+          -6,
+          -6
+        ],
+        "threshold": 0.8
+      }
+    ],
+    "box_index": 0,
+    "action": "DoNothing",
+    "pre_delay": 0,
+    "post_delay": 0,
+    "rate_limit": 100,
+    "max_hit": 1,
+    "focus": {
+      "Node.Action.Succeeded": "已拥有将领：[铜·步兵] 温莱特"
+    }
+  },
+  "WC4_ScanGen_helfrich": {
+    "doc": "识别是否已拥有【赫尔弗里希】（匹配头像且右上角存在绿色对勾徽章）",
+    "recognition": "And",
+    "all_of": [
+      {
+        "sub_name": "portrait",
+        "recognition": "TemplateMatch",
+        "template": [
+          "generals/helfrich.png"
+        ],
+        "roi": "WC4_ScanGenAnchorRecruit",
+        "roi_offset": [
+          -440,
+          102,
+          880,
+          506
+        ],
+        "threshold": 0.88
+      },
+      {
+        "recognition": "TemplateMatch",
+        "template": [
+          "hq/badge_owned_check.png"
+        ],
+        "roi": "portrait",
+        "roi_offset": [
+          55,
+          -40,
+          -6,
+          -6
+        ],
+        "threshold": 0.8
+      }
+    ],
+    "box_index": 0,
+    "action": "DoNothing",
+    "pre_delay": 0,
+    "post_delay": 0,
+    "rate_limit": 100,
+    "max_hit": 1,
+    "focus": {
+      "Node.Action.Succeeded": "已拥有将领：[铜·海军] 赫尔弗里希"
+    }
+  },
+  "WC4_ScanGen_terauchi": {
+    "doc": "识别是否已拥有【寺内寿一】（匹配头像且右上角存在绿色对勾徽章）",
+    "recognition": "And",
+    "all_of": [
+      {
+        "sub_name": "portrait",
+        "recognition": "TemplateMatch",
+        "template": [
+          "generals/terauchi.png"
+        ],
+        "roi": "WC4_ScanGenAnchorRecruit",
+        "roi_offset": [
+          -440,
+          102,
+          880,
+          506
+        ],
+        "threshold": 0.88
+      },
+      {
+        "recognition": "TemplateMatch",
+        "template": [
+          "hq/badge_owned_check.png"
+        ],
+        "roi": "portrait",
+        "roi_offset": [
+          55,
+          -40,
+          -6,
+          -6
+        ],
+        "threshold": 0.8
+      }
+    ],
+    "box_index": 0,
+    "action": "DoNothing",
+    "pre_delay": 0,
+    "post_delay": 0,
+    "rate_limit": 100,
+    "max_hit": 1,
+    "focus": {
+      "Node.Action.Succeeded": "已拥有将领：[铜·火炮] 寺内寿一"
+    }
+  },
+  "WC4_ScanGen_katukov": {
+    "doc": "识别是否已拥有【卡图科夫】（匹配头像且右上角存在绿色对勾徽章）",
+    "recognition": "And",
+    "all_of": [
+      {
+        "sub_name": "portrait",
+        "recognition": "TemplateMatch",
+        "template": [
+          "generals/katukov.png"
+        ],
+        "roi": "WC4_ScanGenAnchorRecruit",
+        "roi_offset": [
+          -440,
+          102,
+          880,
+          506
+        ],
+        "threshold": 0.88
+      },
+      {
+        "recognition": "TemplateMatch",
+        "template": [
+          "hq/badge_owned_check.png"
+        ],
+        "roi": "portrait",
+        "roi_offset": [
+          55,
+          -40,
+          -6,
+          -6
+        ],
+        "threshold": 0.8
+      }
+    ],
+    "box_index": 0,
+    "action": "DoNothing",
+    "pre_delay": 0,
+    "post_delay": 0,
+    "rate_limit": 100,
+    "max_hit": 1,
+    "focus": {
+      "Node.Action.Succeeded": "已拥有将领：[金·坦克] 卡图科夫"
+    }
+  },
+  "WC4_ScanGen_meretskov": {
+    "doc": "识别是否已拥有【梅列茨科夫】（匹配头像且右上角存在绿色对勾徽章）",
+    "recognition": "And",
+    "all_of": [
+      {
+        "sub_name": "portrait",
+        "recognition": "TemplateMatch",
+        "template": [
+          "generals/meretskov.png"
+        ],
+        "roi": "WC4_ScanGenAnchorRecruit",
+        "roi_offset": [
+          -440,
+          102,
+          880,
+          506
+        ],
+        "threshold": 0.88
+      },
+      {
+        "recognition": "TemplateMatch",
+        "template": [
+          "hq/badge_owned_check.png"
+        ],
+        "roi": "portrait",
+        "roi_offset": [
+          55,
+          -40,
+          -6,
+          -6
+        ],
+        "threshold": 0.8
+      }
+    ],
+    "box_index": 0,
+    "action": "DoNothing",
+    "pre_delay": 0,
+    "post_delay": 0,
+    "rate_limit": 100,
+    "max_hit": 1,
+    "focus": {
+      "Node.Action.Succeeded": "已拥有将领：[银·步兵] 梅列茨科夫"
+    }
+  },
+  "WC4_ScanGen_pavlov": {
+    "doc": "识别是否已拥有【巴普洛夫】（匹配头像且右上角存在绿色对勾徽章）",
+    "recognition": "And",
+    "all_of": [
+      {
+        "sub_name": "portrait",
+        "recognition": "TemplateMatch",
+        "template": [
+          "generals/pavlov.png"
+        ],
+        "roi": "WC4_ScanGenAnchorRecruit",
+        "roi_offset": [
+          -440,
+          102,
+          880,
+          506
+        ],
+        "threshold": 0.88
+      },
+      {
+        "recognition": "TemplateMatch",
+        "template": [
+          "hq/badge_owned_check.png"
+        ],
+        "roi": "portrait",
+        "roi_offset": [
+          55,
+          -40,
+          -6,
+          -6
+        ],
+        "threshold": 0.8
+      }
+    ],
+    "box_index": 0,
+    "action": "DoNothing",
+    "pre_delay": 0,
+    "post_delay": 0,
+    "rate_limit": 100,
+    "max_hit": 1,
+    "focus": {
+      "Node.Action.Succeeded": "已拥有将领：[银·坦克] 巴普洛夫"
+    }
+  },
+  "WC4_ScanGen_arnim": {
+    "doc": "识别是否已拥有【阿尼姆】（匹配头像且右上角存在绿色对勾徽章）",
+    "recognition": "And",
+    "all_of": [
+      {
+        "sub_name": "portrait",
+        "recognition": "TemplateMatch",
+        "template": [
+          "generals/arnim.png"
+        ],
+        "roi": "WC4_ScanGenAnchorRecruit",
+        "roi_offset": [
+          -440,
+          102,
+          880,
+          506
+        ],
+        "threshold": 0.88
+      },
+      {
+        "recognition": "TemplateMatch",
+        "template": [
+          "hq/badge_owned_check.png"
+        ],
+        "roi": "portrait",
+        "roi_offset": [
+          55,
+          -40,
+          -6,
+          -6
+        ],
+        "threshold": 0.8
+      }
+    ],
+    "box_index": 0,
+    "action": "DoNothing",
+    "pre_delay": 0,
+    "post_delay": 0,
+    "rate_limit": 100,
+    "max_hit": 1,
+    "focus": {
+      "Node.Action.Succeeded": "已拥有将领：[银·坦克] 阿尼姆"
+    }
+  },
+  "WC4_ScanGen_horton": {
+    "doc": "识别是否已拥有【霍顿】（匹配头像且右上角存在绿色对勾徽章）",
+    "recognition": "And",
+    "all_of": [
+      {
+        "sub_name": "portrait",
+        "recognition": "TemplateMatch",
+        "template": [
+          "generals/horton.png"
+        ],
+        "roi": "WC4_ScanGenAnchorRecruit",
+        "roi_offset": [
+          -440,
+          102,
+          880,
+          506
+        ],
+        "threshold": 0.88
+      },
+      {
+        "recognition": "TemplateMatch",
+        "template": [
+          "hq/badge_owned_check.png"
+        ],
+        "roi": "portrait",
+        "roi_offset": [
+          55,
+          -40,
+          -6,
+          -6
+        ],
+        "threshold": 0.8
+      }
+    ],
+    "box_index": 0,
+    "action": "DoNothing",
+    "pre_delay": 0,
+    "post_delay": 0,
+    "rate_limit": 100,
+    "max_hit": 1,
+    "focus": {
+      "Node.Action.Succeeded": "已拥有将领：[银·海军] 霍顿"
+    }
+  },
+  "WC4_ScanGen_manstein": {
+    "doc": "识别是否已拥有【曼施坦因】（匹配头像且右上角存在绿色对勾徽章）",
+    "recognition": "And",
+    "all_of": [
+      {
+        "sub_name": "portrait",
+        "recognition": "TemplateMatch",
+        "template": [
+          "generals/manstein.png"
+        ],
+        "roi": "WC4_ScanGenAnchorRecruit",
+        "roi_offset": [
+          -440,
+          102,
+          880,
+          506
+        ],
+        "threshold": 0.88
+      },
+      {
+        "recognition": "TemplateMatch",
+        "template": [
+          "hq/badge_owned_check.png"
+        ],
+        "roi": "portrait",
+        "roi_offset": [
+          55,
+          -40,
+          -6,
+          -6
+        ],
+        "threshold": 0.8
+      }
+    ],
+    "box_index": 0,
+    "action": "DoNothing",
+    "pre_delay": 0,
+    "post_delay": 0,
+    "rate_limit": 100,
+    "max_hit": 1,
+    "focus": {
+      "Node.Action.Succeeded": "已拥有将领：[金·坦克] 曼施坦因"
+    }
+  },
+  "WC4_ScanGen_konev": {
+    "doc": "识别是否已拥有【科涅夫】（匹配头像且右上角存在绿色对勾徽章）",
+    "recognition": "And",
+    "all_of": [
+      {
+        "sub_name": "portrait",
+        "recognition": "TemplateMatch",
+        "template": [
+          "generals/konev.png"
+        ],
+        "roi": "WC4_ScanGenAnchorRecruit",
+        "roi_offset": [
+          -440,
+          102,
+          880,
+          506
+        ],
+        "threshold": 0.88
+      },
+      {
+        "recognition": "TemplateMatch",
+        "template": [
+          "hq/badge_owned_check.png"
+        ],
+        "roi": "portrait",
+        "roi_offset": [
+          55,
+          -40,
+          -6,
+          -6
+        ],
+        "threshold": 0.8
+      }
+    ],
+    "box_index": 0,
+    "action": "DoNothing",
+    "pre_delay": 0,
+    "post_delay": 0,
+    "rate_limit": 100,
+    "max_hit": 1,
+    "focus": {
+      "Node.Action.Succeeded": "已拥有将领：[金·火炮] 科涅夫"
+    }
+  },
+  "WC4_ScanGen_yamaguchi": {
+    "doc": "识别是否已拥有【山口多闻】（匹配头像且右上角存在绿色对勾徽章）",
+    "recognition": "And",
+    "all_of": [
+      {
+        "sub_name": "portrait",
+        "recognition": "TemplateMatch",
+        "template": [
+          "generals/yamaguchi.png"
+        ],
+        "roi": "WC4_ScanGenAnchorRecruit",
+        "roi_offset": [
+          -440,
+          102,
+          880,
+          506
+        ],
+        "threshold": 0.88
+      },
+      {
+        "recognition": "TemplateMatch",
+        "template": [
+          "hq/badge_owned_check.png"
+        ],
+        "roi": "portrait",
+        "roi_offset": [
+          55,
+          -40,
+          -6,
+          -6
+        ],
+        "threshold": 0.8
+      }
+    ],
+    "box_index": 0,
+    "action": "DoNothing",
+    "pre_delay": 0,
+    "post_delay": 0,
+    "rate_limit": 100,
+    "max_hit": 1,
+    "focus": {
+      "Node.Action.Succeeded": "已拥有将领：[金·海军] 山口多闻"
+    }
+  },
+  "WC4_ScanGen_darlan": {
+    "doc": "识别是否已拥有【达尔朗】（匹配头像且右上角存在绿色对勾徽章）",
+    "recognition": "And",
+    "all_of": [
+      {
+        "sub_name": "portrait",
+        "recognition": "TemplateMatch",
+        "template": [
+          "generals/darlan.png"
+        ],
+        "roi": "WC4_ScanGenAnchorRecruit",
+        "roi_offset": [
+          -440,
+          102,
+          880,
+          506
+        ],
+        "threshold": 0.88
+      },
+      {
+        "recognition": "TemplateMatch",
+        "template": [
+          "hq/badge_owned_check.png"
+        ],
+        "roi": "portrait",
+        "roi_offset": [
+          55,
+          -40,
+          -6,
+          -6
+        ],
+        "threshold": 0.8
+      }
+    ],
+    "box_index": 0,
+    "action": "DoNothing",
+    "pre_delay": 0,
+    "post_delay": 0,
+    "rate_limit": 100,
+    "max_hit": 1,
+    "focus": {
+      "Node.Action.Succeeded": "已拥有将领：[银·海军] 达尔朗"
+    }
+  },
+  "WC4_ScanGen_arnold": {
+    "doc": "识别是否已拥有【阿诺德】（匹配头像且右上角存在绿色对勾徽章）",
+    "recognition": "And",
+    "all_of": [
+      {
+        "sub_name": "portrait",
+        "recognition": "TemplateMatch",
+        "template": [
+          "generals/arnold.png"
+        ],
+        "roi": "WC4_ScanGenAnchorRecruit",
+        "roi_offset": [
+          -440,
+          102,
+          880,
+          506
+        ],
+        "threshold": 0.88
+      },
+      {
+        "recognition": "TemplateMatch",
+        "template": [
+          "hq/badge_owned_check.png"
+        ],
+        "roi": "portrait",
+        "roi_offset": [
+          55,
+          -40,
+          -6,
+          -6
+        ],
+        "threshold": 0.8
+      }
+    ],
+    "box_index": 0,
+    "action": "DoNothing",
+    "pre_delay": 0,
+    "post_delay": 0,
+    "rate_limit": 100,
+    "max_hit": 1,
+    "focus": {
+      "Node.Action.Succeeded": "已拥有将领：[银·空军] 阿诺德"
+    }
+  },
+  "WC4_ScanGen_guderian": {
+    "doc": "识别是否已拥有【古德里安】（匹配头像且右上角存在绿色对勾徽章）",
+    "recognition": "And",
+    "all_of": [
+      {
+        "sub_name": "portrait",
+        "recognition": "TemplateMatch",
+        "template": [
+          "generals/guderian.png"
+        ],
+        "roi": "WC4_ScanGenAnchorRecruit",
+        "roi_offset": [
+          -440,
+          102,
+          880,
+          506
+        ],
+        "threshold": 0.88
+      },
+      {
+        "recognition": "TemplateMatch",
+        "template": [
+          "hq/badge_owned_check.png"
+        ],
+        "roi": "portrait",
+        "roi_offset": [
+          55,
+          -40,
+          -6,
+          -6
+        ],
+        "threshold": 0.8
+      }
+    ],
+    "box_index": 0,
+    "action": "DoNothing",
+    "pre_delay": 0,
+    "post_delay": 0,
+    "rate_limit": 100,
+    "max_hit": 1,
+    "focus": {
+      "Node.Action.Succeeded": "已拥有将领：[金·坦克] 古德里安"
+    }
+  },
+  "WC4_ScanGen_dowding": {
+    "doc": "识别是否已拥有【道丁】（匹配头像且右上角存在绿色对勾徽章）",
+    "recognition": "And",
+    "all_of": [
+      {
+        "sub_name": "portrait",
+        "recognition": "TemplateMatch",
+        "template": [
+          "generals/dowding.png"
+        ],
+        "roi": "WC4_ScanGenAnchorRecruit",
+        "roi_offset": [
+          -440,
+          102,
+          880,
+          506
+        ],
+        "threshold": 0.88
+      },
+      {
+        "recognition": "TemplateMatch",
+        "template": [
+          "hq/badge_owned_check.png"
+        ],
+        "roi": "portrait",
+        "roi_offset": [
+          55,
+          -40,
+          -6,
+          -6
+        ],
+        "threshold": 0.8
+      }
+    ],
+    "box_index": 0,
+    "action": "DoNothing",
+    "pre_delay": 0,
+    "post_delay": 0,
+    "rate_limit": 100,
+    "max_hit": 1,
+    "focus": {
+      "Node.Action.Succeeded": "已拥有将领：[银·空军] 道丁"
+    }
+  },
+  "WC4_ScanGen_chennault": {
+    "doc": "识别是否已拥有【陈纳德】（匹配头像且右上角存在绿色对勾徽章）",
+    "recognition": "And",
+    "all_of": [
+      {
+        "sub_name": "portrait",
+        "recognition": "TemplateMatch",
+        "template": [
+          "generals/chennault.png"
+        ],
+        "roi": "WC4_ScanGenAnchorRecruit",
+        "roi_offset": [
+          -440,
+          102,
+          880,
+          506
+        ],
+        "threshold": 0.88
+      },
+      {
+        "recognition": "TemplateMatch",
+        "template": [
+          "hq/badge_owned_check.png"
+        ],
+        "roi": "portrait",
+        "roi_offset": [
+          55,
+          -40,
+          -6,
+          -6
+        ],
+        "threshold": 0.8
+      }
+    ],
+    "box_index": 0,
+    "action": "DoNothing",
+    "pre_delay": 0,
+    "post_delay": 0,
+    "rate_limit": 100,
+    "max_hit": 1,
+    "focus": {
+      "Node.Action.Succeeded": "已拥有将领：[金·空军] 陈纳德"
+    }
+  },
+  "WC4_ScanGen_graziani": {
+    "doc": "识别是否已拥有【格拉齐亚尼】（匹配头像且右上角存在绿色对勾徽章）",
+    "recognition": "And",
+    "all_of": [
+      {
+        "sub_name": "portrait",
+        "recognition": "TemplateMatch",
+        "template": [
+          "generals/graziani.png"
+        ],
+        "roi": "WC4_ScanGenAnchorRecruit",
+        "roi_offset": [
+          -440,
+          102,
+          880,
+          506
+        ],
+        "threshold": 0.88
+      },
+      {
+        "recognition": "TemplateMatch",
+        "template": [
+          "hq/badge_owned_check.png"
+        ],
+        "roi": "portrait",
+        "roi_offset": [
+          55,
+          -40,
+          -6,
+          -6
+        ],
+        "threshold": 0.8
+      }
+    ],
+    "box_index": 0,
+    "action": "DoNothing",
+    "pre_delay": 0,
+    "post_delay": 0,
+    "rate_limit": 100,
+    "max_hit": 1,
+    "focus": {
+      "Node.Action.Succeeded": "已拥有将领：[金·坦克] 格拉齐亚尼"
+    }
+  },
+  "WC4_ScanGen_yamashita": {
+    "doc": "识别是否已拥有【山下奉文】（匹配头像且右上角存在绿色对勾徽章）",
+    "recognition": "And",
+    "all_of": [
+      {
+        "sub_name": "portrait",
+        "recognition": "TemplateMatch",
+        "template": [
+          "generals/yamashita.png"
+        ],
+        "roi": "WC4_ScanGenAnchorRecruit",
+        "roi_offset": [
+          -440,
+          102,
+          880,
+          506
+        ],
+        "threshold": 0.88
+      },
+      {
+        "recognition": "TemplateMatch",
+        "template": [
+          "hq/badge_owned_check.png"
+        ],
+        "roi": "portrait",
+        "roi_offset": [
+          55,
+          -40,
+          -6,
+          -6
+        ],
+        "threshold": 0.8
+      }
+    ],
+    "box_index": 0,
+    "action": "DoNothing",
+    "pre_delay": 0,
+    "post_delay": 0,
+    "rate_limit": 100,
+    "max_hit": 1,
+    "focus": {
+      "Node.Action.Succeeded": "已拥有将领：[金·步兵] 山下奉文"
+    }
+  },
+  "WC4_ScanGen_patton": {
+    "doc": "识别是否已拥有【巴顿】（匹配头像且右上角存在绿色对勾徽章）",
+    "recognition": "And",
+    "all_of": [
+      {
+        "sub_name": "portrait",
+        "recognition": "TemplateMatch",
+        "template": [
+          "generals/patton.png"
+        ],
+        "roi": "WC4_ScanGenAnchorRecruit",
+        "roi_offset": [
+          -440,
+          102,
+          880,
+          506
+        ],
+        "threshold": 0.88
+      },
+      {
+        "recognition": "TemplateMatch",
+        "template": [
+          "hq/badge_owned_check.png"
+        ],
+        "roi": "portrait",
+        "roi_offset": [
+          55,
+          -40,
+          -6,
+          -6
+        ],
+        "threshold": 0.8
+      }
+    ],
+    "box_index": 0,
+    "action": "DoNothing",
+    "pre_delay": 0,
+    "post_delay": 0,
+    "rate_limit": 100,
+    "max_hit": 1,
+    "focus": {
+      "Node.Action.Succeeded": "已拥有将领：[金·坦克] 巴顿"
+    }
+  },
+  "WC4_ScanGen_paulus": {
+    "doc": "识别是否已拥有【保卢斯】（匹配头像且右上角存在绿色对勾徽章）",
+    "recognition": "And",
+    "all_of": [
+      {
+        "sub_name": "portrait",
+        "recognition": "TemplateMatch",
+        "template": [
+          "generals/paulus.png"
+        ],
+        "roi": "WC4_ScanGenAnchorRecruit",
+        "roi_offset": [
+          -440,
+          102,
+          880,
+          506
+        ],
+        "threshold": 0.88
+      },
+      {
+        "recognition": "TemplateMatch",
+        "template": [
+          "hq/badge_owned_check.png"
+        ],
+        "roi": "portrait",
+        "roi_offset": [
+          55,
+          -40,
+          -6,
+          -6
+        ],
+        "threshold": 0.8
+      }
+    ],
+    "box_index": 0,
+    "action": "DoNothing",
+    "pre_delay": 0,
+    "post_delay": 0,
+    "rate_limit": 100,
+    "max_hit": 1,
+    "focus": {
+      "Node.Action.Succeeded": "已拥有将领：[金·火炮] 保卢斯"
+    }
+  },
+  "WC4_ScanGen_balck": {
+    "doc": "识别是否已拥有【巴尔克】（匹配头像且右上角存在绿色对勾徽章）",
+    "recognition": "And",
+    "all_of": [
+      {
+        "sub_name": "portrait",
+        "recognition": "TemplateMatch",
+        "template": [
+          "generals/balck.png"
+        ],
+        "roi": "WC4_ScanGenAnchorRecruit",
+        "roi_offset": [
+          -440,
+          102,
+          880,
+          506
+        ],
+        "threshold": 0.88
+      },
+      {
+        "recognition": "TemplateMatch",
+        "template": [
+          "hq/badge_owned_check.png"
+        ],
+        "roi": "portrait",
+        "roi_offset": [
+          55,
+          -40,
+          -6,
+          -6
+        ],
+        "threshold": 0.8
+      }
+    ],
+    "box_index": 0,
+    "action": "DoNothing",
+    "pre_delay": 0,
+    "post_delay": 0,
+    "rate_limit": 100,
+    "max_hit": 1,
+    "focus": {
+      "Node.Action.Succeeded": "已拥有将领：[金·坦克] 巴尔克"
+    }
+  },
+  "WC4_ScanGen_montgomery": {
+    "doc": "识别是否已拥有【蒙哥马利】（匹配头像且右上角存在绿色对勾徽章）",
+    "recognition": "And",
+    "all_of": [
+      {
+        "sub_name": "portrait",
+        "recognition": "TemplateMatch",
+        "template": [
+          "generals/montgomery.png"
+        ],
+        "roi": "WC4_ScanGenAnchorRecruit",
+        "roi_offset": [
+          -440,
+          102,
+          880,
+          506
+        ],
+        "threshold": 0.88
+      },
+      {
+        "recognition": "TemplateMatch",
+        "template": [
+          "hq/badge_owned_check.png"
+        ],
+        "roi": "portrait",
+        "roi_offset": [
+          55,
+          -40,
+          -6,
+          -6
+        ],
+        "threshold": 0.8
+      }
+    ],
+    "box_index": 0,
+    "action": "DoNothing",
+    "pre_delay": 0,
+    "post_delay": 0,
+    "rate_limit": 100,
+    "max_hit": 1,
+    "focus": {
+      "Node.Action.Succeeded": "已拥有将领：[金·坦克] 蒙哥马利"
+    }
+  },
+  "WC4_ScanGen_weygand": {
+    "doc": "识别是否已拥有【魏刚】（匹配头像且右上角存在绿色对勾徽章）",
+    "recognition": "And",
+    "all_of": [
+      {
+        "sub_name": "portrait",
+        "recognition": "TemplateMatch",
+        "template": [
+          "generals/weygand.png"
+        ],
+        "roi": "WC4_ScanGenAnchorRecruit",
+        "roi_offset": [
+          -440,
+          102,
+          880,
+          506
+        ],
+        "threshold": 0.88
+      },
+      {
+        "recognition": "TemplateMatch",
+        "template": [
+          "hq/badge_owned_check.png"
+        ],
+        "roi": "portrait",
+        "roi_offset": [
+          55,
+          -40,
+          -6,
+          -6
+        ],
+        "threshold": 0.8
+      }
+    ],
+    "box_index": 0,
+    "action": "DoNothing",
+    "pre_delay": 0,
+    "post_delay": 0,
+    "rate_limit": 100,
+    "max_hit": 1,
+    "focus": {
+      "Node.Action.Succeeded": "已拥有将领：[金·坦克] 魏刚"
+    }
+  },
+  "WC4_ScanGen_yamamoto": {
+    "doc": "识别是否已拥有【山本五十六】（匹配头像且右上角存在绿色对勾徽章）",
+    "recognition": "And",
+    "all_of": [
+      {
+        "sub_name": "portrait",
+        "recognition": "TemplateMatch",
+        "template": [
+          "generals/yamamoto.png"
+        ],
+        "roi": "WC4_ScanGenAnchorRecruit",
+        "roi_offset": [
+          -440,
+          102,
+          880,
+          506
+        ],
+        "threshold": 0.88
+      },
+      {
+        "recognition": "TemplateMatch",
+        "template": [
+          "hq/badge_owned_check.png"
+        ],
+        "roi": "portrait",
+        "roi_offset": [
+          55,
+          -40,
+          -6,
+          -6
+        ],
+        "threshold": 0.8
+      }
+    ],
+    "box_index": 0,
+    "action": "DoNothing",
+    "pre_delay": 0,
+    "post_delay": 0,
+    "rate_limit": 100,
+    "max_hit": 1,
+    "focus": {
+      "Node.Action.Succeeded": "已拥有将领：[金·空军] 山本五十六"
+    }
+  },
+  "WC4_ScanGen_raeder": {
+    "doc": "识别是否已拥有【雷德尔】（匹配头像且右上角存在绿色对勾徽章）",
+    "recognition": "And",
+    "all_of": [
+      {
+        "sub_name": "portrait",
+        "recognition": "TemplateMatch",
+        "template": [
+          "generals/raeder.png"
+        ],
+        "roi": "WC4_ScanGenAnchorRecruit",
+        "roi_offset": [
+          -440,
+          102,
+          880,
+          506
+        ],
+        "threshold": 0.88
+      },
+      {
+        "recognition": "TemplateMatch",
+        "template": [
+          "hq/badge_owned_check.png"
+        ],
+        "roi": "portrait",
+        "roi_offset": [
+          55,
+          -40,
+          -6,
+          -6
+        ],
+        "threshold": 0.8
+      }
+    ],
+    "box_index": 0,
+    "action": "DoNothing",
+    "pre_delay": 0,
+    "post_delay": 0,
+    "rate_limit": 100,
+    "max_hit": 1,
+    "focus": {
+      "Node.Action.Succeeded": "已拥有将领：[金·海军] 雷德尔"
+    }
+  },
+  "WC4_ScanGen_brooke": {
+    "doc": "识别是否已拥有【布鲁克】（匹配头像且右上角存在绿色对勾徽章）",
+    "recognition": "And",
+    "all_of": [
+      {
+        "sub_name": "portrait",
+        "recognition": "TemplateMatch",
+        "template": [
+          "generals/brooke.png"
+        ],
+        "roi": "WC4_ScanGenAnchorRecruit",
+        "roi_offset": [
+          -440,
+          102,
+          880,
+          506
+        ],
+        "threshold": 0.88
+      },
+      {
+        "recognition": "TemplateMatch",
+        "template": [
+          "hq/badge_owned_check.png"
+        ],
+        "roi": "portrait",
+        "roi_offset": [
+          55,
+          -40,
+          -6,
+          -6
+        ],
+        "threshold": 0.8
+      }
+    ],
+    "box_index": 0,
+    "action": "DoNothing",
+    "pre_delay": 0,
+    "post_delay": 0,
+    "rate_limit": 100,
+    "max_hit": 1,
+    "focus": {
+      "Node.Action.Succeeded": "已拥有将领：[金·火炮] 布鲁克"
+    }
+  },
+  "WC4_ScanGen_macarthur": {
+    "doc": "识别是否已拥有【麦克阿瑟】（匹配头像且右上角存在绿色对勾徽章）",
+    "recognition": "And",
+    "all_of": [
+      {
+        "sub_name": "portrait",
+        "recognition": "TemplateMatch",
+        "template": [
+          "generals/macarthur.png"
+        ],
+        "roi": "WC4_ScanGenAnchorRecruit",
+        "roi_offset": [
+          -440,
+          102,
+          880,
+          506
+        ],
+        "threshold": 0.88
+      },
+      {
+        "recognition": "TemplateMatch",
+        "template": [
+          "hq/badge_owned_check.png"
+        ],
+        "roi": "portrait",
+        "roi_offset": [
+          55,
+          -40,
+          -6,
+          -6
+        ],
+        "threshold": 0.8
+      }
+    ],
+    "box_index": 0,
+    "action": "DoNothing",
+    "pre_delay": 0,
+    "post_delay": 0,
+    "rate_limit": 100,
+    "max_hit": 1,
+    "focus": {
+      "Node.Action.Succeeded": "已拥有将领：[金·步兵] 麦克阿瑟"
+    }
+  },
+  "WC4_ScanGen_rokossovsky": {
+    "doc": "识别是否已拥有【罗科索夫斯基】（匹配头像且右上角存在绿色对勾徽章）",
+    "recognition": "And",
+    "all_of": [
+      {
+        "sub_name": "portrait",
+        "recognition": "TemplateMatch",
+        "template": [
+          "generals/rokossovsky.png"
+        ],
+        "roi": "WC4_ScanGenAnchorRecruit",
+        "roi_offset": [
+          -440,
+          102,
+          880,
+          506
+        ],
+        "threshold": 0.88
+      },
+      {
+        "recognition": "TemplateMatch",
+        "template": [
+          "hq/badge_owned_check.png"
+        ],
+        "roi": "portrait",
+        "roi_offset": [
+          55,
+          -40,
+          -6,
+          -6
+        ],
+        "threshold": 0.8
+      }
+    ],
+    "box_index": 0,
+    "action": "DoNothing",
+    "pre_delay": 0,
+    "post_delay": 0,
+    "rate_limit": 100,
+    "max_hit": 1,
+    "focus": {
+      "Node.Action.Succeeded": "已拥有将领：[金·坦克] 罗科索夫斯基"
+    }
+  },
+  "WC4_ScanGen_donitz": {
+    "doc": "识别是否已拥有【邓尼茨】（匹配头像且右上角存在绿色对勾徽章）",
+    "recognition": "And",
+    "all_of": [
+      {
+        "sub_name": "portrait",
+        "recognition": "TemplateMatch",
+        "template": [
+          "generals/donitz.png"
+        ],
+        "roi": "WC4_ScanGenAnchorRecruit",
+        "roi_offset": [
+          -440,
+          102,
+          880,
+          506
+        ],
+        "threshold": 0.88
+      },
+      {
+        "recognition": "TemplateMatch",
+        "template": [
+          "hq/badge_owned_check.png"
+        ],
+        "roi": "portrait",
+        "roi_offset": [
+          55,
+          -40,
+          -6,
+          -6
+        ],
+        "threshold": 0.8
+      }
+    ],
+    "box_index": 0,
+    "action": "DoNothing",
+    "pre_delay": 0,
+    "post_delay": 0,
+    "rate_limit": 100,
+    "max_hit": 1,
+    "focus": {
+      "Node.Action.Succeeded": "已拥有将领：[金·海军] 邓尼茨"
+    }
+  },
+  "WC4_ScanGen_rundstedt": {
+    "doc": "识别是否已拥有【龙德施泰特】（匹配头像且右上角存在绿色对勾徽章）",
+    "recognition": "And",
+    "all_of": [
+      {
+        "sub_name": "portrait",
+        "recognition": "TemplateMatch",
+        "template": [
+          "generals/rundstedt.png"
+        ],
+        "roi": "WC4_ScanGenAnchorRecruit",
+        "roi_offset": [
+          -440,
+          102,
+          880,
+          506
+        ],
+        "threshold": 0.88
+      },
+      {
+        "recognition": "TemplateMatch",
+        "template": [
+          "hq/badge_owned_check.png"
+        ],
+        "roi": "portrait",
+        "roi_offset": [
+          55,
+          -40,
+          -6,
+          -6
+        ],
+        "threshold": 0.8
+      }
+    ],
+    "box_index": 0,
+    "action": "DoNothing",
+    "pre_delay": 0,
+    "post_delay": 0,
+    "rate_limit": 100,
+    "max_hit": 1,
+    "focus": {
+      "Node.Action.Succeeded": "已拥有将领：[金·步兵] 龙德施泰特"
+    }
+  },
+  "WC4_ScanGen_rommel": {
+    "doc": "识别是否已拥有【隆美尔】（匹配头像且右上角存在绿色对勾徽章）",
+    "recognition": "And",
+    "all_of": [
+      {
+        "sub_name": "portrait",
+        "recognition": "TemplateMatch",
+        "template": [
+          "generals/rommel.png"
+        ],
+        "roi": "WC4_ScanGenAnchorRecruit",
+        "roi_offset": [
+          -440,
+          102,
+          880,
+          506
+        ],
+        "threshold": 0.88
+      },
+      {
+        "recognition": "TemplateMatch",
+        "template": [
+          "hq/badge_owned_check.png"
+        ],
+        "roi": "portrait",
+        "roi_offset": [
+          55,
+          -40,
+          -6,
+          -6
+        ],
+        "threshold": 0.8
+      }
+    ],
+    "box_index": 0,
+    "action": "DoNothing",
+    "pre_delay": 0,
+    "post_delay": 0,
+    "rate_limit": 100,
+    "max_hit": 1,
+    "focus": {
+      "Node.Action.Succeeded": "已拥有将领：[金·坦克] 隆美尔"
+    }
+  },
+  "WC4_ScanGen_nimitz": {
+    "doc": "识别是否已拥有【尼米兹】（匹配头像且右上角存在绿色对勾徽章）",
+    "recognition": "And",
+    "all_of": [
+      {
+        "sub_name": "portrait",
+        "recognition": "TemplateMatch",
+        "template": [
+          "generals/nimitz.png"
+        ],
+        "roi": "WC4_ScanGenAnchorRecruit",
+        "roi_offset": [
+          -440,
+          102,
+          880,
+          506
+        ],
+        "threshold": 0.88
+      },
+      {
+        "recognition": "TemplateMatch",
+        "template": [
+          "hq/badge_owned_check.png"
+        ],
+        "roi": "portrait",
+        "roi_offset": [
+          55,
+          -40,
+          -6,
+          -6
+        ],
+        "threshold": 0.8
+      }
+    ],
+    "box_index": 0,
+    "action": "DoNothing",
+    "pre_delay": 0,
+    "post_delay": 0,
+    "rate_limit": 100,
+    "max_hit": 1,
+    "focus": {
+      "Node.Action.Succeeded": "已拥有将领：[金·海军] 尼米兹"
+    }
+  },
+  "WC4_ScanGen_eisenhower": {
+    "doc": "识别是否已拥有【艾森豪威尔】（匹配头像且右上角存在绿色对勾徽章）",
+    "recognition": "And",
+    "all_of": [
+      {
+        "sub_name": "portrait",
+        "recognition": "TemplateMatch",
+        "template": [
+          "generals/eisenhower.png"
+        ],
+        "roi": "WC4_ScanGenAnchorRecruit",
+        "roi_offset": [
+          -440,
+          102,
+          880,
+          506
+        ],
+        "threshold": 0.88
+      },
+      {
+        "recognition": "TemplateMatch",
+        "template": [
+          "hq/badge_owned_check.png"
+        ],
+        "roi": "portrait",
+        "roi_offset": [
+          55,
+          -40,
+          -6,
+          -6
+        ],
+        "threshold": 0.8
+      }
+    ],
+    "box_index": 0,
+    "action": "DoNothing",
+    "pre_delay": 0,
+    "post_delay": 0,
+    "rate_limit": 100,
+    "max_hit": 1,
+    "focus": {
+      "Node.Action.Succeeded": "已拥有将领：[金·海军] 艾森豪威尔"
+    }
+  },
+  "WC4_ScanGen_zhukov": {
+    "doc": "识别是否已拥有【朱可夫】（匹配头像且右上角存在绿色对勾徽章）",
+    "recognition": "And",
+    "all_of": [
+      {
+        "sub_name": "portrait",
+        "recognition": "TemplateMatch",
+        "template": [
+          "generals/zhukov.png"
+        ],
+        "roi": "WC4_ScanGenAnchorRecruit",
+        "roi_offset": [
+          -440,
+          102,
+          880,
+          506
+        ],
+        "threshold": 0.88
+      },
+      {
+        "recognition": "TemplateMatch",
+        "template": [
+          "hq/badge_owned_check.png"
+        ],
+        "roi": "portrait",
+        "roi_offset": [
+          55,
+          -40,
+          -6,
+          -6
+        ],
+        "threshold": 0.8
+      }
+    ],
+    "box_index": 0,
+    "action": "DoNothing",
+    "pre_delay": 0,
+    "post_delay": 0,
+    "rate_limit": 100,
+    "max_hit": 1,
+    "focus": {
+      "Node.Action.Succeeded": "已拥有将领：[金·火炮] 朱可夫"
+    }
+  },
+  "WC4_ScanGen_marshall": {
+    "doc": "识别是否已拥有【马歇尔】（匹配头像且右上角存在绿色对勾徽章）",
+    "recognition": "And",
+    "all_of": [
+      {
+        "sub_name": "portrait",
+        "recognition": "TemplateMatch",
+        "template": [
+          "generals/marshall.png"
+        ],
+        "roi": "WC4_ScanGenAnchorRecruit",
+        "roi_offset": [
+          -440,
+          102,
+          880,
+          506
+        ],
+        "threshold": 0.88
+      },
+      {
+        "recognition": "TemplateMatch",
+        "template": [
+          "hq/badge_owned_check.png"
+        ],
+        "roi": "portrait",
+        "roi_offset": [
+          55,
+          -40,
+          -6,
+          -6
+        ],
+        "threshold": 0.8
+      }
+    ],
+    "box_index": 0,
+    "action": "DoNothing",
+    "pre_delay": 0,
+    "post_delay": 0,
+    "rate_limit": 100,
+    "max_hit": 1,
+    "focus": {
+      "Node.Action.Succeeded": "已拥有将领：[金·步兵] 马歇尔"
+    }
+  },
+  "WC4_ScanGen_malinovsky": {
+    "doc": "识别是否已拥有【马利诺夫斯基】（匹配头像且右上角存在绿色对勾徽章）",
+    "recognition": "And",
+    "all_of": [
+      {
+        "sub_name": "portrait",
+        "recognition": "TemplateMatch",
+        "template": [
+          "generals/malinovsky.png"
+        ],
+        "roi": "WC4_ScanGenAnchorRecruit",
+        "roi_offset": [
+          -440,
+          102,
+          880,
+          506
+        ],
+        "threshold": 0.88
+      },
+      {
+        "recognition": "TemplateMatch",
+        "template": [
+          "hq/badge_owned_check.png"
+        ],
+        "roi": "portrait",
+        "roi_offset": [
+          55,
+          -40,
+          -6,
+          -6
+        ],
+        "threshold": 0.8
+      }
+    ],
+    "box_index": 0,
+    "action": "DoNothing",
+    "pre_delay": 0,
+    "post_delay": 0,
+    "rate_limit": 100,
+    "max_hit": 1,
+    "focus": {
+      "Node.Action.Succeeded": "已拥有将领：[金·步兵] 马利诺夫斯基"
+    }
+  },
+  "WC4_ScanGen_novikov": {
+    "doc": "识别是否已拥有【诺维科夫】（匹配头像且右上角存在绿色对勾徽章）",
+    "recognition": "And",
+    "all_of": [
+      {
+        "sub_name": "portrait",
+        "recognition": "TemplateMatch",
+        "template": [
+          "generals/novikov.png"
+        ],
+        "roi": "WC4_ScanGenAnchorRecruit",
+        "roi_offset": [
+          -440,
+          102,
+          880,
+          506
+        ],
+        "threshold": 0.88
+      },
+      {
+        "recognition": "TemplateMatch",
+        "template": [
+          "hq/badge_owned_check.png"
+        ],
+        "roi": "portrait",
+        "roi_offset": [
+          55,
+          -40,
+          -6,
+          -6
+        ],
+        "threshold": 0.8
+      }
+    ],
+    "box_index": 0,
+    "action": "DoNothing",
+    "pre_delay": 0,
+    "post_delay": 0,
+    "rate_limit": 100,
+    "max_hit": 1,
+    "focus": {
+      "Node.Action.Succeeded": "已拥有将领：[金·空军] 诺维科夫"
+    }
+  },
+  "WC4_ScanGen_leeb": {
+    "doc": "识别是否已拥有【里布】（匹配头像且右上角存在绿色对勾徽章）",
+    "recognition": "And",
+    "all_of": [
+      {
+        "sub_name": "portrait",
+        "recognition": "TemplateMatch",
+        "template": [
+          "generals/leeb.png"
+        ],
+        "roi": "WC4_ScanGenAnchorRecruit",
+        "roi_offset": [
+          -440,
+          102,
+          880,
+          506
+        ],
+        "threshold": 0.88
+      },
+      {
+        "recognition": "TemplateMatch",
+        "template": [
+          "hq/badge_owned_check.png"
+        ],
+        "roi": "portrait",
+        "roi_offset": [
+          55,
+          -40,
+          -6,
+          -6
+        ],
+        "threshold": 0.8
+      }
+    ],
+    "box_index": 0,
+    "action": "DoNothing",
+    "pre_delay": 0,
+    "post_delay": 0,
+    "rate_limit": 100,
+    "max_hit": 1,
+    "focus": {
+      "Node.Action.Succeeded": "已拥有将领：[银·火炮] 里布"
+    }
+  },
+  "WC4_ScanGen_chuikov": {
+    "doc": "识别是否已拥有【崔可夫】（匹配头像且右上角存在绿色对勾徽章）",
+    "recognition": "And",
+    "all_of": [
+      {
+        "sub_name": "portrait",
+        "recognition": "TemplateMatch",
+        "template": [
+          "generals/chuikov.png"
+        ],
+        "roi": "WC4_ScanGenAnchorRecruit",
+        "roi_offset": [
+          -440,
+          102,
+          880,
+          506
+        ],
+        "threshold": 0.88
+      },
+      {
+        "recognition": "TemplateMatch",
+        "template": [
+          "hq/badge_owned_check.png"
+        ],
+        "roi": "portrait",
+        "roi_offset": [
+          55,
+          -40,
+          -6,
+          -6
+        ],
+        "threshold": 0.8
+      }
+    ],
+    "box_index": 0,
+    "action": "DoNothing",
+    "pre_delay": 0,
+    "post_delay": 0,
+    "rate_limit": 100,
+    "max_hit": 1,
+    "focus": {
+      "Node.Action.Succeeded": "已拥有将领：[银·步兵] 崔可夫"
+    }
+  },
+  "WC4_ScanGen_sikorski": {
+    "doc": "识别是否已拥有【西科尔斯基】（匹配头像且右上角存在绿色对勾徽章）",
+    "recognition": "And",
+    "all_of": [
+      {
+        "sub_name": "portrait",
+        "recognition": "TemplateMatch",
+        "template": [
+          "generals/sikorski.png"
+        ],
+        "roi": "WC4_ScanGenAnchorRecruit",
+        "roi_offset": [
+          -440,
+          102,
+          880,
+          506
+        ],
+        "threshold": 0.88
+      },
+      {
+        "recognition": "TemplateMatch",
+        "template": [
+          "hq/badge_owned_check.png"
+        ],
+        "roi": "portrait",
+        "roi_offset": [
+          55,
+          -40,
+          -6,
+          -6
+        ],
+        "threshold": 0.8
+      }
+    ],
+    "box_index": 0,
+    "action": "DoNothing",
+    "pre_delay": 0,
+    "post_delay": 0,
+    "rate_limit": 100,
+    "max_hit": 1,
+    "focus": {
+      "Node.Action.Succeeded": "已拥有将领：[银·火炮] 西科尔斯基"
+    }
+  },
+  "WC4_ScanGen_inonu": {
+    "doc": "识别是否已拥有【伊诺努】（匹配头像且右上角存在绿色对勾徽章）",
+    "recognition": "And",
+    "all_of": [
+      {
+        "sub_name": "portrait",
+        "recognition": "TemplateMatch",
+        "template": [
+          "generals/inonu.png"
+        ],
+        "roi": "WC4_ScanGenAnchorRecruit",
+        "roi_offset": [
+          -440,
+          102,
+          880,
+          506
+        ],
+        "threshold": 0.88
+      },
+      {
+        "recognition": "TemplateMatch",
+        "template": [
+          "hq/badge_owned_check.png"
+        ],
+        "roi": "portrait",
+        "roi_offset": [
+          55,
+          -40,
+          -6,
+          -6
+        ],
+        "threshold": 0.8
+      }
+    ],
+    "box_index": 0,
+    "action": "DoNothing",
+    "pre_delay": 0,
+    "post_delay": 0,
+    "rate_limit": 100,
+    "max_hit": 1,
+    "focus": {
+      "Node.Action.Succeeded": "已拥有将领：[银·步兵] 伊诺努"
+    }
+  },
+  "WC4_ScanGen_halsey": {
+    "doc": "识别是否已拥有【哈尔西】（匹配头像且右上角存在绿色对勾徽章）",
+    "recognition": "And",
+    "all_of": [
+      {
+        "sub_name": "portrait",
+        "recognition": "TemplateMatch",
+        "template": [
+          "generals/halsey.png"
+        ],
+        "roi": "WC4_ScanGenAnchorRecruit",
+        "roi_offset": [
+          -440,
+          102,
+          880,
+          506
+        ],
+        "threshold": 0.88
+      },
+      {
+        "recognition": "TemplateMatch",
+        "template": [
+          "hq/badge_owned_check.png"
+        ],
+        "roi": "portrait",
+        "roi_offset": [
+          55,
+          -40,
+          -6,
+          -6
+        ],
+        "threshold": 0.8
+      }
+    ],
+    "box_index": 0,
+    "action": "DoNothing",
+    "pre_delay": 0,
+    "post_delay": 0,
+    "rate_limit": 100,
+    "max_hit": 1,
+    "focus": {
+      "Node.Action.Succeeded": "已拥有将领：[银·空军] 哈尔西"
+    }
+  },
+  "WC4_ScanGen_vatutin": {
+    "doc": "识别是否已拥有【瓦图京】（匹配头像且右上角存在绿色对勾徽章）",
+    "recognition": "And",
+    "all_of": [
+      {
+        "sub_name": "portrait",
+        "recognition": "TemplateMatch",
+        "template": [
+          "generals/vatutin.png"
+        ],
+        "roi": "WC4_ScanGenAnchorRecruit",
+        "roi_offset": [
+          -440,
+          102,
+          880,
+          506
+        ],
+        "threshold": 0.88
+      },
+      {
+        "recognition": "TemplateMatch",
+        "template": [
+          "hq/badge_owned_check.png"
+        ],
+        "roi": "portrait",
+        "roi_offset": [
+          55,
+          -40,
+          -6,
+          -6
+        ],
+        "threshold": 0.8
+      }
+    ],
+    "box_index": 0,
+    "action": "DoNothing",
+    "pre_delay": 0,
+    "post_delay": 0,
+    "rate_limit": 100,
+    "max_hit": 1,
+    "focus": {
+      "Node.Action.Succeeded": "已拥有将领：[银·坦克] 瓦图京"
+    }
+  },
+  "WC4_ScanGen_sun_liren": {
+    "doc": "识别是否已拥有【孙立人】（匹配头像且右上角存在绿色对勾徽章）",
+    "recognition": "And",
+    "all_of": [
+      {
+        "sub_name": "portrait",
+        "recognition": "TemplateMatch",
+        "template": [
+          "generals/sun_liren.png"
+        ],
+        "roi": "WC4_ScanGenAnchorRecruit",
+        "roi_offset": [
+          -440,
+          102,
+          880,
+          506
+        ],
+        "threshold": 0.88
+      },
+      {
+        "recognition": "TemplateMatch",
+        "template": [
+          "hq/badge_owned_check.png"
+        ],
+        "roi": "portrait",
+        "roi_offset": [
+          55,
+          -40,
+          -6,
+          -6
+        ],
+        "threshold": 0.8
+      }
+    ],
+    "box_index": 0,
+    "action": "DoNothing",
+    "pre_delay": 0,
+    "post_delay": 0,
+    "rate_limit": 100,
+    "max_hit": 1,
+    "focus": {
+      "Node.Action.Succeeded": "已拥有将领：[银·步兵] 孙立人"
+    }
+  },
+  "WC4_ScanGen_alexander": {
+    "doc": "识别是否已拥有【亚历山大】（匹配头像且右上角存在绿色对勾徽章）",
+    "recognition": "And",
+    "all_of": [
+      {
+        "sub_name": "portrait",
+        "recognition": "TemplateMatch",
+        "template": [
+          "generals/alexander.png"
+        ],
+        "roi": "WC4_ScanGenAnchorRecruit",
+        "roi_offset": [
+          -440,
+          102,
+          880,
+          506
+        ],
+        "threshold": 0.88
+      },
+      {
+        "recognition": "TemplateMatch",
+        "template": [
+          "hq/badge_owned_check.png"
+        ],
+        "roi": "portrait",
+        "roi_offset": [
+          55,
+          -40,
+          -6,
+          -6
+        ],
+        "threshold": 0.8
+      }
+    ],
+    "box_index": 0,
+    "action": "DoNothing",
+    "pre_delay": 0,
+    "post_delay": 0,
+    "rate_limit": 100,
+    "max_hit": 1,
+    "focus": {
+      "Node.Action.Succeeded": "已拥有将领：[银·步兵] 亚历山大"
+    }
+  },
+  "WC4_ScanGen_nenonen": {
+    "doc": "识别是否已拥有【涅诺宁】（匹配头像且右上角存在绿色对勾徽章）",
+    "recognition": "And",
+    "all_of": [
+      {
+        "sub_name": "portrait",
+        "recognition": "TemplateMatch",
+        "template": [
+          "generals/nenonen.png"
+        ],
+        "roi": "WC4_ScanGenAnchorRecruit",
+        "roi_offset": [
+          -440,
+          102,
+          880,
+          506
+        ],
+        "threshold": 0.88
+      },
+      {
+        "recognition": "TemplateMatch",
+        "template": [
+          "hq/badge_owned_check.png"
+        ],
+        "roi": "portrait",
+        "roi_offset": [
+          55,
+          -40,
+          -6,
+          -6
+        ],
+        "threshold": 0.8
+      }
+    ],
+    "box_index": 0,
+    "action": "DoNothing",
+    "pre_delay": 0,
+    "post_delay": 0,
+    "rate_limit": 100,
+    "max_hit": 1,
+    "focus": {
+      "Node.Action.Succeeded": "已拥有将领：[银·火炮] 涅诺宁"
+    }
+  },
+  "WC4_ScanGen_leclerc": {
+    "doc": "识别是否已拥有【勒克莱尔】（匹配头像且右上角存在绿色对勾徽章）",
+    "recognition": "And",
+    "all_of": [
+      {
+        "sub_name": "portrait",
+        "recognition": "TemplateMatch",
+        "template": [
+          "generals/leclerc.png"
+        ],
+        "roi": "WC4_ScanGenAnchorRecruit",
+        "roi_offset": [
+          -440,
+          102,
+          880,
+          506
+        ],
+        "threshold": 0.88
+      },
+      {
+        "recognition": "TemplateMatch",
+        "template": [
+          "hq/badge_owned_check.png"
+        ],
+        "roi": "portrait",
+        "roi_offset": [
+          55,
+          -40,
+          -6,
+          -6
+        ],
+        "threshold": 0.8
+      }
+    ],
+    "box_index": 0,
+    "action": "DoNothing",
+    "pre_delay": 0,
+    "post_delay": 0,
+    "rate_limit": 100,
+    "max_hit": 1,
+    "focus": {
+      "Node.Action.Succeeded": "已拥有将领：[银·坦克] 勒克莱尔"
+    }
+  },
+  "WC4_ScanGen_anders": {
+    "doc": "识别是否已拥有【安德斯】（匹配头像且右上角存在绿色对勾徽章）",
+    "recognition": "And",
+    "all_of": [
+      {
+        "sub_name": "portrait",
+        "recognition": "TemplateMatch",
+        "template": [
+          "generals/anders.png"
+        ],
+        "roi": "WC4_ScanGenAnchorRecruit",
+        "roi_offset": [
+          -440,
+          102,
+          880,
+          506
+        ],
+        "threshold": 0.88
+      },
+      {
+        "recognition": "TemplateMatch",
+        "template": [
+          "hq/badge_owned_check.png"
+        ],
+        "roi": "portrait",
+        "roi_offset": [
+          55,
+          -40,
+          -6,
+          -6
+        ],
+        "threshold": 0.8
+      }
+    ],
+    "box_index": 0,
+    "action": "DoNothing",
+    "pre_delay": 0,
+    "post_delay": 0,
+    "rate_limit": 100,
+    "max_hit": 1,
+    "focus": {
+      "Node.Action.Succeeded": "已拥有将领：[银·步兵] 安德斯"
+    }
+  },
+  "WC4_ScanGen_gariboldi": {
+    "doc": "识别是否已拥有【加里波第】（匹配头像且右上角存在绿色对勾徽章）",
+    "recognition": "And",
+    "all_of": [
+      {
+        "sub_name": "portrait",
+        "recognition": "TemplateMatch",
+        "template": [
+          "generals/gariboldi.png"
+        ],
+        "roi": "WC4_ScanGenAnchorRecruit",
+        "roi_offset": [
+          -440,
+          102,
+          880,
+          506
+        ],
+        "threshold": 0.88
+      },
+      {
+        "recognition": "TemplateMatch",
+        "template": [
+          "hq/badge_owned_check.png"
+        ],
+        "roi": "portrait",
+        "roi_offset": [
+          55,
+          -40,
+          -6,
+          -6
+        ],
+        "threshold": 0.8
+      }
+    ],
+    "box_index": 0,
+    "action": "DoNothing",
+    "pre_delay": 0,
+    "post_delay": 0,
+    "rate_limit": 100,
+    "max_hit": 1,
+    "focus": {
+      "Node.Action.Succeeded": "已拥有将领：[银·坦克] 加里波第"
+    }
+  },
+  "WC4_ScanGen_luigi": {
+    "doc": "识别是否已拥有【路易吉】（匹配头像且右上角存在绿色对勾徽章）",
+    "recognition": "And",
+    "all_of": [
+      {
+        "sub_name": "portrait",
+        "recognition": "TemplateMatch",
+        "template": [
+          "generals/luigi.png"
+        ],
+        "roi": "WC4_ScanGenAnchorRecruit",
+        "roi_offset": [
+          -440,
+          102,
+          880,
+          506
+        ],
+        "threshold": 0.88
+      },
+      {
+        "recognition": "TemplateMatch",
+        "template": [
+          "hq/badge_owned_check.png"
+        ],
+        "roi": "portrait",
+        "roi_offset": [
+          55,
+          -40,
+          -6,
+          -6
+        ],
+        "threshold": 0.8
+      }
+    ],
+    "box_index": 0,
+    "action": "DoNothing",
+    "pre_delay": 0,
+    "post_delay": 0,
+    "rate_limit": 100,
+    "max_hit": 1,
+    "focus": {
+      "Node.Action.Succeeded": "已拥有将领：[银·海军] 路易吉"
+    }
+  },
+  "WC4_ScanGen_govorov": {
+    "doc": "识别是否已拥有【戈沃罗夫】（匹配头像且右上角存在绿色对勾徽章）",
+    "recognition": "And",
+    "all_of": [
+      {
+        "sub_name": "portrait",
+        "recognition": "TemplateMatch",
+        "template": [
+          "generals/govorov.png"
+        ],
+        "roi": "WC4_ScanGenAnchorRecruit",
+        "roi_offset": [
+          -440,
+          102,
+          880,
+          506
+        ],
+        "threshold": 0.88
+      },
+      {
+        "recognition": "TemplateMatch",
+        "template": [
+          "hq/badge_owned_check.png"
+        ],
+        "roi": "portrait",
+        "roi_offset": [
+          55,
+          -40,
+          -6,
+          -6
+        ],
+        "threshold": 0.8
+      }
+    ],
+    "box_index": 0,
+    "action": "DoNothing",
+    "pre_delay": 0,
+    "post_delay": 0,
+    "rate_limit": 100,
+    "max_hit": 1,
+    "focus": {
+      "Node.Action.Succeeded": "已拥有将领：[银·火炮] 戈沃罗夫"
+    }
+  },
+  "WC4_ScanGen_juliusz": {
+    "doc": "识别是否已拥有【尤里乌什】（匹配头像且右上角存在绿色对勾徽章）",
+    "recognition": "And",
+    "all_of": [
+      {
+        "sub_name": "portrait",
+        "recognition": "TemplateMatch",
+        "template": [
+          "generals/juliusz.png"
+        ],
+        "roi": "WC4_ScanGenAnchorRecruit",
+        "roi_offset": [
+          -440,
+          102,
+          880,
+          506
+        ],
+        "threshold": 0.88
+      },
+      {
+        "recognition": "TemplateMatch",
+        "template": [
+          "hq/badge_owned_check.png"
+        ],
+        "roi": "portrait",
+        "roi_offset": [
+          55,
+          -40,
+          -6,
+          -6
+        ],
+        "threshold": 0.8
+      }
+    ],
+    "box_index": 0,
+    "action": "DoNothing",
+    "pre_delay": 0,
+    "post_delay": 0,
+    "rate_limit": 100,
+    "max_hit": 1,
+    "focus": {
+      "Node.Action.Succeeded": "已拥有将领：[银·步兵] 尤里乌什"
+    }
+  },
+  "WC4_ScanGen_ozawa": {
+    "doc": "识别是否已拥有【小泽治三郎】（匹配头像且右上角存在绿色对勾徽章）",
+    "recognition": "And",
+    "all_of": [
+      {
+        "sub_name": "portrait",
+        "recognition": "TemplateMatch",
+        "template": [
+          "generals/ozawa.png"
+        ],
+        "roi": "WC4_ScanGenAnchorRecruit",
+        "roi_offset": [
+          -440,
+          102,
+          880,
+          506
+        ],
+        "threshold": 0.88
+      },
+      {
+        "recognition": "TemplateMatch",
+        "template": [
+          "hq/badge_owned_check.png"
+        ],
+        "roi": "portrait",
+        "roi_offset": [
+          55,
+          -40,
+          -6,
+          -6
+        ],
+        "threshold": 0.8
+      }
+    ],
+    "box_index": 0,
+    "action": "DoNothing",
+    "pre_delay": 0,
+    "post_delay": 0,
+    "rate_limit": 100,
+    "max_hit": 1,
+    "focus": {
+      "Node.Action.Succeeded": "已拥有将领：[银·海军] 小泽治三郎"
+    }
+  },
+  "WC4_ScanGen_bittrich": {
+    "doc": "识别是否已拥有【比特里希】（匹配头像且右上角存在绿色对勾徽章）",
+    "recognition": "And",
+    "all_of": [
+      {
+        "sub_name": "portrait",
+        "recognition": "TemplateMatch",
+        "template": [
+          "generals/bittrich.png"
+        ],
+        "roi": "WC4_ScanGenAnchorRecruit",
+        "roi_offset": [
+          -440,
+          102,
+          880,
+          506
+        ],
+        "threshold": 0.88
+      },
+      {
+        "recognition": "TemplateMatch",
+        "template": [
+          "hq/badge_owned_check.png"
+        ],
+        "roi": "portrait",
+        "roi_offset": [
+          55,
+          -40,
+          -6,
+          -6
+        ],
+        "threshold": 0.8
+      }
+    ],
+    "box_index": 0,
+    "action": "DoNothing",
+    "pre_delay": 0,
+    "post_delay": 0,
+    "rate_limit": 100,
+    "max_hit": 1,
+    "focus": {
+      "Node.Action.Succeeded": "已拥有将领：[银·坦克] 比特里希"
+    }
+  },
+  "WC4_ScanGen_nagumo": {
+    "doc": "识别是否已拥有【南云忠一】（匹配头像且右上角存在绿色对勾徽章）",
+    "recognition": "And",
+    "all_of": [
+      {
+        "sub_name": "portrait",
+        "recognition": "TemplateMatch",
+        "template": [
+          "generals/nagumo.png"
+        ],
+        "roi": "WC4_ScanGenAnchorRecruit",
+        "roi_offset": [
+          -440,
+          102,
+          880,
+          506
+        ],
+        "threshold": 0.88
+      },
+      {
+        "recognition": "TemplateMatch",
+        "template": [
+          "hq/badge_owned_check.png"
+        ],
+        "roi": "portrait",
+        "roi_offset": [
+          55,
+          -40,
+          -6,
+          -6
+        ],
+        "threshold": 0.8
+      }
+    ],
+    "box_index": 0,
+    "action": "DoNothing",
+    "pre_delay": 0,
+    "post_delay": 0,
+    "rate_limit": 100,
+    "max_hit": 1,
+    "focus": {
+      "Node.Action.Succeeded": "已拥有将领：[银·空军] 南云忠一"
+    }
+  },
+  "WC4_ScanGen_doolittle": {
+    "doc": "识别是否已拥有【杜立特】（匹配头像且右上角存在绿色对勾徽章）",
+    "recognition": "And",
+    "all_of": [
+      {
+        "sub_name": "portrait",
+        "recognition": "TemplateMatch",
+        "template": [
+          "generals/doolittle.png"
+        ],
+        "roi": "WC4_ScanGenAnchorRecruit",
+        "roi_offset": [
+          -440,
+          102,
+          880,
+          506
+        ],
+        "threshold": 0.88
+      },
+      {
+        "recognition": "TemplateMatch",
+        "template": [
+          "hq/badge_owned_check.png"
+        ],
+        "roi": "portrait",
+        "roi_offset": [
+          55,
+          -40,
+          -6,
+          -6
+        ],
+        "threshold": 0.8
+      }
+    ],
+    "box_index": 0,
+    "action": "DoNothing",
+    "pre_delay": 0,
+    "post_delay": 0,
+    "rate_limit": 100,
+    "max_hit": 1,
+    "focus": {
+      "Node.Action.Succeeded": "已拥有将领：[银·空军] 杜立特"
+    }
+  },
+  "WC4_ScanGen_hoth": {
+    "doc": "识别是否已拥有【霍特】（匹配头像且右上角存在绿色对勾徽章）",
+    "recognition": "And",
+    "all_of": [
+      {
+        "sub_name": "portrait",
+        "recognition": "TemplateMatch",
+        "template": [
+          "generals/hoth.png"
+        ],
+        "roi": "WC4_ScanGenAnchorRecruit",
+        "roi_offset": [
+          -440,
+          102,
+          880,
+          506
+        ],
+        "threshold": 0.88
+      },
+      {
+        "recognition": "TemplateMatch",
+        "template": [
+          "hq/badge_owned_check.png"
+        ],
+        "roi": "portrait",
+        "roi_offset": [
+          55,
+          -40,
+          -6,
+          -6
+        ],
+        "threshold": 0.8
+      }
+    ],
+    "box_index": 0,
+    "action": "DoNothing",
+    "pre_delay": 0,
+    "post_delay": 0,
+    "rate_limit": 100,
+    "max_hit": 1,
+    "focus": {
+      "Node.Action.Succeeded": "已拥有将领：[银·坦克] 霍特"
+    }
+  },
+  "WC4_ScanGen_bastico": {
+    "doc": "识别是否已拥有【巴斯蒂科】（匹配头像且右上角存在绿色对勾徽章）",
+    "recognition": "And",
+    "all_of": [
+      {
+        "sub_name": "portrait",
+        "recognition": "TemplateMatch",
+        "template": [
+          "generals/bastico.png"
+        ],
+        "roi": "WC4_ScanGenAnchorRecruit",
+        "roi_offset": [
+          -440,
+          102,
+          880,
+          506
+        ],
+        "threshold": 0.88
+      },
+      {
+        "recognition": "TemplateMatch",
+        "template": [
+          "hq/badge_owned_check.png"
+        ],
+        "roi": "portrait",
+        "roi_offset": [
+          55,
+          -40,
+          -6,
+          -6
+        ],
+        "threshold": 0.8
+      }
+    ],
+    "box_index": 0,
+    "action": "DoNothing",
+    "pre_delay": 0,
+    "post_delay": 0,
+    "rate_limit": 100,
+    "max_hit": 1,
+    "focus": {
+      "Node.Action.Succeeded": "已拥有将领：[银·坦克] 巴斯蒂科"
+    }
+  },
+  "WC4_ScanGen_clark": {
+    "doc": "识别是否已拥有【克拉克】（匹配头像且右上角存在绿色对勾徽章）",
+    "recognition": "And",
+    "all_of": [
+      {
+        "sub_name": "portrait",
+        "recognition": "TemplateMatch",
+        "template": [
+          "generals/clark.png"
+        ],
+        "roi": "WC4_ScanGenAnchorRecruit",
+        "roi_offset": [
+          -440,
+          102,
+          880,
+          506
+        ],
+        "threshold": 0.88
+      },
+      {
+        "recognition": "TemplateMatch",
+        "template": [
+          "hq/badge_owned_check.png"
+        ],
+        "roi": "portrait",
+        "roi_offset": [
+          55,
+          -40,
+          -6,
+          -6
+        ],
+        "threshold": 0.8
+      }
+    ],
+    "box_index": 0,
+    "action": "DoNothing",
+    "pre_delay": 0,
+    "post_delay": 0,
+    "rate_limit": 100,
+    "max_hit": 1,
+    "focus": {
+      "Node.Action.Succeeded": "已拥有将领：[银·步兵] 克拉克"
+    }
+  },
+  "WC4_ScanGen_list": {
+    "doc": "识别是否已拥有【李斯特】（匹配头像且右上角存在绿色对勾徽章）",
+    "recognition": "And",
+    "all_of": [
+      {
+        "sub_name": "portrait",
+        "recognition": "TemplateMatch",
+        "template": [
+          "generals/list.png"
+        ],
+        "roi": "WC4_ScanGenAnchorRecruit",
+        "roi_offset": [
+          -440,
+          102,
+          880,
+          506
+        ],
+        "threshold": 0.88
+      },
+      {
+        "recognition": "TemplateMatch",
+        "template": [
+          "hq/badge_owned_check.png"
+        ],
+        "roi": "portrait",
+        "roi_offset": [
+          55,
+          -40,
+          -6,
+          -6
+        ],
+        "threshold": 0.8
+      }
+    ],
+    "box_index": 0,
+    "action": "DoNothing",
+    "pre_delay": 0,
+    "post_delay": 0,
+    "rate_limit": 100,
+    "max_hit": 1,
+    "focus": {
+      "Node.Action.Succeeded": "已拥有将领：[银·坦克] 李斯特"
+    }
+  },
+  "WC4_ScanGen_timoshenko": {
+    "doc": "识别是否已拥有【铁木辛哥】（匹配头像且右上角存在绿色对勾徽章）",
+    "recognition": "And",
+    "all_of": [
+      {
+        "sub_name": "portrait",
+        "recognition": "TemplateMatch",
+        "template": [
+          "generals/timoshenko.png"
+        ],
+        "roi": "WC4_ScanGenAnchorRecruit",
+        "roi_offset": [
+          -440,
+          102,
+          880,
+          506
+        ],
+        "threshold": 0.88
+      },
+      {
+        "recognition": "TemplateMatch",
+        "template": [
+          "hq/badge_owned_check.png"
+        ],
+        "roi": "portrait",
+        "roi_offset": [
+          55,
+          -40,
+          -6,
+          -6
+        ],
+        "threshold": 0.8
+      }
+    ],
+    "box_index": 0,
+    "action": "DoNothing",
+    "pre_delay": 0,
+    "post_delay": 0,
+    "rate_limit": 100,
+    "max_hit": 1,
+    "focus": {
+      "Node.Action.Succeeded": "已拥有将领：[银·坦克] 铁木辛哥"
+    }
+  },
+  "WC4_ScanGen_falkenhorst": {
+    "doc": "识别是否已拥有【法尔肯霍斯特】（匹配头像且右上角存在绿色对勾徽章）",
+    "recognition": "And",
+    "all_of": [
+      {
+        "sub_name": "portrait",
+        "recognition": "TemplateMatch",
+        "template": [
+          "generals/falkenhorst.png"
+        ],
+        "roi": "WC4_ScanGenAnchorRecruit",
+        "roi_offset": [
+          -440,
+          102,
+          880,
+          506
+        ],
+        "threshold": 0.88
+      },
+      {
+        "recognition": "TemplateMatch",
+        "template": [
+          "hq/badge_owned_check.png"
+        ],
+        "roi": "portrait",
+        "roi_offset": [
+          55,
+          -40,
+          -6,
+          -6
+        ],
+        "threshold": 0.8
+      }
+    ],
+    "box_index": 0,
+    "action": "DoNothing",
+    "pre_delay": 0,
+    "post_delay": 0,
+    "rate_limit": 100,
+    "max_hit": 1,
+    "focus": {
+      "Node.Action.Succeeded": "已拥有将领：[银·步兵] 法尔肯霍斯特"
+    }
+  },
+  "WC4_ScanGen_model": {
+    "doc": "识别是否已拥有【莫德尔】（匹配头像且右上角存在绿色对勾徽章）",
+    "recognition": "And",
+    "all_of": [
+      {
+        "sub_name": "portrait",
+        "recognition": "TemplateMatch",
+        "template": [
+          "generals/model.png"
+        ],
+        "roi": "WC4_ScanGenAnchorRecruit",
+        "roi_offset": [
+          -440,
+          102,
+          880,
+          506
+        ],
+        "threshold": 0.88
+      },
+      {
+        "recognition": "TemplateMatch",
+        "template": [
+          "hq/badge_owned_check.png"
+        ],
+        "roi": "portrait",
+        "roi_offset": [
+          55,
+          -40,
+          -6,
+          -6
+        ],
+        "threshold": 0.8
+      }
+    ],
+    "box_index": 0,
+    "action": "DoNothing",
+    "pre_delay": 0,
+    "post_delay": 0,
+    "rate_limit": 100,
+    "max_hit": 1,
+    "focus": {
+      "Node.Action.Succeeded": "已拥有将领：[银·坦克] 莫德尔"
+    }
+  },
+  "WC4_ScanGen_simonds": {
+    "doc": "识别是否已拥有【西蒙德斯】（匹配头像且右上角存在绿色对勾徽章）",
+    "recognition": "And",
+    "all_of": [
+      {
+        "sub_name": "portrait",
+        "recognition": "TemplateMatch",
+        "template": [
+          "generals/simonds.png"
+        ],
+        "roi": "WC4_ScanGenAnchorRecruit",
+        "roi_offset": [
+          -440,
+          102,
+          880,
+          506
+        ],
+        "threshold": 0.88
+      },
+      {
+        "recognition": "TemplateMatch",
+        "template": [
+          "hq/badge_owned_check.png"
+        ],
+        "roi": "portrait",
+        "roi_offset": [
+          55,
+          -40,
+          -6,
+          -6
+        ],
+        "threshold": 0.8
+      }
+    ],
+    "box_index": 0,
+    "action": "DoNothing",
+    "pre_delay": 0,
+    "post_delay": 0,
+    "rate_limit": 100,
+    "max_hit": 1,
+    "focus": {
+      "Node.Action.Succeeded": "已拥有将领：[银·步兵] 西蒙德斯"
+    }
+  },
+  "WC4_ScanGen_weidling": {
+    "doc": "识别是否已拥有【魏德林】（匹配头像且右上角存在绿色对勾徽章）",
+    "recognition": "And",
+    "all_of": [
+      {
+        "sub_name": "portrait",
+        "recognition": "TemplateMatch",
+        "template": [
+          "generals/weidling.png"
+        ],
+        "roi": "WC4_ScanGenAnchorRecruit",
+        "roi_offset": [
+          -440,
+          102,
+          880,
+          506
+        ],
+        "threshold": 0.88
+      },
+      {
+        "recognition": "TemplateMatch",
+        "template": [
+          "hq/badge_owned_check.png"
+        ],
+        "roi": "portrait",
+        "roi_offset": [
+          55,
+          -40,
+          -6,
+          -6
+        ],
+        "threshold": 0.8
+      }
+    ],
+    "box_index": 0,
+    "action": "DoNothing",
+    "pre_delay": 0,
+    "post_delay": 0,
+    "rate_limit": 100,
+    "max_hit": 1,
+    "focus": {
+      "Node.Action.Succeeded": "已拥有将领：[银·火炮] 魏德林"
+    }
+  },
+  "WC4_ScanGen_brauchitsch": {
+    "doc": "识别是否已拥有【布劳希奇】（匹配头像且右上角存在绿色对勾徽章）",
+    "recognition": "And",
+    "all_of": [
+      {
+        "sub_name": "portrait",
+        "recognition": "TemplateMatch",
+        "template": [
+          "generals/brauchitsch.png"
+        ],
+        "roi": "WC4_ScanGenAnchorRecruit",
+        "roi_offset": [
+          -440,
+          102,
+          880,
+          506
+        ],
+        "threshold": 0.88
+      },
+      {
+        "recognition": "TemplateMatch",
+        "template": [
+          "hq/badge_owned_check.png"
+        ],
+        "roi": "portrait",
+        "roi_offset": [
+          55,
+          -40,
+          -6,
+          -6
+        ],
+        "threshold": 0.8
+      }
+    ],
+    "box_index": 0,
+    "action": "DoNothing",
+    "pre_delay": 0,
+    "post_delay": 0,
+    "rate_limit": 100,
+    "max_hit": 1,
+    "focus": {
+      "Node.Action.Succeeded": "已拥有将领：[银·火炮] 布劳希奇"
+    }
+  },
+  "WC4_ScanGen_mikawa": {
+    "doc": "识别是否已拥有【三川军一】（匹配头像且右上角存在绿色对勾徽章）",
+    "recognition": "And",
+    "all_of": [
+      {
+        "sub_name": "portrait",
+        "recognition": "TemplateMatch",
+        "template": [
+          "generals/mikawa.png"
+        ],
+        "roi": "WC4_ScanGenAnchorRecruit",
+        "roi_offset": [
+          -440,
+          102,
+          880,
+          506
+        ],
+        "threshold": 0.88
+      },
+      {
+        "recognition": "TemplateMatch",
+        "template": [
+          "hq/badge_owned_check.png"
+        ],
+        "roi": "portrait",
+        "roi_offset": [
+          55,
+          -40,
+          -6,
+          -6
+        ],
+        "threshold": 0.8
+      }
+    ],
+    "box_index": 0,
+    "action": "DoNothing",
+    "pre_delay": 0,
+    "post_delay": 0,
+    "rate_limit": 100,
+    "max_hit": 1,
+    "focus": {
+      "Node.Action.Succeeded": "已拥有将领：[银·海军] 三川军一"
+    }
+  },
+  "WC4_ScanGen_koenig": {
+    "doc": "识别是否已拥有【柯尼希】（匹配头像且右上角存在绿色对勾徽章）",
+    "recognition": "And",
+    "all_of": [
+      {
+        "sub_name": "portrait",
+        "recognition": "TemplateMatch",
+        "template": [
+          "generals/koenig.png"
+        ],
+        "roi": "WC4_ScanGenAnchorRecruit",
+        "roi_offset": [
+          -440,
+          102,
+          880,
+          506
+        ],
+        "threshold": 0.88
+      },
+      {
+        "recognition": "TemplateMatch",
+        "template": [
+          "hq/badge_owned_check.png"
+        ],
+        "roi": "portrait",
+        "roi_offset": [
+          55,
+          -40,
+          -6,
+          -6
+        ],
+        "threshold": 0.8
+      }
+    ],
+    "box_index": 0,
+    "action": "DoNothing",
+    "pre_delay": 0,
+    "post_delay": 0,
+    "rate_limit": 100,
+    "max_hit": 1,
+    "focus": {
+      "Node.Action.Succeeded": "已拥有将领：[银·步兵] 柯尼希"
+    }
+  },
+  "WC4_ScanGen_mountbatten": {
+    "doc": "识别是否已拥有【蒙巴顿】（匹配头像且右上角存在绿色对勾徽章）",
+    "recognition": "And",
+    "all_of": [
+      {
+        "sub_name": "portrait",
+        "recognition": "TemplateMatch",
+        "template": [
+          "generals/mountbatten.png"
+        ],
+        "roi": "WC4_ScanGenAnchorRecruit",
+        "roi_offset": [
+          -440,
+          102,
+          880,
+          506
+        ],
+        "threshold": 0.88
+      },
+      {
+        "recognition": "TemplateMatch",
+        "template": [
+          "hq/badge_owned_check.png"
+        ],
+        "roi": "portrait",
+        "roi_offset": [
+          55,
+          -40,
+          -6,
+          -6
+        ],
+        "threshold": 0.8
+      }
+    ],
+    "box_index": 0,
+    "action": "DoNothing",
+    "pre_delay": 0,
+    "post_delay": 0,
+    "rate_limit": 100,
+    "max_hit": 1,
+    "focus": {
+      "Node.Action.Succeeded": "已拥有将领：[银·海军] 蒙巴顿"
+    }
+  },
+  "WC4_ScanGen_vasily": {
+    "doc": "识别是否已拥有【瓦西里】（匹配头像且右上角存在绿色对勾徽章）",
+    "recognition": "And",
+    "all_of": [
+      {
+        "sub_name": "portrait",
+        "recognition": "TemplateMatch",
+        "template": [
+          "generals/vasily.png"
+        ],
+        "roi": "WC4_ScanGenAnchorRecruit",
+        "roi_offset": [
+          -440,
+          102,
+          880,
+          506
+        ],
+        "threshold": 0.88
+      },
+      {
+        "recognition": "TemplateMatch",
+        "template": [
+          "hq/badge_owned_check.png"
+        ],
+        "roi": "portrait",
+        "roi_offset": [
+          55,
+          -40,
+          -6,
+          -6
+        ],
+        "threshold": 0.8
+      }
+    ],
+    "box_index": 0,
+    "action": "DoNothing",
+    "pre_delay": 0,
+    "post_delay": 0,
+    "rate_limit": 100,
+    "max_hit": 1,
+    "focus": {
+      "Node.Action.Succeeded": "已拥有将领：[银·步兵] 瓦西里"
+    }
+  },
+  "WC4_ScanGen_alberto": {
+    "doc": "识别是否已拥有【阿尔贝托】（匹配头像且右上角存在绿色对勾徽章）",
+    "recognition": "And",
+    "all_of": [
+      {
+        "sub_name": "portrait",
+        "recognition": "TemplateMatch",
+        "template": [
+          "generals/alberto.png"
+        ],
+        "roi": "WC4_ScanGenAnchorRecruit",
+        "roi_offset": [
+          -440,
+          102,
+          880,
+          506
+        ],
+        "threshold": 0.88
+      },
+      {
+        "recognition": "TemplateMatch",
+        "template": [
+          "hq/badge_owned_check.png"
+        ],
+        "roi": "portrait",
+        "roi_offset": [
+          55,
+          -40,
+          -6,
+          -6
+        ],
+        "threshold": 0.8
+      }
+    ],
+    "box_index": 0,
+    "action": "DoNothing",
+    "pre_delay": 0,
+    "post_delay": 0,
+    "rate_limit": 100,
+    "max_hit": 1,
+    "focus": {
+      "Node.Action.Succeeded": "已拥有将领：[银·步兵] 阿尔贝托"
+    }
+  },
+  "WC4_ScanGen_lkhagvasuren": {
+    "doc": "识别是否已拥有【勒哈格瓦苏伦】（匹配头像且右上角存在绿色对勾徽章）",
+    "recognition": "And",
+    "all_of": [
+      {
+        "sub_name": "portrait",
+        "recognition": "TemplateMatch",
+        "template": [
+          "generals/lkhagvasuren.png"
+        ],
+        "roi": "WC4_ScanGenAnchorRecruit",
+        "roi_offset": [
+          -440,
+          102,
+          880,
+          506
+        ],
+        "threshold": 0.88
+      },
+      {
+        "recognition": "TemplateMatch",
+        "template": [
+          "hq/badge_owned_check.png"
+        ],
+        "roi": "portrait",
+        "roi_offset": [
+          55,
+          -40,
+          -6,
+          -6
+        ],
+        "threshold": 0.8
+      }
+    ],
+    "box_index": 0,
+    "action": "DoNothing",
+    "pre_delay": 0,
+    "post_delay": 0,
+    "rate_limit": 100,
+    "max_hit": 1,
+    "focus": {
+      "Node.Action.Succeeded": "已拥有将领：[银·步兵] 勒哈格瓦苏伦"
+    }
+  },
+  "WC4_ScanGen_smigly": {
+    "doc": "识别是否已拥有【希米格维】（匹配头像且右上角存在绿色对勾徽章）",
+    "recognition": "And",
+    "all_of": [
+      {
+        "sub_name": "portrait",
+        "recognition": "TemplateMatch",
+        "template": [
+          "generals/smigly.png"
+        ],
+        "roi": "WC4_ScanGenAnchorRecruit",
+        "roi_offset": [
+          -440,
+          102,
+          880,
+          506
+        ],
+        "threshold": 0.88
+      },
+      {
+        "recognition": "TemplateMatch",
+        "template": [
+          "hq/badge_owned_check.png"
+        ],
+        "roi": "portrait",
+        "roi_offset": [
+          55,
+          -40,
+          -6,
+          -6
+        ],
+        "threshold": 0.8
+      }
+    ],
+    "box_index": 0,
+    "action": "DoNothing",
+    "pre_delay": 0,
+    "post_delay": 0,
+    "rate_limit": 100,
+    "max_hit": 1,
+    "focus": {
+      "Node.Action.Succeeded": "已拥有将领：[银·步兵] 希米格维"
+    }
+  },
+  "WC4_ScanGen_leslie": {
+    "doc": "识别是否已拥有【莱斯利】（匹配头像且右上角存在绿色对勾徽章）",
+    "recognition": "And",
+    "all_of": [
+      {
+        "sub_name": "portrait",
+        "recognition": "TemplateMatch",
+        "template": [
+          "generals/leslie.png"
+        ],
+        "roi": "WC4_ScanGenAnchorRecruit",
+        "roi_offset": [
+          -440,
+          102,
+          880,
+          506
+        ],
+        "threshold": 0.88
+      },
+      {
+        "recognition": "TemplateMatch",
+        "template": [
+          "hq/badge_owned_check.png"
+        ],
+        "roi": "portrait",
+        "roi_offset": [
+          55,
+          -40,
+          -6,
+          -6
+        ],
+        "threshold": 0.8
+      }
+    ],
+    "box_index": 0,
+    "action": "DoNothing",
+    "pre_delay": 0,
+    "post_delay": 0,
+    "rate_limit": 100,
+    "max_hit": 1,
+    "focus": {
+      "Node.Action.Succeeded": "已拥有将领：[银·步兵] 莱斯利"
+    }
+  },
+  "WC4_ScanGen_kesselring": {
+    "doc": "识别是否已拥有【凯塞林】（匹配头像且右上角存在绿色对勾徽章）",
+    "recognition": "And",
+    "all_of": [
+      {
+        "sub_name": "portrait",
+        "recognition": "TemplateMatch",
+        "template": [
+          "generals/kesselring.png"
+        ],
+        "roi": "WC4_ScanGenAnchorRecruit",
+        "roi_offset": [
+          -440,
+          102,
+          880,
+          506
+        ],
+        "threshold": 0.88
+      },
+      {
+        "recognition": "TemplateMatch",
+        "template": [
+          "hq/badge_owned_check.png"
+        ],
+        "roi": "portrait",
+        "roi_offset": [
+          55,
+          -40,
+          -6,
+          -6
+        ],
+        "threshold": 0.8
+      }
+    ],
+    "box_index": 0,
+    "action": "DoNothing",
+    "pre_delay": 0,
+    "post_delay": 0,
+    "rate_limit": 100,
+    "max_hit": 1,
+    "focus": {
+      "Node.Action.Succeeded": "已拥有将领：[银·空军] 凯塞林"
+    }
+  },
+  "WC4_ScanGen_higuchi": {
+    "doc": "识别是否已拥有【樋口季一郎】（匹配头像且右上角存在绿色对勾徽章）",
+    "recognition": "And",
+    "all_of": [
+      {
+        "sub_name": "portrait",
+        "recognition": "TemplateMatch",
+        "template": [
+          "generals/higuchi.png"
+        ],
+        "roi": "WC4_ScanGenAnchorRecruit",
+        "roi_offset": [
+          -440,
+          102,
+          880,
+          506
+        ],
+        "threshold": 0.88
+      },
+      {
+        "recognition": "TemplateMatch",
+        "template": [
+          "hq/badge_owned_check.png"
+        ],
+        "roi": "portrait",
+        "roi_offset": [
+          55,
+          -40,
+          -6,
+          -6
+        ],
+        "threshold": 0.8
+      }
+    ],
+    "box_index": 0,
+    "action": "DoNothing",
+    "pre_delay": 0,
+    "post_delay": 0,
+    "rate_limit": 100,
+    "max_hit": 1,
+    "focus": {
+      "Node.Action.Succeeded": "已拥有将领：[银·步兵] 樋口季一郎"
+    }
+  },
+  "WC4_ScanGen_zhang_zizhong": {
+    "doc": "识别是否已拥有【张自忠】（匹配头像且右上角存在绿色对勾徽章）",
+    "recognition": "And",
+    "all_of": [
+      {
+        "sub_name": "portrait",
+        "recognition": "TemplateMatch",
+        "template": [
+          "generals/zhang_zizhong.png"
+        ],
+        "roi": "WC4_ScanGenAnchorRecruit",
+        "roi_offset": [
+          -440,
+          102,
+          880,
+          506
+        ],
+        "threshold": 0.88
+      },
+      {
+        "recognition": "TemplateMatch",
+        "template": [
+          "hq/badge_owned_check.png"
+        ],
+        "roi": "portrait",
+        "roi_offset": [
+          55,
+          -40,
+          -6,
+          -6
+        ],
+        "threshold": 0.8
+      }
+    ],
+    "box_index": 0,
+    "action": "DoNothing",
+    "pre_delay": 0,
+    "post_delay": 0,
+    "rate_limit": 100,
+    "max_hit": 1,
+    "focus": {
+      "Node.Action.Succeeded": "已拥有将领：[银·火炮] 张自忠"
+    }
+  },
+  "WC4_ScanGen_vasilevsky": {
+    "doc": "识别是否已拥有【华西列夫斯基】（匹配头像且右上角存在绿色对勾徽章）",
+    "recognition": "And",
+    "all_of": [
+      {
+        "sub_name": "portrait",
+        "recognition": "TemplateMatch",
+        "template": [
+          "generals/vasilevsky.png"
+        ],
+        "roi": "WC4_ScanGenAnchorRecruit",
+        "roi_offset": [
+          -440,
+          102,
+          880,
+          506
+        ],
+        "threshold": 0.88
+      },
+      {
+        "recognition": "TemplateMatch",
+        "template": [
+          "hq/badge_owned_check.png"
+        ],
+        "roi": "portrait",
+        "roi_offset": [
+          55,
+          -40,
+          -6,
+          -6
+        ],
+        "threshold": 0.8
+      }
+    ],
+    "box_index": 0,
+    "action": "DoNothing",
+    "pre_delay": 0,
+    "post_delay": 0,
+    "rate_limit": 100,
+    "max_hit": 1,
+    "focus": {
+      "Node.Action.Succeeded": "已拥有将领：[银·步兵] 华西列夫斯基"
+    }
+  },
+  "WC4_ScanGen_peng_dehuai": {
+    "doc": "识别是否已拥有【彭德怀】（匹配头像且右上角存在绿色对勾徽章）",
+    "recognition": "And",
+    "all_of": [
+      {
+        "sub_name": "portrait",
+        "recognition": "TemplateMatch",
+        "template": [
+          "generals/peng_dehuai.png"
+        ],
+        "roi": "WC4_ScanGenAnchorRecruit",
+        "roi_offset": [
+          -440,
+          102,
+          880,
+          506
+        ],
+        "threshold": 0.88
+      },
+      {
+        "recognition": "TemplateMatch",
+        "template": [
+          "hq/badge_owned_check.png"
+        ],
+        "roi": "portrait",
+        "roi_offset": [
+          55,
+          -40,
+          -6,
+          -6
+        ],
+        "threshold": 0.8
+      }
+    ],
+    "box_index": 0,
+    "action": "DoNothing",
+    "pre_delay": 0,
+    "post_delay": 0,
+    "rate_limit": 100,
+    "max_hit": 1,
+    "focus": {
+      "Node.Action.Succeeded": "已拥有将领：[银·步兵] 彭德怀"
+    }
+  },
+  "WC4_ScanGen_mannerheim": {
+    "doc": "识别是否已拥有【曼纳海姆】（匹配头像且右上角存在绿色对勾徽章）",
+    "recognition": "And",
+    "all_of": [
+      {
+        "sub_name": "portrait",
+        "recognition": "TemplateMatch",
+        "template": [
+          "generals/mannerheim.png"
+        ],
+        "roi": "WC4_ScanGenAnchorRecruit",
+        "roi_offset": [
+          -440,
+          102,
+          880,
+          506
+        ],
+        "threshold": 0.88
+      },
+      {
+        "recognition": "TemplateMatch",
+        "template": [
+          "hq/badge_owned_check.png"
+        ],
+        "roi": "portrait",
+        "roi_offset": [
+          55,
+          -40,
+          -6,
+          -6
+        ],
+        "threshold": 0.8
+      }
+    ],
+    "box_index": 0,
+    "action": "DoNothing",
+    "pre_delay": 0,
+    "post_delay": 0,
+    "rate_limit": 100,
+    "max_hit": 1,
+    "focus": {
+      "Node.Action.Succeeded": "已拥有将领：[银·步兵] 曼纳海姆"
+    }
+  },
+  "WC4_ScanGen_bradley": {
+    "doc": "识别是否已拥有【布拉德利】（匹配头像且右上角存在绿色对勾徽章）",
+    "recognition": "And",
+    "all_of": [
+      {
+        "sub_name": "portrait",
+        "recognition": "TemplateMatch",
+        "template": [
+          "generals/bradley.png"
+        ],
+        "roi": "WC4_ScanGenAnchorRecruit",
+        "roi_offset": [
+          -440,
+          102,
+          880,
+          506
+        ],
+        "threshold": 0.88
+      },
+      {
+        "recognition": "TemplateMatch",
+        "template": [
+          "hq/badge_owned_check.png"
+        ],
+        "roi": "portrait",
+        "roi_offset": [
+          55,
+          -40,
+          -6,
+          -6
+        ],
+        "threshold": 0.8
+      }
+    ],
+    "box_index": 0,
+    "action": "DoNothing",
+    "pre_delay": 0,
+    "post_delay": 0,
+    "rate_limit": 100,
+    "max_hit": 1,
+    "focus": {
+      "Node.Action.Succeeded": "已拥有将领：[银·火炮] 布拉德利"
+    }
+  },
+  "WC4_ScanGen_tito": {
+    "doc": "识别是否已拥有【铁托】（匹配头像且右上角存在绿色对勾徽章）",
+    "recognition": "And",
+    "all_of": [
+      {
+        "sub_name": "portrait",
+        "recognition": "TemplateMatch",
+        "template": [
+          "generals/tito.png"
+        ],
+        "roi": "WC4_ScanGenAnchorRecruit",
+        "roi_offset": [
+          -440,
+          102,
+          880,
+          506
+        ],
+        "threshold": 0.88
+      },
+      {
+        "recognition": "TemplateMatch",
+        "template": [
+          "hq/badge_owned_check.png"
+        ],
+        "roi": "portrait",
+        "roi_offset": [
+          55,
+          -40,
+          -6,
+          -6
+        ],
+        "threshold": 0.8
+      }
+    ],
+    "box_index": 0,
+    "action": "DoNothing",
+    "pre_delay": 0,
+    "post_delay": 0,
+    "rate_limit": 100,
+    "max_hit": 1,
+    "focus": {
+      "Node.Action.Succeeded": "已拥有将领：[铜·步兵] 铁托"
+    }
+  },
+  "WC4_ScanGen_kuribayashi": {
+    "doc": "识别是否已拥有【栗林忠道】（匹配头像且右上角存在绿色对勾徽章）",
+    "recognition": "And",
+    "all_of": [
+      {
+        "sub_name": "portrait",
+        "recognition": "TemplateMatch",
+        "template": [
+          "generals/kuribayashi.png"
+        ],
+        "roi": "WC4_ScanGenAnchorRecruit",
+        "roi_offset": [
+          -440,
+          102,
+          880,
+          506
+        ],
+        "threshold": 0.88
+      },
+      {
+        "recognition": "TemplateMatch",
+        "template": [
+          "hq/badge_owned_check.png"
+        ],
+        "roi": "portrait",
+        "roi_offset": [
+          55,
+          -40,
+          -6,
+          -6
+        ],
+        "threshold": 0.8
+      }
+    ],
+    "box_index": 0,
+    "action": "DoNothing",
+    "pre_delay": 0,
+    "post_delay": 0,
+    "rate_limit": 100,
+    "max_hit": 1,
+    "focus": {
+      "Node.Action.Succeeded": "已拥有将领：[铜·步兵] 栗林忠道"
+    }
+  },
+  "WC4_ScanGen_crerar": {
+    "doc": "识别是否已拥有【克里勒】（匹配头像且右上角存在绿色对勾徽章）",
+    "recognition": "And",
+    "all_of": [
+      {
+        "sub_name": "portrait",
+        "recognition": "TemplateMatch",
+        "template": [
+          "generals/crerar.png"
+        ],
+        "roi": "WC4_ScanGenAnchorRecruit",
+        "roi_offset": [
+          -440,
+          102,
+          880,
+          506
+        ],
+        "threshold": 0.88
+      },
+      {
+        "recognition": "TemplateMatch",
+        "template": [
+          "hq/badge_owned_check.png"
+        ],
+        "roi": "portrait",
+        "roi_offset": [
+          55,
+          -40,
+          -6,
+          -6
+        ],
+        "threshold": 0.8
+      }
+    ],
+    "box_index": 0,
+    "action": "DoNothing",
+    "pre_delay": 0,
+    "post_delay": 0,
+    "rate_limit": 100,
+    "max_hit": 1,
+    "focus": {
+      "Node.Action.Succeeded": "已拥有将领：[铜·步兵] 克里勒"
+    }
+  },
+  "WC4_ScanGen_bagramyan": {
+    "doc": "识别是否已拥有【巴格拉米扬】（匹配头像且右上角存在绿色对勾徽章）",
+    "recognition": "And",
+    "all_of": [
+      {
+        "sub_name": "portrait",
+        "recognition": "TemplateMatch",
+        "template": [
+          "generals/bagramyan.png"
+        ],
+        "roi": "WC4_ScanGenAnchorRecruit",
+        "roi_offset": [
+          -440,
+          102,
+          880,
+          506
+        ],
+        "threshold": 0.88
+      },
+      {
+        "recognition": "TemplateMatch",
+        "template": [
+          "hq/badge_owned_check.png"
+        ],
+        "roi": "portrait",
+        "roi_offset": [
+          55,
+          -40,
+          -6,
+          -6
+        ],
+        "threshold": 0.8
+      }
+    ],
+    "box_index": 0,
+    "action": "DoNothing",
+    "pre_delay": 0,
+    "post_delay": 0,
+    "rate_limit": 100,
+    "max_hit": 1,
+    "focus": {
+      "Node.Action.Succeeded": "已拥有将领：[铜·坦克] 巴格拉米扬"
+    }
+  },
+  "WC4_ScanGen_messe": {
+    "doc": "识别是否已拥有【梅塞】（匹配头像且右上角存在绿色对勾徽章）",
+    "recognition": "And",
+    "all_of": [
+      {
+        "sub_name": "portrait",
+        "recognition": "TemplateMatch",
+        "template": [
+          "generals/messe.png"
+        ],
+        "roi": "WC4_ScanGenAnchorRecruit",
+        "roi_offset": [
+          -440,
+          102,
+          880,
+          506
+        ],
+        "threshold": 0.88
+      },
+      {
+        "recognition": "TemplateMatch",
+        "template": [
+          "hq/badge_owned_check.png"
+        ],
+        "roi": "portrait",
+        "roi_offset": [
+          55,
+          -40,
+          -6,
+          -6
+        ],
+        "threshold": 0.8
+      }
+    ],
+    "box_index": 0,
+    "action": "DoNothing",
+    "pre_delay": 0,
+    "post_delay": 0,
+    "rate_limit": 100,
+    "max_hit": 1,
+    "focus": {
+      "Node.Action.Succeeded": "已拥有将领：[铜·坦克] 梅塞"
+    }
+  },
+  "WC4_ScanGen_badoglio": {
+    "doc": "识别是否已拥有【巴多格里奥】（匹配头像且右上角存在绿色对勾徽章）",
+    "recognition": "And",
+    "all_of": [
+      {
+        "sub_name": "portrait",
+        "recognition": "TemplateMatch",
+        "template": [
+          "generals/badoglio.png"
+        ],
+        "roi": "WC4_ScanGenAnchorRecruit",
+        "roi_offset": [
+          -440,
+          102,
+          880,
+          506
+        ],
+        "threshold": 0.88
+      },
+      {
+        "recognition": "TemplateMatch",
+        "template": [
+          "hq/badge_owned_check.png"
+        ],
+        "roi": "portrait",
+        "roi_offset": [
+          55,
+          -40,
+          -6,
+          -6
+        ],
+        "threshold": 0.8
+      }
+    ],
+    "box_index": 0,
+    "action": "DoNothing",
+    "pre_delay": 0,
+    "post_delay": 0,
+    "rate_limit": 100,
+    "max_hit": 1,
+    "focus": {
+      "Node.Action.Succeeded": "已拥有将领：[铜·火炮] 巴多格里奥"
+    }
+  },
+  "WC4_ScanGen_kassem": {
+    "doc": "识别是否已拥有【卡塞姆】（匹配头像且右上角存在绿色对勾徽章）",
+    "recognition": "And",
+    "all_of": [
+      {
+        "sub_name": "portrait",
+        "recognition": "TemplateMatch",
+        "template": [
+          "generals/kassem.png"
+        ],
+        "roi": "WC4_ScanGenAnchorRecruit",
+        "roi_offset": [
+          -440,
+          102,
+          880,
+          506
+        ],
+        "threshold": 0.88
+      },
+      {
+        "recognition": "TemplateMatch",
+        "template": [
+          "hq/badge_owned_check.png"
+        ],
+        "roi": "portrait",
+        "roi_offset": [
+          55,
+          -40,
+          -6,
+          -6
+        ],
+        "threshold": 0.8
+      }
+    ],
+    "box_index": 0,
+    "action": "DoNothing",
+    "pre_delay": 0,
+    "post_delay": 0,
+    "rate_limit": 100,
+    "max_hit": 1,
+    "focus": {
+      "Node.Action.Succeeded": "已拥有将领：[铜·步兵] 卡塞姆"
+    }
+  },
+  "WC4_ScanGen_pahlavi": {
+    "doc": "识别是否已拥有【巴列维】（匹配头像且右上角存在绿色对勾徽章）",
+    "recognition": "And",
+    "all_of": [
+      {
+        "sub_name": "portrait",
+        "recognition": "TemplateMatch",
+        "template": [
+          "generals/pahlavi.png"
+        ],
+        "roi": "WC4_ScanGenAnchorRecruit",
+        "roi_offset": [
+          -440,
+          102,
+          880,
+          506
+        ],
+        "threshold": 0.88
+      },
+      {
+        "recognition": "TemplateMatch",
+        "template": [
+          "hq/badge_owned_check.png"
+        ],
+        "roi": "portrait",
+        "roi_offset": [
+          55,
+          -40,
+          -6,
+          -6
+        ],
+        "threshold": 0.8
+      }
+    ],
+    "box_index": 0,
+    "action": "DoNothing",
+    "pre_delay": 0,
+    "post_delay": 0,
+    "rate_limit": 100,
+    "max_hit": 1,
+    "focus": {
+      "Node.Action.Succeeded": "已拥有将领：[铜·坦克] 巴列维"
+    }
+  },
+  "WC4_ScanGen_kimmel": {
+    "doc": "识别是否已拥有【金梅尔】（匹配头像且右上角存在绿色对勾徽章）",
+    "recognition": "And",
+    "all_of": [
+      {
+        "sub_name": "portrait",
+        "recognition": "TemplateMatch",
+        "template": [
+          "generals/kimmel.png"
+        ],
+        "roi": "WC4_ScanGenAnchorRecruit",
+        "roi_offset": [
+          -440,
+          102,
+          880,
+          506
+        ],
+        "threshold": 0.88
+      },
+      {
+        "recognition": "TemplateMatch",
+        "template": [
+          "hq/badge_owned_check.png"
+        ],
+        "roi": "portrait",
+        "roi_offset": [
+          55,
+          -40,
+          -6,
+          -6
+        ],
+        "threshold": 0.8
+      }
+    ],
+    "box_index": 0,
+    "action": "DoNothing",
+    "pre_delay": 0,
+    "post_delay": 0,
+    "rate_limit": 100,
+    "max_hit": 1,
+    "focus": {
+      "Node.Action.Succeeded": "已拥有将领：[铜·海军] 金梅尔"
+    }
+  },
+  "WC4_ScanGen_percival": {
+    "doc": "识别是否已拥有【白思华】（匹配头像且右上角存在绿色对勾徽章）",
+    "recognition": "And",
+    "all_of": [
+      {
+        "sub_name": "portrait",
+        "recognition": "TemplateMatch",
+        "template": [
+          "generals/percival.png"
+        ],
+        "roi": "WC4_ScanGenAnchorRecruit",
+        "roi_offset": [
+          -440,
+          102,
+          880,
+          506
+        ],
+        "threshold": 0.88
+      },
+      {
+        "recognition": "TemplateMatch",
+        "template": [
+          "hq/badge_owned_check.png"
+        ],
+        "roi": "portrait",
+        "roi_offset": [
+          55,
+          -40,
+          -6,
+          -6
+        ],
+        "threshold": 0.8
+      }
+    ],
+    "box_index": 0,
+    "action": "DoNothing",
+    "pre_delay": 0,
+    "post_delay": 0,
+    "rate_limit": 100,
+    "max_hit": 1,
+    "focus": {
+      "Node.Action.Succeeded": "已拥有将领：[铜·步兵] 白思华"
+    }
+  },
+  "WC4_ScanGen_auchinleck": {
+    "doc": "识别是否已拥有【奥金莱克】（匹配头像且右上角存在绿色对勾徽章）",
+    "recognition": "And",
+    "all_of": [
+      {
+        "sub_name": "portrait",
+        "recognition": "TemplateMatch",
+        "template": [
+          "generals/auchinleck.png"
+        ],
+        "roi": "WC4_ScanGenAnchorRecruit",
+        "roi_offset": [
+          -440,
+          102,
+          880,
+          506
+        ],
+        "threshold": 0.88
+      },
+      {
+        "recognition": "TemplateMatch",
+        "template": [
+          "hq/badge_owned_check.png"
+        ],
+        "roi": "portrait",
+        "roi_offset": [
+          55,
+          -40,
+          -6,
+          -6
+        ],
+        "threshold": 0.8
+      }
+    ],
+    "box_index": 0,
+    "action": "DoNothing",
+    "pre_delay": 0,
+    "post_delay": 0,
+    "rate_limit": 100,
+    "max_hit": 1,
+    "focus": {
+      "Node.Action.Succeeded": "已拥有将领：[铜·坦克] 奥金莱克"
+    }
+  },
+  "WC4_ScanGen_kuznetsov": {
+    "doc": "识别是否已拥有【库兹涅佐夫】（匹配头像且右上角存在绿色对勾徽章）",
+    "recognition": "And",
+    "all_of": [
+      {
+        "sub_name": "portrait",
+        "recognition": "TemplateMatch",
+        "template": [
+          "generals/kuznetsov.png"
+        ],
+        "roi": "WC4_ScanGenAnchorRecruit",
+        "roi_offset": [
+          -440,
+          102,
+          880,
+          506
+        ],
+        "threshold": 0.88
+      },
+      {
+        "recognition": "TemplateMatch",
+        "template": [
+          "hq/badge_owned_check.png"
+        ],
+        "roi": "portrait",
+        "roi_offset": [
+          55,
+          -40,
+          -6,
+          -6
+        ],
+        "threshold": 0.8
+      }
+    ],
+    "box_index": 0,
+    "action": "DoNothing",
+    "pre_delay": 0,
+    "post_delay": 0,
+    "rate_limit": 100,
+    "max_hit": 1,
+    "focus": {
+      "Node.Action.Succeeded": "已拥有将领：[铜·海军] 库兹涅佐夫"
+    }
+  },
+  "WC4_ScanGen_blamey": {
+    "doc": "识别是否已拥有【布莱梅】（匹配头像且右上角存在绿色对勾徽章）",
+    "recognition": "And",
+    "all_of": [
+      {
+        "sub_name": "portrait",
+        "recognition": "TemplateMatch",
+        "template": [
+          "generals/blamey.png"
+        ],
+        "roi": "WC4_ScanGenAnchorRecruit",
+        "roi_offset": [
+          -440,
+          102,
+          880,
+          506
+        ],
+        "threshold": 0.88
+      },
+      {
+        "recognition": "TemplateMatch",
+        "template": [
+          "hq/badge_owned_check.png"
+        ],
+        "roi": "portrait",
+        "roi_offset": [
+          55,
+          -40,
+          -6,
+          -6
+        ],
+        "threshold": 0.8
+      }
+    ],
+    "box_index": 0,
+    "action": "DoNothing",
+    "pre_delay": 0,
+    "post_delay": 0,
+    "rate_limit": 100,
+    "max_hit": 1,
+    "focus": {
+      "Node.Action.Succeeded": "已拥有将领：[铜·步兵] 布莱梅"
+    }
+  },
+  "WC4_ScanGen_heinrici": {
+    "doc": "识别是否已拥有【海因里希】（匹配头像且右上角存在绿色对勾徽章）",
+    "recognition": "And",
+    "all_of": [
+      {
+        "sub_name": "portrait",
+        "recognition": "TemplateMatch",
+        "template": [
+          "generals/heinrici.png"
+        ],
+        "roi": "WC4_ScanGenAnchorRecruit",
+        "roi_offset": [
+          -440,
+          102,
+          880,
+          506
+        ],
+        "threshold": 0.88
+      },
+      {
+        "recognition": "TemplateMatch",
+        "template": [
+          "hq/badge_owned_check.png"
+        ],
+        "roi": "portrait",
+        "roi_offset": [
+          55,
+          -40,
+          -6,
+          -6
+        ],
+        "threshold": 0.8
+      }
+    ],
+    "box_index": 0,
+    "action": "DoNothing",
+    "pre_delay": 0,
+    "post_delay": 0,
+    "rate_limit": 100,
+    "max_hit": 1,
+    "focus": {
+      "Node.Action.Succeeded": "已拥有将领：[铜·步兵] 海因里希"
+    }
+  },
+  "WC4_ScanGen_bock": {
+    "doc": "识别是否已拥有【博克】（匹配头像且右上角存在绿色对勾徽章）",
+    "recognition": "And",
+    "all_of": [
+      {
+        "sub_name": "portrait",
+        "recognition": "TemplateMatch",
+        "template": [
+          "generals/bock.png"
+        ],
+        "roi": "WC4_ScanGenAnchorRecruit",
+        "roi_offset": [
+          -440,
+          102,
+          880,
+          506
+        ],
+        "threshold": 0.88
+      },
+      {
+        "recognition": "TemplateMatch",
+        "template": [
+          "hq/badge_owned_check.png"
+        ],
+        "roi": "portrait",
+        "roi_offset": [
+          55,
+          -40,
+          -6,
+          -6
+        ],
+        "threshold": 0.8
+      }
+    ],
+    "box_index": 0,
+    "action": "DoNothing",
+    "pre_delay": 0,
+    "post_delay": 0,
+    "rate_limit": 100,
+    "max_hit": 1,
+    "focus": {
+      "Node.Action.Succeeded": "已拥有将领：[铜·坦克] 博克"
+    }
+  },
+  "WC4_ScanGen_fletcher": {
+    "doc": "识别是否已拥有【弗莱彻】（匹配头像且右上角存在绿色对勾徽章）",
+    "recognition": "And",
+    "all_of": [
+      {
+        "sub_name": "portrait",
+        "recognition": "TemplateMatch",
+        "template": [
+          "generals/fletcher.png"
+        ],
+        "roi": "WC4_ScanGenAnchorRecruit",
+        "roi_offset": [
+          -440,
+          102,
+          880,
+          506
+        ],
+        "threshold": 0.88
+      },
+      {
+        "recognition": "TemplateMatch",
+        "template": [
+          "hq/badge_owned_check.png"
+        ],
+        "roi": "portrait",
+        "roi_offset": [
+          55,
+          -40,
+          -6,
+          -6
+        ],
+        "threshold": 0.8
+      }
+    ],
+    "box_index": 0,
+    "action": "DoNothing",
+    "pre_delay": 0,
+    "post_delay": 0,
+    "rate_limit": 100,
+    "max_hit": 1,
+    "focus": {
+      "Node.Action.Succeeded": "已拥有将领：[铜·海军] 弗莱彻"
+    }
+  },
+  "WC4_ScanGen_nasser": {
+    "doc": "识别是否已拥有【纳赛尔】（匹配头像且右上角存在绿色对勾徽章）",
+    "recognition": "And",
+    "all_of": [
+      {
+        "sub_name": "portrait",
+        "recognition": "TemplateMatch",
+        "template": [
+          "generals/nasser.png"
+        ],
+        "roi": "WC4_ScanGenAnchorRecruit",
+        "roi_offset": [
+          -440,
+          102,
+          880,
+          506
+        ],
+        "threshold": 0.88
+      },
+      {
+        "recognition": "TemplateMatch",
+        "template": [
+          "hq/badge_owned_check.png"
+        ],
+        "roi": "portrait",
+        "roi_offset": [
+          55,
+          -40,
+          -6,
+          -6
+        ],
+        "threshold": 0.8
+      }
+    ],
+    "box_index": 0,
+    "action": "DoNothing",
+    "pre_delay": 0,
+    "post_delay": 0,
+    "rate_limit": 100,
+    "max_hit": 1,
+    "focus": {
+      "Node.Action.Succeeded": "已拥有将领：[铜·步兵] 纳赛尔"
+    }
+  },
+  "WC4_ScanGen_slim": {
+    "doc": "识别是否已拥有【斯利姆】（匹配头像且右上角存在绿色对勾徽章）",
+    "recognition": "And",
+    "all_of": [
+      {
+        "sub_name": "portrait",
+        "recognition": "TemplateMatch",
+        "template": [
+          "generals/slim.png"
+        ],
+        "roi": "WC4_ScanGenAnchorRecruit",
+        "roi_offset": [
+          -440,
+          102,
+          880,
+          506
+        ],
+        "threshold": 0.88
+      },
+      {
+        "recognition": "TemplateMatch",
+        "template": [
+          "hq/badge_owned_check.png"
+        ],
+        "roi": "portrait",
+        "roi_offset": [
+          55,
+          -40,
+          -6,
+          -6
+        ],
+        "threshold": 0.8
+      }
+    ],
+    "box_index": 0,
+    "action": "DoNothing",
+    "pre_delay": 0,
+    "post_delay": 0,
+    "rate_limit": 100,
+    "max_hit": 1,
+    "focus": {
+      "Node.Action.Succeeded": "已拥有将领：[铜·步兵] 斯利姆"
+    }
+  },
+  "WC4_ScanGen_tassigny": {
+    "doc": "识别是否已拥有【塔西尼】（匹配头像且右上角存在绿色对勾徽章）",
+    "recognition": "And",
+    "all_of": [
+      {
+        "sub_name": "portrait",
+        "recognition": "TemplateMatch",
+        "template": [
+          "generals/tassigny.png"
+        ],
+        "roi": "WC4_ScanGenAnchorRecruit",
+        "roi_offset": [
+          -440,
+          102,
+          880,
+          506
+        ],
+        "threshold": 0.88
+      },
+      {
+        "recognition": "TemplateMatch",
+        "template": [
+          "hq/badge_owned_check.png"
+        ],
+        "roi": "portrait",
+        "roi_offset": [
+          55,
+          -40,
+          -6,
+          -6
+        ],
+        "threshold": 0.8
+      }
+    ],
+    "box_index": 0,
+    "action": "DoNothing",
+    "pre_delay": 0,
+    "post_delay": 0,
+    "rate_limit": 100,
+    "max_hit": 1,
+    "focus": {
+      "Node.Action.Succeeded": "已拥有将领：[铜·步兵] 塔西尼"
+    }
+  },
+  "WC4_ScanGen_de_gaulle": {
+    "doc": "识别是否已拥有【戴高乐】（匹配头像且右上角存在绿色对勾徽章）",
+    "recognition": "And",
+    "all_of": [
+      {
+        "sub_name": "portrait",
+        "recognition": "TemplateMatch",
+        "template": [
+          "generals/de_gaulle.png"
+        ],
+        "roi": "WC4_ScanGenAnchorRecruit",
+        "roi_offset": [
+          -440,
+          102,
+          880,
+          506
+        ],
+        "threshold": 0.88
+      },
+      {
+        "recognition": "TemplateMatch",
+        "template": [
+          "hq/badge_owned_check.png"
+        ],
+        "roi": "portrait",
+        "roi_offset": [
+          55,
+          -40,
+          -6,
+          -6
+        ],
+        "threshold": 0.8
+      }
+    ],
+    "box_index": 0,
+    "action": "DoNothing",
+    "pre_delay": 0,
+    "post_delay": 0,
+    "rate_limit": 100,
+    "max_hit": 1,
+    "focus": {
+      "Node.Action.Succeeded": "已拥有将领：[铜·火炮] 戴高乐"
+    }
+  },
+  "WC4_ScanGen_zhu_de": {
+    "doc": "识别是否已拥有【朱德】（匹配头像且右上角存在绿色对勾徽章）",
+    "recognition": "And",
+    "all_of": [
+      {
+        "sub_name": "portrait",
+        "recognition": "TemplateMatch",
+        "template": [
+          "generals/zhu_de.png"
+        ],
+        "roi": "WC4_ScanGenAnchorRecruit",
+        "roi_offset": [
+          -440,
+          102,
+          880,
+          506
+        ],
+        "threshold": 0.88
+      },
+      {
+        "recognition": "TemplateMatch",
+        "template": [
+          "hq/badge_owned_check.png"
+        ],
+        "roi": "portrait",
+        "roi_offset": [
+          55,
+          -40,
+          -6,
+          -6
+        ],
+        "threshold": 0.8
+      }
+    ],
+    "box_index": 0,
+    "action": "DoNothing",
+    "pre_delay": 0,
+    "post_delay": 0,
+    "rate_limit": 100,
+    "max_hit": 1,
+    "focus": {
+      "Node.Action.Succeeded": "已拥有将领：[铜·火炮] 朱德"
+    }
+  },
+  "WC4_ScanTabGold": {
+    "doc": "点击【金将】标签页",
+    "action": "Click",
+    "target": "WC4_ScanGenAnchorRecruit",
+    "target_offset": [
+      -195,
+      55,
+      -40,
+      -10
+    ],
+    "pre_delay": 0,
+    "post_delay": 550,
+    "focus": {
+      "Node.Action.Succeeded": "正在扫描【金将】列表（共 27 位）..."
+    },
+    "next": [
+      "WC4_ScanGoldResetTop"
+    ]
+  },
+  "WC4_ScanGoldResetTop": {
+    "doc": "将【金将】列表快速滚回最顶部（WC4 切换标签页会保留原滚动位置）",
+    "action": "Swipe",
+    "begin": "WC4_ScanGenAnchorRecruit",
+    "begin_offset": [
+      20,
+      196,
+      -40,
+      -18
+    ],
+    "end": "WC4_ScanGenAnchorRecruit",
+    "end_offset": [
+      20,
+      576,
+      -40,
+      -18
+    ],
+    "duration": 350,
+    "repeat": 2,
+    "repeat_delay": 350,
+    "pre_delay": 0,
+    "post_delay": 500,
+    "next": [
+      "WC4_ScanGoldP0Check",
+      "WC4_ScanGoldScroll0"
+    ]
+  },
+  "WC4_ScanGoldP0Check": {
+    "doc": "快速检测【金将】第 1 页是否存在绿色对勾（无对勾直接翻页提速）",
+    "recognition": "TemplateMatch",
+    "template": [
+      "hq/badge_owned_check.png"
+    ],
+    "roi": "WC4_ScanGenAnchorRecruit",
+    "roi_offset": [
+      -440,
+      102,
+      880,
+      506
+    ],
+    "threshold": 0.8,
+    "action": "DoNothing",
+    "pre_delay": 0,
+    "post_delay": 0,
+    "rate_limit": 100,
+    "next": [
+      "[JumpBack]WC4_ScanGen_katukov",
+      "[JumpBack]WC4_ScanGen_manstein",
+      "[JumpBack]WC4_ScanGen_konev",
+      "[JumpBack]WC4_ScanGen_yamaguchi",
+      "[JumpBack]WC4_ScanGen_guderian",
+      "[JumpBack]WC4_ScanGen_chennault",
+      "[JumpBack]WC4_ScanGen_graziani",
+      "[JumpBack]WC4_ScanGen_yamashita",
+      "[JumpBack]WC4_ScanGen_patton",
+      "[JumpBack]WC4_ScanGen_paulus",
+      "[JumpBack]WC4_ScanGen_balck",
+      "[JumpBack]WC4_ScanGen_montgomery",
+      "[JumpBack]WC4_ScanGen_weygand",
+      "[JumpBack]WC4_ScanGen_yamamoto",
+      "[JumpBack]WC4_ScanGen_raeder",
+      "[JumpBack]WC4_ScanGen_brooke",
+      "[JumpBack]WC4_ScanGen_macarthur",
+      "[JumpBack]WC4_ScanGen_rokossovsky",
+      "[JumpBack]WC4_ScanGen_donitz",
+      "[JumpBack]WC4_ScanGen_rundstedt",
+      "[JumpBack]WC4_ScanGen_rommel",
+      "[JumpBack]WC4_ScanGen_nimitz",
+      "[JumpBack]WC4_ScanGen_eisenhower",
+      "[JumpBack]WC4_ScanGen_zhukov",
+      "[JumpBack]WC4_ScanGen_marshall",
+      "[JumpBack]WC4_ScanGen_malinovsky",
+      "[JumpBack]WC4_ScanGen_novikov",
+      "WC4_ScanGoldScroll0"
+    ]
+  },
+  "WC4_ScanGoldScroll0": {
+    "doc": "缓慢上滑【金将】列表至第 2 页（约 1.7 行，带结束停顿防惯性漏行）",
+    "action": "Swipe",
+    "begin": "WC4_ScanGenAnchorRecruit",
+    "begin_offset": [
+      20,
+      526,
+      -40,
+      -18
+    ],
+    "end": "WC4_ScanGenAnchorRecruit",
+    "end_offset": [
+      20,
+      240,
+      -40,
+      -18
+    ],
+    "duration": 750,
+    "end_hold": 180,
+    "pre_delay": 0,
+    "post_delay": 450,
+    "next": [
+      "WC4_ScanGoldP1Check",
+      "WC4_ScanGoldScroll1"
+    ]
+  },
+  "WC4_ScanGoldP1Check": {
+    "doc": "快速检测【金将】第 2 页是否存在绿色对勾（无对勾直接翻页提速）",
+    "recognition": "TemplateMatch",
+    "template": [
+      "hq/badge_owned_check.png"
+    ],
+    "roi": "WC4_ScanGenAnchorRecruit",
+    "roi_offset": [
+      -440,
+      102,
+      880,
+      506
+    ],
+    "threshold": 0.8,
+    "action": "DoNothing",
+    "pre_delay": 0,
+    "post_delay": 0,
+    "rate_limit": 100,
+    "next": [
+      "[JumpBack]WC4_ScanGen_katukov",
+      "[JumpBack]WC4_ScanGen_manstein",
+      "[JumpBack]WC4_ScanGen_konev",
+      "[JumpBack]WC4_ScanGen_yamaguchi",
+      "[JumpBack]WC4_ScanGen_guderian",
+      "[JumpBack]WC4_ScanGen_chennault",
+      "[JumpBack]WC4_ScanGen_graziani",
+      "[JumpBack]WC4_ScanGen_yamashita",
+      "[JumpBack]WC4_ScanGen_patton",
+      "[JumpBack]WC4_ScanGen_paulus",
+      "[JumpBack]WC4_ScanGen_balck",
+      "[JumpBack]WC4_ScanGen_montgomery",
+      "[JumpBack]WC4_ScanGen_weygand",
+      "[JumpBack]WC4_ScanGen_yamamoto",
+      "[JumpBack]WC4_ScanGen_raeder",
+      "[JumpBack]WC4_ScanGen_brooke",
+      "[JumpBack]WC4_ScanGen_macarthur",
+      "[JumpBack]WC4_ScanGen_rokossovsky",
+      "[JumpBack]WC4_ScanGen_donitz",
+      "[JumpBack]WC4_ScanGen_rundstedt",
+      "[JumpBack]WC4_ScanGen_rommel",
+      "[JumpBack]WC4_ScanGen_nimitz",
+      "[JumpBack]WC4_ScanGen_eisenhower",
+      "[JumpBack]WC4_ScanGen_zhukov",
+      "[JumpBack]WC4_ScanGen_marshall",
+      "[JumpBack]WC4_ScanGen_malinovsky",
+      "[JumpBack]WC4_ScanGen_novikov",
+      "WC4_ScanGoldScroll1"
+    ]
+  },
+  "WC4_ScanGoldScroll1": {
+    "doc": "缓慢上滑【金将】列表至第 3 页（约 1.7 行，带结束停顿防惯性漏行）",
+    "action": "Swipe",
+    "begin": "WC4_ScanGenAnchorRecruit",
+    "begin_offset": [
+      20,
+      526,
+      -40,
+      -18
+    ],
+    "end": "WC4_ScanGenAnchorRecruit",
+    "end_offset": [
+      20,
+      240,
+      -40,
+      -18
+    ],
+    "duration": 750,
+    "end_hold": 180,
+    "pre_delay": 0,
+    "post_delay": 450,
+    "next": [
+      "WC4_ScanGoldP2Check",
+      "WC4_ScanGoldScroll2"
+    ]
+  },
+  "WC4_ScanGoldP2Check": {
+    "doc": "快速检测【金将】第 3 页是否存在绿色对勾（无对勾直接翻页提速）",
+    "recognition": "TemplateMatch",
+    "template": [
+      "hq/badge_owned_check.png"
+    ],
+    "roi": "WC4_ScanGenAnchorRecruit",
+    "roi_offset": [
+      -440,
+      102,
+      880,
+      506
+    ],
+    "threshold": 0.8,
+    "action": "DoNothing",
+    "pre_delay": 0,
+    "post_delay": 0,
+    "rate_limit": 100,
+    "next": [
+      "[JumpBack]WC4_ScanGen_katukov",
+      "[JumpBack]WC4_ScanGen_manstein",
+      "[JumpBack]WC4_ScanGen_konev",
+      "[JumpBack]WC4_ScanGen_yamaguchi",
+      "[JumpBack]WC4_ScanGen_guderian",
+      "[JumpBack]WC4_ScanGen_chennault",
+      "[JumpBack]WC4_ScanGen_graziani",
+      "[JumpBack]WC4_ScanGen_yamashita",
+      "[JumpBack]WC4_ScanGen_patton",
+      "[JumpBack]WC4_ScanGen_paulus",
+      "[JumpBack]WC4_ScanGen_balck",
+      "[JumpBack]WC4_ScanGen_montgomery",
+      "[JumpBack]WC4_ScanGen_weygand",
+      "[JumpBack]WC4_ScanGen_yamamoto",
+      "[JumpBack]WC4_ScanGen_raeder",
+      "[JumpBack]WC4_ScanGen_brooke",
+      "[JumpBack]WC4_ScanGen_macarthur",
+      "[JumpBack]WC4_ScanGen_rokossovsky",
+      "[JumpBack]WC4_ScanGen_donitz",
+      "[JumpBack]WC4_ScanGen_rundstedt",
+      "[JumpBack]WC4_ScanGen_rommel",
+      "[JumpBack]WC4_ScanGen_nimitz",
+      "[JumpBack]WC4_ScanGen_eisenhower",
+      "[JumpBack]WC4_ScanGen_zhukov",
+      "[JumpBack]WC4_ScanGen_marshall",
+      "[JumpBack]WC4_ScanGen_malinovsky",
+      "[JumpBack]WC4_ScanGen_novikov",
+      "WC4_ScanGoldScroll2"
+    ]
+  },
+  "WC4_ScanGoldScroll2": {
+    "doc": "缓慢上滑【金将】列表至第 4 页（约 1.7 行，带结束停顿防惯性漏行）",
+    "action": "Swipe",
+    "begin": "WC4_ScanGenAnchorRecruit",
+    "begin_offset": [
+      20,
+      526,
+      -40,
+      -18
+    ],
+    "end": "WC4_ScanGenAnchorRecruit",
+    "end_offset": [
+      20,
+      240,
+      -40,
+      -18
+    ],
+    "duration": 750,
+    "end_hold": 180,
+    "pre_delay": 0,
+    "post_delay": 450,
+    "next": [
+      "WC4_ScanGoldP3Check",
+      "WC4_ScanTabSilver"
+    ]
+  },
+  "WC4_ScanGoldP3Check": {
+    "doc": "快速检测【金将】第 4 页是否存在绿色对勾（无对勾直接翻页提速）",
+    "recognition": "TemplateMatch",
+    "template": [
+      "hq/badge_owned_check.png"
+    ],
+    "roi": "WC4_ScanGenAnchorRecruit",
+    "roi_offset": [
+      -440,
+      102,
+      880,
+      506
+    ],
+    "threshold": 0.8,
+    "action": "DoNothing",
+    "pre_delay": 0,
+    "post_delay": 0,
+    "rate_limit": 100,
+    "next": [
+      "[JumpBack]WC4_ScanGen_katukov",
+      "[JumpBack]WC4_ScanGen_manstein",
+      "[JumpBack]WC4_ScanGen_konev",
+      "[JumpBack]WC4_ScanGen_yamaguchi",
+      "[JumpBack]WC4_ScanGen_guderian",
+      "[JumpBack]WC4_ScanGen_chennault",
+      "[JumpBack]WC4_ScanGen_graziani",
+      "[JumpBack]WC4_ScanGen_yamashita",
+      "[JumpBack]WC4_ScanGen_patton",
+      "[JumpBack]WC4_ScanGen_paulus",
+      "[JumpBack]WC4_ScanGen_balck",
+      "[JumpBack]WC4_ScanGen_montgomery",
+      "[JumpBack]WC4_ScanGen_weygand",
+      "[JumpBack]WC4_ScanGen_yamamoto",
+      "[JumpBack]WC4_ScanGen_raeder",
+      "[JumpBack]WC4_ScanGen_brooke",
+      "[JumpBack]WC4_ScanGen_macarthur",
+      "[JumpBack]WC4_ScanGen_rokossovsky",
+      "[JumpBack]WC4_ScanGen_donitz",
+      "[JumpBack]WC4_ScanGen_rundstedt",
+      "[JumpBack]WC4_ScanGen_rommel",
+      "[JumpBack]WC4_ScanGen_nimitz",
+      "[JumpBack]WC4_ScanGen_eisenhower",
+      "[JumpBack]WC4_ScanGen_zhukov",
+      "[JumpBack]WC4_ScanGen_marshall",
+      "[JumpBack]WC4_ScanGen_malinovsky",
+      "[JumpBack]WC4_ScanGen_novikov",
+      "WC4_ScanTabSilver"
+    ]
+  },
+  "WC4_ScanTabSilver": {
+    "doc": "点击【银将】标签页",
+    "action": "Click",
+    "target": "WC4_ScanGenAnchorRecruit",
+    "target_offset": [
+      67,
+      55,
+      -40,
+      -10
+    ],
+    "pre_delay": 0,
+    "post_delay": 550,
+    "focus": {
+      "Node.Action.Succeeded": "正在扫描【银将】列表（共 51 位）..."
+    },
+    "next": [
+      "WC4_ScanSilverResetTop"
+    ]
+  },
+  "WC4_ScanSilverResetTop": {
+    "doc": "将【银将】列表快速滚回最顶部（WC4 切换标签页会保留原滚动位置）",
+    "action": "Swipe",
+    "begin": "WC4_ScanGenAnchorRecruit",
+    "begin_offset": [
+      20,
+      196,
+      -40,
+      -18
+    ],
+    "end": "WC4_ScanGenAnchorRecruit",
+    "end_offset": [
+      20,
+      576,
+      -40,
+      -18
+    ],
+    "duration": 350,
+    "repeat": 2,
+    "repeat_delay": 350,
+    "pre_delay": 0,
+    "post_delay": 500,
+    "next": [
+      "WC4_ScanSilverP0Check",
+      "WC4_ScanSilverScroll0"
+    ]
+  },
+  "WC4_ScanSilverP0Check": {
+    "doc": "快速检测【银将】第 1 页是否存在绿色对勾（无对勾直接翻页提速）",
+    "recognition": "TemplateMatch",
+    "template": [
+      "hq/badge_owned_check.png"
+    ],
+    "roi": "WC4_ScanGenAnchorRecruit",
+    "roi_offset": [
+      -440,
+      102,
+      880,
+      506
+    ],
+    "threshold": 0.8,
+    "action": "DoNothing",
+    "pre_delay": 0,
+    "post_delay": 0,
+    "rate_limit": 100,
+    "next": [
+      "[JumpBack]WC4_ScanGen_meretskov",
+      "[JumpBack]WC4_ScanGen_pavlov",
+      "[JumpBack]WC4_ScanGen_arnim",
+      "[JumpBack]WC4_ScanGen_horton",
+      "[JumpBack]WC4_ScanGen_darlan",
+      "[JumpBack]WC4_ScanGen_arnold",
+      "[JumpBack]WC4_ScanGen_dowding",
+      "[JumpBack]WC4_ScanGen_leeb",
+      "[JumpBack]WC4_ScanGen_chuikov",
+      "[JumpBack]WC4_ScanGen_sikorski",
+      "[JumpBack]WC4_ScanGen_inonu",
+      "[JumpBack]WC4_ScanGen_halsey",
+      "[JumpBack]WC4_ScanGen_vatutin",
+      "[JumpBack]WC4_ScanGen_sun_liren",
+      "[JumpBack]WC4_ScanGen_alexander",
+      "[JumpBack]WC4_ScanGen_nenonen",
+      "[JumpBack]WC4_ScanGen_leclerc",
+      "[JumpBack]WC4_ScanGen_anders",
+      "[JumpBack]WC4_ScanGen_gariboldi",
+      "[JumpBack]WC4_ScanGen_luigi",
+      "[JumpBack]WC4_ScanGen_govorov",
+      "[JumpBack]WC4_ScanGen_juliusz",
+      "[JumpBack]WC4_ScanGen_ozawa",
+      "[JumpBack]WC4_ScanGen_bittrich",
+      "[JumpBack]WC4_ScanGen_nagumo",
+      "[JumpBack]WC4_ScanGen_doolittle",
+      "[JumpBack]WC4_ScanGen_hoth",
+      "[JumpBack]WC4_ScanGen_bastico",
+      "[JumpBack]WC4_ScanGen_clark",
+      "[JumpBack]WC4_ScanGen_list",
+      "[JumpBack]WC4_ScanGen_timoshenko",
+      "[JumpBack]WC4_ScanGen_falkenhorst",
+      "[JumpBack]WC4_ScanGen_model",
+      "[JumpBack]WC4_ScanGen_simonds",
+      "[JumpBack]WC4_ScanGen_weidling",
+      "[JumpBack]WC4_ScanGen_brauchitsch",
+      "[JumpBack]WC4_ScanGen_mikawa",
+      "[JumpBack]WC4_ScanGen_koenig",
+      "[JumpBack]WC4_ScanGen_mountbatten",
+      "[JumpBack]WC4_ScanGen_vasily",
+      "[JumpBack]WC4_ScanGen_alberto",
+      "[JumpBack]WC4_ScanGen_lkhagvasuren",
+      "[JumpBack]WC4_ScanGen_smigly",
+      "[JumpBack]WC4_ScanGen_leslie",
+      "[JumpBack]WC4_ScanGen_kesselring",
+      "[JumpBack]WC4_ScanGen_higuchi",
+      "[JumpBack]WC4_ScanGen_zhang_zizhong",
+      "[JumpBack]WC4_ScanGen_vasilevsky",
+      "[JumpBack]WC4_ScanGen_peng_dehuai",
+      "[JumpBack]WC4_ScanGen_mannerheim",
+      "[JumpBack]WC4_ScanGen_bradley",
+      "WC4_ScanSilverScroll0"
+    ]
+  },
+  "WC4_ScanSilverScroll0": {
+    "doc": "缓慢上滑【银将】列表至第 2 页（约 1.7 行，带结束停顿防惯性漏行）",
+    "action": "Swipe",
+    "begin": "WC4_ScanGenAnchorRecruit",
+    "begin_offset": [
+      20,
+      526,
+      -40,
+      -18
+    ],
+    "end": "WC4_ScanGenAnchorRecruit",
+    "end_offset": [
+      20,
+      240,
+      -40,
+      -18
+    ],
+    "duration": 750,
+    "end_hold": 180,
+    "pre_delay": 0,
+    "post_delay": 450,
+    "next": [
+      "WC4_ScanSilverP1Check",
+      "WC4_ScanSilverScroll1"
+    ]
+  },
+  "WC4_ScanSilverP1Check": {
+    "doc": "快速检测【银将】第 2 页是否存在绿色对勾（无对勾直接翻页提速）",
+    "recognition": "TemplateMatch",
+    "template": [
+      "hq/badge_owned_check.png"
+    ],
+    "roi": "WC4_ScanGenAnchorRecruit",
+    "roi_offset": [
+      -440,
+      102,
+      880,
+      506
+    ],
+    "threshold": 0.8,
+    "action": "DoNothing",
+    "pre_delay": 0,
+    "post_delay": 0,
+    "rate_limit": 100,
+    "next": [
+      "[JumpBack]WC4_ScanGen_meretskov",
+      "[JumpBack]WC4_ScanGen_pavlov",
+      "[JumpBack]WC4_ScanGen_arnim",
+      "[JumpBack]WC4_ScanGen_horton",
+      "[JumpBack]WC4_ScanGen_darlan",
+      "[JumpBack]WC4_ScanGen_arnold",
+      "[JumpBack]WC4_ScanGen_dowding",
+      "[JumpBack]WC4_ScanGen_leeb",
+      "[JumpBack]WC4_ScanGen_chuikov",
+      "[JumpBack]WC4_ScanGen_sikorski",
+      "[JumpBack]WC4_ScanGen_inonu",
+      "[JumpBack]WC4_ScanGen_halsey",
+      "[JumpBack]WC4_ScanGen_vatutin",
+      "[JumpBack]WC4_ScanGen_sun_liren",
+      "[JumpBack]WC4_ScanGen_alexander",
+      "[JumpBack]WC4_ScanGen_nenonen",
+      "[JumpBack]WC4_ScanGen_leclerc",
+      "[JumpBack]WC4_ScanGen_anders",
+      "[JumpBack]WC4_ScanGen_gariboldi",
+      "[JumpBack]WC4_ScanGen_luigi",
+      "[JumpBack]WC4_ScanGen_govorov",
+      "[JumpBack]WC4_ScanGen_juliusz",
+      "[JumpBack]WC4_ScanGen_ozawa",
+      "[JumpBack]WC4_ScanGen_bittrich",
+      "[JumpBack]WC4_ScanGen_nagumo",
+      "[JumpBack]WC4_ScanGen_doolittle",
+      "[JumpBack]WC4_ScanGen_hoth",
+      "[JumpBack]WC4_ScanGen_bastico",
+      "[JumpBack]WC4_ScanGen_clark",
+      "[JumpBack]WC4_ScanGen_list",
+      "[JumpBack]WC4_ScanGen_timoshenko",
+      "[JumpBack]WC4_ScanGen_falkenhorst",
+      "[JumpBack]WC4_ScanGen_model",
+      "[JumpBack]WC4_ScanGen_simonds",
+      "[JumpBack]WC4_ScanGen_weidling",
+      "[JumpBack]WC4_ScanGen_brauchitsch",
+      "[JumpBack]WC4_ScanGen_mikawa",
+      "[JumpBack]WC4_ScanGen_koenig",
+      "[JumpBack]WC4_ScanGen_mountbatten",
+      "[JumpBack]WC4_ScanGen_vasily",
+      "[JumpBack]WC4_ScanGen_alberto",
+      "[JumpBack]WC4_ScanGen_lkhagvasuren",
+      "[JumpBack]WC4_ScanGen_smigly",
+      "[JumpBack]WC4_ScanGen_leslie",
+      "[JumpBack]WC4_ScanGen_kesselring",
+      "[JumpBack]WC4_ScanGen_higuchi",
+      "[JumpBack]WC4_ScanGen_zhang_zizhong",
+      "[JumpBack]WC4_ScanGen_vasilevsky",
+      "[JumpBack]WC4_ScanGen_peng_dehuai",
+      "[JumpBack]WC4_ScanGen_mannerheim",
+      "[JumpBack]WC4_ScanGen_bradley",
+      "WC4_ScanSilverScroll1"
+    ]
+  },
+  "WC4_ScanSilverScroll1": {
+    "doc": "缓慢上滑【银将】列表至第 3 页（约 1.7 行，带结束停顿防惯性漏行）",
+    "action": "Swipe",
+    "begin": "WC4_ScanGenAnchorRecruit",
+    "begin_offset": [
+      20,
+      526,
+      -40,
+      -18
+    ],
+    "end": "WC4_ScanGenAnchorRecruit",
+    "end_offset": [
+      20,
+      240,
+      -40,
+      -18
+    ],
+    "duration": 750,
+    "end_hold": 180,
+    "pre_delay": 0,
+    "post_delay": 450,
+    "next": [
+      "WC4_ScanSilverP2Check",
+      "WC4_ScanSilverScroll2"
+    ]
+  },
+  "WC4_ScanSilverP2Check": {
+    "doc": "快速检测【银将】第 3 页是否存在绿色对勾（无对勾直接翻页提速）",
+    "recognition": "TemplateMatch",
+    "template": [
+      "hq/badge_owned_check.png"
+    ],
+    "roi": "WC4_ScanGenAnchorRecruit",
+    "roi_offset": [
+      -440,
+      102,
+      880,
+      506
+    ],
+    "threshold": 0.8,
+    "action": "DoNothing",
+    "pre_delay": 0,
+    "post_delay": 0,
+    "rate_limit": 100,
+    "next": [
+      "[JumpBack]WC4_ScanGen_meretskov",
+      "[JumpBack]WC4_ScanGen_pavlov",
+      "[JumpBack]WC4_ScanGen_arnim",
+      "[JumpBack]WC4_ScanGen_horton",
+      "[JumpBack]WC4_ScanGen_darlan",
+      "[JumpBack]WC4_ScanGen_arnold",
+      "[JumpBack]WC4_ScanGen_dowding",
+      "[JumpBack]WC4_ScanGen_leeb",
+      "[JumpBack]WC4_ScanGen_chuikov",
+      "[JumpBack]WC4_ScanGen_sikorski",
+      "[JumpBack]WC4_ScanGen_inonu",
+      "[JumpBack]WC4_ScanGen_halsey",
+      "[JumpBack]WC4_ScanGen_vatutin",
+      "[JumpBack]WC4_ScanGen_sun_liren",
+      "[JumpBack]WC4_ScanGen_alexander",
+      "[JumpBack]WC4_ScanGen_nenonen",
+      "[JumpBack]WC4_ScanGen_leclerc",
+      "[JumpBack]WC4_ScanGen_anders",
+      "[JumpBack]WC4_ScanGen_gariboldi",
+      "[JumpBack]WC4_ScanGen_luigi",
+      "[JumpBack]WC4_ScanGen_govorov",
+      "[JumpBack]WC4_ScanGen_juliusz",
+      "[JumpBack]WC4_ScanGen_ozawa",
+      "[JumpBack]WC4_ScanGen_bittrich",
+      "[JumpBack]WC4_ScanGen_nagumo",
+      "[JumpBack]WC4_ScanGen_doolittle",
+      "[JumpBack]WC4_ScanGen_hoth",
+      "[JumpBack]WC4_ScanGen_bastico",
+      "[JumpBack]WC4_ScanGen_clark",
+      "[JumpBack]WC4_ScanGen_list",
+      "[JumpBack]WC4_ScanGen_timoshenko",
+      "[JumpBack]WC4_ScanGen_falkenhorst",
+      "[JumpBack]WC4_ScanGen_model",
+      "[JumpBack]WC4_ScanGen_simonds",
+      "[JumpBack]WC4_ScanGen_weidling",
+      "[JumpBack]WC4_ScanGen_brauchitsch",
+      "[JumpBack]WC4_ScanGen_mikawa",
+      "[JumpBack]WC4_ScanGen_koenig",
+      "[JumpBack]WC4_ScanGen_mountbatten",
+      "[JumpBack]WC4_ScanGen_vasily",
+      "[JumpBack]WC4_ScanGen_alberto",
+      "[JumpBack]WC4_ScanGen_lkhagvasuren",
+      "[JumpBack]WC4_ScanGen_smigly",
+      "[JumpBack]WC4_ScanGen_leslie",
+      "[JumpBack]WC4_ScanGen_kesselring",
+      "[JumpBack]WC4_ScanGen_higuchi",
+      "[JumpBack]WC4_ScanGen_zhang_zizhong",
+      "[JumpBack]WC4_ScanGen_vasilevsky",
+      "[JumpBack]WC4_ScanGen_peng_dehuai",
+      "[JumpBack]WC4_ScanGen_mannerheim",
+      "[JumpBack]WC4_ScanGen_bradley",
+      "WC4_ScanSilverScroll2"
+    ]
+  },
+  "WC4_ScanSilverScroll2": {
+    "doc": "缓慢上滑【银将】列表至第 4 页（约 1.7 行，带结束停顿防惯性漏行）",
+    "action": "Swipe",
+    "begin": "WC4_ScanGenAnchorRecruit",
+    "begin_offset": [
+      20,
+      526,
+      -40,
+      -18
+    ],
+    "end": "WC4_ScanGenAnchorRecruit",
+    "end_offset": [
+      20,
+      240,
+      -40,
+      -18
+    ],
+    "duration": 750,
+    "end_hold": 180,
+    "pre_delay": 0,
+    "post_delay": 450,
+    "next": [
+      "WC4_ScanSilverP3Check",
+      "WC4_ScanSilverScroll3"
+    ]
+  },
+  "WC4_ScanSilverP3Check": {
+    "doc": "快速检测【银将】第 4 页是否存在绿色对勾（无对勾直接翻页提速）",
+    "recognition": "TemplateMatch",
+    "template": [
+      "hq/badge_owned_check.png"
+    ],
+    "roi": "WC4_ScanGenAnchorRecruit",
+    "roi_offset": [
+      -440,
+      102,
+      880,
+      506
+    ],
+    "threshold": 0.8,
+    "action": "DoNothing",
+    "pre_delay": 0,
+    "post_delay": 0,
+    "rate_limit": 100,
+    "next": [
+      "[JumpBack]WC4_ScanGen_meretskov",
+      "[JumpBack]WC4_ScanGen_pavlov",
+      "[JumpBack]WC4_ScanGen_arnim",
+      "[JumpBack]WC4_ScanGen_horton",
+      "[JumpBack]WC4_ScanGen_darlan",
+      "[JumpBack]WC4_ScanGen_arnold",
+      "[JumpBack]WC4_ScanGen_dowding",
+      "[JumpBack]WC4_ScanGen_leeb",
+      "[JumpBack]WC4_ScanGen_chuikov",
+      "[JumpBack]WC4_ScanGen_sikorski",
+      "[JumpBack]WC4_ScanGen_inonu",
+      "[JumpBack]WC4_ScanGen_halsey",
+      "[JumpBack]WC4_ScanGen_vatutin",
+      "[JumpBack]WC4_ScanGen_sun_liren",
+      "[JumpBack]WC4_ScanGen_alexander",
+      "[JumpBack]WC4_ScanGen_nenonen",
+      "[JumpBack]WC4_ScanGen_leclerc",
+      "[JumpBack]WC4_ScanGen_anders",
+      "[JumpBack]WC4_ScanGen_gariboldi",
+      "[JumpBack]WC4_ScanGen_luigi",
+      "[JumpBack]WC4_ScanGen_govorov",
+      "[JumpBack]WC4_ScanGen_juliusz",
+      "[JumpBack]WC4_ScanGen_ozawa",
+      "[JumpBack]WC4_ScanGen_bittrich",
+      "[JumpBack]WC4_ScanGen_nagumo",
+      "[JumpBack]WC4_ScanGen_doolittle",
+      "[JumpBack]WC4_ScanGen_hoth",
+      "[JumpBack]WC4_ScanGen_bastico",
+      "[JumpBack]WC4_ScanGen_clark",
+      "[JumpBack]WC4_ScanGen_list",
+      "[JumpBack]WC4_ScanGen_timoshenko",
+      "[JumpBack]WC4_ScanGen_falkenhorst",
+      "[JumpBack]WC4_ScanGen_model",
+      "[JumpBack]WC4_ScanGen_simonds",
+      "[JumpBack]WC4_ScanGen_weidling",
+      "[JumpBack]WC4_ScanGen_brauchitsch",
+      "[JumpBack]WC4_ScanGen_mikawa",
+      "[JumpBack]WC4_ScanGen_koenig",
+      "[JumpBack]WC4_ScanGen_mountbatten",
+      "[JumpBack]WC4_ScanGen_vasily",
+      "[JumpBack]WC4_ScanGen_alberto",
+      "[JumpBack]WC4_ScanGen_lkhagvasuren",
+      "[JumpBack]WC4_ScanGen_smigly",
+      "[JumpBack]WC4_ScanGen_leslie",
+      "[JumpBack]WC4_ScanGen_kesselring",
+      "[JumpBack]WC4_ScanGen_higuchi",
+      "[JumpBack]WC4_ScanGen_zhang_zizhong",
+      "[JumpBack]WC4_ScanGen_vasilevsky",
+      "[JumpBack]WC4_ScanGen_peng_dehuai",
+      "[JumpBack]WC4_ScanGen_mannerheim",
+      "[JumpBack]WC4_ScanGen_bradley",
+      "WC4_ScanSilverScroll3"
+    ]
+  },
+  "WC4_ScanSilverScroll3": {
+    "doc": "缓慢上滑【银将】列表至第 5 页（约 1.7 行，带结束停顿防惯性漏行）",
+    "action": "Swipe",
+    "begin": "WC4_ScanGenAnchorRecruit",
+    "begin_offset": [
+      20,
+      526,
+      -40,
+      -18
+    ],
+    "end": "WC4_ScanGenAnchorRecruit",
+    "end_offset": [
+      20,
+      240,
+      -40,
+      -18
+    ],
+    "duration": 750,
+    "end_hold": 180,
+    "pre_delay": 0,
+    "post_delay": 450,
+    "next": [
+      "WC4_ScanSilverP4Check",
+      "WC4_ScanSilverScroll4"
+    ]
+  },
+  "WC4_ScanSilverP4Check": {
+    "doc": "快速检测【银将】第 5 页是否存在绿色对勾（无对勾直接翻页提速）",
+    "recognition": "TemplateMatch",
+    "template": [
+      "hq/badge_owned_check.png"
+    ],
+    "roi": "WC4_ScanGenAnchorRecruit",
+    "roi_offset": [
+      -440,
+      102,
+      880,
+      506
+    ],
+    "threshold": 0.8,
+    "action": "DoNothing",
+    "pre_delay": 0,
+    "post_delay": 0,
+    "rate_limit": 100,
+    "next": [
+      "[JumpBack]WC4_ScanGen_meretskov",
+      "[JumpBack]WC4_ScanGen_pavlov",
+      "[JumpBack]WC4_ScanGen_arnim",
+      "[JumpBack]WC4_ScanGen_horton",
+      "[JumpBack]WC4_ScanGen_darlan",
+      "[JumpBack]WC4_ScanGen_arnold",
+      "[JumpBack]WC4_ScanGen_dowding",
+      "[JumpBack]WC4_ScanGen_leeb",
+      "[JumpBack]WC4_ScanGen_chuikov",
+      "[JumpBack]WC4_ScanGen_sikorski",
+      "[JumpBack]WC4_ScanGen_inonu",
+      "[JumpBack]WC4_ScanGen_halsey",
+      "[JumpBack]WC4_ScanGen_vatutin",
+      "[JumpBack]WC4_ScanGen_sun_liren",
+      "[JumpBack]WC4_ScanGen_alexander",
+      "[JumpBack]WC4_ScanGen_nenonen",
+      "[JumpBack]WC4_ScanGen_leclerc",
+      "[JumpBack]WC4_ScanGen_anders",
+      "[JumpBack]WC4_ScanGen_gariboldi",
+      "[JumpBack]WC4_ScanGen_luigi",
+      "[JumpBack]WC4_ScanGen_govorov",
+      "[JumpBack]WC4_ScanGen_juliusz",
+      "[JumpBack]WC4_ScanGen_ozawa",
+      "[JumpBack]WC4_ScanGen_bittrich",
+      "[JumpBack]WC4_ScanGen_nagumo",
+      "[JumpBack]WC4_ScanGen_doolittle",
+      "[JumpBack]WC4_ScanGen_hoth",
+      "[JumpBack]WC4_ScanGen_bastico",
+      "[JumpBack]WC4_ScanGen_clark",
+      "[JumpBack]WC4_ScanGen_list",
+      "[JumpBack]WC4_ScanGen_timoshenko",
+      "[JumpBack]WC4_ScanGen_falkenhorst",
+      "[JumpBack]WC4_ScanGen_model",
+      "[JumpBack]WC4_ScanGen_simonds",
+      "[JumpBack]WC4_ScanGen_weidling",
+      "[JumpBack]WC4_ScanGen_brauchitsch",
+      "[JumpBack]WC4_ScanGen_mikawa",
+      "[JumpBack]WC4_ScanGen_koenig",
+      "[JumpBack]WC4_ScanGen_mountbatten",
+      "[JumpBack]WC4_ScanGen_vasily",
+      "[JumpBack]WC4_ScanGen_alberto",
+      "[JumpBack]WC4_ScanGen_lkhagvasuren",
+      "[JumpBack]WC4_ScanGen_smigly",
+      "[JumpBack]WC4_ScanGen_leslie",
+      "[JumpBack]WC4_ScanGen_kesselring",
+      "[JumpBack]WC4_ScanGen_higuchi",
+      "[JumpBack]WC4_ScanGen_zhang_zizhong",
+      "[JumpBack]WC4_ScanGen_vasilevsky",
+      "[JumpBack]WC4_ScanGen_peng_dehuai",
+      "[JumpBack]WC4_ScanGen_mannerheim",
+      "[JumpBack]WC4_ScanGen_bradley",
+      "WC4_ScanSilverScroll4"
+    ]
+  },
+  "WC4_ScanSilverScroll4": {
+    "doc": "缓慢上滑【银将】列表至第 6 页（约 1.7 行，带结束停顿防惯性漏行）",
+    "action": "Swipe",
+    "begin": "WC4_ScanGenAnchorRecruit",
+    "begin_offset": [
+      20,
+      526,
+      -40,
+      -18
+    ],
+    "end": "WC4_ScanGenAnchorRecruit",
+    "end_offset": [
+      20,
+      240,
+      -40,
+      -18
+    ],
+    "duration": 750,
+    "end_hold": 180,
+    "pre_delay": 0,
+    "post_delay": 450,
+    "next": [
+      "WC4_ScanSilverP5Check",
+      "WC4_ScanSilverScroll5"
+    ]
+  },
+  "WC4_ScanSilverP5Check": {
+    "doc": "快速检测【银将】第 6 页是否存在绿色对勾（无对勾直接翻页提速）",
+    "recognition": "TemplateMatch",
+    "template": [
+      "hq/badge_owned_check.png"
+    ],
+    "roi": "WC4_ScanGenAnchorRecruit",
+    "roi_offset": [
+      -440,
+      102,
+      880,
+      506
+    ],
+    "threshold": 0.8,
+    "action": "DoNothing",
+    "pre_delay": 0,
+    "post_delay": 0,
+    "rate_limit": 100,
+    "next": [
+      "[JumpBack]WC4_ScanGen_meretskov",
+      "[JumpBack]WC4_ScanGen_pavlov",
+      "[JumpBack]WC4_ScanGen_arnim",
+      "[JumpBack]WC4_ScanGen_horton",
+      "[JumpBack]WC4_ScanGen_darlan",
+      "[JumpBack]WC4_ScanGen_arnold",
+      "[JumpBack]WC4_ScanGen_dowding",
+      "[JumpBack]WC4_ScanGen_leeb",
+      "[JumpBack]WC4_ScanGen_chuikov",
+      "[JumpBack]WC4_ScanGen_sikorski",
+      "[JumpBack]WC4_ScanGen_inonu",
+      "[JumpBack]WC4_ScanGen_halsey",
+      "[JumpBack]WC4_ScanGen_vatutin",
+      "[JumpBack]WC4_ScanGen_sun_liren",
+      "[JumpBack]WC4_ScanGen_alexander",
+      "[JumpBack]WC4_ScanGen_nenonen",
+      "[JumpBack]WC4_ScanGen_leclerc",
+      "[JumpBack]WC4_ScanGen_anders",
+      "[JumpBack]WC4_ScanGen_gariboldi",
+      "[JumpBack]WC4_ScanGen_luigi",
+      "[JumpBack]WC4_ScanGen_govorov",
+      "[JumpBack]WC4_ScanGen_juliusz",
+      "[JumpBack]WC4_ScanGen_ozawa",
+      "[JumpBack]WC4_ScanGen_bittrich",
+      "[JumpBack]WC4_ScanGen_nagumo",
+      "[JumpBack]WC4_ScanGen_doolittle",
+      "[JumpBack]WC4_ScanGen_hoth",
+      "[JumpBack]WC4_ScanGen_bastico",
+      "[JumpBack]WC4_ScanGen_clark",
+      "[JumpBack]WC4_ScanGen_list",
+      "[JumpBack]WC4_ScanGen_timoshenko",
+      "[JumpBack]WC4_ScanGen_falkenhorst",
+      "[JumpBack]WC4_ScanGen_model",
+      "[JumpBack]WC4_ScanGen_simonds",
+      "[JumpBack]WC4_ScanGen_weidling",
+      "[JumpBack]WC4_ScanGen_brauchitsch",
+      "[JumpBack]WC4_ScanGen_mikawa",
+      "[JumpBack]WC4_ScanGen_koenig",
+      "[JumpBack]WC4_ScanGen_mountbatten",
+      "[JumpBack]WC4_ScanGen_vasily",
+      "[JumpBack]WC4_ScanGen_alberto",
+      "[JumpBack]WC4_ScanGen_lkhagvasuren",
+      "[JumpBack]WC4_ScanGen_smigly",
+      "[JumpBack]WC4_ScanGen_leslie",
+      "[JumpBack]WC4_ScanGen_kesselring",
+      "[JumpBack]WC4_ScanGen_higuchi",
+      "[JumpBack]WC4_ScanGen_zhang_zizhong",
+      "[JumpBack]WC4_ScanGen_vasilevsky",
+      "[JumpBack]WC4_ScanGen_peng_dehuai",
+      "[JumpBack]WC4_ScanGen_mannerheim",
+      "[JumpBack]WC4_ScanGen_bradley",
+      "WC4_ScanSilverScroll5"
+    ]
+  },
+  "WC4_ScanSilverScroll5": {
+    "doc": "缓慢上滑【银将】列表至第 7 页（约 1.7 行，带结束停顿防惯性漏行）",
+    "action": "Swipe",
+    "begin": "WC4_ScanGenAnchorRecruit",
+    "begin_offset": [
+      20,
+      526,
+      -40,
+      -18
+    ],
+    "end": "WC4_ScanGenAnchorRecruit",
+    "end_offset": [
+      20,
+      240,
+      -40,
+      -18
+    ],
+    "duration": 750,
+    "end_hold": 180,
+    "pre_delay": 0,
+    "post_delay": 450,
+    "next": [
+      "WC4_ScanSilverP6Check",
+      "WC4_ScanTabBronze"
+    ]
+  },
+  "WC4_ScanSilverP6Check": {
+    "doc": "快速检测【银将】第 7 页是否存在绿色对勾（无对勾直接翻页提速）",
+    "recognition": "TemplateMatch",
+    "template": [
+      "hq/badge_owned_check.png"
+    ],
+    "roi": "WC4_ScanGenAnchorRecruit",
+    "roi_offset": [
+      -440,
+      102,
+      880,
+      506
+    ],
+    "threshold": 0.8,
+    "action": "DoNothing",
+    "pre_delay": 0,
+    "post_delay": 0,
+    "rate_limit": 100,
+    "next": [
+      "[JumpBack]WC4_ScanGen_meretskov",
+      "[JumpBack]WC4_ScanGen_pavlov",
+      "[JumpBack]WC4_ScanGen_arnim",
+      "[JumpBack]WC4_ScanGen_horton",
+      "[JumpBack]WC4_ScanGen_darlan",
+      "[JumpBack]WC4_ScanGen_arnold",
+      "[JumpBack]WC4_ScanGen_dowding",
+      "[JumpBack]WC4_ScanGen_leeb",
+      "[JumpBack]WC4_ScanGen_chuikov",
+      "[JumpBack]WC4_ScanGen_sikorski",
+      "[JumpBack]WC4_ScanGen_inonu",
+      "[JumpBack]WC4_ScanGen_halsey",
+      "[JumpBack]WC4_ScanGen_vatutin",
+      "[JumpBack]WC4_ScanGen_sun_liren",
+      "[JumpBack]WC4_ScanGen_alexander",
+      "[JumpBack]WC4_ScanGen_nenonen",
+      "[JumpBack]WC4_ScanGen_leclerc",
+      "[JumpBack]WC4_ScanGen_anders",
+      "[JumpBack]WC4_ScanGen_gariboldi",
+      "[JumpBack]WC4_ScanGen_luigi",
+      "[JumpBack]WC4_ScanGen_govorov",
+      "[JumpBack]WC4_ScanGen_juliusz",
+      "[JumpBack]WC4_ScanGen_ozawa",
+      "[JumpBack]WC4_ScanGen_bittrich",
+      "[JumpBack]WC4_ScanGen_nagumo",
+      "[JumpBack]WC4_ScanGen_doolittle",
+      "[JumpBack]WC4_ScanGen_hoth",
+      "[JumpBack]WC4_ScanGen_bastico",
+      "[JumpBack]WC4_ScanGen_clark",
+      "[JumpBack]WC4_ScanGen_list",
+      "[JumpBack]WC4_ScanGen_timoshenko",
+      "[JumpBack]WC4_ScanGen_falkenhorst",
+      "[JumpBack]WC4_ScanGen_model",
+      "[JumpBack]WC4_ScanGen_simonds",
+      "[JumpBack]WC4_ScanGen_weidling",
+      "[JumpBack]WC4_ScanGen_brauchitsch",
+      "[JumpBack]WC4_ScanGen_mikawa",
+      "[JumpBack]WC4_ScanGen_koenig",
+      "[JumpBack]WC4_ScanGen_mountbatten",
+      "[JumpBack]WC4_ScanGen_vasily",
+      "[JumpBack]WC4_ScanGen_alberto",
+      "[JumpBack]WC4_ScanGen_lkhagvasuren",
+      "[JumpBack]WC4_ScanGen_smigly",
+      "[JumpBack]WC4_ScanGen_leslie",
+      "[JumpBack]WC4_ScanGen_kesselring",
+      "[JumpBack]WC4_ScanGen_higuchi",
+      "[JumpBack]WC4_ScanGen_zhang_zizhong",
+      "[JumpBack]WC4_ScanGen_vasilevsky",
+      "[JumpBack]WC4_ScanGen_peng_dehuai",
+      "[JumpBack]WC4_ScanGen_mannerheim",
+      "[JumpBack]WC4_ScanGen_bradley",
+      "WC4_ScanTabBronze"
+    ]
+  },
+  "WC4_ScanTabBronze": {
+    "doc": "点击【铜将】标签页",
+    "action": "Click",
+    "target": "WC4_ScanGenAnchorRecruit",
+    "target_offset": [
+      330,
+      55,
+      -40,
+      -10
+    ],
+    "pre_delay": 0,
+    "post_delay": 550,
+    "focus": {
+      "Node.Action.Succeeded": "正在扫描【铜将】列表（共 25 位）..."
+    },
+    "next": [
+      "WC4_ScanBronzeResetTop"
+    ]
+  },
+  "WC4_ScanBronzeResetTop": {
+    "doc": "将【铜将】列表快速滚回最顶部（WC4 切换标签页会保留原滚动位置）",
+    "action": "Swipe",
+    "begin": "WC4_ScanGenAnchorRecruit",
+    "begin_offset": [
+      20,
+      196,
+      -40,
+      -18
+    ],
+    "end": "WC4_ScanGenAnchorRecruit",
+    "end_offset": [
+      20,
+      576,
+      -40,
+      -18
+    ],
+    "duration": 350,
+    "repeat": 2,
+    "repeat_delay": 350,
+    "pre_delay": 0,
+    "post_delay": 500,
+    "next": [
+      "WC4_ScanBronzeP0Check",
+      "WC4_ScanBronzeScroll0"
+    ]
+  },
+  "WC4_ScanBronzeP0Check": {
+    "doc": "快速检测【铜将】第 1 页是否存在绿色对勾（无对勾直接翻页提速）",
+    "recognition": "TemplateMatch",
+    "template": [
+      "hq/badge_owned_check.png"
+    ],
+    "roi": "WC4_ScanGenAnchorRecruit",
+    "roi_offset": [
+      -440,
+      102,
+      880,
+      506
+    ],
+    "threshold": 0.8,
+    "action": "DoNothing",
+    "pre_delay": 0,
+    "post_delay": 0,
+    "rate_limit": 100,
+    "next": [
+      "[JumpBack]WC4_ScanGen_schmidhuber",
+      "[JumpBack]WC4_ScanGen_wainwright",
+      "[JumpBack]WC4_ScanGen_helfrich",
+      "[JumpBack]WC4_ScanGen_terauchi",
+      "[JumpBack]WC4_ScanGen_tito",
+      "[JumpBack]WC4_ScanGen_kuribayashi",
+      "[JumpBack]WC4_ScanGen_crerar",
+      "[JumpBack]WC4_ScanGen_bagramyan",
+      "[JumpBack]WC4_ScanGen_messe",
+      "[JumpBack]WC4_ScanGen_badoglio",
+      "[JumpBack]WC4_ScanGen_kassem",
+      "[JumpBack]WC4_ScanGen_pahlavi",
+      "[JumpBack]WC4_ScanGen_kimmel",
+      "[JumpBack]WC4_ScanGen_percival",
+      "[JumpBack]WC4_ScanGen_auchinleck",
+      "[JumpBack]WC4_ScanGen_kuznetsov",
+      "[JumpBack]WC4_ScanGen_blamey",
+      "[JumpBack]WC4_ScanGen_heinrici",
+      "[JumpBack]WC4_ScanGen_bock",
+      "[JumpBack]WC4_ScanGen_fletcher",
+      "[JumpBack]WC4_ScanGen_nasser",
+      "[JumpBack]WC4_ScanGen_slim",
+      "[JumpBack]WC4_ScanGen_tassigny",
+      "[JumpBack]WC4_ScanGen_de_gaulle",
+      "[JumpBack]WC4_ScanGen_zhu_de",
+      "WC4_ScanBronzeScroll0"
+    ]
+  },
+  "WC4_ScanBronzeScroll0": {
+    "doc": "缓慢上滑【铜将】列表至第 2 页（约 1.7 行，带结束停顿防惯性漏行）",
+    "action": "Swipe",
+    "begin": "WC4_ScanGenAnchorRecruit",
+    "begin_offset": [
+      20,
+      526,
+      -40,
+      -18
+    ],
+    "end": "WC4_ScanGenAnchorRecruit",
+    "end_offset": [
+      20,
+      240,
+      -40,
+      -18
+    ],
+    "duration": 750,
+    "end_hold": 180,
+    "pre_delay": 0,
+    "post_delay": 450,
+    "next": [
+      "WC4_ScanBronzeP1Check",
+      "WC4_ScanBronzeScroll1"
+    ]
+  },
+  "WC4_ScanBronzeP1Check": {
+    "doc": "快速检测【铜将】第 2 页是否存在绿色对勾（无对勾直接翻页提速）",
+    "recognition": "TemplateMatch",
+    "template": [
+      "hq/badge_owned_check.png"
+    ],
+    "roi": "WC4_ScanGenAnchorRecruit",
+    "roi_offset": [
+      -440,
+      102,
+      880,
+      506
+    ],
+    "threshold": 0.8,
+    "action": "DoNothing",
+    "pre_delay": 0,
+    "post_delay": 0,
+    "rate_limit": 100,
+    "next": [
+      "[JumpBack]WC4_ScanGen_schmidhuber",
+      "[JumpBack]WC4_ScanGen_wainwright",
+      "[JumpBack]WC4_ScanGen_helfrich",
+      "[JumpBack]WC4_ScanGen_terauchi",
+      "[JumpBack]WC4_ScanGen_tito",
+      "[JumpBack]WC4_ScanGen_kuribayashi",
+      "[JumpBack]WC4_ScanGen_crerar",
+      "[JumpBack]WC4_ScanGen_bagramyan",
+      "[JumpBack]WC4_ScanGen_messe",
+      "[JumpBack]WC4_ScanGen_badoglio",
+      "[JumpBack]WC4_ScanGen_kassem",
+      "[JumpBack]WC4_ScanGen_pahlavi",
+      "[JumpBack]WC4_ScanGen_kimmel",
+      "[JumpBack]WC4_ScanGen_percival",
+      "[JumpBack]WC4_ScanGen_auchinleck",
+      "[JumpBack]WC4_ScanGen_kuznetsov",
+      "[JumpBack]WC4_ScanGen_blamey",
+      "[JumpBack]WC4_ScanGen_heinrici",
+      "[JumpBack]WC4_ScanGen_bock",
+      "[JumpBack]WC4_ScanGen_fletcher",
+      "[JumpBack]WC4_ScanGen_nasser",
+      "[JumpBack]WC4_ScanGen_slim",
+      "[JumpBack]WC4_ScanGen_tassigny",
+      "[JumpBack]WC4_ScanGen_de_gaulle",
+      "[JumpBack]WC4_ScanGen_zhu_de",
+      "WC4_ScanBronzeScroll1"
+    ]
+  },
+  "WC4_ScanBronzeScroll1": {
+    "doc": "缓慢上滑【铜将】列表至第 3 页（约 1.7 行，带结束停顿防惯性漏行）",
+    "action": "Swipe",
+    "begin": "WC4_ScanGenAnchorRecruit",
+    "begin_offset": [
+      20,
+      526,
+      -40,
+      -18
+    ],
+    "end": "WC4_ScanGenAnchorRecruit",
+    "end_offset": [
+      20,
+      240,
+      -40,
+      -18
+    ],
+    "duration": 750,
+    "end_hold": 180,
+    "pre_delay": 0,
+    "post_delay": 450,
+    "next": [
+      "WC4_ScanBronzeP2Check",
+      "WC4_ScanGenFinish"
+    ]
+  },
+  "WC4_ScanBronzeP2Check": {
+    "doc": "快速检测【铜将】第 3 页是否存在绿色对勾（无对勾直接翻页提速）",
+    "recognition": "TemplateMatch",
+    "template": [
+      "hq/badge_owned_check.png"
+    ],
+    "roi": "WC4_ScanGenAnchorRecruit",
+    "roi_offset": [
+      -440,
+      102,
+      880,
+      506
+    ],
+    "threshold": 0.8,
+    "action": "DoNothing",
+    "pre_delay": 0,
+    "post_delay": 0,
+    "rate_limit": 100,
+    "next": [
+      "[JumpBack]WC4_ScanGen_schmidhuber",
+      "[JumpBack]WC4_ScanGen_wainwright",
+      "[JumpBack]WC4_ScanGen_helfrich",
+      "[JumpBack]WC4_ScanGen_terauchi",
+      "[JumpBack]WC4_ScanGen_tito",
+      "[JumpBack]WC4_ScanGen_kuribayashi",
+      "[JumpBack]WC4_ScanGen_crerar",
+      "[JumpBack]WC4_ScanGen_bagramyan",
+      "[JumpBack]WC4_ScanGen_messe",
+      "[JumpBack]WC4_ScanGen_badoglio",
+      "[JumpBack]WC4_ScanGen_kassem",
+      "[JumpBack]WC4_ScanGen_pahlavi",
+      "[JumpBack]WC4_ScanGen_kimmel",
+      "[JumpBack]WC4_ScanGen_percival",
+      "[JumpBack]WC4_ScanGen_auchinleck",
+      "[JumpBack]WC4_ScanGen_kuznetsov",
+      "[JumpBack]WC4_ScanGen_blamey",
+      "[JumpBack]WC4_ScanGen_heinrici",
+      "[JumpBack]WC4_ScanGen_bock",
+      "[JumpBack]WC4_ScanGen_fletcher",
+      "[JumpBack]WC4_ScanGen_nasser",
+      "[JumpBack]WC4_ScanGen_slim",
+      "[JumpBack]WC4_ScanGen_tassigny",
+      "[JumpBack]WC4_ScanGen_de_gaulle",
+      "[JumpBack]WC4_ScanGen_zhu_de",
+      "WC4_ScanGenFinish"
+    ]
+  },
+  "WC4_ScanGenFinish": {
+    "doc": "全部金/银/铜 103 位将领扫描完成，自动导出 owned_generals.json 并按选项决定是否关闭招募弹窗",
+    "action": "DoNothing",
+    "focus": {
+      "Node.Action.Succeeded": "已有将领扫描完成！正在导出 JSON 文件..."
+    },
+    "next": [
+      "WC4_ScanGenExportJson"
+    ]
+  },
+  "WC4_ScanGenExportJson": {
+    "doc": "电脑端优先通过 Python Agent 导出完整结构化 owned_generals.json（含按品级/兵种分组）；无 Python 环境时自动回退至设备/系统命令导出",
+    "action": "Custom",
+    "custom_action": "WC4_ExportOwnedGenerals",
+    "focus": {
+      "Node.Action.Succeeded": "已导出已有将领清单：owned_generals.json"
+    },
+    "next": [
+      "WC4_ScanGenCloseRecruit"
+    ],
+    "on_error": [
+      "WC4_ScanGenExportAndroidJson"
+    ]
+  },
+  "WC4_ScanGenExportAndroidJson": {
+    "doc": "手机端（MaaFwApp）自动解析本次扫描记录并导出 /sdcard/Download/MaaWC4_owned_generals.json",
+    "action": "Command",
+    "exec": "/system/bin/sh",
+    "args": [
+      "-c",
+      "LOG=\"\"; for p in /sdcard/Android/data/com.aliothmoon.maafw.wc4/files/log/maafw.log /sdcard/Android/data/*/files/log/maafw.log; do [ -f \"$p\" ] && LOG=\"$p\" && break; done; ROSTER=\"\"; for r in /sdcard/Android/data/com.aliothmoon.maafw.wc4/files/pi/resource/base/image/generals/roster.json /sdcard/Android/data/*/files/pi/resource/base/image/generals/roster.json; do [ -f \"$r\" ] && ROSTER=\"$r\" && break; done; OUT=\"/sdcard/Download/MaaWC4_owned_generals.json\"; mkdir -p /sdcard/Download; IDS=\"\"; if [ -n \"$LOG\" ]; then   START=$(grep -n \"WC4_ScanGenAnchorRecruit\" \"$LOG\" | tail -n 1 | cut -d: -f1);   [ -z \"$START\" ] && START=1;   IDS=$(tail -n +\"$START\" \"$LOG\" | grep \"PipelineTask node done\" | grep \"WC4_ScanGen_\"     | sed -n 's/.*\"name\":\"WC4_ScanGen_\\([a-z0-9_]*\\)\".*/\\1/p'     | grep -vE \"^(EnterHQ|OpenRecruit|AnchorRecruit|Finish|CloseRecruit|Export)\" | sort -u); fi; C=0; printf '{\\n  \"scanned_at\": \"%s\",\\n  \"total_catalog\": 103,\\n  \"generals\": [\\n' \"$(date +%Y-%m-%dT%H:%M:%S)\" > \"$OUT\"; for id in $IDS; do   NAME=\"$id\"; TIER=\"\"; ROLE=\"\";   if [ -n \"$ROSTER\" ]; then     BLK=$(grep -A 5 \"\\\"id\\\": \\\"$id\\\"\" \"$ROSTER\" | head -n 6);     N=$(printf \"%s\\n\" \"$BLK\" | sed -n 's/.*\"name\": \"\\([^\"]*\\)\".*/\\1/p' | head -n 1);     T=$(printf \"%s\\n\" \"$BLK\" | sed -n 's/.*\"tier\": \"\\([^\"]*\\)\".*/\\1/p' | head -n 1);     R=$(printf \"%s\\n\" \"$BLK\" | sed -n 's/.*\"default_role\": \"\\([^\"]*\\)\".*/\\1/p' | head -n 1);     [ -n \"$N\" ] && NAME=\"$N\"; [ -n \"$T\" ] && TIER=\"$T\"; [ -n \"$R\" ] && ROLE=\"$R\";   fi;   [ $C -gt 0 ] && printf ',\\n' >> \"$OUT\";   printf '    {\"id\": \"%s\", \"name\": \"%s\", \"tier\": \"%s\", \"default_role\": \"%s\", \"template\": \"generals/%s.png\"}' \"$id\" \"$NAME\" \"$TIER\" \"$ROLE\" \"$id\" >> \"$OUT\";   C=$((C+1)); done; printf '\\n  ],\\n  \"owned_count\": %d\\n}\\n' \"$C\" >> \"$OUT\""
+    ],
+    "focus": {
+      "Node.Action.Succeeded": "已导出已有将领清单：/sdcard/Download/MaaWC4_owned_generals.json"
+    },
+    "next": [
+      "WC4_ScanGenCloseRecruit"
+    ],
+    "on_error": [
+      "WC4_ScanGenExportWinJson"
+    ]
+  },
+  "WC4_ScanGenExportWinJson": {
+    "doc": "独立绿色版电脑端（免 Python 环境）通过 PowerShell 导出 owned_generals.json",
+    "action": "Command",
+    "exec": "powershell.exe",
+    "args": [
+      "-NoProfile",
+      "-ExecutionPolicy",
+      "Bypass",
+      "-Command",
+      "$ErrorActionPreference='Stop'; $log = @('debug/maafw.log','../debug/maafw.log') | Where-Object { Test-Path $_ } | Select-Object -First 1; $rp = @('resource/base/image/generals/roster.json','assets/resource/base/image/generals/roster.json') | Where-Object { Test-Path $_ } | Select-Object -First 1; $roster = if ($rp) { Get-Content $rp -Raw -Encoding UTF8 | ConvertFrom-Json } else { @() }; $ids = [System.Collections.Generic.HashSet[string]]::new(); if ($log) {   $lines = Get-Content $log -Encoding UTF8;   $start = 0;   for ($i = $lines.Count - 1; $i -ge 0; $i--) { if ($lines[$i] -match 'WC4_ScanGenAnchorRecruit') { $start = $i; break } }   for ($i = $start; $i -lt $lines.Count; $i++) {     if ($lines[$i] -match 'PipelineTask node done' -and $lines[$i] -match '\"name\":\"WC4_ScanGen_([a-z0-9_]+)\"') {       [void]$ids.Add($Matches[1])     }   } } $byTier = [ordered]@{ gold=@(); silver=@(); bronze=@() }; $byRole = [ordered]@{ tank=@(); artillery=@(); infantry=@(); navy=@(); air=@() }; $gens = @(); foreach ($e in $roster) {   if ($ids.Contains($e.id)) {     $byTier[$e.tier] += $e.name; $byRole[$e.default_role] += $e.name;     $gens += [ordered]@{ id=$e.id; name=$e.name; tier=$e.tier; default_role=$e.default_role; template=$e.template }   } } $payload = [ordered]@{ scanned_at=(Get-Date -Format 'yyyy-MM-ddTHH:mm:ssK'); total_catalog=$roster.Count; owned_count=$gens.Count; by_tier=$byTier; by_role=$byRole; generals=$gens }; $payload | ConvertTo-Json -Depth 6 | Set-Content -Path 'owned_generals.json' -Encoding UTF8"
+    ],
+    "focus": {
+      "Node.Action.Succeeded": "已导出已有将领清单：owned_generals.json"
+    },
+    "next": [
+      "WC4_ScanGenCloseRecruit"
+    ],
+    "on_error": [
+      "WC4_ScanGenCloseRecruit"
+    ]
+  },
+  "WC4_ScanGenCloseRecruit": {
+    "doc": "点击招募弹窗左上角红叉关闭招募列表（相对标题锚点偏移，兼容 16:9 与 20:9）",
+    "action": "Click",
+    "target": "WC4_ScanGenAnchorRecruit",
+    "target_offset": [
+      -405,
+      15,
+      -40,
+      -10
+    ],
+    "post_delay": 700
+  }
+}

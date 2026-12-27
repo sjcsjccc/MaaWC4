@@ -14,6 +14,7 @@ from maa.custom_action import CustomAction
 from maa.custom_recognition import CustomRecognition
 
 from agent.custom.actions import CameraControlAction, TacticalStepAction
+from agent.custom.generals_export import ExportOwnedGeneralsAction
 from agent.custom.recognizers import BattleHudRecognizer, UnitMarkerRecognizer
 
 if TYPE_CHECKING:
@@ -27,6 +28,7 @@ CUSTOM_RECOGNITIONS: dict[str, type[CustomRecognition]] = {
 CUSTOM_ACTIONS: dict[str, type[CustomAction]] = {
     "WC4_CameraControlAction": CameraControlAction,
     "WC4_TacticalStepAction": TacticalStepAction,
+    "WC4_ExportOwnedGenerals": ExportOwnedGeneralsAction,
 }
 
 

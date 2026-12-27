@@ -1,14 +1,15 @@
 {
   "WC4_StartUp": {
-    "doc": "启动世界征服者4谷歌国际服并等待主界面就绪",
+    "doc": "启动世界征服者4谷歌国际服，自动点击标题界面进入主大厅并确认就绪后结束（若已在游戏内/统治/战场则直接完成）",
     "action": "StartApp",
     "package": "com.easytech.wc4.android",
     "post_delay": 3000,
+    "timeout": 60000,
     "next": [
-      "WC4_ClosePopup",
-      "WC4_GooglePlayPrompt",
+      "WC4_AtMainLobby",
+      "WC4_StartUpAlreadyInGame",
       "WC4_TapToStart",
-      "WC4_AtMainLobby"
+      "WC4_ClosePopup"
     ]
   },
   "WC4_StopGame": {
@@ -16,19 +17,23 @@
     "action": "StopApp",
     "package": "com.easytech.wc4.android"
   },
-  "WC4_GooglePlayPrompt": {
-    "doc": "处理谷歌账号登录或云存档同步提示（模板图待采集）",
+  "WC4_TapToStart": {
+    "doc": "识别标题画面（世界征服者IV 开屏插画 / 开始游戏文字）并点击进入主大厅（兼容 16:9 与 20:9）",
     "recognition": "TemplateMatch",
     "template": [
-      "common/google_play_confirm.png"
+      "startup/title_start.png",
+      "startup/title_start_text.png"
     ],
+    "roi": [0, 260, 0, 420],
     "threshold": 0.78,
     "action": "Click",
-    "post_delay": 1500,
+    "post_delay": 2000,
+    "timeout": 45000,
     "next": [
+      "WC4_AtMainLobby",
+      "WC4_StartUpAlreadyInGame",
       "WC4_ClosePopup",
-      "WC4_TapToStart",
-      "WC4_AtMainLobby"
+      "WC4_TapToStart"
     ]
   },
   "WC4_ClosePopup": {
@@ -40,35 +45,35 @@
     ],
     "threshold": 0.8,
     "action": "Click",
-    "post_delay": 800,
+    "post_delay": 900,
     "next": [
+      "WC4_AtMainLobby",
+      "WC4_StartUpAlreadyInGame",
       "WC4_ClosePopup",
-      "WC4_TapToStart",
-      "WC4_AtMainLobby"
-    ]
-  },
-  "WC4_TapToStart": {
-    "doc": "点击标题画面进入主大厅",
-    "recognition": "TemplateMatch",
-    "template": [
-      "startup/title_start.png"
-    ],
-    "threshold": 0.75,
-    "action": "Click",
-    "post_delay": 2000,
-    "next": [
-      "WC4_ClosePopup",
-      "WC4_AtMainLobby"
+      "WC4_TapToStart"
     ]
   },
   "WC4_AtMainLobby": {
-    "doc": "确认已经处于主界面（战役/征服/统治入口可见）",
+    "doc": "确认已经处于主界面（剧本/征服/统治/HQ 入口可见），启动游戏任务正常结束",
     "recognition": "TemplateMatch",
     "template": [
-      "lobby/btn_domination.png",
-      "lobby/btn_scenario.png"
+      "lobby/btn_conquest.png",
+      "lobby/btn_scenario.png",
+      "lobby/btn_hq.png",
+      "lobby/btn_domination.png"
     ],
     "threshold": 0.78,
+    "action": "DoNothing"
+  },
+  "WC4_StartUpAlreadyInGame": {
+    "doc": "若游戏原本已在统治/征服/HQ/战场等游戏内界面运行，直接确认启动完成并结束",
+    "recognition": "TemplateMatch",
+    "template": [
+      "domination/icon_troops.png",
+      "battle/btn_pause.png",
+      "common/btn_exit_red.png"
+    ],
+    "threshold": 0.8,
     "action": "DoNothing"
   },
   "WC4_ReturnHome": {

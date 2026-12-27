@@ -5,6 +5,7 @@ from __future__ import annotations
 import json
 from pathlib import Path
 
+from agent.custom.generals_export import build_owned_generals_payload, load_roster
 from agent.registry import CUSTOM_ACTIONS, CUSTOM_RECOGNITIONS
 from tools.bluestacks import parse_bluestacks_ports
 from tools.run_cli import load_wc4_resource
@@ -20,6 +21,7 @@ def test_resource_bundle_and_custom_handlers_load() -> None:
         "WC4_StartUp",
         "WC4_DailyRoutine",
         "WC4_InvasionAuto",
+        "WC4_ScanOwnedGenerals",
         "WC4_BattleProbe",
         "WC4_ResetCamera",
         "WC4_Conquest1943Cuba",
@@ -45,7 +47,11 @@ def test_resource_bundle_and_custom_handlers_load() -> None:
 def test_cuba_1943_templates_exist() -> None:
     img_root = PROJECT_ROOT / "assets" / "resource" / "base" / "image"
     required_templates = [
+        "startup/title_start.png",
+        "startup/title_start_text.png",
         "lobby/btn_conquest.png",
+        "lobby/btn_scenario.png",
+        "lobby/btn_hq.png",
         "conquest/tab_challenge_unselected.png",
         "conquest/tab_challenge_selected.png",
         "conquest/year_1943.png",
@@ -100,6 +106,10 @@ def test_invasion_and_generals_templates_exist() -> None:
         "invasion/btn_general_confirm.png",
         "invasion/hex_navy_empty.png",
         "domination/title_troops.png",
+        "domination/btn_hq_bottom.png",
+        "hq/title_recruit.png",
+        "hq/badge_owned_check.png",
+        "hq/btn_recruit_generals.png",
         "battle/btn_auto_off.png",
         "battle/btn_ai_speedup.png",
         "generals/roster.json",
@@ -155,3 +165,16 @@ def test_parse_bluestacks_conf_ports(tmp_path: Path) -> None:
     )
     ports = parse_bluestacks_ports(conf)
     assert ports == [("Pie64", 5555), ("Pie64_1", 5565)]
+
+
+def test_owned_generals_export_payload() -> None:
+    roster = load_roster()
+    assert len(roster) == 103
+    payload = build_owned_generals_payload({"manstein", "konev", "yamaguchi", "terauchi"}, roster)
+    assert payload["total_catalog"] == 103
+    assert payload["owned_count"] == 4
+    assert set(payload["by_tier"]["gold"]) == {"曼施坦因", "科涅夫", "山口多闻"}
+    assert payload["by_tier"]["bronze"] == ["寺内寿一"]
+    assert payload["by_role"]["tank"] == ["曼施坦因"]
+    assert set(payload["by_role"]["artillery"]) == {"科涅夫", "寺内寿一"}
+    assert payload["by_role"]["navy"] == ["山口多闻"]

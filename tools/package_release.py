@@ -10,7 +10,7 @@ import zipfile
 from pathlib import Path
 
 PROJECT_ROOT = Path(__file__).resolve().parent.parent
-DEFAULT_VERSION = "0.2.4"
+DEFAULT_VERSION = "0.2.5"
 
 # Clean PC release interface.json (zero-Python standalone bundle for end users).
 PC_RELEASE_TASKS = [
@@ -49,10 +49,20 @@ PC_RELEASE_TASKS = [
         "doc": "自动扫描统治界面的入侵关卡，按兵种部署最高级部队、识别头像自动上对应兵种将领，并开启 AI 自动战斗与加速直至结算。",
         "option": [
             "入侵执行模式",
+            "战后自动补兵",
             "坦克入侵主将",
             "火炮入侵主将",
             "步兵入侵主将",
             "海军入侵主将",
+        ],
+    },
+    {
+        "name": "识别已有将领",
+        "entry": "WC4_ScanOwnedGenerals",
+        "check": False,
+        "doc": "自动进入 HQ 招募列表依次遍历金、银、铜全部 103 位将领，在日志中逐条输出名单并导出 owned_generals.json。",
+        "option": [
+            "扫描后关闭招募窗口",
         ],
     },
 ]
@@ -118,10 +128,12 @@ def build_pc_interface(version: str) -> dict:
                 "商店免费每日礼包",
                 "领奖后返回主界面",
                 "入侵执行模式",
+                "战后自动补兵",
                 "坦克入侵主将",
                 "火炮入侵主将",
                 "步兵入侵主将",
                 "海军入侵主将",
+                "扫描后关闭招募窗口",
             }
         },
     }

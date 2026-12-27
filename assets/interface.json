@@ -2,7 +2,7 @@
   "interface_version": 2,
   "name": "MaaWC4",
   "label": "MaaWC4 - 世界征服者4自动化助手",
-  "version": "0.2.4",
+  "version": "0.2.5",
   "github": "https://github.com/sjcsjccc/MaaWC4",
   "description": "基于 MaaFramework 的《世界征服者4》(World Conqueror 4) 谷歌服自动化助手，适配蓝叠模拟器。",
   "controller": [
@@ -74,6 +74,14 @@
       "name": "战场局势探测",
       "entry": "WC4_BattleProbe",
       "doc": "调试任务：识别当前是否处于战场界面，并检测敌我单位标记与 HUD 状态。"
+    },
+    {
+      "name": "识别已有将领",
+      "entry": "WC4_ScanOwnedGenerals",
+      "doc": "自动进入 HQ 招募列表依次遍历金、银、铜全部 103 位将领，在日志中逐条输出名单并自动导出 JSON 文件（电脑端 owned_generals.json / 手机端 /sdcard/Download/MaaWC4_owned_generals.json）。",
+      "option": [
+        "扫描后关闭招募窗口"
+      ]
     }
   ],
   "option": {
@@ -1250,6 +1258,23 @@
               "next": [
                 "WC4_InvasionRoundDone"
               ]
+            }
+          }
+        }
+      ]
+    },
+    "扫描后关闭招募窗口": {
+      "default_case": "是",
+      "cases": [
+        {
+          "name": "是",
+          "pipeline_override": {}
+        },
+        {
+          "name": "否",
+          "pipeline_override": {
+            "WC4_ScanGenCloseRecruit": {
+              "action": "DoNothing"
             }
           }
         }
