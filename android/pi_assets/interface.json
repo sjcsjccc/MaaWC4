@@ -2,7 +2,7 @@
   "interface_version": 2,
   "name": "MaaWC4",
   "label": "MaaWC4 - 世界征服者4助手",
-  "version": "0.2.5",
+  "version": "0.2.6",
   "github": "https://github.com/sjcsjccc/MaaWC4",
   "description": "基于 MaaFramework 的《世界征服者4》(World Conqueror 4) 谷歌国际服安卓端自动化助手，支持 1943 挑战征服古巴全自动加速跳过至结算。",
   "welcome": "使用说明（红米/澎湃 OS）：\n1. 先安装并激活 Shizuku（开发者选项开启 USB 调试、无线调试、USB 调试安全设置）。\n2. 推荐使用【后台模式 720P 虚拟屏】，并同时勾选「启动游戏」与「1943挑战征服-古巴挂机跳过」。\n3. 前台模式也已兼容 20:9 全面屏，可直接从大厅/征服页/战场内任意位置启动。",
@@ -88,22 +88,51 @@
         {
           "name": "单局结算后停止",
           "pipeline_override": {
-            "WC4_CubaRoundComplete": {
-              "next": []
+            "WC4_CubaEnterRound": {
+              "max_hit": 1
             }
           }
         },
         {
+          "name": "循环指定次数",
+          "option": [
+            "古巴循环次数"
+          ]
+        },
+        {
           "name": "自动循环开下一把",
+          "label": "无限循环开下一把",
           "pipeline_override": {
-            "WC4_CubaRoundComplete": {
-              "next": [
-                "WC4_Conquest1943Cuba"
-              ]
+            "WC4_CubaEnterRound": {
+              "max_hit": 999999
             }
           }
         }
       ]
+    },
+    "古巴循环次数": {
+      "type": "input",
+      "inputs": [
+        {
+          "name": "rounds",
+          "label": "运行局数",
+          "default": "3",
+          "pipeline_type": "int",
+          "verify": "^[1-9]\\d{0,2}$",
+          "pattern_msg": "请输入 1~999 的正整数",
+          "description": "包含当前这一局在内，总共连续打完的局数（例如填 3 即打满 3 局后自动停止）。"
+        }
+      ],
+      "pipeline_override": {
+        "WC4_CubaEnterRound": {
+          "max_hit": "{rounds}"
+        },
+        "WC4_CubaLoopDone": {
+          "focus": {
+            "Node.Action.Succeeded": "已完成全部 {rounds} 把 1943 挑战征服，挂机结束"
+          }
+        }
+      }
     },
     "跳过回合节奏": {
       "default_case": "标准稳定",

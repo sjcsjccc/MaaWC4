@@ -131,24 +131,105 @@ def test_en_us_overlay_loads() -> None:
 
 
 def test_interface_json_entries_match_pipeline() -> None:
-    interface_path = PROJECT_ROOT / "assets" / "interface.json"
-    interface_data = json.loads(interface_path.read_text(encoding="utf-8"))
-
-    assert interface_data["interface_version"] == 2
-    assert interface_data["name"] == "MaaWC4"
-
     resource = load_wc4_resource(locale="zh_cn")
     nodes = set(resource.node_list)
 
-    for task in interface_data["task"]:
-        assert task["entry"] in nodes, f"Missing task entry in pipeline: {task['entry']}"
+    for rel in ("assets/interface.json", "android/pi_assets/interface.json"):
+        interface_data = json.loads((PROJECT_ROOT / rel).read_text(encoding="utf-8"))
+        assert interface_data["interface_version"] == 2
+        assert interface_data["name"] == "MaaWC4"
 
-    for opt_name, opt_cfg in interface_data.get("option", {}).items():
-        for case in opt_cfg.get("cases", []):
-            for override_node in case.get("pipeline_override", {}).keys():
+        options = interface_data.get("option", {})
+        for task in interface_data["task"]:
+            assert task["entry"] in nodes, f"{rel}: Missing task entry in pipeline: {task['entry']}"
+            for opt_name in task.get("option", []):
+                assert opt_name in options, f"{rel}: Task {task['name']!r} references missing option {opt_name!r}"
+
+        for opt_name, opt_cfg in options.items():
+            for override_node in opt_cfg.get("pipeline_override", {}).keys():
                 assert override_node in nodes, (
-                    f"Option {opt_name!r} case {case['name']!r} overrides unknown node {override_node!r}"
+                    f"{rel}: Option {opt_name!r} overrides unknown node {override_node!r}"
                 )
+            for case in opt_cfg.get("cases", []):
+                for override_node in case.get("pipeline_override", {}).keys():
+                    assert override_node in nodes, (
+                        f"{rel}: Option {opt_name!r} case {case['name']!r} overrides unknown node {override_node!r}"
+                    )
+                for child_opt in case.get("option", []):
+                    assert child_opt in options, (
+                        f"{rel}: Option {opt_name!r} case {case['name']!r} references missing child option {child_opt!r}"
+                    )
+
+
+def test_cuba_conquest_loop_count_max_hit() -> None:
+    import numpy as np
+    from maa.controller import CustomController
+    from maa.tasker import Tasker
+
+    class _DummyController(CustomController):
+        def connect(self) -> bool:
+            return True
+
+        def request_uuid(self) -> str:
+            return "dummy-cuba-loop"
+
+        def screencap(self) -> np.ndarray:
+            return np.zeros((720, 1280, 3), dtype=np.uint8)
+
+        def click(self, x: int, y: int) -> bool:
+            return True
+
+    resource = load_wc4_resource(locale="zh_cn")
+    ctrl = _DummyController()
+    assert ctrl.post_connection().wait().succeeded
+    tasker = Tasker()
+    assert tasker.bind(resource, ctrl)
+
+    # Short-circuit round body directly to WC4_CubaRoundComplete so we verify exact round counts & round-number logs.
+    stub_round = {
+        "WC4_CubaRoundBody": {"next": ["WC4_CubaRoundComplete"]},
+        "WC4_CubaRoundComplete": {"post_delay": 0},
+    }
+
+    # Default (1 round)
+    job1 = tasker.post_task("WC4_Conquest1943Cuba", stub_round).wait()
+    assert job1.succeeded
+    names1 = [n.name for n in job1.get().nodes]
+    assert names1.count("WC4_CubaRoundComplete") == 1
+    assert "WC4_CubaLogStart1" in names1
+    assert "WC4_CubaLogDone1" in names1
+    assert names1[-1] == "WC4_CubaLoopDone"
+
+    # Custom 3 rounds
+    override3 = {
+        "WC4_CubaEnterRound": {"max_hit": 3},
+        "WC4_CubaRoundBody": {"next": ["WC4_CubaRoundComplete"]},
+        "WC4_CubaRoundComplete": {"post_delay": 0},
+    }
+    job3 = tasker.post_task("WC4_Conquest1943Cuba", override3).wait()
+    assert job3.succeeded
+    names3 = [n.name for n in job3.get().nodes]
+    assert names3.count("WC4_CubaRoundComplete") == 3
+    for idx in (1, 2, 3):
+        assert f"WC4_CubaLogStart{idx}" in names3
+        assert f"WC4_CubaLogDone{idx}" in names3
+    assert "WC4_CubaLogStart4" not in names3
+    assert names3[-1] == "WC4_CubaLoopDone"
+
+    # >50 rounds fallback (52 rounds -> 1..50 exact + 2x More)
+    override52 = {
+        "WC4_CubaEnterRound": {"max_hit": 52},
+        "WC4_CubaRoundBody": {"next": ["WC4_CubaRoundComplete"]},
+        "WC4_CubaRoundComplete": {"post_delay": 0},
+    }
+    job52 = tasker.post_task("WC4_Conquest1943Cuba", override52).wait()
+    assert job52.succeeded
+    names52 = [n.name for n in job52.get().nodes]
+    assert names52.count("WC4_CubaRoundComplete") == 52
+    assert "WC4_CubaLogStart50" in names52
+    assert names52.count("WC4_CubaLogStartMore") == 2
+    assert names52.count("WC4_CubaLogDoneMore") == 2
+    assert names52[-1] == "WC4_CubaLoopDone"
 
 
 def test_parse_bluestacks_conf_ports(tmp_path: Path) -> None:

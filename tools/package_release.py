@@ -10,7 +10,7 @@ import zipfile
 from pathlib import Path
 
 PROJECT_ROOT = Path(__file__).resolve().parent.parent
-DEFAULT_VERSION = "0.2.5"
+DEFAULT_VERSION = "0.2.6"
 
 # Clean PC release interface.json (zero-Python standalone bundle for end users).
 PC_RELEASE_TASKS = [
@@ -124,6 +124,7 @@ def build_pc_interface(version: str) -> dict:
             if k
             in {
                 "古巴结算后动作",
+                "古巴循环次数",
                 "跳过回合节奏",
                 "商店免费每日礼包",
                 "领奖后返回主界面",
@@ -163,6 +164,11 @@ def package_pc_zip(version: str, release_dir: Path) -> Path:
         # 2. Clean standalone interface.json (no Python dependency required)
         iface_json = json.dumps(build_pc_interface(version), ensure_ascii=False, indent=2) + "\n"
         zf.writestr(f"{root_folder}/interface.json", iface_json.encode("utf-8"))
+
+        # 2b. Default template disabling high-frequency LiveView polling on first launch
+        # (prevents concurrent ADB screencap SEH crashes & multi-hundred-MB maafw.log growth)
+        cfg_template = json.dumps({"UI.LiveView.EnableLiveView": False}, ensure_ascii=False, indent=2) + "\n"
+        zf.writestr(f"{root_folder}/config/config.template.json", cfg_template.encode("utf-8"))
 
         # 3. MaaWC4 resource bundle (from source of truth: assets/resource)
         res_root = PROJECT_ROOT / "assets" / "resource"

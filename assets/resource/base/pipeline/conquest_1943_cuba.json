@@ -1,6 +1,79 @@
 {
   "WC4_Conquest1943Cuba": {
-    "doc": "1943 挑战征服 - 古巴开局一直跳过回合直至结算（兼容 16:9 模拟器与 20:9 全面屏手机，支持任意页面启动）",
+    "doc": "1943 挑战征服 - 古巴开局一直跳过回合直至结算（兼容 16:9 模拟器与 20:9 全面屏手机，支持任意页面启动与局数循环）",
+    "action": "DoNothing",
+    "next": [
+      "WC4_CubaEnterRound",
+      "WC4_CubaLoopDone"
+    ],
+    "pre_delay": 0,
+    "post_delay": 0
+  },
+  "WC4_CubaEnterRound": {
+    "doc": "单局入口计次节点：通过 max_hit 控制总运行局数（默认 1 局；覆盖为 N 则打满 N 局；覆盖为 999999 则无限循环）",
+    "recognition": "DirectHit",
+    "action": "DoNothing",
+    "max_hit": 1,
+    "next": [
+      "WC4_CubaLogStart1",
+      "WC4_CubaLogStart2",
+      "WC4_CubaLogStart3",
+      "WC4_CubaLogStart4",
+      "WC4_CubaLogStart5",
+      "WC4_CubaLogStart6",
+      "WC4_CubaLogStart7",
+      "WC4_CubaLogStart8",
+      "WC4_CubaLogStart9",
+      "WC4_CubaLogStart10",
+      "WC4_CubaLogStart11",
+      "WC4_CubaLogStart12",
+      "WC4_CubaLogStart13",
+      "WC4_CubaLogStart14",
+      "WC4_CubaLogStart15",
+      "WC4_CubaLogStart16",
+      "WC4_CubaLogStart17",
+      "WC4_CubaLogStart18",
+      "WC4_CubaLogStart19",
+      "WC4_CubaLogStart20",
+      "WC4_CubaLogStart21",
+      "WC4_CubaLogStart22",
+      "WC4_CubaLogStart23",
+      "WC4_CubaLogStart24",
+      "WC4_CubaLogStart25",
+      "WC4_CubaLogStart26",
+      "WC4_CubaLogStart27",
+      "WC4_CubaLogStart28",
+      "WC4_CubaLogStart29",
+      "WC4_CubaLogStart30",
+      "WC4_CubaLogStart31",
+      "WC4_CubaLogStart32",
+      "WC4_CubaLogStart33",
+      "WC4_CubaLogStart34",
+      "WC4_CubaLogStart35",
+      "WC4_CubaLogStart36",
+      "WC4_CubaLogStart37",
+      "WC4_CubaLogStart38",
+      "WC4_CubaLogStart39",
+      "WC4_CubaLogStart40",
+      "WC4_CubaLogStart41",
+      "WC4_CubaLogStart42",
+      "WC4_CubaLogStart43",
+      "WC4_CubaLogStart44",
+      "WC4_CubaLogStart45",
+      "WC4_CubaLogStart46",
+      "WC4_CubaLogStart47",
+      "WC4_CubaLogStart48",
+      "WC4_CubaLogStart49",
+      "WC4_CubaLogStart50",
+      "WC4_CubaLogStartMore"
+    ],
+    "pre_delay": 0,
+    "post_delay": 0
+  },
+  "WC4_CubaRoundBody": {
+    "doc": "单局 1943 挑战征服古巴主入口分发节点（兼容大厅/征服/战场任意界面启动）",
+    "recognition": "DirectHit",
+    "action": "DoNothing",
     "next": [
       "WC4_CubaVictoryBanner",
       "WC4_CubaAlreadyInBattle",
@@ -10,18 +83,33 @@
       "WC4_AlreadyInChallengeMode",
       "WC4_SwitchToChallenge",
       "WC4_EnterConquest"
-    ]
+    ],
+    "pre_delay": 0,
+    "post_delay": 0
   },
   "WC4_AlreadyInChallengeMode": {
     "doc": "通过底部【挑战】页签蓝色高亮背景确认当前已在挑战征服界面（兼容 16:9 与 20:9 居中布局）",
     "recognition": "ColorMatch",
-    "roi": [620, -55, 460, 42],
+    "roi": [
+      620,
+      -55,
+      460,
+      42
+    ],
     "method": 4,
     "lower": [
-      [28, 58, 82]
+      [
+        28,
+        58,
+        82
+      ]
     ],
     "upper": [
-      [75, 108, 150]
+      [
+        75,
+        108,
+        150
+      ]
     ],
     "count": 800,
     "action": "DoNothing",
@@ -35,7 +123,12 @@
     "template": [
       "battle/btn_pause.png"
     ],
-    "roi": [-140, 0, 0, 110],
+    "roi": [
+      -140,
+      0,
+      0,
+      110
+    ],
     "threshold": 0.78,
     "action": "DoNothing",
     "next": [
@@ -48,7 +141,12 @@
     "template": [
       "lobby/btn_conquest.png"
     ],
-    "roi": [0, 180, 0, 120],
+    "roi": [
+      0,
+      180,
+      0,
+      120
+    ],
     "threshold": 0.8,
     "action": "Click",
     "post_delay": 3500,
@@ -65,7 +163,12 @@
     "template": [
       "conquest/tab_challenge_unselected.png"
     ],
-    "roi": [0, -85, 0, 0],
+    "roi": [
+      0,
+      -85,
+      0,
+      0
+    ],
     "threshold": 0.82,
     "action": "Click",
     "post_delay": 1200,
@@ -80,7 +183,12 @@
       "conquest/year_1943.png",
       "conquest/year_1943_selected.png"
     ],
-    "roi": [-300, 95, 0, 100],
+    "roi": [
+      -300,
+      95,
+      0,
+      100
+    ],
     "threshold": 0.78,
     "action": "Click",
     "post_delay": 1200,
@@ -101,11 +209,26 @@
     "template": [
       "conquest/tab_challenge_selected.png"
     ],
-    "roi": [0, -85, 0, 0],
+    "roi": [
+      0,
+      -85,
+      0,
+      0
+    ],
     "threshold": 0.8,
     "action": "Swipe",
-    "begin": [320, 560, 1, 1],
-    "end": [860, 180, 1, 1],
+    "begin": [
+      320,
+      560,
+      1,
+      1
+    ],
+    "end": [
+      860,
+      180,
+      1,
+      1
+    ],
     "duration": 550,
     "end_hold": 220,
     "post_delay": 350,
@@ -126,11 +249,26 @@
     "template": [
       "conquest/tab_challenge_selected.png"
     ],
-    "roi": [0, -85, 0, 0],
+    "roi": [
+      0,
+      -85,
+      0,
+      0
+    ],
     "threshold": 0.8,
     "action": "Swipe",
-    "begin": [340, 520, 1, 1],
-    "end": [780, 240, 1, 1],
+    "begin": [
+      340,
+      520,
+      1,
+      1
+    ],
+    "end": [
+      780,
+      240,
+      1,
+      1
+    ],
     "duration": 550,
     "end_hold": 220,
     "post_delay": 350,
@@ -151,11 +289,26 @@
     "template": [
       "conquest/flag_cuba.png"
     ],
-    "roi": [80, 560, 0, 120],
+    "roi": [
+      80,
+      560,
+      0,
+      120
+    ],
     "threshold": 0.78,
     "action": "Swipe",
-    "begin": [640, 520, 1, 1],
-    "end": [640, 300, 1, 1],
+    "begin": [
+      640,
+      520,
+      1,
+      1
+    ],
+    "end": [
+      640,
+      300,
+      1,
+      1
+    ],
     "duration": 450,
     "end_hold": 220,
     "post_delay": 300,
@@ -176,7 +329,12 @@
     "template": [
       "conquest/flag_cuba.png"
     ],
-    "roi": [120, 95, 0, 485],
+    "roi": [
+      120,
+      95,
+      0,
+      485
+    ],
     "threshold": 0.78,
     "action": "Click",
     "post_delay": 1200,
@@ -194,10 +352,20 @@
     "template": [
       "common/btn_confirm.png"
     ],
-    "roi": [0, 420, 0, 130],
+    "roi": [
+      0,
+      420,
+      0,
+      130
+    ],
     "threshold": 0.78,
     "action": "Click",
-    "target": [640, 140, 40, 20],
+    "target": [
+      640,
+      140,
+      40,
+      20
+    ],
     "post_delay": 600,
     "next": [
       "WC4_ClickCubaFlag",
@@ -214,7 +382,12 @@
         "template": [
           "conquest/label_cuba.png"
         ],
-        "roi": [0, 340, 0, 120],
+        "roi": [
+          0,
+          340,
+          0,
+          120
+        ],
         "threshold": 0.78
       },
       {
@@ -222,7 +395,12 @@
         "template": [
           "common/btn_confirm.png"
         ],
-        "roi": [0, 420, 0, 130],
+        "roi": [
+          0,
+          420,
+          0,
+          130
+        ],
         "threshold": 0.78
       }
     ],
@@ -255,10 +433,20 @@
       "battle/banner_victory_crown.png",
       "battle/banner_victory.png"
     ],
-    "roi": [0, 15, 0, 250],
+    "roi": [
+      0,
+      15,
+      0,
+      250
+    ],
     "threshold": 0.75,
     "action": "Click",
-    "target": [640, 360, 40, 40],
+    "target": [
+      640,
+      360,
+      40,
+      40
+    ],
     "post_delay": 3500,
     "next": [
       "WC4_CubaPostVictoryLoop"
@@ -284,7 +472,12 @@
       "common/btn_confirm.png",
       "common/btn_confirm_wide.png"
     ],
-    "roi": [0, 390, 0, 325],
+    "roi": [
+      0,
+      390,
+      0,
+      325
+    ],
     "threshold": 0.78,
     "action": "Click",
     "post_delay": 500,
@@ -298,7 +491,12 @@
     "template": [
       "common/btn_close.png"
     ],
-    "roi": [0, 40, 0, 220],
+    "roi": [
+      0,
+      40,
+      0,
+      220
+    ],
     "threshold": 0.82,
     "action": "Click",
     "post_delay": 600,
@@ -312,7 +510,12 @@
     "template": [
       "battle/btn_ai_speedup.png"
     ],
-    "roi": [0, -110, 150, 0],
+    "roi": [
+      0,
+      -110,
+      150,
+      0
+    ],
     "threshold": 0.85,
     "action": "Click",
     "post_delay": 500,
@@ -326,7 +529,12 @@
     "template": [
       "battle/btn_next_turn.png"
     ],
-    "roi": [-140, -115, 0, 0],
+    "roi": [
+      -140,
+      -115,
+      0,
+      0
+    ],
     "threshold": 0.85,
     "action": "Click",
     "post_delay": 900,
@@ -340,7 +548,12 @@
     "template": [
       "common/btn_exit_red.png"
     ],
-    "roi": [-210, -100, 0, 0],
+    "roi": [
+      -210,
+      -100,
+      0,
+      0
+    ],
     "threshold": 0.82,
     "action": "DoNothing",
     "next": [
@@ -353,7 +566,12 @@
     "template": [
       "lobby/btn_conquest.png"
     ],
-    "roi": [0, 180, 0, 120],
+    "roi": [
+      0,
+      180,
+      0,
+      120
+    ],
     "threshold": 0.82,
     "action": "DoNothing",
     "next": [
@@ -361,7 +579,1395 @@
     ]
   },
   "WC4_CubaRoundComplete": {
-    "doc": "单局 1943 挑战征服古巴结算完成收尾节点（默认结束，也可在选项中开启无限循环）",
-    "action": "DoNothing"
+    "doc": "单局 1943 挑战征服古巴结算完成收尾节点：打印当前已打完第几把，再回到入口由 WC4_CubaEnterRound 的 max_hit 决定是否继续下一局",
+    "action": "DoNothing",
+    "post_delay": 800,
+    "next": [
+      "WC4_CubaLogDone1",
+      "WC4_CubaLogDone2",
+      "WC4_CubaLogDone3",
+      "WC4_CubaLogDone4",
+      "WC4_CubaLogDone5",
+      "WC4_CubaLogDone6",
+      "WC4_CubaLogDone7",
+      "WC4_CubaLogDone8",
+      "WC4_CubaLogDone9",
+      "WC4_CubaLogDone10",
+      "WC4_CubaLogDone11",
+      "WC4_CubaLogDone12",
+      "WC4_CubaLogDone13",
+      "WC4_CubaLogDone14",
+      "WC4_CubaLogDone15",
+      "WC4_CubaLogDone16",
+      "WC4_CubaLogDone17",
+      "WC4_CubaLogDone18",
+      "WC4_CubaLogDone19",
+      "WC4_CubaLogDone20",
+      "WC4_CubaLogDone21",
+      "WC4_CubaLogDone22",
+      "WC4_CubaLogDone23",
+      "WC4_CubaLogDone24",
+      "WC4_CubaLogDone25",
+      "WC4_CubaLogDone26",
+      "WC4_CubaLogDone27",
+      "WC4_CubaLogDone28",
+      "WC4_CubaLogDone29",
+      "WC4_CubaLogDone30",
+      "WC4_CubaLogDone31",
+      "WC4_CubaLogDone32",
+      "WC4_CubaLogDone33",
+      "WC4_CubaLogDone34",
+      "WC4_CubaLogDone35",
+      "WC4_CubaLogDone36",
+      "WC4_CubaLogDone37",
+      "WC4_CubaLogDone38",
+      "WC4_CubaLogDone39",
+      "WC4_CubaLogDone40",
+      "WC4_CubaLogDone41",
+      "WC4_CubaLogDone42",
+      "WC4_CubaLogDone43",
+      "WC4_CubaLogDone44",
+      "WC4_CubaLogDone45",
+      "WC4_CubaLogDone46",
+      "WC4_CubaLogDone47",
+      "WC4_CubaLogDone48",
+      "WC4_CubaLogDone49",
+      "WC4_CubaLogDone50",
+      "WC4_CubaLogDoneMore"
+    ]
+  },
+  "WC4_CubaLoopDone": {
+    "doc": "已达到设定局数，结束本次 1943 挑战征服挂机任务",
+    "recognition": "DirectHit",
+    "action": "DoNothing",
+    "focus": {
+      "Node.Action.Succeeded": "已完成全部设定局数，1943 挑战征服挂机结束"
+    },
+    "pre_delay": 0,
+    "post_delay": 0
+  },
+  "WC4_CubaLogStart1": {
+    "recognition": "DirectHit",
+    "action": "DoNothing",
+    "max_hit": 1,
+    "focus": {
+      "Node.Action.Succeeded": "开始第 1 把 1943 挑战征服（古巴）"
+    },
+    "next": [
+      "WC4_CubaRoundBody"
+    ],
+    "pre_delay": 0,
+    "post_delay": 0
+  },
+  "WC4_CubaLogStart2": {
+    "recognition": "DirectHit",
+    "action": "DoNothing",
+    "max_hit": 1,
+    "focus": {
+      "Node.Action.Succeeded": "开始第 2 把 1943 挑战征服（古巴）"
+    },
+    "next": [
+      "WC4_CubaRoundBody"
+    ],
+    "pre_delay": 0,
+    "post_delay": 0
+  },
+  "WC4_CubaLogStart3": {
+    "recognition": "DirectHit",
+    "action": "DoNothing",
+    "max_hit": 1,
+    "focus": {
+      "Node.Action.Succeeded": "开始第 3 把 1943 挑战征服（古巴）"
+    },
+    "next": [
+      "WC4_CubaRoundBody"
+    ],
+    "pre_delay": 0,
+    "post_delay": 0
+  },
+  "WC4_CubaLogStart4": {
+    "recognition": "DirectHit",
+    "action": "DoNothing",
+    "max_hit": 1,
+    "focus": {
+      "Node.Action.Succeeded": "开始第 4 把 1943 挑战征服（古巴）"
+    },
+    "next": [
+      "WC4_CubaRoundBody"
+    ],
+    "pre_delay": 0,
+    "post_delay": 0
+  },
+  "WC4_CubaLogStart5": {
+    "recognition": "DirectHit",
+    "action": "DoNothing",
+    "max_hit": 1,
+    "focus": {
+      "Node.Action.Succeeded": "开始第 5 把 1943 挑战征服（古巴）"
+    },
+    "next": [
+      "WC4_CubaRoundBody"
+    ],
+    "pre_delay": 0,
+    "post_delay": 0
+  },
+  "WC4_CubaLogStart6": {
+    "recognition": "DirectHit",
+    "action": "DoNothing",
+    "max_hit": 1,
+    "focus": {
+      "Node.Action.Succeeded": "开始第 6 把 1943 挑战征服（古巴）"
+    },
+    "next": [
+      "WC4_CubaRoundBody"
+    ],
+    "pre_delay": 0,
+    "post_delay": 0
+  },
+  "WC4_CubaLogStart7": {
+    "recognition": "DirectHit",
+    "action": "DoNothing",
+    "max_hit": 1,
+    "focus": {
+      "Node.Action.Succeeded": "开始第 7 把 1943 挑战征服（古巴）"
+    },
+    "next": [
+      "WC4_CubaRoundBody"
+    ],
+    "pre_delay": 0,
+    "post_delay": 0
+  },
+  "WC4_CubaLogStart8": {
+    "recognition": "DirectHit",
+    "action": "DoNothing",
+    "max_hit": 1,
+    "focus": {
+      "Node.Action.Succeeded": "开始第 8 把 1943 挑战征服（古巴）"
+    },
+    "next": [
+      "WC4_CubaRoundBody"
+    ],
+    "pre_delay": 0,
+    "post_delay": 0
+  },
+  "WC4_CubaLogStart9": {
+    "recognition": "DirectHit",
+    "action": "DoNothing",
+    "max_hit": 1,
+    "focus": {
+      "Node.Action.Succeeded": "开始第 9 把 1943 挑战征服（古巴）"
+    },
+    "next": [
+      "WC4_CubaRoundBody"
+    ],
+    "pre_delay": 0,
+    "post_delay": 0
+  },
+  "WC4_CubaLogStart10": {
+    "recognition": "DirectHit",
+    "action": "DoNothing",
+    "max_hit": 1,
+    "focus": {
+      "Node.Action.Succeeded": "开始第 10 把 1943 挑战征服（古巴）"
+    },
+    "next": [
+      "WC4_CubaRoundBody"
+    ],
+    "pre_delay": 0,
+    "post_delay": 0
+  },
+  "WC4_CubaLogStart11": {
+    "recognition": "DirectHit",
+    "action": "DoNothing",
+    "max_hit": 1,
+    "focus": {
+      "Node.Action.Succeeded": "开始第 11 把 1943 挑战征服（古巴）"
+    },
+    "next": [
+      "WC4_CubaRoundBody"
+    ],
+    "pre_delay": 0,
+    "post_delay": 0
+  },
+  "WC4_CubaLogStart12": {
+    "recognition": "DirectHit",
+    "action": "DoNothing",
+    "max_hit": 1,
+    "focus": {
+      "Node.Action.Succeeded": "开始第 12 把 1943 挑战征服（古巴）"
+    },
+    "next": [
+      "WC4_CubaRoundBody"
+    ],
+    "pre_delay": 0,
+    "post_delay": 0
+  },
+  "WC4_CubaLogStart13": {
+    "recognition": "DirectHit",
+    "action": "DoNothing",
+    "max_hit": 1,
+    "focus": {
+      "Node.Action.Succeeded": "开始第 13 把 1943 挑战征服（古巴）"
+    },
+    "next": [
+      "WC4_CubaRoundBody"
+    ],
+    "pre_delay": 0,
+    "post_delay": 0
+  },
+  "WC4_CubaLogStart14": {
+    "recognition": "DirectHit",
+    "action": "DoNothing",
+    "max_hit": 1,
+    "focus": {
+      "Node.Action.Succeeded": "开始第 14 把 1943 挑战征服（古巴）"
+    },
+    "next": [
+      "WC4_CubaRoundBody"
+    ],
+    "pre_delay": 0,
+    "post_delay": 0
+  },
+  "WC4_CubaLogStart15": {
+    "recognition": "DirectHit",
+    "action": "DoNothing",
+    "max_hit": 1,
+    "focus": {
+      "Node.Action.Succeeded": "开始第 15 把 1943 挑战征服（古巴）"
+    },
+    "next": [
+      "WC4_CubaRoundBody"
+    ],
+    "pre_delay": 0,
+    "post_delay": 0
+  },
+  "WC4_CubaLogStart16": {
+    "recognition": "DirectHit",
+    "action": "DoNothing",
+    "max_hit": 1,
+    "focus": {
+      "Node.Action.Succeeded": "开始第 16 把 1943 挑战征服（古巴）"
+    },
+    "next": [
+      "WC4_CubaRoundBody"
+    ],
+    "pre_delay": 0,
+    "post_delay": 0
+  },
+  "WC4_CubaLogStart17": {
+    "recognition": "DirectHit",
+    "action": "DoNothing",
+    "max_hit": 1,
+    "focus": {
+      "Node.Action.Succeeded": "开始第 17 把 1943 挑战征服（古巴）"
+    },
+    "next": [
+      "WC4_CubaRoundBody"
+    ],
+    "pre_delay": 0,
+    "post_delay": 0
+  },
+  "WC4_CubaLogStart18": {
+    "recognition": "DirectHit",
+    "action": "DoNothing",
+    "max_hit": 1,
+    "focus": {
+      "Node.Action.Succeeded": "开始第 18 把 1943 挑战征服（古巴）"
+    },
+    "next": [
+      "WC4_CubaRoundBody"
+    ],
+    "pre_delay": 0,
+    "post_delay": 0
+  },
+  "WC4_CubaLogStart19": {
+    "recognition": "DirectHit",
+    "action": "DoNothing",
+    "max_hit": 1,
+    "focus": {
+      "Node.Action.Succeeded": "开始第 19 把 1943 挑战征服（古巴）"
+    },
+    "next": [
+      "WC4_CubaRoundBody"
+    ],
+    "pre_delay": 0,
+    "post_delay": 0
+  },
+  "WC4_CubaLogStart20": {
+    "recognition": "DirectHit",
+    "action": "DoNothing",
+    "max_hit": 1,
+    "focus": {
+      "Node.Action.Succeeded": "开始第 20 把 1943 挑战征服（古巴）"
+    },
+    "next": [
+      "WC4_CubaRoundBody"
+    ],
+    "pre_delay": 0,
+    "post_delay": 0
+  },
+  "WC4_CubaLogStart21": {
+    "recognition": "DirectHit",
+    "action": "DoNothing",
+    "max_hit": 1,
+    "focus": {
+      "Node.Action.Succeeded": "开始第 21 把 1943 挑战征服（古巴）"
+    },
+    "next": [
+      "WC4_CubaRoundBody"
+    ],
+    "pre_delay": 0,
+    "post_delay": 0
+  },
+  "WC4_CubaLogStart22": {
+    "recognition": "DirectHit",
+    "action": "DoNothing",
+    "max_hit": 1,
+    "focus": {
+      "Node.Action.Succeeded": "开始第 22 把 1943 挑战征服（古巴）"
+    },
+    "next": [
+      "WC4_CubaRoundBody"
+    ],
+    "pre_delay": 0,
+    "post_delay": 0
+  },
+  "WC4_CubaLogStart23": {
+    "recognition": "DirectHit",
+    "action": "DoNothing",
+    "max_hit": 1,
+    "focus": {
+      "Node.Action.Succeeded": "开始第 23 把 1943 挑战征服（古巴）"
+    },
+    "next": [
+      "WC4_CubaRoundBody"
+    ],
+    "pre_delay": 0,
+    "post_delay": 0
+  },
+  "WC4_CubaLogStart24": {
+    "recognition": "DirectHit",
+    "action": "DoNothing",
+    "max_hit": 1,
+    "focus": {
+      "Node.Action.Succeeded": "开始第 24 把 1943 挑战征服（古巴）"
+    },
+    "next": [
+      "WC4_CubaRoundBody"
+    ],
+    "pre_delay": 0,
+    "post_delay": 0
+  },
+  "WC4_CubaLogStart25": {
+    "recognition": "DirectHit",
+    "action": "DoNothing",
+    "max_hit": 1,
+    "focus": {
+      "Node.Action.Succeeded": "开始第 25 把 1943 挑战征服（古巴）"
+    },
+    "next": [
+      "WC4_CubaRoundBody"
+    ],
+    "pre_delay": 0,
+    "post_delay": 0
+  },
+  "WC4_CubaLogStart26": {
+    "recognition": "DirectHit",
+    "action": "DoNothing",
+    "max_hit": 1,
+    "focus": {
+      "Node.Action.Succeeded": "开始第 26 把 1943 挑战征服（古巴）"
+    },
+    "next": [
+      "WC4_CubaRoundBody"
+    ],
+    "pre_delay": 0,
+    "post_delay": 0
+  },
+  "WC4_CubaLogStart27": {
+    "recognition": "DirectHit",
+    "action": "DoNothing",
+    "max_hit": 1,
+    "focus": {
+      "Node.Action.Succeeded": "开始第 27 把 1943 挑战征服（古巴）"
+    },
+    "next": [
+      "WC4_CubaRoundBody"
+    ],
+    "pre_delay": 0,
+    "post_delay": 0
+  },
+  "WC4_CubaLogStart28": {
+    "recognition": "DirectHit",
+    "action": "DoNothing",
+    "max_hit": 1,
+    "focus": {
+      "Node.Action.Succeeded": "开始第 28 把 1943 挑战征服（古巴）"
+    },
+    "next": [
+      "WC4_CubaRoundBody"
+    ],
+    "pre_delay": 0,
+    "post_delay": 0
+  },
+  "WC4_CubaLogStart29": {
+    "recognition": "DirectHit",
+    "action": "DoNothing",
+    "max_hit": 1,
+    "focus": {
+      "Node.Action.Succeeded": "开始第 29 把 1943 挑战征服（古巴）"
+    },
+    "next": [
+      "WC4_CubaRoundBody"
+    ],
+    "pre_delay": 0,
+    "post_delay": 0
+  },
+  "WC4_CubaLogStart30": {
+    "recognition": "DirectHit",
+    "action": "DoNothing",
+    "max_hit": 1,
+    "focus": {
+      "Node.Action.Succeeded": "开始第 30 把 1943 挑战征服（古巴）"
+    },
+    "next": [
+      "WC4_CubaRoundBody"
+    ],
+    "pre_delay": 0,
+    "post_delay": 0
+  },
+  "WC4_CubaLogStart31": {
+    "recognition": "DirectHit",
+    "action": "DoNothing",
+    "max_hit": 1,
+    "focus": {
+      "Node.Action.Succeeded": "开始第 31 把 1943 挑战征服（古巴）"
+    },
+    "next": [
+      "WC4_CubaRoundBody"
+    ],
+    "pre_delay": 0,
+    "post_delay": 0
+  },
+  "WC4_CubaLogStart32": {
+    "recognition": "DirectHit",
+    "action": "DoNothing",
+    "max_hit": 1,
+    "focus": {
+      "Node.Action.Succeeded": "开始第 32 把 1943 挑战征服（古巴）"
+    },
+    "next": [
+      "WC4_CubaRoundBody"
+    ],
+    "pre_delay": 0,
+    "post_delay": 0
+  },
+  "WC4_CubaLogStart33": {
+    "recognition": "DirectHit",
+    "action": "DoNothing",
+    "max_hit": 1,
+    "focus": {
+      "Node.Action.Succeeded": "开始第 33 把 1943 挑战征服（古巴）"
+    },
+    "next": [
+      "WC4_CubaRoundBody"
+    ],
+    "pre_delay": 0,
+    "post_delay": 0
+  },
+  "WC4_CubaLogStart34": {
+    "recognition": "DirectHit",
+    "action": "DoNothing",
+    "max_hit": 1,
+    "focus": {
+      "Node.Action.Succeeded": "开始第 34 把 1943 挑战征服（古巴）"
+    },
+    "next": [
+      "WC4_CubaRoundBody"
+    ],
+    "pre_delay": 0,
+    "post_delay": 0
+  },
+  "WC4_CubaLogStart35": {
+    "recognition": "DirectHit",
+    "action": "DoNothing",
+    "max_hit": 1,
+    "focus": {
+      "Node.Action.Succeeded": "开始第 35 把 1943 挑战征服（古巴）"
+    },
+    "next": [
+      "WC4_CubaRoundBody"
+    ],
+    "pre_delay": 0,
+    "post_delay": 0
+  },
+  "WC4_CubaLogStart36": {
+    "recognition": "DirectHit",
+    "action": "DoNothing",
+    "max_hit": 1,
+    "focus": {
+      "Node.Action.Succeeded": "开始第 36 把 1943 挑战征服（古巴）"
+    },
+    "next": [
+      "WC4_CubaRoundBody"
+    ],
+    "pre_delay": 0,
+    "post_delay": 0
+  },
+  "WC4_CubaLogStart37": {
+    "recognition": "DirectHit",
+    "action": "DoNothing",
+    "max_hit": 1,
+    "focus": {
+      "Node.Action.Succeeded": "开始第 37 把 1943 挑战征服（古巴）"
+    },
+    "next": [
+      "WC4_CubaRoundBody"
+    ],
+    "pre_delay": 0,
+    "post_delay": 0
+  },
+  "WC4_CubaLogStart38": {
+    "recognition": "DirectHit",
+    "action": "DoNothing",
+    "max_hit": 1,
+    "focus": {
+      "Node.Action.Succeeded": "开始第 38 把 1943 挑战征服（古巴）"
+    },
+    "next": [
+      "WC4_CubaRoundBody"
+    ],
+    "pre_delay": 0,
+    "post_delay": 0
+  },
+  "WC4_CubaLogStart39": {
+    "recognition": "DirectHit",
+    "action": "DoNothing",
+    "max_hit": 1,
+    "focus": {
+      "Node.Action.Succeeded": "开始第 39 把 1943 挑战征服（古巴）"
+    },
+    "next": [
+      "WC4_CubaRoundBody"
+    ],
+    "pre_delay": 0,
+    "post_delay": 0
+  },
+  "WC4_CubaLogStart40": {
+    "recognition": "DirectHit",
+    "action": "DoNothing",
+    "max_hit": 1,
+    "focus": {
+      "Node.Action.Succeeded": "开始第 40 把 1943 挑战征服（古巴）"
+    },
+    "next": [
+      "WC4_CubaRoundBody"
+    ],
+    "pre_delay": 0,
+    "post_delay": 0
+  },
+  "WC4_CubaLogStart41": {
+    "recognition": "DirectHit",
+    "action": "DoNothing",
+    "max_hit": 1,
+    "focus": {
+      "Node.Action.Succeeded": "开始第 41 把 1943 挑战征服（古巴）"
+    },
+    "next": [
+      "WC4_CubaRoundBody"
+    ],
+    "pre_delay": 0,
+    "post_delay": 0
+  },
+  "WC4_CubaLogStart42": {
+    "recognition": "DirectHit",
+    "action": "DoNothing",
+    "max_hit": 1,
+    "focus": {
+      "Node.Action.Succeeded": "开始第 42 把 1943 挑战征服（古巴）"
+    },
+    "next": [
+      "WC4_CubaRoundBody"
+    ],
+    "pre_delay": 0,
+    "post_delay": 0
+  },
+  "WC4_CubaLogStart43": {
+    "recognition": "DirectHit",
+    "action": "DoNothing",
+    "max_hit": 1,
+    "focus": {
+      "Node.Action.Succeeded": "开始第 43 把 1943 挑战征服（古巴）"
+    },
+    "next": [
+      "WC4_CubaRoundBody"
+    ],
+    "pre_delay": 0,
+    "post_delay": 0
+  },
+  "WC4_CubaLogStart44": {
+    "recognition": "DirectHit",
+    "action": "DoNothing",
+    "max_hit": 1,
+    "focus": {
+      "Node.Action.Succeeded": "开始第 44 把 1943 挑战征服（古巴）"
+    },
+    "next": [
+      "WC4_CubaRoundBody"
+    ],
+    "pre_delay": 0,
+    "post_delay": 0
+  },
+  "WC4_CubaLogStart45": {
+    "recognition": "DirectHit",
+    "action": "DoNothing",
+    "max_hit": 1,
+    "focus": {
+      "Node.Action.Succeeded": "开始第 45 把 1943 挑战征服（古巴）"
+    },
+    "next": [
+      "WC4_CubaRoundBody"
+    ],
+    "pre_delay": 0,
+    "post_delay": 0
+  },
+  "WC4_CubaLogStart46": {
+    "recognition": "DirectHit",
+    "action": "DoNothing",
+    "max_hit": 1,
+    "focus": {
+      "Node.Action.Succeeded": "开始第 46 把 1943 挑战征服（古巴）"
+    },
+    "next": [
+      "WC4_CubaRoundBody"
+    ],
+    "pre_delay": 0,
+    "post_delay": 0
+  },
+  "WC4_CubaLogStart47": {
+    "recognition": "DirectHit",
+    "action": "DoNothing",
+    "max_hit": 1,
+    "focus": {
+      "Node.Action.Succeeded": "开始第 47 把 1943 挑战征服（古巴）"
+    },
+    "next": [
+      "WC4_CubaRoundBody"
+    ],
+    "pre_delay": 0,
+    "post_delay": 0
+  },
+  "WC4_CubaLogStart48": {
+    "recognition": "DirectHit",
+    "action": "DoNothing",
+    "max_hit": 1,
+    "focus": {
+      "Node.Action.Succeeded": "开始第 48 把 1943 挑战征服（古巴）"
+    },
+    "next": [
+      "WC4_CubaRoundBody"
+    ],
+    "pre_delay": 0,
+    "post_delay": 0
+  },
+  "WC4_CubaLogStart49": {
+    "recognition": "DirectHit",
+    "action": "DoNothing",
+    "max_hit": 1,
+    "focus": {
+      "Node.Action.Succeeded": "开始第 49 把 1943 挑战征服（古巴）"
+    },
+    "next": [
+      "WC4_CubaRoundBody"
+    ],
+    "pre_delay": 0,
+    "post_delay": 0
+  },
+  "WC4_CubaLogStart50": {
+    "recognition": "DirectHit",
+    "action": "DoNothing",
+    "max_hit": 1,
+    "focus": {
+      "Node.Action.Succeeded": "开始第 50 把 1943 挑战征服（古巴）"
+    },
+    "next": [
+      "WC4_CubaRoundBody"
+    ],
+    "pre_delay": 0,
+    "post_delay": 0
+  },
+  "WC4_CubaLogStartMore": {
+    "recognition": "DirectHit",
+    "action": "DoNothing",
+    "focus": {
+      "Node.Action.Succeeded": "开始新一局（第 50+ 把）1943 挑战征服（古巴）"
+    },
+    "next": [
+      "WC4_CubaRoundBody"
+    ],
+    "pre_delay": 0,
+    "post_delay": 0
+  },
+  "WC4_CubaLogDone1": {
+    "recognition": "DirectHit",
+    "action": "DoNothing",
+    "max_hit": 1,
+    "focus": {
+      "Node.Action.Succeeded": "第 1 把 1943 挑战征服已结算完成"
+    },
+    "next": [
+      "WC4_Conquest1943Cuba"
+    ],
+    "pre_delay": 0,
+    "post_delay": 0
+  },
+  "WC4_CubaLogDone2": {
+    "recognition": "DirectHit",
+    "action": "DoNothing",
+    "max_hit": 1,
+    "focus": {
+      "Node.Action.Succeeded": "第 2 把 1943 挑战征服已结算完成"
+    },
+    "next": [
+      "WC4_Conquest1943Cuba"
+    ],
+    "pre_delay": 0,
+    "post_delay": 0
+  },
+  "WC4_CubaLogDone3": {
+    "recognition": "DirectHit",
+    "action": "DoNothing",
+    "max_hit": 1,
+    "focus": {
+      "Node.Action.Succeeded": "第 3 把 1943 挑战征服已结算完成"
+    },
+    "next": [
+      "WC4_Conquest1943Cuba"
+    ],
+    "pre_delay": 0,
+    "post_delay": 0
+  },
+  "WC4_CubaLogDone4": {
+    "recognition": "DirectHit",
+    "action": "DoNothing",
+    "max_hit": 1,
+    "focus": {
+      "Node.Action.Succeeded": "第 4 把 1943 挑战征服已结算完成"
+    },
+    "next": [
+      "WC4_Conquest1943Cuba"
+    ],
+    "pre_delay": 0,
+    "post_delay": 0
+  },
+  "WC4_CubaLogDone5": {
+    "recognition": "DirectHit",
+    "action": "DoNothing",
+    "max_hit": 1,
+    "focus": {
+      "Node.Action.Succeeded": "第 5 把 1943 挑战征服已结算完成"
+    },
+    "next": [
+      "WC4_Conquest1943Cuba"
+    ],
+    "pre_delay": 0,
+    "post_delay": 0
+  },
+  "WC4_CubaLogDone6": {
+    "recognition": "DirectHit",
+    "action": "DoNothing",
+    "max_hit": 1,
+    "focus": {
+      "Node.Action.Succeeded": "第 6 把 1943 挑战征服已结算完成"
+    },
+    "next": [
+      "WC4_Conquest1943Cuba"
+    ],
+    "pre_delay": 0,
+    "post_delay": 0
+  },
+  "WC4_CubaLogDone7": {
+    "recognition": "DirectHit",
+    "action": "DoNothing",
+    "max_hit": 1,
+    "focus": {
+      "Node.Action.Succeeded": "第 7 把 1943 挑战征服已结算完成"
+    },
+    "next": [
+      "WC4_Conquest1943Cuba"
+    ],
+    "pre_delay": 0,
+    "post_delay": 0
+  },
+  "WC4_CubaLogDone8": {
+    "recognition": "DirectHit",
+    "action": "DoNothing",
+    "max_hit": 1,
+    "focus": {
+      "Node.Action.Succeeded": "第 8 把 1943 挑战征服已结算完成"
+    },
+    "next": [
+      "WC4_Conquest1943Cuba"
+    ],
+    "pre_delay": 0,
+    "post_delay": 0
+  },
+  "WC4_CubaLogDone9": {
+    "recognition": "DirectHit",
+    "action": "DoNothing",
+    "max_hit": 1,
+    "focus": {
+      "Node.Action.Succeeded": "第 9 把 1943 挑战征服已结算完成"
+    },
+    "next": [
+      "WC4_Conquest1943Cuba"
+    ],
+    "pre_delay": 0,
+    "post_delay": 0
+  },
+  "WC4_CubaLogDone10": {
+    "recognition": "DirectHit",
+    "action": "DoNothing",
+    "max_hit": 1,
+    "focus": {
+      "Node.Action.Succeeded": "第 10 把 1943 挑战征服已结算完成"
+    },
+    "next": [
+      "WC4_Conquest1943Cuba"
+    ],
+    "pre_delay": 0,
+    "post_delay": 0
+  },
+  "WC4_CubaLogDone11": {
+    "recognition": "DirectHit",
+    "action": "DoNothing",
+    "max_hit": 1,
+    "focus": {
+      "Node.Action.Succeeded": "第 11 把 1943 挑战征服已结算完成"
+    },
+    "next": [
+      "WC4_Conquest1943Cuba"
+    ],
+    "pre_delay": 0,
+    "post_delay": 0
+  },
+  "WC4_CubaLogDone12": {
+    "recognition": "DirectHit",
+    "action": "DoNothing",
+    "max_hit": 1,
+    "focus": {
+      "Node.Action.Succeeded": "第 12 把 1943 挑战征服已结算完成"
+    },
+    "next": [
+      "WC4_Conquest1943Cuba"
+    ],
+    "pre_delay": 0,
+    "post_delay": 0
+  },
+  "WC4_CubaLogDone13": {
+    "recognition": "DirectHit",
+    "action": "DoNothing",
+    "max_hit": 1,
+    "focus": {
+      "Node.Action.Succeeded": "第 13 把 1943 挑战征服已结算完成"
+    },
+    "next": [
+      "WC4_Conquest1943Cuba"
+    ],
+    "pre_delay": 0,
+    "post_delay": 0
+  },
+  "WC4_CubaLogDone14": {
+    "recognition": "DirectHit",
+    "action": "DoNothing",
+    "max_hit": 1,
+    "focus": {
+      "Node.Action.Succeeded": "第 14 把 1943 挑战征服已结算完成"
+    },
+    "next": [
+      "WC4_Conquest1943Cuba"
+    ],
+    "pre_delay": 0,
+    "post_delay": 0
+  },
+  "WC4_CubaLogDone15": {
+    "recognition": "DirectHit",
+    "action": "DoNothing",
+    "max_hit": 1,
+    "focus": {
+      "Node.Action.Succeeded": "第 15 把 1943 挑战征服已结算完成"
+    },
+    "next": [
+      "WC4_Conquest1943Cuba"
+    ],
+    "pre_delay": 0,
+    "post_delay": 0
+  },
+  "WC4_CubaLogDone16": {
+    "recognition": "DirectHit",
+    "action": "DoNothing",
+    "max_hit": 1,
+    "focus": {
+      "Node.Action.Succeeded": "第 16 把 1943 挑战征服已结算完成"
+    },
+    "next": [
+      "WC4_Conquest1943Cuba"
+    ],
+    "pre_delay": 0,
+    "post_delay": 0
+  },
+  "WC4_CubaLogDone17": {
+    "recognition": "DirectHit",
+    "action": "DoNothing",
+    "max_hit": 1,
+    "focus": {
+      "Node.Action.Succeeded": "第 17 把 1943 挑战征服已结算完成"
+    },
+    "next": [
+      "WC4_Conquest1943Cuba"
+    ],
+    "pre_delay": 0,
+    "post_delay": 0
+  },
+  "WC4_CubaLogDone18": {
+    "recognition": "DirectHit",
+    "action": "DoNothing",
+    "max_hit": 1,
+    "focus": {
+      "Node.Action.Succeeded": "第 18 把 1943 挑战征服已结算完成"
+    },
+    "next": [
+      "WC4_Conquest1943Cuba"
+    ],
+    "pre_delay": 0,
+    "post_delay": 0
+  },
+  "WC4_CubaLogDone19": {
+    "recognition": "DirectHit",
+    "action": "DoNothing",
+    "max_hit": 1,
+    "focus": {
+      "Node.Action.Succeeded": "第 19 把 1943 挑战征服已结算完成"
+    },
+    "next": [
+      "WC4_Conquest1943Cuba"
+    ],
+    "pre_delay": 0,
+    "post_delay": 0
+  },
+  "WC4_CubaLogDone20": {
+    "recognition": "DirectHit",
+    "action": "DoNothing",
+    "max_hit": 1,
+    "focus": {
+      "Node.Action.Succeeded": "第 20 把 1943 挑战征服已结算完成"
+    },
+    "next": [
+      "WC4_Conquest1943Cuba"
+    ],
+    "pre_delay": 0,
+    "post_delay": 0
+  },
+  "WC4_CubaLogDone21": {
+    "recognition": "DirectHit",
+    "action": "DoNothing",
+    "max_hit": 1,
+    "focus": {
+      "Node.Action.Succeeded": "第 21 把 1943 挑战征服已结算完成"
+    },
+    "next": [
+      "WC4_Conquest1943Cuba"
+    ],
+    "pre_delay": 0,
+    "post_delay": 0
+  },
+  "WC4_CubaLogDone22": {
+    "recognition": "DirectHit",
+    "action": "DoNothing",
+    "max_hit": 1,
+    "focus": {
+      "Node.Action.Succeeded": "第 22 把 1943 挑战征服已结算完成"
+    },
+    "next": [
+      "WC4_Conquest1943Cuba"
+    ],
+    "pre_delay": 0,
+    "post_delay": 0
+  },
+  "WC4_CubaLogDone23": {
+    "recognition": "DirectHit",
+    "action": "DoNothing",
+    "max_hit": 1,
+    "focus": {
+      "Node.Action.Succeeded": "第 23 把 1943 挑战征服已结算完成"
+    },
+    "next": [
+      "WC4_Conquest1943Cuba"
+    ],
+    "pre_delay": 0,
+    "post_delay": 0
+  },
+  "WC4_CubaLogDone24": {
+    "recognition": "DirectHit",
+    "action": "DoNothing",
+    "max_hit": 1,
+    "focus": {
+      "Node.Action.Succeeded": "第 24 把 1943 挑战征服已结算完成"
+    },
+    "next": [
+      "WC4_Conquest1943Cuba"
+    ],
+    "pre_delay": 0,
+    "post_delay": 0
+  },
+  "WC4_CubaLogDone25": {
+    "recognition": "DirectHit",
+    "action": "DoNothing",
+    "max_hit": 1,
+    "focus": {
+      "Node.Action.Succeeded": "第 25 把 1943 挑战征服已结算完成"
+    },
+    "next": [
+      "WC4_Conquest1943Cuba"
+    ],
+    "pre_delay": 0,
+    "post_delay": 0
+  },
+  "WC4_CubaLogDone26": {
+    "recognition": "DirectHit",
+    "action": "DoNothing",
+    "max_hit": 1,
+    "focus": {
+      "Node.Action.Succeeded": "第 26 把 1943 挑战征服已结算完成"
+    },
+    "next": [
+      "WC4_Conquest1943Cuba"
+    ],
+    "pre_delay": 0,
+    "post_delay": 0
+  },
+  "WC4_CubaLogDone27": {
+    "recognition": "DirectHit",
+    "action": "DoNothing",
+    "max_hit": 1,
+    "focus": {
+      "Node.Action.Succeeded": "第 27 把 1943 挑战征服已结算完成"
+    },
+    "next": [
+      "WC4_Conquest1943Cuba"
+    ],
+    "pre_delay": 0,
+    "post_delay": 0
+  },
+  "WC4_CubaLogDone28": {
+    "recognition": "DirectHit",
+    "action": "DoNothing",
+    "max_hit": 1,
+    "focus": {
+      "Node.Action.Succeeded": "第 28 把 1943 挑战征服已结算完成"
+    },
+    "next": [
+      "WC4_Conquest1943Cuba"
+    ],
+    "pre_delay": 0,
+    "post_delay": 0
+  },
+  "WC4_CubaLogDone29": {
+    "recognition": "DirectHit",
+    "action": "DoNothing",
+    "max_hit": 1,
+    "focus": {
+      "Node.Action.Succeeded": "第 29 把 1943 挑战征服已结算完成"
+    },
+    "next": [
+      "WC4_Conquest1943Cuba"
+    ],
+    "pre_delay": 0,
+    "post_delay": 0
+  },
+  "WC4_CubaLogDone30": {
+    "recognition": "DirectHit",
+    "action": "DoNothing",
+    "max_hit": 1,
+    "focus": {
+      "Node.Action.Succeeded": "第 30 把 1943 挑战征服已结算完成"
+    },
+    "next": [
+      "WC4_Conquest1943Cuba"
+    ],
+    "pre_delay": 0,
+    "post_delay": 0
+  },
+  "WC4_CubaLogDone31": {
+    "recognition": "DirectHit",
+    "action": "DoNothing",
+    "max_hit": 1,
+    "focus": {
+      "Node.Action.Succeeded": "第 31 把 1943 挑战征服已结算完成"
+    },
+    "next": [
+      "WC4_Conquest1943Cuba"
+    ],
+    "pre_delay": 0,
+    "post_delay": 0
+  },
+  "WC4_CubaLogDone32": {
+    "recognition": "DirectHit",
+    "action": "DoNothing",
+    "max_hit": 1,
+    "focus": {
+      "Node.Action.Succeeded": "第 32 把 1943 挑战征服已结算完成"
+    },
+    "next": [
+      "WC4_Conquest1943Cuba"
+    ],
+    "pre_delay": 0,
+    "post_delay": 0
+  },
+  "WC4_CubaLogDone33": {
+    "recognition": "DirectHit",
+    "action": "DoNothing",
+    "max_hit": 1,
+    "focus": {
+      "Node.Action.Succeeded": "第 33 把 1943 挑战征服已结算完成"
+    },
+    "next": [
+      "WC4_Conquest1943Cuba"
+    ],
+    "pre_delay": 0,
+    "post_delay": 0
+  },
+  "WC4_CubaLogDone34": {
+    "recognition": "DirectHit",
+    "action": "DoNothing",
+    "max_hit": 1,
+    "focus": {
+      "Node.Action.Succeeded": "第 34 把 1943 挑战征服已结算完成"
+    },
+    "next": [
+      "WC4_Conquest1943Cuba"
+    ],
+    "pre_delay": 0,
+    "post_delay": 0
+  },
+  "WC4_CubaLogDone35": {
+    "recognition": "DirectHit",
+    "action": "DoNothing",
+    "max_hit": 1,
+    "focus": {
+      "Node.Action.Succeeded": "第 35 把 1943 挑战征服已结算完成"
+    },
+    "next": [
+      "WC4_Conquest1943Cuba"
+    ],
+    "pre_delay": 0,
+    "post_delay": 0
+  },
+  "WC4_CubaLogDone36": {
+    "recognition": "DirectHit",
+    "action": "DoNothing",
+    "max_hit": 1,
+    "focus": {
+      "Node.Action.Succeeded": "第 36 把 1943 挑战征服已结算完成"
+    },
+    "next": [
+      "WC4_Conquest1943Cuba"
+    ],
+    "pre_delay": 0,
+    "post_delay": 0
+  },
+  "WC4_CubaLogDone37": {
+    "recognition": "DirectHit",
+    "action": "DoNothing",
+    "max_hit": 1,
+    "focus": {
+      "Node.Action.Succeeded": "第 37 把 1943 挑战征服已结算完成"
+    },
+    "next": [
+      "WC4_Conquest1943Cuba"
+    ],
+    "pre_delay": 0,
+    "post_delay": 0
+  },
+  "WC4_CubaLogDone38": {
+    "recognition": "DirectHit",
+    "action": "DoNothing",
+    "max_hit": 1,
+    "focus": {
+      "Node.Action.Succeeded": "第 38 把 1943 挑战征服已结算完成"
+    },
+    "next": [
+      "WC4_Conquest1943Cuba"
+    ],
+    "pre_delay": 0,
+    "post_delay": 0
+  },
+  "WC4_CubaLogDone39": {
+    "recognition": "DirectHit",
+    "action": "DoNothing",
+    "max_hit": 1,
+    "focus": {
+      "Node.Action.Succeeded": "第 39 把 1943 挑战征服已结算完成"
+    },
+    "next": [
+      "WC4_Conquest1943Cuba"
+    ],
+    "pre_delay": 0,
+    "post_delay": 0
+  },
+  "WC4_CubaLogDone40": {
+    "recognition": "DirectHit",
+    "action": "DoNothing",
+    "max_hit": 1,
+    "focus": {
+      "Node.Action.Succeeded": "第 40 把 1943 挑战征服已结算完成"
+    },
+    "next": [
+      "WC4_Conquest1943Cuba"
+    ],
+    "pre_delay": 0,
+    "post_delay": 0
+  },
+  "WC4_CubaLogDone41": {
+    "recognition": "DirectHit",
+    "action": "DoNothing",
+    "max_hit": 1,
+    "focus": {
+      "Node.Action.Succeeded": "第 41 把 1943 挑战征服已结算完成"
+    },
+    "next": [
+      "WC4_Conquest1943Cuba"
+    ],
+    "pre_delay": 0,
+    "post_delay": 0
+  },
+  "WC4_CubaLogDone42": {
+    "recognition": "DirectHit",
+    "action": "DoNothing",
+    "max_hit": 1,
+    "focus": {
+      "Node.Action.Succeeded": "第 42 把 1943 挑战征服已结算完成"
+    },
+    "next": [
+      "WC4_Conquest1943Cuba"
+    ],
+    "pre_delay": 0,
+    "post_delay": 0
+  },
+  "WC4_CubaLogDone43": {
+    "recognition": "DirectHit",
+    "action": "DoNothing",
+    "max_hit": 1,
+    "focus": {
+      "Node.Action.Succeeded": "第 43 把 1943 挑战征服已结算完成"
+    },
+    "next": [
+      "WC4_Conquest1943Cuba"
+    ],
+    "pre_delay": 0,
+    "post_delay": 0
+  },
+  "WC4_CubaLogDone44": {
+    "recognition": "DirectHit",
+    "action": "DoNothing",
+    "max_hit": 1,
+    "focus": {
+      "Node.Action.Succeeded": "第 44 把 1943 挑战征服已结算完成"
+    },
+    "next": [
+      "WC4_Conquest1943Cuba"
+    ],
+    "pre_delay": 0,
+    "post_delay": 0
+  },
+  "WC4_CubaLogDone45": {
+    "recognition": "DirectHit",
+    "action": "DoNothing",
+    "max_hit": 1,
+    "focus": {
+      "Node.Action.Succeeded": "第 45 把 1943 挑战征服已结算完成"
+    },
+    "next": [
+      "WC4_Conquest1943Cuba"
+    ],
+    "pre_delay": 0,
+    "post_delay": 0
+  },
+  "WC4_CubaLogDone46": {
+    "recognition": "DirectHit",
+    "action": "DoNothing",
+    "max_hit": 1,
+    "focus": {
+      "Node.Action.Succeeded": "第 46 把 1943 挑战征服已结算完成"
+    },
+    "next": [
+      "WC4_Conquest1943Cuba"
+    ],
+    "pre_delay": 0,
+    "post_delay": 0
+  },
+  "WC4_CubaLogDone47": {
+    "recognition": "DirectHit",
+    "action": "DoNothing",
+    "max_hit": 1,
+    "focus": {
+      "Node.Action.Succeeded": "第 47 把 1943 挑战征服已结算完成"
+    },
+    "next": [
+      "WC4_Conquest1943Cuba"
+    ],
+    "pre_delay": 0,
+    "post_delay": 0
+  },
+  "WC4_CubaLogDone48": {
+    "recognition": "DirectHit",
+    "action": "DoNothing",
+    "max_hit": 1,
+    "focus": {
+      "Node.Action.Succeeded": "第 48 把 1943 挑战征服已结算完成"
+    },
+    "next": [
+      "WC4_Conquest1943Cuba"
+    ],
+    "pre_delay": 0,
+    "post_delay": 0
+  },
+  "WC4_CubaLogDone49": {
+    "recognition": "DirectHit",
+    "action": "DoNothing",
+    "max_hit": 1,
+    "focus": {
+      "Node.Action.Succeeded": "第 49 把 1943 挑战征服已结算完成"
+    },
+    "next": [
+      "WC4_Conquest1943Cuba"
+    ],
+    "pre_delay": 0,
+    "post_delay": 0
+  },
+  "WC4_CubaLogDone50": {
+    "recognition": "DirectHit",
+    "action": "DoNothing",
+    "max_hit": 1,
+    "focus": {
+      "Node.Action.Succeeded": "第 50 把 1943 挑战征服已结算完成"
+    },
+    "next": [
+      "WC4_Conquest1943Cuba"
+    ],
+    "pre_delay": 0,
+    "post_delay": 0
+  },
+  "WC4_CubaLogDoneMore": {
+    "recognition": "DirectHit",
+    "action": "DoNothing",
+    "focus": {
+      "Node.Action.Succeeded": "本局（第 50+ 把）1943 挑战征服已结算完成"
+    },
+    "next": [
+      "WC4_Conquest1943Cuba"
+    ],
+    "pre_delay": 0,
+    "post_delay": 0
   }
 }
