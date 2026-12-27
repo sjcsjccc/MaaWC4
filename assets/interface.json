@@ -2,7 +2,7 @@
   "interface_version": 2,
   "name": "MaaWC4",
   "label": "MaaWC4 - 世界征服者4自动化助手",
-  "version": "0.2.3",
+  "version": "0.2.4",
   "github": "https://github.com/sjcsjccc/MaaWC4",
   "description": "基于 MaaFramework 的《世界征服者4》(World Conqueror 4) 谷歌服自动化助手，适配蓝叠模拟器。",
   "controller": [
@@ -63,6 +63,7 @@
       "doc": "自动扫描统治界面的入侵关卡，按兵种部署最高级部队、识别头像自动上对应兵种将领，并开启 AI 自动战斗与加速直至结算。",
       "option": [
         "入侵执行模式",
+        "战后自动补兵",
         "坦克入侵主将",
         "火炮入侵主将",
         "步兵入侵主将",
@@ -1222,6 +1223,32 @@
             "WC4_InvasionNavyPickGen1": {
               "template": [
                 "generals/kimmel.png"
+              ]
+            }
+          }
+        }
+      ]
+    },
+    "战后自动补兵": {
+      "default_case": "开启",
+      "cases": [
+        {
+          "name": "开启",
+          "pipeline_override": {
+            "WC4_InvasionPostBattleReplenish": {
+              "next": [
+                "WC4_InvasionOpenTroops",
+                "WC4_InvasionRoundDone"
+              ]
+            }
+          }
+        },
+        {
+          "name": "关闭",
+          "pipeline_override": {
+            "WC4_InvasionPostBattleReplenish": {
+              "next": [
+                "WC4_InvasionRoundDone"
               ]
             }
           }

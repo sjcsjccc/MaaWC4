@@ -352,6 +352,73 @@
     "action": "DoNothing",
     "post_delay": 800,
     "next": [
+      "WC4_InvasionPostBattleReplenish"
+    ]
+  },
+  "WC4_InvasionPostBattleReplenish": {
+    "doc": "战后补兵开关节点（默认开启自动打开【部队】补满全部缺编兵种，可在选项中关闭）",
+    "action": "DoNothing",
+    "next": [
+      "WC4_InvasionOpenTroops",
+      "WC4_InvasionRoundDone"
+    ]
+  },
+  "WC4_InvasionOpenTroops": {
+    "doc": "点击统治界面右上角紫色【部队】图标进入补兵面板",
+    "recognition": "TemplateMatch",
+    "template": [
+      "domination/icon_troops.png"
+    ],
+    "roi": [
+      -340,
+      0,
+      120,
+      90
+    ],
+    "threshold": 0.8,
+    "action": "Click",
+    "post_delay": 900,
+    "next": [
+      "WC4_InvasionTroopsAnchor",
+      "WC4_InvasionRoundDone"
+    ]
+  },
+  "WC4_InvasionTroopsAnchor": {
+    "doc": "锚定【部队】弹窗顶部标题（兼容 16:9 与 20:9），依次扫描全部 19 种部队并点击亮红补兵按钮直至满编",
+    "recognition": "TemplateMatch",
+    "template": [
+      "domination/title_troops.png"
+    ],
+    "roi": [
+      0,
+      55,
+      0,
+      85
+    ],
+    "threshold": 0.8,
+    "action": "DoNothing",
+    "post_delay": 200,
+    "next": [
+      "WC4_InvasionTroopsBuild1",
+      "WC4_InvasionTroopsSlot2"
+    ]
+  },
+  "WC4_InvasionTroopsClose": {
+    "doc": "全部 19 种部队补满后，点击左上角红叉关闭【部队】弹窗",
+    "recognition": "TemplateMatch",
+    "template": [
+      "common/btn_close.png"
+    ],
+    "roi": [
+      0,
+      55,
+      0,
+      100
+    ],
+    "threshold": 0.8,
+    "action": "Click",
+    "post_delay": 700,
+    "next": [
       "WC4_InvasionRoundDone"
     ]
   },
@@ -8911,6 +8978,977 @@
     "post_delay": 900,
     "next": [
       "WC4_InvasionEnableAuto"
+    ]
+  },
+  "WC4_InvasionTroopsBuild1": {
+    "doc": "若【轻型步兵】右下角补兵按钮亮红（缺编），循环点击直至满编变灰",
+    "recognition": "ColorMatch",
+    "roi": "WC4_InvasionTroopsAnchor",
+    "roi_offset": [
+      315,
+      520,
+      90,
+      22
+    ],
+    "method": 4,
+    "lower": [
+      [
+        140,
+        0,
+        0
+      ]
+    ],
+    "upper": [
+      [
+        255,
+        65,
+        65
+      ]
+    ],
+    "count": 1500,
+    "action": "Click",
+    "pre_delay": 0,
+    "post_delay": 240,
+    "max_hit": 80,
+    "next": [
+      "WC4_InvasionTroopsBuild1",
+      "WC4_InvasionTroopsSlot2"
+    ]
+  },
+  "WC4_InvasionTroopsSlot2": {
+    "doc": "选中第 2 个兵种【突击步兵】检查是否缺编",
+    "action": "Click",
+    "target": "WC4_InvasionTroopsAnchor",
+    "target_offset": [
+      -400,
+      177,
+      -44,
+      -2
+    ],
+    "pre_delay": 0,
+    "post_delay": 160,
+    "next": [
+      "WC4_InvasionTroopsBuild2",
+      "WC4_InvasionTroopsSlot3"
+    ]
+  },
+  "WC4_InvasionTroopsBuild2": {
+    "doc": "若【突击步兵】右下角补兵按钮亮红（缺编），循环点击直至满编变灰",
+    "recognition": "ColorMatch",
+    "roi": "WC4_InvasionTroopsAnchor",
+    "roi_offset": [
+      315,
+      520,
+      90,
+      22
+    ],
+    "method": 4,
+    "lower": [
+      [
+        140,
+        0,
+        0
+      ]
+    ],
+    "upper": [
+      [
+        255,
+        65,
+        65
+      ]
+    ],
+    "count": 1500,
+    "action": "Click",
+    "pre_delay": 0,
+    "post_delay": 240,
+    "max_hit": 80,
+    "next": [
+      "WC4_InvasionTroopsBuild2",
+      "WC4_InvasionTroopsSlot3"
+    ]
+  },
+  "WC4_InvasionTroopsSlot3": {
+    "doc": "选中第 3 个兵种【机动步兵】检查是否缺编",
+    "action": "Click",
+    "target": "WC4_InvasionTroopsAnchor",
+    "target_offset": [
+      -400,
+      278,
+      -44,
+      -2
+    ],
+    "pre_delay": 0,
+    "post_delay": 160,
+    "next": [
+      "WC4_InvasionTroopsBuild3",
+      "WC4_InvasionTroopsSlot4"
+    ]
+  },
+  "WC4_InvasionTroopsBuild3": {
+    "doc": "若【机动步兵】右下角补兵按钮亮红（缺编），循环点击直至满编变灰",
+    "recognition": "ColorMatch",
+    "roi": "WC4_InvasionTroopsAnchor",
+    "roi_offset": [
+      315,
+      520,
+      90,
+      22
+    ],
+    "method": 4,
+    "lower": [
+      [
+        140,
+        0,
+        0
+      ]
+    ],
+    "upper": [
+      [
+        255,
+        65,
+        65
+      ]
+    ],
+    "count": 1500,
+    "action": "Click",
+    "pre_delay": 0,
+    "post_delay": 240,
+    "max_hit": 80,
+    "next": [
+      "WC4_InvasionTroopsBuild3",
+      "WC4_InvasionTroopsSlot4"
+    ]
+  },
+  "WC4_InvasionTroopsSlot4": {
+    "doc": "选中第 4 个兵种【机械化步兵】检查是否缺编",
+    "action": "Click",
+    "target": "WC4_InvasionTroopsAnchor",
+    "target_offset": [
+      -400,
+      380,
+      -44,
+      -2
+    ],
+    "pre_delay": 0,
+    "post_delay": 160,
+    "next": [
+      "WC4_InvasionTroopsBuild4",
+      "WC4_InvasionTroopsSlot5"
+    ]
+  },
+  "WC4_InvasionTroopsBuild4": {
+    "doc": "若【机械化步兵】右下角补兵按钮亮红（缺编），循环点击直至满编变灰",
+    "recognition": "ColorMatch",
+    "roi": "WC4_InvasionTroopsAnchor",
+    "roi_offset": [
+      315,
+      520,
+      90,
+      22
+    ],
+    "method": 4,
+    "lower": [
+      [
+        140,
+        0,
+        0
+      ]
+    ],
+    "upper": [
+      [
+        255,
+        65,
+        65
+      ]
+    ],
+    "count": 1500,
+    "action": "Click",
+    "pre_delay": 0,
+    "post_delay": 240,
+    "max_hit": 80,
+    "next": [
+      "WC4_InvasionTroopsBuild4",
+      "WC4_InvasionTroopsSlot5"
+    ]
+  },
+  "WC4_InvasionTroopsSlot5": {
+    "doc": "选中第 5 个兵种【特种兵】检查是否缺编",
+    "action": "Click",
+    "target": "WC4_InvasionTroopsAnchor",
+    "target_offset": [
+      -400,
+      481,
+      -44,
+      -2
+    ],
+    "pre_delay": 0,
+    "post_delay": 160,
+    "next": [
+      "WC4_InvasionTroopsBuild5",
+      "WC4_InvasionTroopsSlot6"
+    ]
+  },
+  "WC4_InvasionTroopsBuild5": {
+    "doc": "若【特种兵】右下角补兵按钮亮红（缺编），循环点击直至满编变灰",
+    "recognition": "ColorMatch",
+    "roi": "WC4_InvasionTroopsAnchor",
+    "roi_offset": [
+      315,
+      520,
+      90,
+      22
+    ],
+    "method": 4,
+    "lower": [
+      [
+        140,
+        0,
+        0
+      ]
+    ],
+    "upper": [
+      [
+        255,
+        65,
+        65
+      ]
+    ],
+    "count": 1500,
+    "action": "Click",
+    "pre_delay": 0,
+    "post_delay": 240,
+    "max_hit": 80,
+    "next": [
+      "WC4_InvasionTroopsBuild5",
+      "WC4_InvasionTroopsSlot6"
+    ]
+  },
+  "WC4_InvasionTroopsSlot6": {
+    "doc": "选中第 6 个兵种【装甲车】检查是否缺编",
+    "action": "Click",
+    "target": "WC4_InvasionTroopsAnchor",
+    "target_offset": [
+      -220,
+      75,
+      -44,
+      -2
+    ],
+    "pre_delay": 0,
+    "post_delay": 160,
+    "next": [
+      "WC4_InvasionTroopsBuild6",
+      "WC4_InvasionTroopsSlot7"
+    ]
+  },
+  "WC4_InvasionTroopsBuild6": {
+    "doc": "若【装甲车】右下角补兵按钮亮红（缺编），循环点击直至满编变灰",
+    "recognition": "ColorMatch",
+    "roi": "WC4_InvasionTroopsAnchor",
+    "roi_offset": [
+      315,
+      520,
+      90,
+      22
+    ],
+    "method": 4,
+    "lower": [
+      [
+        140,
+        0,
+        0
+      ]
+    ],
+    "upper": [
+      [
+        255,
+        65,
+        65
+      ]
+    ],
+    "count": 1500,
+    "action": "Click",
+    "pre_delay": 0,
+    "post_delay": 240,
+    "max_hit": 80,
+    "next": [
+      "WC4_InvasionTroopsBuild6",
+      "WC4_InvasionTroopsSlot7"
+    ]
+  },
+  "WC4_InvasionTroopsSlot7": {
+    "doc": "选中第 7 个兵种【轻型坦克】检查是否缺编",
+    "action": "Click",
+    "target": "WC4_InvasionTroopsAnchor",
+    "target_offset": [
+      -220,
+      177,
+      -44,
+      -2
+    ],
+    "pre_delay": 0,
+    "post_delay": 160,
+    "next": [
+      "WC4_InvasionTroopsBuild7",
+      "WC4_InvasionTroopsSlot8"
+    ]
+  },
+  "WC4_InvasionTroopsBuild7": {
+    "doc": "若【轻型坦克】右下角补兵按钮亮红（缺编），循环点击直至满编变灰",
+    "recognition": "ColorMatch",
+    "roi": "WC4_InvasionTroopsAnchor",
+    "roi_offset": [
+      315,
+      520,
+      90,
+      22
+    ],
+    "method": 4,
+    "lower": [
+      [
+        140,
+        0,
+        0
+      ]
+    ],
+    "upper": [
+      [
+        255,
+        65,
+        65
+      ]
+    ],
+    "count": 1500,
+    "action": "Click",
+    "pre_delay": 0,
+    "post_delay": 240,
+    "max_hit": 80,
+    "next": [
+      "WC4_InvasionTroopsBuild7",
+      "WC4_InvasionTroopsSlot8"
+    ]
+  },
+  "WC4_InvasionTroopsSlot8": {
+    "doc": "选中第 8 个兵种【中型坦克】检查是否缺编",
+    "action": "Click",
+    "target": "WC4_InvasionTroopsAnchor",
+    "target_offset": [
+      -220,
+      278,
+      -44,
+      -2
+    ],
+    "pre_delay": 0,
+    "post_delay": 160,
+    "next": [
+      "WC4_InvasionTroopsBuild8",
+      "WC4_InvasionTroopsSlot9"
+    ]
+  },
+  "WC4_InvasionTroopsBuild8": {
+    "doc": "若【中型坦克】右下角补兵按钮亮红（缺编），循环点击直至满编变灰",
+    "recognition": "ColorMatch",
+    "roi": "WC4_InvasionTroopsAnchor",
+    "roi_offset": [
+      315,
+      520,
+      90,
+      22
+    ],
+    "method": 4,
+    "lower": [
+      [
+        140,
+        0,
+        0
+      ]
+    ],
+    "upper": [
+      [
+        255,
+        65,
+        65
+      ]
+    ],
+    "count": 1500,
+    "action": "Click",
+    "pre_delay": 0,
+    "post_delay": 240,
+    "max_hit": 80,
+    "next": [
+      "WC4_InvasionTroopsBuild8",
+      "WC4_InvasionTroopsSlot9"
+    ]
+  },
+  "WC4_InvasionTroopsSlot9": {
+    "doc": "选中第 9 个兵种【重型坦克】检查是否缺编",
+    "action": "Click",
+    "target": "WC4_InvasionTroopsAnchor",
+    "target_offset": [
+      -220,
+      380,
+      -44,
+      -2
+    ],
+    "pre_delay": 0,
+    "post_delay": 160,
+    "next": [
+      "WC4_InvasionTroopsBuild9",
+      "WC4_InvasionTroopsSlot10"
+    ]
+  },
+  "WC4_InvasionTroopsBuild9": {
+    "doc": "若【重型坦克】右下角补兵按钮亮红（缺编），循环点击直至满编变灰",
+    "recognition": "ColorMatch",
+    "roi": "WC4_InvasionTroopsAnchor",
+    "roi_offset": [
+      315,
+      520,
+      90,
+      22
+    ],
+    "method": 4,
+    "lower": [
+      [
+        140,
+        0,
+        0
+      ]
+    ],
+    "upper": [
+      [
+        255,
+        65,
+        65
+      ]
+    ],
+    "count": 1500,
+    "action": "Click",
+    "pre_delay": 0,
+    "post_delay": 240,
+    "max_hit": 80,
+    "next": [
+      "WC4_InvasionTroopsBuild9",
+      "WC4_InvasionTroopsSlot10"
+    ]
+  },
+  "WC4_InvasionTroopsSlot10": {
+    "doc": "选中第 10 个兵种【超重型坦克】检查是否缺编",
+    "action": "Click",
+    "target": "WC4_InvasionTroopsAnchor",
+    "target_offset": [
+      -220,
+      481,
+      -44,
+      -2
+    ],
+    "pre_delay": 0,
+    "post_delay": 160,
+    "next": [
+      "WC4_InvasionTroopsBuild10",
+      "WC4_InvasionTroopsSlot11"
+    ]
+  },
+  "WC4_InvasionTroopsBuild10": {
+    "doc": "若【超重型坦克】右下角补兵按钮亮红（缺编），循环点击直至满编变灰",
+    "recognition": "ColorMatch",
+    "roi": "WC4_InvasionTroopsAnchor",
+    "roi_offset": [
+      315,
+      520,
+      90,
+      22
+    ],
+    "method": 4,
+    "lower": [
+      [
+        140,
+        0,
+        0
+      ]
+    ],
+    "upper": [
+      [
+        255,
+        65,
+        65
+      ]
+    ],
+    "count": 1500,
+    "action": "Click",
+    "pre_delay": 0,
+    "post_delay": 240,
+    "max_hit": 80,
+    "next": [
+      "WC4_InvasionTroopsBuild10",
+      "WC4_InvasionTroopsSlot11"
+    ]
+  },
+  "WC4_InvasionTroopsSlot11": {
+    "doc": "选中第 11 个兵种【潜艇】检查是否缺编",
+    "action": "Click",
+    "target": "WC4_InvasionTroopsAnchor",
+    "target_offset": [
+      -40,
+      75,
+      -44,
+      -2
+    ],
+    "pre_delay": 0,
+    "post_delay": 160,
+    "next": [
+      "WC4_InvasionTroopsBuild11",
+      "WC4_InvasionTroopsSlot12"
+    ]
+  },
+  "WC4_InvasionTroopsBuild11": {
+    "doc": "若【潜艇】右下角补兵按钮亮红（缺编），循环点击直至满编变灰",
+    "recognition": "ColorMatch",
+    "roi": "WC4_InvasionTroopsAnchor",
+    "roi_offset": [
+      315,
+      520,
+      90,
+      22
+    ],
+    "method": 4,
+    "lower": [
+      [
+        140,
+        0,
+        0
+      ]
+    ],
+    "upper": [
+      [
+        255,
+        65,
+        65
+      ]
+    ],
+    "count": 1500,
+    "action": "Click",
+    "pre_delay": 0,
+    "post_delay": 240,
+    "max_hit": 80,
+    "next": [
+      "WC4_InvasionTroopsBuild11",
+      "WC4_InvasionTroopsSlot12"
+    ]
+  },
+  "WC4_InvasionTroopsSlot12": {
+    "doc": "选中第 12 个兵种【驱逐舰】检查是否缺编",
+    "action": "Click",
+    "target": "WC4_InvasionTroopsAnchor",
+    "target_offset": [
+      -40,
+      177,
+      -44,
+      -2
+    ],
+    "pre_delay": 0,
+    "post_delay": 160,
+    "next": [
+      "WC4_InvasionTroopsBuild12",
+      "WC4_InvasionTroopsSlot13"
+    ]
+  },
+  "WC4_InvasionTroopsBuild12": {
+    "doc": "若【驱逐舰】右下角补兵按钮亮红（缺编），循环点击直至满编变灰",
+    "recognition": "ColorMatch",
+    "roi": "WC4_InvasionTroopsAnchor",
+    "roi_offset": [
+      315,
+      520,
+      90,
+      22
+    ],
+    "method": 4,
+    "lower": [
+      [
+        140,
+        0,
+        0
+      ]
+    ],
+    "upper": [
+      [
+        255,
+        65,
+        65
+      ]
+    ],
+    "count": 1500,
+    "action": "Click",
+    "pre_delay": 0,
+    "post_delay": 240,
+    "max_hit": 80,
+    "next": [
+      "WC4_InvasionTroopsBuild12",
+      "WC4_InvasionTroopsSlot13"
+    ]
+  },
+  "WC4_InvasionTroopsSlot13": {
+    "doc": "选中第 13 个兵种【巡洋舰】检查是否缺编",
+    "action": "Click",
+    "target": "WC4_InvasionTroopsAnchor",
+    "target_offset": [
+      -40,
+      278,
+      -44,
+      -2
+    ],
+    "pre_delay": 0,
+    "post_delay": 160,
+    "next": [
+      "WC4_InvasionTroopsBuild13",
+      "WC4_InvasionTroopsSlot14"
+    ]
+  },
+  "WC4_InvasionTroopsBuild13": {
+    "doc": "若【巡洋舰】右下角补兵按钮亮红（缺编），循环点击直至满编变灰",
+    "recognition": "ColorMatch",
+    "roi": "WC4_InvasionTroopsAnchor",
+    "roi_offset": [
+      315,
+      520,
+      90,
+      22
+    ],
+    "method": 4,
+    "lower": [
+      [
+        140,
+        0,
+        0
+      ]
+    ],
+    "upper": [
+      [
+        255,
+        65,
+        65
+      ]
+    ],
+    "count": 1500,
+    "action": "Click",
+    "pre_delay": 0,
+    "post_delay": 240,
+    "max_hit": 80,
+    "next": [
+      "WC4_InvasionTroopsBuild13",
+      "WC4_InvasionTroopsSlot14"
+    ]
+  },
+  "WC4_InvasionTroopsSlot14": {
+    "doc": "选中第 14 个兵种【航空母舰】检查是否缺编",
+    "action": "Click",
+    "target": "WC4_InvasionTroopsAnchor",
+    "target_offset": [
+      -40,
+      380,
+      -44,
+      -2
+    ],
+    "pre_delay": 0,
+    "post_delay": 160,
+    "next": [
+      "WC4_InvasionTroopsBuild14",
+      "WC4_InvasionTroopsSlot15"
+    ]
+  },
+  "WC4_InvasionTroopsBuild14": {
+    "doc": "若【航空母舰】右下角补兵按钮亮红（缺编），循环点击直至满编变灰",
+    "recognition": "ColorMatch",
+    "roi": "WC4_InvasionTroopsAnchor",
+    "roi_offset": [
+      315,
+      520,
+      90,
+      22
+    ],
+    "method": 4,
+    "lower": [
+      [
+        140,
+        0,
+        0
+      ]
+    ],
+    "upper": [
+      [
+        255,
+        65,
+        65
+      ]
+    ],
+    "count": 1500,
+    "action": "Click",
+    "pre_delay": 0,
+    "post_delay": 240,
+    "max_hit": 80,
+    "next": [
+      "WC4_InvasionTroopsBuild14",
+      "WC4_InvasionTroopsSlot15"
+    ]
+  },
+  "WC4_InvasionTroopsSlot15": {
+    "doc": "选中第 15 个兵种【超级舰船】检查是否缺编",
+    "action": "Click",
+    "target": "WC4_InvasionTroopsAnchor",
+    "target_offset": [
+      -40,
+      481,
+      -44,
+      -2
+    ],
+    "pre_delay": 0,
+    "post_delay": 160,
+    "next": [
+      "WC4_InvasionTroopsBuild15",
+      "WC4_InvasionTroopsSlot16"
+    ]
+  },
+  "WC4_InvasionTroopsBuild15": {
+    "doc": "若【超级舰船】右下角补兵按钮亮红（缺编），循环点击直至满编变灰",
+    "recognition": "ColorMatch",
+    "roi": "WC4_InvasionTroopsAnchor",
+    "roi_offset": [
+      315,
+      520,
+      90,
+      22
+    ],
+    "method": 4,
+    "lower": [
+      [
+        140,
+        0,
+        0
+      ]
+    ],
+    "upper": [
+      [
+        255,
+        65,
+        65
+      ]
+    ],
+    "count": 1500,
+    "action": "Click",
+    "pre_delay": 0,
+    "post_delay": 240,
+    "max_hit": 80,
+    "next": [
+      "WC4_InvasionTroopsBuild15",
+      "WC4_InvasionTroopsSlot16"
+    ]
+  },
+  "WC4_InvasionTroopsSlot16": {
+    "doc": "选中第 16 个兵种【野战炮】检查是否缺编",
+    "action": "Click",
+    "target": "WC4_InvasionTroopsAnchor",
+    "target_offset": [
+      140,
+      75,
+      -44,
+      -2
+    ],
+    "pre_delay": 0,
+    "post_delay": 160,
+    "next": [
+      "WC4_InvasionTroopsBuild16",
+      "WC4_InvasionTroopsSlot17"
+    ]
+  },
+  "WC4_InvasionTroopsBuild16": {
+    "doc": "若【野战炮】右下角补兵按钮亮红（缺编），循环点击直至满编变灰",
+    "recognition": "ColorMatch",
+    "roi": "WC4_InvasionTroopsAnchor",
+    "roi_offset": [
+      315,
+      520,
+      90,
+      22
+    ],
+    "method": 4,
+    "lower": [
+      [
+        140,
+        0,
+        0
+      ]
+    ],
+    "upper": [
+      [
+        255,
+        65,
+        65
+      ]
+    ],
+    "count": 1500,
+    "action": "Click",
+    "pre_delay": 0,
+    "post_delay": 240,
+    "max_hit": 80,
+    "next": [
+      "WC4_InvasionTroopsBuild16",
+      "WC4_InvasionTroopsSlot17"
+    ]
+  },
+  "WC4_InvasionTroopsSlot17": {
+    "doc": "选中第 17 个兵种【榴弹炮】检查是否缺编",
+    "action": "Click",
+    "target": "WC4_InvasionTroopsAnchor",
+    "target_offset": [
+      140,
+      177,
+      -44,
+      -2
+    ],
+    "pre_delay": 0,
+    "post_delay": 160,
+    "next": [
+      "WC4_InvasionTroopsBuild17",
+      "WC4_InvasionTroopsSlot18"
+    ]
+  },
+  "WC4_InvasionTroopsBuild17": {
+    "doc": "若【榴弹炮】右下角补兵按钮亮红（缺编），循环点击直至满编变灰",
+    "recognition": "ColorMatch",
+    "roi": "WC4_InvasionTroopsAnchor",
+    "roi_offset": [
+      315,
+      520,
+      90,
+      22
+    ],
+    "method": 4,
+    "lower": [
+      [
+        140,
+        0,
+        0
+      ]
+    ],
+    "upper": [
+      [
+        255,
+        65,
+        65
+      ]
+    ],
+    "count": 1500,
+    "action": "Click",
+    "pre_delay": 0,
+    "post_delay": 240,
+    "max_hit": 80,
+    "next": [
+      "WC4_InvasionTroopsBuild17",
+      "WC4_InvasionTroopsSlot18"
+    ]
+  },
+  "WC4_InvasionTroopsSlot18": {
+    "doc": "选中第 18 个兵种【火箭炮】检查是否缺编",
+    "action": "Click",
+    "target": "WC4_InvasionTroopsAnchor",
+    "target_offset": [
+      140,
+      278,
+      -44,
+      -2
+    ],
+    "pre_delay": 0,
+    "post_delay": 160,
+    "next": [
+      "WC4_InvasionTroopsBuild18",
+      "WC4_InvasionTroopsSlot19"
+    ]
+  },
+  "WC4_InvasionTroopsBuild18": {
+    "doc": "若【火箭炮】右下角补兵按钮亮红（缺编），循环点击直至满编变灰",
+    "recognition": "ColorMatch",
+    "roi": "WC4_InvasionTroopsAnchor",
+    "roi_offset": [
+      315,
+      520,
+      90,
+      22
+    ],
+    "method": 4,
+    "lower": [
+      [
+        140,
+        0,
+        0
+      ]
+    ],
+    "upper": [
+      [
+        255,
+        65,
+        65
+      ]
+    ],
+    "count": 1500,
+    "action": "Click",
+    "pre_delay": 0,
+    "post_delay": 240,
+    "max_hit": 80,
+    "next": [
+      "WC4_InvasionTroopsBuild18",
+      "WC4_InvasionTroopsSlot19"
+    ]
+  },
+  "WC4_InvasionTroopsSlot19": {
+    "doc": "选中第 19 个兵种【超级火炮】检查是否缺编",
+    "action": "Click",
+    "target": "WC4_InvasionTroopsAnchor",
+    "target_offset": [
+      140,
+      380,
+      -44,
+      -2
+    ],
+    "pre_delay": 0,
+    "post_delay": 160,
+    "next": [
+      "WC4_InvasionTroopsBuild19",
+      "WC4_InvasionTroopsClose"
+    ]
+  },
+  "WC4_InvasionTroopsBuild19": {
+    "doc": "若【超级火炮】右下角补兵按钮亮红（缺编），循环点击直至满编变灰",
+    "recognition": "ColorMatch",
+    "roi": "WC4_InvasionTroopsAnchor",
+    "roi_offset": [
+      315,
+      520,
+      90,
+      22
+    ],
+    "method": 4,
+    "lower": [
+      [
+        140,
+        0,
+        0
+      ]
+    ],
+    "upper": [
+      [
+        255,
+        65,
+        65
+      ]
+    ],
+    "count": 1500,
+    "action": "Click",
+    "pre_delay": 0,
+    "post_delay": 240,
+    "max_hit": 80,
+    "next": [
+      "WC4_InvasionTroopsBuild19",
+      "WC4_InvasionTroopsClose"
     ]
   }
 }

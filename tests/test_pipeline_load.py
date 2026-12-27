@@ -99,6 +99,7 @@ def test_invasion_and_generals_templates_exist() -> None:
         "invasion/btn_assign_general.png",
         "invasion/btn_general_confirm.png",
         "invasion/hex_navy_empty.png",
+        "domination/title_troops.png",
         "battle/btn_auto_off.png",
         "battle/btn_ai_speedup.png",
         "generals/roster.json",
