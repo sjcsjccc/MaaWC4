@@ -2,7 +2,7 @@
   "interface_version": 2,
   "name": "MaaWC4",
   "label": "MaaWC4 - 世界征服者4助手",
-  "version": "0.2.9",
+  "version": "0.2.10",
   "github": "https://github.com/sjcsjccc/MaaWC4",
   "description": "基于 MaaFramework 的《世界征服者4》(World Conqueror 4) 谷歌国际服安卓端自动化助手，支持 1943 挑战征服古巴全自动加速跳过至结算。",
   "welcome": "使用说明（红米/澎湃 OS）：\n1. 先安装并激活 Shizuku（开发者选项开启 USB 调试、无线调试、USB 调试安全设置）。\n2. 推荐使用【后台模式 720P 虚拟屏】，并同时勾选「启动游戏」与「1943挑战征服-古巴挂机跳过」。\n3. 前台模式也已兼容 20:9 全面屏，可直接从大厅/征服页/战场内任意位置启动。",
@@ -52,9 +52,12 @@
       "name": "日常收菜",
       "entry": "WC4_DailyRoutine",
       "check": false,
-      "doc": "进入统治自动领取奇观奖励、收完 00:00:00 派遣奖励、领商店每日免费精英礼包并一键自动派遣空闲绿色任务。",
+      "doc": "进入统治自动领取奇观奖励、收完 00:00:00 派遣奖励、领商店每日免费精英礼包并一键自动派遣空闲绿色任务，可按开关自动领取每日任务/精英战令、成就及战争与挑战征服通行证奖励。",
       "option": [
         "商店免费每日礼包",
+        "领每日任务与精英战令",
+        "领成就奖励",
+        "领挑战征服通行证",
         "领奖后返回主界面"
       ]
     },
@@ -229,6 +232,85 @@
             "WC4_DailyShopStep": {
               "next": [
                 "WC4_DailySlot1"
+              ]
+            }
+          }
+        }
+      ]
+    },
+    "领每日任务与精英战令": {
+      "default_case": "领取",
+      "cases": [
+        {
+          "name": "领取",
+          "pipeline_override": {
+            "WC4_DailyElitePassStep": {
+              "next": [
+                "WC4_DailyOpenElitePass",
+                "WC4_DailyAchievementsStep"
+              ]
+            }
+          }
+        },
+        {
+          "name": "跳过",
+          "pipeline_override": {
+            "WC4_DailyElitePassStep": {
+              "next": [
+                "WC4_DailyAchievementsStep"
+              ]
+            }
+          }
+        }
+      ]
+    },
+    "领成就奖励": {
+      "default_case": "领取",
+      "cases": [
+        {
+          "name": "领取",
+          "pipeline_override": {
+            "WC4_DailyAchievementsStep": {
+              "next": [
+                "WC4_DailyOpenAchievements",
+                "WC4_DailyConquestPassStep"
+              ]
+            }
+          }
+        },
+        {
+          "name": "跳过",
+          "pipeline_override": {
+            "WC4_DailyAchievementsStep": {
+              "next": [
+                "WC4_DailyConquestPassStep"
+              ]
+            }
+          }
+        }
+      ]
+    },
+    "领挑战征服通行证": {
+      "default_case": "领取",
+      "cases": [
+        {
+          "name": "领取",
+          "pipeline_override": {
+            "WC4_DailyConquestPassStep": {
+              "next": [
+                "WC4_DailyOpenWarPass",
+                "WC4_DailyExitDomForConquest",
+                "WC4_DailyFinish"
+              ]
+            }
+          }
+        },
+        {
+          "name": "跳过",
+          "pipeline_override": {
+            "WC4_DailyConquestPassStep": {
+              "next": [
+                "WC4_DailyFinish"
               ]
             }
           }

@@ -1,6 +1,6 @@
 {
   "WC4_DailyRoutine": {
-    "doc": "日常收菜入口：支持从主大厅/统治/商店/征服界面启动，自动领取奇观奖励、已完成派遣奖励、商店每日免费精英礼包并一键自动派遣空闲绿色任务（兼容 16:9 与 20:9）",
+    "doc": "日常收菜入口：支持从主大厅/统治/商店/征服界面启动，自动领取奇观奖励、已完成派遣奖励、商店每日免费精英礼包、一键自动派遣空闲绿色任务，并按开关自动领取每日任务/精英战令、成就、战争与挑战征服通行证奖励（兼容 16:9 与 20:9）",
     "next": [
       "WC4_DailyDismissWonderReward",
       "WC4_DailyDismissTaskReward",
@@ -849,7 +849,7 @@
     "next": [
       "WC4_DailySlot6_SkipBusy",
       "WC4_DailySlot6_Open",
-      "WC4_DailyFinish"
+      "WC4_DailyElitePassStep"
     ]
   },
   "WC4_DailySlot6_SkipBusy": {
@@ -867,7 +867,7 @@
     "threshold": 0.72,
     "action": "DoNothing",
     "next": [
-      "WC4_DailyFinish"
+      "WC4_DailyElitePassStep"
     ]
   },
   "WC4_DailySlot6_Open": {
@@ -900,7 +900,7 @@
     "next": [
       "WC4_DailySlot6_Recommend",
       "WC4_DailySlot6_Close",
-      "WC4_DailyFinish"
+      "WC4_DailyElitePassStep"
     ]
   },
   "WC4_DailySlot6_Recommend": {
@@ -939,7 +939,7 @@
     "action": "Click",
     "post_delay": 1000,
     "next": [
-      "WC4_DailyFinish"
+      "WC4_DailyElitePassStep"
     ]
   },
   "WC4_DailySlot6_Close": {
@@ -958,7 +958,7 @@
     "action": "Click",
     "post_delay": 600,
     "next": [
-      "WC4_DailyFinish"
+      "WC4_DailyElitePassStep"
     ]
   },
   "WC4_DailyFinish": {
@@ -967,5 +967,2121 @@
     "next": [
       "WC4_ReturnHome"
     ]
+  },
+  "WC4_DailyElitePassStep": {
+    "doc": "每日任务与精英战令开关节点（默认开启领取，可在选项中改为跳过）",
+    "action": "DoNothing",
+    "pre_delay": 0,
+    "post_delay": 0,
+    "next": [
+      "WC4_DailyOpenElitePass",
+      "WC4_DailyAchievementsStep"
+    ]
+  },
+  "WC4_DailyOpenElitePass": {
+    "doc": "点击左上角【精英战令】横幅进入战令与每日任务界面",
+    "recognition": "TemplateMatch",
+    "template": [
+      "domination/banner_elite_pass.png"
+    ],
+    "roi": [
+      0,
+      85,
+      200,
+      120
+    ],
+    "threshold": 0.78,
+    "action": "Click",
+    "post_delay": 1400,
+    "focus": {
+      "Node.Action.Succeeded": "进入【精英战令】检查每日挑战、精英挑战与战令奖励..."
+    },
+    "next": [
+      "WC4_DailyEP_OpenDailyTab",
+      "WC4_DailyEP_Exit"
+    ]
+  },
+  "WC4_DailyEP_OpenDailyTab": {
+    "doc": "切换到【每日挑战】页签领取今日已完成的每日任务积分",
+    "recognition": "TemplateMatch",
+    "template": [
+      "elite_pass/tab_daily_challenge.png",
+      "elite_pass/tab_daily_challenge_selected.png"
+    ],
+    "roi": [
+      0,
+      200,
+      220,
+      100
+    ],
+    "threshold": 0.78,
+    "action": "Click",
+    "post_delay": 800,
+    "next": [
+      "WC4_DailyEP_DailyClaimLoop"
+    ]
+  },
+  "WC4_DailyEP_DailyClaimLoop": {
+    "doc": "循环点击【每日挑战】3 张卡片下方所有亮红完成按钮（严格按红色像素识别，绝不误触灰色未完成或蓝白刷新按钮）",
+    "action": "DoNothing",
+    "pre_delay": 0,
+    "post_delay": 0,
+    "next": [
+      "WC4_DailyEP_DailyClaimRedBtn",
+      "WC4_DailyEP_OpenEliteTab"
+    ]
+  },
+  "WC4_DailyEP_DailyClaimRedBtn": {
+    "doc": "匹配并点击【每日挑战】卡片底部鲜红确认按钮",
+    "recognition": "ColorMatch",
+    "roi": [
+      260,
+      495,
+      980,
+      95
+    ],
+    "method": 4,
+    "lower": [
+      [
+        145,
+        0,
+        0
+      ]
+    ],
+    "upper": [
+      [
+        255,
+        75,
+        75
+      ]
+    ],
+    "count": 1000,
+    "connected": true,
+    "action": "Click",
+    "post_delay": 900,
+    "max_hit": 6,
+    "focus": {
+      "Node.Action.Succeeded": "已领取 1 项【每日挑战】积分奖励"
+    },
+    "next": [
+      "WC4_DailyEP_DailyDismissIfModal",
+      "WC4_DailyEP_DailyClaimLoop"
+    ]
+  },
+  "WC4_DailyEP_DailyDismissIfModal": {
+    "doc": "若领取每日挑战后弹出升级/奖励提示遮挡页签，点击顶部安全空白关闭",
+    "recognition": "TemplateMatch",
+    "template": [
+      "elite_pass/tab_daily_challenge_selected.png"
+    ],
+    "roi": [
+      0,
+      200,
+      220,
+      100
+    ],
+    "threshold": 0.75,
+    "inverse": true,
+    "action": "Click",
+    "target": [
+      640,
+      115,
+      40,
+      20
+    ],
+    "post_delay": 700,
+    "next": [
+      "WC4_DailyEP_DailyClaimLoop"
+    ]
+  },
+  "WC4_DailyEP_OpenEliteTab": {
+    "doc": "切换到【精英挑战】页签领取赛季挑战积分",
+    "recognition": "TemplateMatch",
+    "template": [
+      "elite_pass/tab_elite_challenge.png",
+      "elite_pass/tab_elite_challenge_selected.png"
+    ],
+    "roi": [
+      0,
+      300,
+      220,
+      100
+    ],
+    "threshold": 0.78,
+    "action": "Click",
+    "post_delay": 800,
+    "next": [
+      "WC4_DailyEP_EliteP0"
+    ]
+  },
+  "WC4_DailyEP_EliteClaimRedBtn": {
+    "doc": "匹配并点击【精英挑战】右侧列鲜红领奖按钮（绝不误触灰色未完成按钮或绿色 COMPLETE 印章）",
+    "recognition": "ColorMatch",
+    "roi": [
+      -230,
+      195,
+      195,
+      440
+    ],
+    "method": 4,
+    "lower": [
+      [
+        145,
+        0,
+        0
+      ]
+    ],
+    "upper": [
+      [
+        255,
+        75,
+        75
+      ]
+    ],
+    "count": 1000,
+    "connected": true,
+    "action": "Click",
+    "post_delay": 800,
+    "max_hit": 15,
+    "focus": {
+      "Node.Action.Succeeded": "已领取 1 项【精英挑战】积分奖励"
+    },
+    "next": [
+      "WC4_DailyEP_EliteDismissIfModal",
+      "WC4_DailySubDone"
+    ]
+  },
+  "WC4_DailyEP_EliteDismissIfModal": {
+    "doc": "若领取精英挑战后弹出提示遮挡页签，点击顶部安全空白关闭",
+    "recognition": "TemplateMatch",
+    "template": [
+      "elite_pass/tab_elite_challenge_selected.png"
+    ],
+    "roi": [
+      0,
+      300,
+      220,
+      100
+    ],
+    "threshold": 0.75,
+    "inverse": true,
+    "action": "Click",
+    "target": [
+      640,
+      115,
+      40,
+      20
+    ],
+    "post_delay": 650,
+    "next": []
+  },
+  "WC4_DailyEP_EliteP0": {
+    "doc": "扫描【精英挑战】第 1 屏所有可领红勾奖励",
+    "action": "DoNothing",
+    "pre_delay": 0,
+    "post_delay": 0,
+    "next": [
+      "[JumpBack]WC4_DailyEP_EliteClaimRedBtn",
+      "WC4_DailyEP_EliteScroll0"
+    ]
+  },
+  "WC4_DailyEP_EliteScroll0": {
+    "doc": "向上滑动【精英挑战】列表查看第 2 屏",
+    "action": "Swipe",
+    "begin": [
+      720,
+      560,
+      1,
+      1
+    ],
+    "end": [
+      720,
+      230,
+      1,
+      1
+    ],
+    "duration": 500,
+    "end_hold": 150,
+    "post_delay": 500,
+    "next": [
+      "WC4_DailyEP_EliteP1"
+    ]
+  },
+  "WC4_DailyEP_EliteP1": {
+    "doc": "扫描【精英挑战】第 2 屏所有可领红勾奖励",
+    "action": "DoNothing",
+    "pre_delay": 0,
+    "post_delay": 0,
+    "next": [
+      "[JumpBack]WC4_DailyEP_EliteClaimRedBtn",
+      "WC4_DailyEP_EliteScroll1"
+    ]
+  },
+  "WC4_DailyEP_EliteScroll1": {
+    "doc": "向上滑动【精英挑战】列表查看第 3 屏",
+    "action": "Swipe",
+    "begin": [
+      720,
+      560,
+      1,
+      1
+    ],
+    "end": [
+      720,
+      230,
+      1,
+      1
+    ],
+    "duration": 500,
+    "end_hold": 150,
+    "post_delay": 500,
+    "next": [
+      "WC4_DailyEP_EliteP2"
+    ]
+  },
+  "WC4_DailyEP_EliteP2": {
+    "doc": "扫描【精英挑战】第 3 屏所有可领红勾奖励",
+    "action": "DoNothing",
+    "pre_delay": 0,
+    "post_delay": 0,
+    "next": [
+      "[JumpBack]WC4_DailyEP_EliteClaimRedBtn",
+      "WC4_DailyEP_OpenRewardsTab"
+    ]
+  },
+  "WC4_DailyEP_OpenRewardsTab": {
+    "doc": "切回【奖励】页签领取已解锁的战令等级奖励与额外宝箱",
+    "recognition": "TemplateMatch",
+    "template": [
+      "elite_pass/tab_rewards.png",
+      "elite_pass/tab_rewards_selected.png"
+    ],
+    "roi": [
+      0,
+      100,
+      220,
+      100
+    ],
+    "threshold": 0.78,
+    "action": "Click",
+    "post_delay": 900,
+    "next": [
+      "WC4_DailyEP_RewardsAnchor",
+      "WC4_DailyEP_Exit"
+    ]
+  },
+  "WC4_DailyEP_RewardsAnchor": {
+    "doc": "锚定战令左侧银色免费轨道徽章（兼容 16:9 与 20:9），依次检查额外奖励宝箱及未打绿勾的档位",
+    "recognition": "TemplateMatch",
+    "template": [
+      "elite_pass/badge_silver_track.png"
+    ],
+    "roi": [
+      180,
+      275,
+      180,
+      150
+    ],
+    "threshold": 0.78,
+    "action": "DoNothing",
+    "pre_delay": 0,
+    "post_delay": 100,
+    "next": [
+      "WC4_DailyEP_ClaimExtraChest",
+      "WC4_DailyEP_SilverSlot1"
+    ]
+  },
+  "WC4_DailyEP_ClaimExtraChest": {
+    "doc": "点击右侧【额外奖励】宝箱（满 60 积分时立即领取，未满时仅弹出道具说明气泡）",
+    "recognition": "TemplateMatch",
+    "template": [
+      "elite_pass/title_extra_reward.png"
+    ],
+    "roi": [
+      -260,
+      230,
+      240,
+      90
+    ],
+    "threshold": 0.78,
+    "action": "Click",
+    "target_offset": [
+      0,
+      90,
+      0,
+      20
+    ],
+    "post_delay": 700,
+    "next": [
+      "WC4_DailyEP_DismissRewardPopup"
+    ]
+  },
+  "WC4_DailyEP_DismissRewardPopup": {
+    "doc": "始终轻点顶部安全空白处关闭额外宝箱领奖卡片或道具说明气泡（避免遮挡第 7 格绿勾）",
+    "recognition": "DirectHit",
+    "action": "Click",
+    "target": [
+      640,
+      115,
+      40,
+      20
+    ],
+    "post_delay": 450,
+    "next": [
+      "WC4_DailyEP_SilverSlot1"
+    ]
+  },
+  "WC4_DailyEP_GoldGate": {
+    "doc": "检测底部是否存在红色/金色购买解锁按钮：仅在已解锁黄金战令（底部无购买按钮）时才扫领黄金轨道，零误触付费弹窗",
+    "recognition": "ColorMatch",
+    "roi": [
+      260,
+      545,
+      790,
+      95
+    ],
+    "method": 4,
+    "lower": [
+      [
+        145,
+        0,
+        0
+      ],
+      [
+        180,
+        130,
+        0
+      ]
+    ],
+    "upper": [
+      [
+        255,
+        85,
+        75
+      ],
+      [
+        255,
+        220,
+        65
+      ]
+    ],
+    "count": 600,
+    "inverse": true,
+    "action": "DoNothing",
+    "pre_delay": 0,
+    "post_delay": 0,
+    "next": [
+      "WC4_DailyEP_GoldSlot1"
+    ]
+  },
+  "WC4_DailyEP_Exit": {
+    "doc": "点击右下角红色 EXIT 退出【精英战令】返回统治界面",
+    "recognition": "TemplateMatch",
+    "template": [
+      "common/btn_exit_red.png"
+    ],
+    "roi": [
+      -210,
+      -100,
+      0,
+      0
+    ],
+    "threshold": 0.8,
+    "action": "Click",
+    "post_delay": 1400,
+    "next": [
+      "WC4_DailyAchievementsStep"
+    ]
+  },
+  "WC4_DailyEP_SilverSlot1": {
+    "doc": "检查战令 Silver 轨可见第 1 格是否未打绿勾；已打绿勾直接跳过",
+    "action": "DoNothing",
+    "pre_delay": 0,
+    "post_delay": 0,
+    "next": [
+      "WC4_DailyEP_SilverClaim1",
+      "WC4_DailyEP_SilverSlot2"
+    ]
+  },
+  "WC4_DailyEP_SilverClaim1": {
+    "doc": "战令 Silver 轨第 1 格未见已领绿勾，点击该格尝试领取奖励",
+    "recognition": "ColorMatch",
+    "roi": "WC4_DailyEP_RewardsAnchor",
+    "roi_offset": [
+      144,
+      0,
+      0,
+      0
+    ],
+    "method": 4,
+    "lower": [
+      [
+        0,
+        165,
+        0
+      ]
+    ],
+    "upper": [
+      [
+        80,
+        255,
+        80
+      ]
+    ],
+    "count": 60,
+    "inverse": true,
+    "action": "Click",
+    "target": "WC4_DailyEP_RewardsAnchor",
+    "target_offset": [
+      144,
+      0,
+      0,
+      0
+    ],
+    "pre_delay": 0,
+    "post_delay": 550,
+    "next": [
+      "WC4_DailyEP_SilverDismiss1"
+    ]
+  },
+  "WC4_DailyEP_SilverDismiss1": {
+    "doc": "点击顶部安全空白关闭战令 Silver 轨第 1 格可能弹出的领奖卡片或说明气泡",
+    "recognition": "DirectHit",
+    "action": "Click",
+    "target": [
+      640,
+      115,
+      40,
+      20
+    ],
+    "post_delay": 350,
+    "next": [
+      "WC4_DailyEP_SilverSlot2"
+    ]
+  },
+  "WC4_DailyEP_SilverSlot2": {
+    "doc": "检查战令 Silver 轨可见第 2 格是否未打绿勾；已打绿勾直接跳过",
+    "action": "DoNothing",
+    "pre_delay": 0,
+    "post_delay": 0,
+    "next": [
+      "WC4_DailyEP_SilverClaim2",
+      "WC4_DailyEP_SilverSlot3"
+    ]
+  },
+  "WC4_DailyEP_SilverClaim2": {
+    "doc": "战令 Silver 轨第 2 格未见已领绿勾，点击该格尝试领取奖励",
+    "recognition": "ColorMatch",
+    "roi": "WC4_DailyEP_RewardsAnchor",
+    "roi_offset": [
+      244,
+      0,
+      0,
+      0
+    ],
+    "method": 4,
+    "lower": [
+      [
+        0,
+        165,
+        0
+      ]
+    ],
+    "upper": [
+      [
+        80,
+        255,
+        80
+      ]
+    ],
+    "count": 60,
+    "inverse": true,
+    "action": "Click",
+    "target": "WC4_DailyEP_RewardsAnchor",
+    "target_offset": [
+      244,
+      0,
+      0,
+      0
+    ],
+    "pre_delay": 0,
+    "post_delay": 550,
+    "next": [
+      "WC4_DailyEP_SilverDismiss2"
+    ]
+  },
+  "WC4_DailyEP_SilverDismiss2": {
+    "doc": "点击顶部安全空白关闭战令 Silver 轨第 2 格可能弹出的领奖卡片或说明气泡",
+    "recognition": "DirectHit",
+    "action": "Click",
+    "target": [
+      640,
+      115,
+      40,
+      20
+    ],
+    "post_delay": 350,
+    "next": [
+      "WC4_DailyEP_SilverSlot3"
+    ]
+  },
+  "WC4_DailyEP_SilverSlot3": {
+    "doc": "检查战令 Silver 轨可见第 3 格是否未打绿勾；已打绿勾直接跳过",
+    "action": "DoNothing",
+    "pre_delay": 0,
+    "post_delay": 0,
+    "next": [
+      "WC4_DailyEP_SilverClaim3",
+      "WC4_DailyEP_SilverSlot4"
+    ]
+  },
+  "WC4_DailyEP_SilverClaim3": {
+    "doc": "战令 Silver 轨第 3 格未见已领绿勾，点击该格尝试领取奖励",
+    "recognition": "ColorMatch",
+    "roi": "WC4_DailyEP_RewardsAnchor",
+    "roi_offset": [
+      344,
+      0,
+      0,
+      0
+    ],
+    "method": 4,
+    "lower": [
+      [
+        0,
+        165,
+        0
+      ]
+    ],
+    "upper": [
+      [
+        80,
+        255,
+        80
+      ]
+    ],
+    "count": 60,
+    "inverse": true,
+    "action": "Click",
+    "target": "WC4_DailyEP_RewardsAnchor",
+    "target_offset": [
+      344,
+      0,
+      0,
+      0
+    ],
+    "pre_delay": 0,
+    "post_delay": 550,
+    "next": [
+      "WC4_DailyEP_SilverDismiss3"
+    ]
+  },
+  "WC4_DailyEP_SilverDismiss3": {
+    "doc": "点击顶部安全空白关闭战令 Silver 轨第 3 格可能弹出的领奖卡片或说明气泡",
+    "recognition": "DirectHit",
+    "action": "Click",
+    "target": [
+      640,
+      115,
+      40,
+      20
+    ],
+    "post_delay": 350,
+    "next": [
+      "WC4_DailyEP_SilverSlot4"
+    ]
+  },
+  "WC4_DailyEP_SilverSlot4": {
+    "doc": "检查战令 Silver 轨可见第 4 格是否未打绿勾；已打绿勾直接跳过",
+    "action": "DoNothing",
+    "pre_delay": 0,
+    "post_delay": 0,
+    "next": [
+      "WC4_DailyEP_SilverClaim4",
+      "WC4_DailyEP_SilverSlot5"
+    ]
+  },
+  "WC4_DailyEP_SilverClaim4": {
+    "doc": "战令 Silver 轨第 4 格未见已领绿勾，点击该格尝试领取奖励",
+    "recognition": "ColorMatch",
+    "roi": "WC4_DailyEP_RewardsAnchor",
+    "roi_offset": [
+      444,
+      0,
+      0,
+      0
+    ],
+    "method": 4,
+    "lower": [
+      [
+        0,
+        165,
+        0
+      ]
+    ],
+    "upper": [
+      [
+        80,
+        255,
+        80
+      ]
+    ],
+    "count": 60,
+    "inverse": true,
+    "action": "Click",
+    "target": "WC4_DailyEP_RewardsAnchor",
+    "target_offset": [
+      444,
+      0,
+      0,
+      0
+    ],
+    "pre_delay": 0,
+    "post_delay": 550,
+    "next": [
+      "WC4_DailyEP_SilverDismiss4"
+    ]
+  },
+  "WC4_DailyEP_SilverDismiss4": {
+    "doc": "点击顶部安全空白关闭战令 Silver 轨第 4 格可能弹出的领奖卡片或说明气泡",
+    "recognition": "DirectHit",
+    "action": "Click",
+    "target": [
+      640,
+      115,
+      40,
+      20
+    ],
+    "post_delay": 350,
+    "next": [
+      "WC4_DailyEP_SilverSlot5"
+    ]
+  },
+  "WC4_DailyEP_SilverSlot5": {
+    "doc": "检查战令 Silver 轨可见第 5 格是否未打绿勾；已打绿勾直接跳过",
+    "action": "DoNothing",
+    "pre_delay": 0,
+    "post_delay": 0,
+    "next": [
+      "WC4_DailyEP_SilverClaim5",
+      "WC4_DailyEP_SilverSlot6"
+    ]
+  },
+  "WC4_DailyEP_SilverClaim5": {
+    "doc": "战令 Silver 轨第 5 格未见已领绿勾，点击该格尝试领取奖励",
+    "recognition": "ColorMatch",
+    "roi": "WC4_DailyEP_RewardsAnchor",
+    "roi_offset": [
+      544,
+      0,
+      0,
+      0
+    ],
+    "method": 4,
+    "lower": [
+      [
+        0,
+        165,
+        0
+      ]
+    ],
+    "upper": [
+      [
+        80,
+        255,
+        80
+      ]
+    ],
+    "count": 60,
+    "inverse": true,
+    "action": "Click",
+    "target": "WC4_DailyEP_RewardsAnchor",
+    "target_offset": [
+      544,
+      0,
+      0,
+      0
+    ],
+    "pre_delay": 0,
+    "post_delay": 550,
+    "next": [
+      "WC4_DailyEP_SilverDismiss5"
+    ]
+  },
+  "WC4_DailyEP_SilverDismiss5": {
+    "doc": "点击顶部安全空白关闭战令 Silver 轨第 5 格可能弹出的领奖卡片或说明气泡",
+    "recognition": "DirectHit",
+    "action": "Click",
+    "target": [
+      640,
+      115,
+      40,
+      20
+    ],
+    "post_delay": 350,
+    "next": [
+      "WC4_DailyEP_SilverSlot6"
+    ]
+  },
+  "WC4_DailyEP_SilverSlot6": {
+    "doc": "检查战令 Silver 轨可见第 6 格是否未打绿勾；已打绿勾直接跳过",
+    "action": "DoNothing",
+    "pre_delay": 0,
+    "post_delay": 0,
+    "next": [
+      "WC4_DailyEP_SilverClaim6",
+      "WC4_DailyEP_SilverSlot7"
+    ]
+  },
+  "WC4_DailyEP_SilverClaim6": {
+    "doc": "战令 Silver 轨第 6 格未见已领绿勾，点击该格尝试领取奖励",
+    "recognition": "ColorMatch",
+    "roi": "WC4_DailyEP_RewardsAnchor",
+    "roi_offset": [
+      644,
+      0,
+      0,
+      0
+    ],
+    "method": 4,
+    "lower": [
+      [
+        0,
+        165,
+        0
+      ]
+    ],
+    "upper": [
+      [
+        80,
+        255,
+        80
+      ]
+    ],
+    "count": 60,
+    "inverse": true,
+    "action": "Click",
+    "target": "WC4_DailyEP_RewardsAnchor",
+    "target_offset": [
+      644,
+      0,
+      0,
+      0
+    ],
+    "pre_delay": 0,
+    "post_delay": 550,
+    "next": [
+      "WC4_DailyEP_SilverDismiss6"
+    ]
+  },
+  "WC4_DailyEP_SilverDismiss6": {
+    "doc": "点击顶部安全空白关闭战令 Silver 轨第 6 格可能弹出的领奖卡片或说明气泡",
+    "recognition": "DirectHit",
+    "action": "Click",
+    "target": [
+      640,
+      115,
+      40,
+      20
+    ],
+    "post_delay": 350,
+    "next": [
+      "WC4_DailyEP_SilverSlot7"
+    ]
+  },
+  "WC4_DailyEP_SilverSlot7": {
+    "doc": "检查战令 Silver 轨可见第 7 格是否未打绿勾；已打绿勾直接跳过",
+    "action": "DoNothing",
+    "pre_delay": 0,
+    "post_delay": 0,
+    "next": [
+      "WC4_DailyEP_SilverClaim7",
+      "WC4_DailyEP_GoldGate",
+      "WC4_DailyEP_Exit"
+    ]
+  },
+  "WC4_DailyEP_SilverClaim7": {
+    "doc": "战令 Silver 轨第 7 格未见已领绿勾，点击该格尝试领取奖励",
+    "recognition": "ColorMatch",
+    "roi": "WC4_DailyEP_RewardsAnchor",
+    "roi_offset": [
+      744,
+      0,
+      0,
+      0
+    ],
+    "method": 4,
+    "lower": [
+      [
+        0,
+        165,
+        0
+      ]
+    ],
+    "upper": [
+      [
+        80,
+        255,
+        80
+      ]
+    ],
+    "count": 60,
+    "inverse": true,
+    "action": "Click",
+    "target": "WC4_DailyEP_RewardsAnchor",
+    "target_offset": [
+      744,
+      0,
+      0,
+      0
+    ],
+    "pre_delay": 0,
+    "post_delay": 550,
+    "next": [
+      "WC4_DailyEP_SilverDismiss7",
+      "WC4_DailyEP_GoldGate",
+      "WC4_DailyEP_Exit"
+    ]
+  },
+  "WC4_DailyEP_SilverDismiss7": {
+    "doc": "点击顶部安全空白关闭战令 Silver 轨第 7 格可能弹出的领奖卡片或说明气泡",
+    "recognition": "DirectHit",
+    "action": "Click",
+    "target": [
+      640,
+      115,
+      40,
+      20
+    ],
+    "post_delay": 350,
+    "next": [
+      "WC4_DailyEP_GoldGate",
+      "WC4_DailyEP_Exit"
+    ]
+  },
+  "WC4_DailyEP_GoldSlot1": {
+    "doc": "检查战令 Gold 轨可见第 1 格是否未打绿勾；已打绿勾直接跳过",
+    "action": "DoNothing",
+    "pre_delay": 0,
+    "post_delay": 0,
+    "next": [
+      "WC4_DailyEP_GoldClaim1",
+      "WC4_DailyEP_GoldSlot2"
+    ]
+  },
+  "WC4_DailyEP_GoldClaim1": {
+    "doc": "战令 Gold 轨第 1 格未见已领绿勾，点击该格尝试领取奖励",
+    "recognition": "ColorMatch",
+    "roi": "WC4_DailyEP_RewardsAnchor",
+    "roi_offset": [
+      144,
+      118,
+      0,
+      0
+    ],
+    "method": 4,
+    "lower": [
+      [
+        0,
+        165,
+        0
+      ]
+    ],
+    "upper": [
+      [
+        80,
+        255,
+        80
+      ]
+    ],
+    "count": 60,
+    "inverse": true,
+    "action": "Click",
+    "target": "WC4_DailyEP_RewardsAnchor",
+    "target_offset": [
+      144,
+      118,
+      0,
+      0
+    ],
+    "pre_delay": 0,
+    "post_delay": 550,
+    "next": [
+      "WC4_DailyEP_GoldDismiss1"
+    ]
+  },
+  "WC4_DailyEP_GoldDismiss1": {
+    "doc": "点击顶部安全空白关闭战令 Gold 轨第 1 格可能弹出的领奖卡片或说明气泡",
+    "recognition": "DirectHit",
+    "action": "Click",
+    "target": [
+      640,
+      115,
+      40,
+      20
+    ],
+    "post_delay": 350,
+    "next": [
+      "WC4_DailyEP_GoldSlot2"
+    ]
+  },
+  "WC4_DailyEP_GoldSlot2": {
+    "doc": "检查战令 Gold 轨可见第 2 格是否未打绿勾；已打绿勾直接跳过",
+    "action": "DoNothing",
+    "pre_delay": 0,
+    "post_delay": 0,
+    "next": [
+      "WC4_DailyEP_GoldClaim2",
+      "WC4_DailyEP_GoldSlot3"
+    ]
+  },
+  "WC4_DailyEP_GoldClaim2": {
+    "doc": "战令 Gold 轨第 2 格未见已领绿勾，点击该格尝试领取奖励",
+    "recognition": "ColorMatch",
+    "roi": "WC4_DailyEP_RewardsAnchor",
+    "roi_offset": [
+      244,
+      118,
+      0,
+      0
+    ],
+    "method": 4,
+    "lower": [
+      [
+        0,
+        165,
+        0
+      ]
+    ],
+    "upper": [
+      [
+        80,
+        255,
+        80
+      ]
+    ],
+    "count": 60,
+    "inverse": true,
+    "action": "Click",
+    "target": "WC4_DailyEP_RewardsAnchor",
+    "target_offset": [
+      244,
+      118,
+      0,
+      0
+    ],
+    "pre_delay": 0,
+    "post_delay": 550,
+    "next": [
+      "WC4_DailyEP_GoldDismiss2"
+    ]
+  },
+  "WC4_DailyEP_GoldDismiss2": {
+    "doc": "点击顶部安全空白关闭战令 Gold 轨第 2 格可能弹出的领奖卡片或说明气泡",
+    "recognition": "DirectHit",
+    "action": "Click",
+    "target": [
+      640,
+      115,
+      40,
+      20
+    ],
+    "post_delay": 350,
+    "next": [
+      "WC4_DailyEP_GoldSlot3"
+    ]
+  },
+  "WC4_DailyEP_GoldSlot3": {
+    "doc": "检查战令 Gold 轨可见第 3 格是否未打绿勾；已打绿勾直接跳过",
+    "action": "DoNothing",
+    "pre_delay": 0,
+    "post_delay": 0,
+    "next": [
+      "WC4_DailyEP_GoldClaim3",
+      "WC4_DailyEP_GoldSlot4"
+    ]
+  },
+  "WC4_DailyEP_GoldClaim3": {
+    "doc": "战令 Gold 轨第 3 格未见已领绿勾，点击该格尝试领取奖励",
+    "recognition": "ColorMatch",
+    "roi": "WC4_DailyEP_RewardsAnchor",
+    "roi_offset": [
+      344,
+      118,
+      0,
+      0
+    ],
+    "method": 4,
+    "lower": [
+      [
+        0,
+        165,
+        0
+      ]
+    ],
+    "upper": [
+      [
+        80,
+        255,
+        80
+      ]
+    ],
+    "count": 60,
+    "inverse": true,
+    "action": "Click",
+    "target": "WC4_DailyEP_RewardsAnchor",
+    "target_offset": [
+      344,
+      118,
+      0,
+      0
+    ],
+    "pre_delay": 0,
+    "post_delay": 550,
+    "next": [
+      "WC4_DailyEP_GoldDismiss3"
+    ]
+  },
+  "WC4_DailyEP_GoldDismiss3": {
+    "doc": "点击顶部安全空白关闭战令 Gold 轨第 3 格可能弹出的领奖卡片或说明气泡",
+    "recognition": "DirectHit",
+    "action": "Click",
+    "target": [
+      640,
+      115,
+      40,
+      20
+    ],
+    "post_delay": 350,
+    "next": [
+      "WC4_DailyEP_GoldSlot4"
+    ]
+  },
+  "WC4_DailyEP_GoldSlot4": {
+    "doc": "检查战令 Gold 轨可见第 4 格是否未打绿勾；已打绿勾直接跳过",
+    "action": "DoNothing",
+    "pre_delay": 0,
+    "post_delay": 0,
+    "next": [
+      "WC4_DailyEP_GoldClaim4",
+      "WC4_DailyEP_GoldSlot5"
+    ]
+  },
+  "WC4_DailyEP_GoldClaim4": {
+    "doc": "战令 Gold 轨第 4 格未见已领绿勾，点击该格尝试领取奖励",
+    "recognition": "ColorMatch",
+    "roi": "WC4_DailyEP_RewardsAnchor",
+    "roi_offset": [
+      444,
+      118,
+      0,
+      0
+    ],
+    "method": 4,
+    "lower": [
+      [
+        0,
+        165,
+        0
+      ]
+    ],
+    "upper": [
+      [
+        80,
+        255,
+        80
+      ]
+    ],
+    "count": 60,
+    "inverse": true,
+    "action": "Click",
+    "target": "WC4_DailyEP_RewardsAnchor",
+    "target_offset": [
+      444,
+      118,
+      0,
+      0
+    ],
+    "pre_delay": 0,
+    "post_delay": 550,
+    "next": [
+      "WC4_DailyEP_GoldDismiss4"
+    ]
+  },
+  "WC4_DailyEP_GoldDismiss4": {
+    "doc": "点击顶部安全空白关闭战令 Gold 轨第 4 格可能弹出的领奖卡片或说明气泡",
+    "recognition": "DirectHit",
+    "action": "Click",
+    "target": [
+      640,
+      115,
+      40,
+      20
+    ],
+    "post_delay": 350,
+    "next": [
+      "WC4_DailyEP_GoldSlot5"
+    ]
+  },
+  "WC4_DailyEP_GoldSlot5": {
+    "doc": "检查战令 Gold 轨可见第 5 格是否未打绿勾；已打绿勾直接跳过",
+    "action": "DoNothing",
+    "pre_delay": 0,
+    "post_delay": 0,
+    "next": [
+      "WC4_DailyEP_GoldClaim5",
+      "WC4_DailyEP_GoldSlot6"
+    ]
+  },
+  "WC4_DailyEP_GoldClaim5": {
+    "doc": "战令 Gold 轨第 5 格未见已领绿勾，点击该格尝试领取奖励",
+    "recognition": "ColorMatch",
+    "roi": "WC4_DailyEP_RewardsAnchor",
+    "roi_offset": [
+      544,
+      118,
+      0,
+      0
+    ],
+    "method": 4,
+    "lower": [
+      [
+        0,
+        165,
+        0
+      ]
+    ],
+    "upper": [
+      [
+        80,
+        255,
+        80
+      ]
+    ],
+    "count": 60,
+    "inverse": true,
+    "action": "Click",
+    "target": "WC4_DailyEP_RewardsAnchor",
+    "target_offset": [
+      544,
+      118,
+      0,
+      0
+    ],
+    "pre_delay": 0,
+    "post_delay": 550,
+    "next": [
+      "WC4_DailyEP_GoldDismiss5"
+    ]
+  },
+  "WC4_DailyEP_GoldDismiss5": {
+    "doc": "点击顶部安全空白关闭战令 Gold 轨第 5 格可能弹出的领奖卡片或说明气泡",
+    "recognition": "DirectHit",
+    "action": "Click",
+    "target": [
+      640,
+      115,
+      40,
+      20
+    ],
+    "post_delay": 350,
+    "next": [
+      "WC4_DailyEP_GoldSlot6"
+    ]
+  },
+  "WC4_DailyEP_GoldSlot6": {
+    "doc": "检查战令 Gold 轨可见第 6 格是否未打绿勾；已打绿勾直接跳过",
+    "action": "DoNothing",
+    "pre_delay": 0,
+    "post_delay": 0,
+    "next": [
+      "WC4_DailyEP_GoldClaim6",
+      "WC4_DailyEP_GoldSlot7"
+    ]
+  },
+  "WC4_DailyEP_GoldClaim6": {
+    "doc": "战令 Gold 轨第 6 格未见已领绿勾，点击该格尝试领取奖励",
+    "recognition": "ColorMatch",
+    "roi": "WC4_DailyEP_RewardsAnchor",
+    "roi_offset": [
+      644,
+      118,
+      0,
+      0
+    ],
+    "method": 4,
+    "lower": [
+      [
+        0,
+        165,
+        0
+      ]
+    ],
+    "upper": [
+      [
+        80,
+        255,
+        80
+      ]
+    ],
+    "count": 60,
+    "inverse": true,
+    "action": "Click",
+    "target": "WC4_DailyEP_RewardsAnchor",
+    "target_offset": [
+      644,
+      118,
+      0,
+      0
+    ],
+    "pre_delay": 0,
+    "post_delay": 550,
+    "next": [
+      "WC4_DailyEP_GoldDismiss6"
+    ]
+  },
+  "WC4_DailyEP_GoldDismiss6": {
+    "doc": "点击顶部安全空白关闭战令 Gold 轨第 6 格可能弹出的领奖卡片或说明气泡",
+    "recognition": "DirectHit",
+    "action": "Click",
+    "target": [
+      640,
+      115,
+      40,
+      20
+    ],
+    "post_delay": 350,
+    "next": [
+      "WC4_DailyEP_GoldSlot7"
+    ]
+  },
+  "WC4_DailyEP_GoldSlot7": {
+    "doc": "检查战令 Gold 轨可见第 7 格是否未打绿勾；已打绿勾直接跳过",
+    "action": "DoNothing",
+    "pre_delay": 0,
+    "post_delay": 0,
+    "next": [
+      "WC4_DailyEP_GoldClaim7",
+      "WC4_DailyEP_Exit"
+    ]
+  },
+  "WC4_DailyEP_GoldClaim7": {
+    "doc": "战令 Gold 轨第 7 格未见已领绿勾，点击该格尝试领取奖励",
+    "recognition": "ColorMatch",
+    "roi": "WC4_DailyEP_RewardsAnchor",
+    "roi_offset": [
+      744,
+      118,
+      0,
+      0
+    ],
+    "method": 4,
+    "lower": [
+      [
+        0,
+        165,
+        0
+      ]
+    ],
+    "upper": [
+      [
+        80,
+        255,
+        80
+      ]
+    ],
+    "count": 60,
+    "inverse": true,
+    "action": "Click",
+    "target": "WC4_DailyEP_RewardsAnchor",
+    "target_offset": [
+      744,
+      118,
+      0,
+      0
+    ],
+    "pre_delay": 0,
+    "post_delay": 550,
+    "next": [
+      "WC4_DailyEP_GoldDismiss7"
+    ]
+  },
+  "WC4_DailyEP_GoldDismiss7": {
+    "doc": "点击顶部安全空白关闭战令 Gold 轨第 7 格可能弹出的领奖卡片或说明气泡",
+    "recognition": "DirectHit",
+    "action": "Click",
+    "target": [
+      640,
+      115,
+      40,
+      20
+    ],
+    "post_delay": 350,
+    "next": [
+      "WC4_DailyEP_Exit"
+    ]
+  },
+  "WC4_DailyAchievementsStep": {
+    "doc": "成就奖励开关节点（默认开启领取，可在选项中改为跳过）",
+    "action": "DoNothing",
+    "pre_delay": 0,
+    "post_delay": 0,
+    "next": [
+      "WC4_DailyOpenAchievements",
+      "WC4_DailyConquestPassStep"
+    ]
+  },
+  "WC4_DailyOpenAchievements": {
+    "doc": "点击左侧红色奖杯图标打开【成就】弹窗",
+    "recognition": "TemplateMatch",
+    "template": [
+      "domination/icon_achievements.png"
+    ],
+    "roi": [
+      0,
+      435,
+      110,
+      110
+    ],
+    "threshold": 0.8,
+    "action": "Click",
+    "post_delay": 1200,
+    "focus": {
+      "Node.Action.Succeeded": "打开【成就】列表检查已完成可领奖励..."
+    },
+    "next": [
+      "WC4_DailyAchAnchor",
+      "WC4_DailyAchClose",
+      "WC4_DailyConquestPassStep"
+    ]
+  },
+  "WC4_DailyAchAnchor": {
+    "doc": "锚定【成就】弹窗顶部标题（兼容 16:9 与 20:9）",
+    "recognition": "TemplateMatch",
+    "template": [
+      "domination/title_achievements.png"
+    ],
+    "roi": [
+      0,
+      70,
+      0,
+      75
+    ],
+    "threshold": 0.8,
+    "action": "DoNothing",
+    "pre_delay": 0,
+    "post_delay": 150,
+    "next": [
+      "WC4_DailyAchP0"
+    ]
+  },
+  "WC4_DailyAchClaimRedBtn": {
+    "doc": "匹配并点击【成就】右侧列亮红领奖按钮（严格过滤灰色未完成按钮）",
+    "recognition": "ColorMatch",
+    "roi": "WC4_DailyAchAnchor",
+    "roi_offset": [
+      220,
+      62,
+      130,
+      440
+    ],
+    "method": 4,
+    "lower": [
+      [
+        145,
+        0,
+        0
+      ]
+    ],
+    "upper": [
+      [
+        255,
+        75,
+        75
+      ]
+    ],
+    "count": 1000,
+    "connected": true,
+    "action": "Click",
+    "post_delay": 850,
+    "max_hit": 20,
+    "focus": {
+      "Node.Action.Succeeded": "已领取 1 项【成就】奖励"
+    },
+    "next": [
+      "WC4_DailyAchDismissIfModal",
+      "WC4_DailySubDone"
+    ]
+  },
+  "WC4_DailyAchDismissIfModal": {
+    "doc": "若领取成就弹出奖励弹窗遮挡标题，点击顶部空白关闭",
+    "recognition": "TemplateMatch",
+    "template": [
+      "domination/title_achievements.png"
+    ],
+    "roi": [
+      0,
+      70,
+      0,
+      75
+    ],
+    "threshold": 0.75,
+    "inverse": true,
+    "action": "Click",
+    "target": [
+      640,
+      60,
+      40,
+      20
+    ],
+    "post_delay": 650,
+    "next": []
+  },
+  "WC4_DailyAchClose": {
+    "doc": "点击【成就】弹窗左上角红叉关闭返回统治界面",
+    "recognition": "TemplateMatch",
+    "template": [
+      "common/btn_close.png"
+    ],
+    "roi": [
+      0,
+      55,
+      0,
+      110
+    ],
+    "threshold": 0.8,
+    "action": "Click",
+    "post_delay": 900,
+    "next": [
+      "WC4_DailyConquestPassStep"
+    ]
+  },
+  "WC4_DailyAchP0": {
+    "doc": "扫描【成就】第 1 屏所有可领红勾奖励",
+    "action": "DoNothing",
+    "pre_delay": 0,
+    "post_delay": 0,
+    "next": [
+      "[JumpBack]WC4_DailyAchClaimRedBtn",
+      "WC4_DailyAchScroll0"
+    ]
+  },
+  "WC4_DailyAchScroll0": {
+    "doc": "向上滑动【成就】列表检查第 2 屏",
+    "action": "Swipe",
+    "begin": "WC4_DailyAchAnchor",
+    "begin_offset": [
+      0,
+      450,
+      0,
+      0
+    ],
+    "end": "WC4_DailyAchAnchor",
+    "end_offset": [
+      0,
+      140,
+      0,
+      0
+    ],
+    "duration": 500,
+    "end_hold": 150,
+    "post_delay": 450,
+    "next": [
+      "WC4_DailyAchP1"
+    ]
+  },
+  "WC4_DailyAchP1": {
+    "doc": "扫描【成就】第 2 屏所有可领红勾奖励",
+    "action": "DoNothing",
+    "pre_delay": 0,
+    "post_delay": 0,
+    "next": [
+      "[JumpBack]WC4_DailyAchClaimRedBtn",
+      "WC4_DailyAchScroll1"
+    ]
+  },
+  "WC4_DailyAchScroll1": {
+    "doc": "向上滑动【成就】列表检查第 3 屏",
+    "action": "Swipe",
+    "begin": "WC4_DailyAchAnchor",
+    "begin_offset": [
+      0,
+      450,
+      0,
+      0
+    ],
+    "end": "WC4_DailyAchAnchor",
+    "end_offset": [
+      0,
+      140,
+      0,
+      0
+    ],
+    "duration": 500,
+    "end_hold": 150,
+    "post_delay": 450,
+    "next": [
+      "WC4_DailyAchP2"
+    ]
+  },
+  "WC4_DailyAchP2": {
+    "doc": "扫描【成就】第 3 屏所有可领红勾奖励",
+    "action": "DoNothing",
+    "pre_delay": 0,
+    "post_delay": 0,
+    "next": [
+      "[JumpBack]WC4_DailyAchClaimRedBtn",
+      "WC4_DailyAchClose"
+    ]
+  },
+  "WC4_DailyConquestPassStep": {
+    "doc": "战争通行证与挑战征服通行证开关节点（默认开启领取，可在选项中改为跳过）",
+    "action": "DoNothing",
+    "pre_delay": 0,
+    "post_delay": 0,
+    "next": [
+      "WC4_DailyOpenWarPass",
+      "WC4_DailyExitDomForConquest",
+      "WC4_DailyFinish"
+    ]
+  },
+  "WC4_DailyOpenWarPass": {
+    "doc": "点击左侧金盾图标打开【战争通行证】检查可领奖励",
+    "recognition": "TemplateMatch",
+    "template": [
+      "domination/icon_war_pass.png"
+    ],
+    "roi": [
+      0,
+      275,
+      110,
+      110
+    ],
+    "threshold": 0.8,
+    "action": "Click",
+    "post_delay": 1400,
+    "focus": {
+      "Node.Action.Succeeded": "进入【战争通行证】检查可领奖励..."
+    },
+    "next": [
+      "WC4_DailyWarPassAnchor",
+      "WC4_DailyWarPassExit"
+    ]
+  },
+  "WC4_DailyWarPassAnchor": {
+    "doc": "锚定【战争通行证】顶部标题",
+    "recognition": "TemplateMatch",
+    "template": [
+      "domination/title_war_pass.png"
+    ],
+    "roi": [
+      0,
+      75,
+      0,
+      95
+    ],
+    "threshold": 0.8,
+    "action": "DoNothing",
+    "pre_delay": 0,
+    "post_delay": 150,
+    "next": [
+      "[JumpBack]WC4_DailyWarPassClaimBtn",
+      "WC4_DailyWarPassExit"
+    ]
+  },
+  "WC4_DailyWarPassClaimBtn": {
+    "doc": "匹配并点击【战争通行证】双轨亮红/亮绿领取按钮（绝不误触灰色未解锁或右上角购买按钮）",
+    "recognition": "ColorMatch",
+    "roi": [
+      200,
+      360,
+      1070,
+      270
+    ],
+    "method": 4,
+    "lower": [
+      [
+        145,
+        0,
+        0
+      ],
+      [
+        0,
+        135,
+        0
+      ]
+    ],
+    "upper": [
+      [
+        255,
+        75,
+        75
+      ],
+      [
+        85,
+        255,
+        85
+      ]
+    ],
+    "count": 1000,
+    "connected": true,
+    "action": "Click",
+    "post_delay": 900,
+    "max_hit": 12,
+    "focus": {
+      "Node.Action.Succeeded": "已领取 1 项【战争通行证】奖励"
+    },
+    "next": [
+      "WC4_DailyWarPassDismissIfModal",
+      "WC4_DailySubDone"
+    ]
+  },
+  "WC4_DailyWarPassDismissIfModal": {
+    "doc": "若领取战争通行证弹出奖励卡片遮挡标题，点顶部安全空白关闭",
+    "recognition": "TemplateMatch",
+    "template": [
+      "domination/title_war_pass.png"
+    ],
+    "roi": [
+      0,
+      75,
+      0,
+      95
+    ],
+    "threshold": 0.75,
+    "inverse": true,
+    "action": "Click",
+    "target": [
+      450,
+      110,
+      40,
+      20
+    ],
+    "post_delay": 650,
+    "next": []
+  },
+  "WC4_DailyWarPassExit": {
+    "doc": "点击右下角红色 EXIT 退出【战争通行证】回到统治界面",
+    "recognition": "TemplateMatch",
+    "template": [
+      "common/btn_exit_red.png"
+    ],
+    "roi": [
+      -210,
+      -100,
+      0,
+      0
+    ],
+    "threshold": 0.8,
+    "action": "Click",
+    "post_delay": 1300,
+    "next": [
+      "WC4_DailyExitDomForConquest"
+    ]
+  },
+  "WC4_DailyExitDomForConquest": {
+    "doc": "退出统治返回主大厅以便进入【挑战征服】领取征服通行证奖励",
+    "recognition": "TemplateMatch",
+    "template": [
+      "common/btn_exit_red.png"
+    ],
+    "roi": [
+      -210,
+      -100,
+      0,
+      0
+    ],
+    "threshold": 0.8,
+    "action": "Click",
+    "post_delay": 1600,
+    "next": [
+      "WC4_DailyEnterConquest",
+      "WC4_DailyFinish"
+    ]
+  },
+  "WC4_DailyEnterConquest": {
+    "doc": "从主大厅点击【征服】卡片",
+    "recognition": "TemplateMatch",
+    "template": [
+      "lobby/btn_conquest.png"
+    ],
+    "roi": [
+      0,
+      180,
+      0,
+      120
+    ],
+    "threshold": 0.8,
+    "action": "Click",
+    "post_delay": 2800,
+    "next": [
+      "WC4_DailyOpenConquestPass",
+      "WC4_DailySwitchConquestChallenge",
+      "WC4_DailyFinish"
+    ]
+  },
+  "WC4_DailySwitchConquestChallenge": {
+    "doc": "切换到征服底部【挑战】页签（显示征服通行证入口）",
+    "recognition": "TemplateMatch",
+    "template": [
+      "conquest/tab_challenge_unselected.png"
+    ],
+    "roi": [
+      0,
+      -85,
+      0,
+      0
+    ],
+    "threshold": 0.8,
+    "action": "Click",
+    "post_delay": 1200,
+    "next": [
+      "WC4_DailyOpenConquestPass",
+      "WC4_DailyFinish"
+    ]
+  },
+  "WC4_DailyOpenConquestPass": {
+    "doc": "点击挑战征服左侧金色徽章打开【征服通行证】",
+    "recognition": "TemplateMatch",
+    "template": [
+      "conquest/icon_conquest_pass.png"
+    ],
+    "roi": [
+      0,
+      275,
+      110,
+      110
+    ],
+    "threshold": 0.8,
+    "action": "Click",
+    "post_delay": 1200,
+    "focus": {
+      "Node.Action.Succeeded": "打开【挑战征服通行证】检查可领奖励..."
+    },
+    "next": [
+      "WC4_DailyCPAnchor",
+      "WC4_DailyCPClose",
+      "WC4_DailyFinish"
+    ]
+  },
+  "WC4_DailyCPAnchor": {
+    "doc": "锚定【征服通行证】弹窗顶部标题（兼容 16:9 与 20:9）",
+    "recognition": "TemplateMatch",
+    "template": [
+      "conquest/title_conquest_pass.png"
+    ],
+    "roi": [
+      0,
+      70,
+      0,
+      80
+    ],
+    "threshold": 0.8,
+    "action": "DoNothing",
+    "pre_delay": 0,
+    "post_delay": 150,
+    "next": [
+      "WC4_DailyCPOpenRewardTab"
+    ]
+  },
+  "WC4_DailyCPOpenRewardTab": {
+    "doc": "点击【征服通行证】左侧下方金色勋章页签进入通行证奖励列表",
+    "recognition": "TemplateMatch",
+    "template": [
+      "conquest/tab_pass_rewards.png",
+      "conquest/tab_pass_rewards_selected.png"
+    ],
+    "roi": "WC4_DailyCPAnchor",
+    "roi_offset": [
+      -480,
+      290,
+      -40,
+      140
+    ],
+    "threshold": 0.78,
+    "action": "Click",
+    "post_delay": 900,
+    "next": [
+      "WC4_DailyCP_P0"
+    ]
+  },
+  "WC4_DailyCP_ClaimBtn": {
+    "doc": "匹配并点击【征服通行证】奖励横幅底部亮红/亮绿领奖按钮（零误触已领金皇冠或蓝色锁头）",
+    "recognition": "ColorMatch",
+    "roi": "WC4_DailyCPAnchor",
+    "roi_offset": [
+      -310,
+      360,
+      780,
+      24
+    ],
+    "method": 4,
+    "lower": [
+      [
+        145,
+        0,
+        0
+      ],
+      [
+        0,
+        135,
+        0
+      ]
+    ],
+    "upper": [
+      [
+        255,
+        75,
+        75
+      ],
+      [
+        85,
+        255,
+        85
+      ]
+    ],
+    "count": 1000,
+    "connected": true,
+    "action": "Click",
+    "post_delay": 900,
+    "max_hit": 20,
+    "focus": {
+      "Node.Action.Succeeded": "已领取 1 项【挑战征服通行证】奖励"
+    },
+    "next": [
+      "WC4_DailyCP_DismissIfModal",
+      "WC4_DailySubDone"
+    ]
+  },
+  "WC4_DailyCP_DismissIfModal": {
+    "doc": "若领取征服通行证后弹出奖励窗口遮挡标题，点顶部安全空白关闭",
+    "recognition": "TemplateMatch",
+    "template": [
+      "conquest/title_conquest_pass.png"
+    ],
+    "roi": [
+      0,
+      70,
+      0,
+      80
+    ],
+    "threshold": 0.75,
+    "inverse": true,
+    "action": "Click",
+    "target": [
+      640,
+      60,
+      40,
+      20
+    ],
+    "post_delay": 650,
+    "next": []
+  },
+  "WC4_DailyCPClose": {
+    "doc": "点击【征服通行证】左上角红叉关闭弹窗",
+    "recognition": "TemplateMatch",
+    "template": [
+      "common/btn_close.png"
+    ],
+    "roi": [
+      0,
+      60,
+      0,
+      110
+    ],
+    "threshold": 0.8,
+    "action": "Click",
+    "post_delay": 900,
+    "next": [
+      "WC4_DailyFinish"
+    ]
+  },
+  "WC4_DailyCP_P0": {
+    "doc": "扫描【征服通行证】奖励第 1 屏所有亮红/亮绿领奖按钮",
+    "action": "DoNothing",
+    "pre_delay": 0,
+    "post_delay": 0,
+    "next": [
+      "[JumpBack]WC4_DailyCP_ClaimBtn",
+      "WC4_DailyCP_Scroll0"
+    ]
+  },
+  "WC4_DailyCP_Scroll0": {
+    "doc": "向左滑动【征服通行证】奖励列表检查第 2 屏",
+    "action": "Swipe",
+    "begin": "WC4_DailyCPAnchor",
+    "begin_offset": [
+      360,
+      320,
+      0,
+      0
+    ],
+    "end": "WC4_DailyCPAnchor",
+    "end_offset": [
+      -220,
+      320,
+      0,
+      0
+    ],
+    "duration": 450,
+    "end_hold": 150,
+    "post_delay": 450,
+    "next": [
+      "WC4_DailyCP_P1"
+    ]
+  },
+  "WC4_DailyCP_P1": {
+    "doc": "扫描【征服通行证】奖励第 2 屏所有亮红/亮绿领奖按钮",
+    "action": "DoNothing",
+    "pre_delay": 0,
+    "post_delay": 0,
+    "next": [
+      "[JumpBack]WC4_DailyCP_ClaimBtn",
+      "WC4_DailyCP_Scroll1"
+    ]
+  },
+  "WC4_DailyCP_Scroll1": {
+    "doc": "向左滑动【征服通行证】奖励列表检查第 3 屏",
+    "action": "Swipe",
+    "begin": "WC4_DailyCPAnchor",
+    "begin_offset": [
+      360,
+      320,
+      0,
+      0
+    ],
+    "end": "WC4_DailyCPAnchor",
+    "end_offset": [
+      -220,
+      320,
+      0,
+      0
+    ],
+    "duration": 450,
+    "end_hold": 150,
+    "post_delay": 450,
+    "next": [
+      "WC4_DailyCP_P2"
+    ]
+  },
+  "WC4_DailyCP_P2": {
+    "doc": "扫描【征服通行证】奖励第 3 屏所有亮红/亮绿领奖按钮",
+    "action": "DoNothing",
+    "pre_delay": 0,
+    "post_delay": 0,
+    "next": [
+      "[JumpBack]WC4_DailyCP_ClaimBtn",
+      "WC4_DailyCP_Scroll2"
+    ]
+  },
+  "WC4_DailyCP_Scroll2": {
+    "doc": "向左滑动【征服通行证】奖励列表检查第 4 屏",
+    "action": "Swipe",
+    "begin": "WC4_DailyCPAnchor",
+    "begin_offset": [
+      360,
+      320,
+      0,
+      0
+    ],
+    "end": "WC4_DailyCPAnchor",
+    "end_offset": [
+      -220,
+      320,
+      0,
+      0
+    ],
+    "duration": 450,
+    "end_hold": 150,
+    "post_delay": 450,
+    "next": [
+      "WC4_DailyCP_P3"
+    ]
+  },
+  "WC4_DailyCP_P3": {
+    "doc": "扫描【征服通行证】奖励第 4 屏所有亮红/亮绿领奖按钮",
+    "action": "DoNothing",
+    "pre_delay": 0,
+    "post_delay": 0,
+    "next": [
+      "[JumpBack]WC4_DailyCP_ClaimBtn",
+      "WC4_DailyCP_Scroll3"
+    ]
+  },
+  "WC4_DailyCP_Scroll3": {
+    "doc": "向左滑动【征服通行证】奖励列表检查第 5 屏",
+    "action": "Swipe",
+    "begin": "WC4_DailyCPAnchor",
+    "begin_offset": [
+      360,
+      320,
+      0,
+      0
+    ],
+    "end": "WC4_DailyCPAnchor",
+    "end_offset": [
+      -220,
+      320,
+      0,
+      0
+    ],
+    "duration": 450,
+    "end_hold": 150,
+    "post_delay": 450,
+    "next": [
+      "WC4_DailyCP_P4"
+    ]
+  },
+  "WC4_DailyCP_P4": {
+    "doc": "扫描【征服通行证】奖励第 5 屏所有亮红/亮绿领奖按钮",
+    "action": "DoNothing",
+    "pre_delay": 0,
+    "post_delay": 0,
+    "next": [
+      "[JumpBack]WC4_DailyCP_ClaimBtn",
+      "WC4_DailyCP_Scroll4"
+    ]
+  },
+  "WC4_DailyCP_Scroll4": {
+    "doc": "向左滑动【征服通行证】奖励列表检查第 6 屏",
+    "action": "Swipe",
+    "begin": "WC4_DailyCPAnchor",
+    "begin_offset": [
+      360,
+      320,
+      0,
+      0
+    ],
+    "end": "WC4_DailyCPAnchor",
+    "end_offset": [
+      -220,
+      320,
+      0,
+      0
+    ],
+    "duration": 450,
+    "end_hold": 150,
+    "post_delay": 450,
+    "next": [
+      "WC4_DailyCP_P5"
+    ]
+  },
+  "WC4_DailyCP_P5": {
+    "doc": "扫描【征服通行证】奖励第 6 屏所有亮红/亮绿领奖按钮",
+    "action": "DoNothing",
+    "pre_delay": 0,
+    "post_delay": 0,
+    "next": [
+      "[JumpBack]WC4_DailyCP_ClaimBtn",
+      "WC4_DailyCPClose"
+    ]
+  },
+  "WC4_DailySubDone": {
+    "doc": "子流程无弹窗时的零延迟结束节点（供 [JumpBack] 立即返回，避免等待默认 20s 超时）",
+    "recognition": "DirectHit",
+    "action": "DoNothing",
+    "pre_delay": 0,
+    "post_delay": 0,
+    "next": []
   }
 }

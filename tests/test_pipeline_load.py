@@ -97,6 +97,23 @@ def test_daily_routine_templates_exist() -> None:
         "domination/icon_clock.png",
         "domination/btn_auto_recommend.png",
         "domination/btn_dispatch.png",
+        "domination/banner_elite_pass.png",
+        "domination/icon_achievements.png",
+        "domination/icon_war_pass.png",
+        "domination/title_achievements.png",
+        "domination/title_war_pass.png",
+        "elite_pass/tab_rewards.png",
+        "elite_pass/tab_rewards_selected.png",
+        "elite_pass/tab_daily_challenge.png",
+        "elite_pass/tab_daily_challenge_selected.png",
+        "elite_pass/tab_elite_challenge.png",
+        "elite_pass/tab_elite_challenge_selected.png",
+        "elite_pass/badge_silver_track.png",
+        "elite_pass/title_extra_reward.png",
+        "conquest/icon_conquest_pass.png",
+        "conquest/title_conquest_pass.png",
+        "conquest/tab_pass_rewards.png",
+        "conquest/tab_pass_rewards_selected.png",
         "common/btn_close.png",
         "common/btn_exit_red.png",
     ]
@@ -561,7 +578,7 @@ def test_account_box_templates_pipeline_and_export(tmp_path: Path) -> None:
     assert "豹2主战坦克 Lv.3" in md
 
     # Verify PC release interface builder stays synchronized with assets/interface.json
-    pc_iface = build_pc_interface("0.2.9")
+    pc_iface = build_pc_interface("0.2.10")
     pc_task_entries = {t["entry"] for t in pc_iface["task"]}
     assert "WC4_ScanAccountBox" in pc_task_entries
     assert "入侵失败处理" in pc_iface["option"]

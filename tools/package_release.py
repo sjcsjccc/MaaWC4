@@ -10,7 +10,7 @@ import zipfile
 from pathlib import Path
 
 PROJECT_ROOT = Path(__file__).resolve().parent.parent
-DEFAULT_VERSION = "0.2.9"
+DEFAULT_VERSION = "0.2.10"
 
 # Clean PC release interface.json (zero-Python standalone bundle for end users).
 PC_RELEASE_TASKS = [
@@ -37,9 +37,12 @@ PC_RELEASE_TASKS = [
         "name": "日常收菜",
         "entry": "WC4_DailyRoutine",
         "check": False,
-        "doc": "进入统治自动领取奇观奖励、收完 00:00:00 派遣奖励、领商店每日免费精英礼包并一键自动派遣空闲绿色任务。",
+        "doc": "进入统治自动领取奇观奖励、收完 00:00:00 派遣奖励、领商店每日免费精英礼包并一键自动派遣空闲绿色任务，可按开关自动领取每日任务/精英战令、成就及战争与挑战征服通行证奖励。",
         "option": [
             "商店免费每日礼包",
+            "领每日任务与精英战令",
+            "领成就奖励",
+            "领挑战征服通行证",
             "领奖后返回主界面",
         ],
     },
@@ -148,6 +151,9 @@ def build_pc_interface(version: str) -> dict:
                 "已有征服存档处理",
                 "跳过回合节奏",
                 "商店免费每日礼包",
+                "领每日任务与精英战令",
+                "领成就奖励",
+                "领挑战征服通行证",
                 "领奖后返回主界面",
                 "入侵执行模式",
                 "战后自动补兵",
