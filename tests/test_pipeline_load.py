@@ -66,6 +66,51 @@ def test_cuba_1943_templates_exist() -> None:
         assert (img_root / rel).exists(), f"Missing captured template: {rel}"
 
 
+def test_daily_routine_templates_exist() -> None:
+    img_root = PROJECT_ROOT / "assets" / "resource" / "base" / "image"
+    required_templates = [
+        "lobby/btn_domination.png",
+        "domination/icon_shop.png",
+        "domination/icon_troops.png",
+        "domination/tab_elite_units.png",
+        "domination/tab_elite_units_selected.png",
+        "domination/btn_free.png",
+        "domination/title_wonder_reward.png",
+        "domination/title_task_reward.png",
+        "domination/timer_done.png",
+        "domination/icon_clock.png",
+        "domination/btn_auto_recommend.png",
+        "domination/btn_dispatch.png",
+        "common/btn_close.png",
+        "common/btn_exit_red.png",
+    ]
+    for rel in required_templates:
+        assert (img_root / rel).exists(), f"Missing daily routine template: {rel}"
+
+
+def test_invasion_and_generals_templates_exist() -> None:
+    img_root = PROJECT_ROOT / "assets" / "resource" / "base" / "image"
+    required_invasion = [
+        "invasion/icon_invasion.png",
+        "invasion/title_invasion.png",
+        "invasion/btn_deploy_reset.png",
+        "invasion/btn_battle_start.png",
+        "invasion/btn_next_unit.png",
+        "invasion/btn_assign_general.png",
+        "invasion/btn_general_confirm.png",
+        "battle/btn_auto_off.png",
+        "battle/btn_ai_speedup.png",
+        "generals/roster.json",
+    ]
+    for rel in required_invasion:
+        assert (img_root / rel).exists(), f"Missing invasion template: {rel}"
+
+    roster = json.loads((img_root / "generals" / "roster.json").read_text(encoding="utf-8"))
+    assert len(roster) == 17
+    for entry in roster:
+        assert (img_root / entry["template"]).exists(), f"Missing general portrait: {entry['template']}"
+
+
 def test_en_us_overlay_loads() -> None:
     resource = load_wc4_resource(locale="en_us")
     assert "WC4_TapToStart" in set(resource.node_list)

@@ -1,0 +1,155 @@
+[
+  {
+    "index": 1,
+    "row": 1,
+    "col": 1,
+    "id": "schmidhuber",
+    "name": "施米德胡贝尔",
+    "default_role": "tank",
+    "template": "generals/schmidhuber.png"
+  },
+  {
+    "index": 2,
+    "row": 1,
+    "col": 2,
+    "id": "wainwright",
+    "name": "温莱特",
+    "default_role": "infantry",
+    "template": "generals/wainwright.png"
+  },
+  {
+    "index": 3,
+    "row": 1,
+    "col": 3,
+    "id": "helfrich",
+    "name": "赫尔弗里希",
+    "default_role": "navy",
+    "template": "generals/helfrich.png"
+  },
+  {
+    "index": 4,
+    "row": 1,
+    "col": 4,
+    "id": "terauchi",
+    "name": "寺内寿一",
+    "default_role": "artillery",
+    "template": "generals/terauchi.png"
+  },
+  {
+    "index": 5,
+    "row": 1,
+    "col": 5,
+    "id": "katukov",
+    "name": "卡图科夫",
+    "default_role": "tank",
+    "template": "generals/katukov.png"
+  },
+  {
+    "index": 6,
+    "row": 1,
+    "col": 6,
+    "id": "meretskov",
+    "name": "梅列茨科夫",
+    "default_role": "infantry",
+    "template": "generals/meretskov.png"
+  },
+  {
+    "index": 7,
+    "row": 2,
+    "col": 1,
+    "id": "pavlov",
+    "name": "巴普洛夫",
+    "default_role": "tank",
+    "template": "generals/pavlov.png"
+  },
+  {
+    "index": 8,
+    "row": 2,
+    "col": 2,
+    "id": "arnim",
+    "name": "阿尼姆",
+    "default_role": "tank",
+    "template": "generals/arnim.png"
+  },
+  {
+    "index": 9,
+    "row": 2,
+    "col": 3,
+    "id": "horton",
+    "name": "霍顿",
+    "default_role": "navy",
+    "template": "generals/horton.png"
+  },
+  {
+    "index": 10,
+    "row": 2,
+    "col": 4,
+    "id": "manstein",
+    "name": "曼施坦因",
+    "default_role": "tank",
+    "template": "generals/manstein.png"
+  },
+  {
+    "index": 11,
+    "row": 2,
+    "col": 5,
+    "id": "konev",
+    "name": "科涅夫",
+    "default_role": "artillery",
+    "template": "generals/konev.png"
+  },
+  {
+    "index": 12,
+    "row": 2,
+    "col": 6,
+    "id": "yamaguchi",
+    "name": "山口多闻",
+    "default_role": "navy",
+    "template": "generals/yamaguchi.png"
+  },
+  {
+    "index": 13,
+    "row": 3,
+    "col": 1,
+    "id": "darlan",
+    "name": "达尔朗",
+    "default_role": "navy",
+    "template": "generals/darlan.png"
+  },
+  {
+    "index": 14,
+    "row": 3,
+    "col": 2,
+    "id": "arnold",
+    "name": "阿诺德",
+    "default_role": "air",
+    "template": "generals/arnold.png"
+  },
+  {
+    "index": 15,
+    "row": 3,
+    "col": 3,
+    "id": "guderian",
+    "name": "古德里安",
+    "default_role": "tank",
+    "template": "generals/guderian.png"
+  },
+  {
+    "index": 16,
+    "row": 3,
+    "col": 4,
+    "id": "dowding",
+    "name": "道丁",
+    "default_role": "air",
+    "template": "generals/dowding.png"
+  },
+  {
+    "index": 17,
+    "row": 3,
+    "col": 5,
+    "id": "chennault",
+    "name": "陈纳德",
+    "default_role": "air",
+    "template": "generals/chennault.png"
+  }
+]

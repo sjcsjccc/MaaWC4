@@ -17,11 +17,11 @@ popd
 subst M: /D >nul 2>&1
 if not "%BUILD_ERR%"=="0" goto :fail
 
-echo [3/3] 导出成品 APK 到 release\MaaWC4-android-arm64-v8a-v0.2.1.apk...
+echo [3/3] 导出成品 APK 到 release\MaaWC4-android-arm64-v8a-v0.2.2.apk...
 if not exist "release" mkdir "release"
-copy /Y "android\MaaFwApp\app\build\outputs\apk\release\app-release.apk" "release\MaaWC4-android-arm64-v8a-v0.2.1.apk" >nul
+copy /Y "android\MaaFwApp\app\build\outputs\apk\release\app-release.apk" "release\MaaWC4-android-arm64-v8a-v0.2.2.apk" >nul
 echo.
-echo 打包成功: %~dp0release\MaaWC4-android-arm64-v8a-v0.2.1.apk
+echo 打包成功: %~dp0release\MaaWC4-android-arm64-v8a-v0.2.2.apk
 pause
 exit /b 0
 

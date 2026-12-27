@@ -1,53 +1,968 @@
 {
   "WC4_DailyRoutine": {
-    "doc": "日常收菜入口：进入统治(Domination)界面处理每日任务与资源派遣",
+    "doc": "日常收菜入口：支持从主大厅/统治/商店/征服界面启动，自动领取奇观奖励、已完成派遣奖励、商店每日免费精英礼包并一键自动派遣空闲绿色任务（兼容 16:9 与 20:9）",
     "next": [
+      "WC4_DailyDismissWonderReward",
+      "WC4_DailyDismissTaskReward",
+      "WC4_DailyAlreadyInDomination",
       "WC4_EnterDomination",
-      "WC4_InDominationScreen"
+      "WC4_DailyExitOtherScreen"
+    ]
+  },
+  "WC4_DailyAlreadyInDomination": {
+    "doc": "通过右上角紫色【部队】图标确认当前已在统治主界面",
+    "recognition": "TemplateMatch",
+    "template": [
+      "domination/icon_troops.png"
+    ],
+    "roi": [
+      -340,
+      0,
+      120,
+      90
+    ],
+    "threshold": 0.8,
+    "action": "DoNothing",
+    "next": [
+      "WC4_DailyDominationStart"
     ]
   },
   "WC4_EnterDomination": {
+    "doc": "从主大厅点击【统治】卡片",
     "recognition": "TemplateMatch",
     "template": [
       "lobby/btn_domination.png"
     ],
-    "threshold": 0.78,
+    "roi": [
+      0,
+      440,
+      0,
+      260
+    ],
+    "threshold": 0.8,
     "action": "Click",
-    "post_delay": 1200,
+    "post_delay": 2500,
     "next": [
-      "WC4_InDominationScreen"
+      "WC4_DailyDominationStart"
     ]
   },
-  "WC4_InDominationScreen": {
+  "WC4_DailyExitOtherScreen": {
+    "doc": "若当前停在商店/征服等二级界面，先点右下角红色 EXIT 退回大厅/统治",
     "recognition": "TemplateMatch",
     "template": [
-      "domination/tab_tasks.png"
+      "common/btn_exit_red.png"
     ],
-    "threshold": 0.78,
+    "roi": [
+      -210,
+      -100,
+      0,
+      0
+    ],
+    "threshold": 0.8,
     "action": "Click",
+    "post_delay": 1500,
+    "next": [
+      "WC4_DailyRoutine"
+    ]
+  },
+  "WC4_DailyDominationStart": {
+    "doc": "统治界面清弹窗与领取所有 00:00:00 已完成任务",
+    "action": "DoNothing",
+    "post_delay": 400,
+    "next": [
+      "WC4_DailyDismissWonderReward",
+      "WC4_DailyDismissTaskReward",
+      "WC4_DailyClaimCompletedTask",
+      "WC4_DailyShopStep"
+    ]
+  },
+  "WC4_DailyDismissWonderReward": {
+    "doc": "关闭进入统治时弹出的【奇观奖励】窗口",
+    "recognition": "TemplateMatch",
+    "template": [
+      "domination/title_wonder_reward.png"
+    ],
+    "roi": [
+      0,
+      260,
+      0,
+      100
+    ],
+    "threshold": 0.8,
+    "action": "Click",
+    "target": [
+      640,
+      160,
+      40,
+      20
+    ],
     "post_delay": 800,
     "next": [
-      "WC4_ClaimTaskReward",
-      "WC4_DailyFinish"
+      "WC4_DailyDominationStart"
     ]
   },
-  "WC4_ClaimTaskReward": {
-    "doc": "循环领取已完成的奇观/资源任务奖励",
+  "WC4_DailyDismissTaskReward": {
+    "doc": "关闭领取派遣任务后弹出的【任务奖励】窗口",
     "recognition": "TemplateMatch",
     "template": [
-      "domination/btn_claim.png"
+      "domination/title_task_reward.png"
+    ],
+    "roi": [
+      0,
+      260,
+      0,
+      100
+    ],
+    "threshold": 0.8,
+    "action": "Click",
+    "target": [
+      640,
+      160,
+      40,
+      20
+    ],
+    "post_delay": 800,
+    "next": [
+      "WC4_DailyDominationStart"
+    ]
+  },
+  "WC4_DailyClaimCompletedTask": {
+    "doc": "点击右侧任务栏中倒计时为绿色 00:00:00 的已完成任务领取奖励",
+    "recognition": "TemplateMatch",
+    "template": [
+      "domination/timer_done.png"
+    ],
+    "roi": [
+      -115,
+      0,
+      0,
+      645
     ],
     "threshold": 0.78,
+    "action": "Click",
+    "target_offset": [
+      -80,
+      -25,
+      0,
+      0
+    ],
+    "post_delay": 1200,
+    "next": [
+      "WC4_DailyDismissTaskReward",
+      "WC4_DailyDominationStart"
+    ]
+  },
+  "WC4_DailyShopStep": {
+    "doc": "商店每日免费物资入口节点（可通过选项跳过）",
+    "action": "DoNothing",
+    "next": [
+      "WC4_DailyOpenShop",
+      "WC4_DailySlot1"
+    ]
+  },
+  "WC4_DailyOpenShop": {
+    "doc": "点击左侧购物车图标进入商店",
+    "recognition": "TemplateMatch",
+    "template": [
+      "domination/icon_shop.png"
+    ],
+    "roi": [
+      0,
+      185,
+      110,
+      120
+    ],
+    "threshold": 0.8,
+    "action": "Click",
+    "post_delay": 1500,
+    "next": [
+      "WC4_DailyShopSelectElite",
+      "WC4_DailyShopExit"
+    ]
+  },
+  "WC4_DailyShopSelectElite": {
+    "doc": "切换到商店左侧【精英部队】页签",
+    "recognition": "TemplateMatch",
+    "template": [
+      "domination/tab_elite_units.png",
+      "domination/tab_elite_units_selected.png"
+    ],
+    "roi": [
+      0,
+      480,
+      220,
+      130
+    ],
+    "threshold": 0.8,
     "action": "Click",
     "post_delay": 1000,
     "next": [
-      "WC4_ClosePopup",
-      "WC4_ClaimTaskReward",
+      "WC4_DailyShopClaimFree",
+      "WC4_DailyShopExit"
+    ]
+  },
+  "WC4_DailyShopClaimFree": {
+    "doc": "仅匹配第一张每日礼包卡片下方的鲜红【免费】按钮（高阈值绝不误触勋章/付费商品）",
+    "recognition": "TemplateMatch",
+    "template": [
+      "domination/btn_free.png"
+    ],
+    "roi": [
+      180,
+      500,
+      360,
+      110
+    ],
+    "threshold": 0.86,
+    "action": "Click",
+    "post_delay": 1500,
+    "next": [
+      "WC4_DailyShopDismissFreePopup"
+    ]
+  },
+  "WC4_DailyShopDismissFreePopup": {
+    "doc": "点击商店顶部空白区域关闭免费碎片展示卡片",
+    "action": "Click",
+    "target": [
+      640,
+      115,
+      40,
+      20
+    ],
+    "post_delay": 800,
+    "next": [
+      "WC4_DailyShopExit"
+    ]
+  },
+  "WC4_DailyShopExit": {
+    "doc": "点击右下角红色 EXIT 退出商店返回统治界面",
+    "recognition": "TemplateMatch",
+    "template": [
+      "common/btn_exit_red.png"
+    ],
+    "roi": [
+      -210,
+      -100,
+      0,
+      0
+    ],
+    "threshold": 0.8,
+    "action": "Click",
+    "post_delay": 1500,
+    "next": [
+      "WC4_DailySlot1"
+    ]
+  },
+  "WC4_DailySlot1": {
+    "doc": "检查右侧任务栏第 1 槽位：跳过倒计时中/红色入侵，仅对空闲绿色任务一键自动派遣",
+    "action": "DoNothing",
+    "next": [
+      "WC4_DailySlot1_SkipBusy",
+      "WC4_DailySlot1_Open",
+      "WC4_DailySlot2"
+    ]
+  },
+  "WC4_DailySlot1_SkipBusy": {
+    "doc": "第 1 槽位已有时钟倒计时，直接跳过",
+    "recognition": "TemplateMatch",
+    "template": [
+      "domination/icon_clock.png"
+    ],
+    "roi": [
+      -165,
+      55,
+      65,
+      52
+    ],
+    "threshold": 0.72,
+    "action": "DoNothing",
+    "next": [
+      "WC4_DailySlot2"
+    ]
+  },
+  "WC4_DailySlot1_Open": {
+    "doc": "识别第 1 槽位的绿色派遣任务圆标并点开弹窗（跳过红色入侵）",
+    "recognition": "ColorMatch",
+    "roi": [
+      -240,
+      10,
+      86,
+      87
+    ],
+    "method": 4,
+    "lower": [
+      [
+        0,
+        115,
+        0
+      ]
+    ],
+    "upper": [
+      [
+        80,
+        255,
+        85
+      ]
+    ],
+    "count": 800,
+    "action": "Click",
+    "post_delay": 900,
+    "next": [
+      "WC4_DailySlot1_Recommend",
+      "WC4_DailySlot1_Close",
+      "WC4_DailySlot2"
+    ]
+  },
+  "WC4_DailySlot1_Recommend": {
+    "doc": "第 1 槽位点击【一键推荐】自动填充达标将领",
+    "recognition": "TemplateMatch",
+    "template": [
+      "domination/btn_auto_recommend.png"
+    ],
+    "roi": [
+      0,
+      540,
+      0,
+      100
+    ],
+    "threshold": 0.8,
+    "action": "Click",
+    "post_delay": 800,
+    "next": [
+      "WC4_DailySlot1_Dispatch",
+      "WC4_DailySlot1_Close"
+    ]
+  },
+  "WC4_DailySlot1_Dispatch": {
+    "doc": "第 1 槽位点击【派遣】出发执行任务",
+    "recognition": "TemplateMatch",
+    "template": [
+      "domination/btn_dispatch.png"
+    ],
+    "roi": [
+      0,
+      540,
+      0,
+      100
+    ],
+    "threshold": 0.8,
+    "action": "Click",
+    "post_delay": 1000,
+    "next": [
+      "WC4_DailySlot2"
+    ]
+  },
+  "WC4_DailySlot1_Close": {
+    "doc": "第 1 槽位空闲将领不足或无法派遣时，点左上红叉关闭弹窗并检查下一槽位",
+    "recognition": "TemplateMatch",
+    "template": [
+      "common/btn_close.png"
+    ],
+    "roi": [
+      0,
+      90,
+      0,
+      120
+    ],
+    "threshold": 0.8,
+    "action": "Click",
+    "post_delay": 600,
+    "next": [
+      "WC4_DailySlot2"
+    ]
+  },
+  "WC4_DailySlot2": {
+    "doc": "检查右侧任务栏第 2 槽位：跳过倒计时中/红色入侵，仅对空闲绿色任务一键自动派遣",
+    "action": "DoNothing",
+    "next": [
+      "WC4_DailySlot2_SkipBusy",
+      "WC4_DailySlot2_Open",
+      "WC4_DailySlot3"
+    ]
+  },
+  "WC4_DailySlot2_SkipBusy": {
+    "doc": "第 2 槽位已有时钟倒计时，直接跳过",
+    "recognition": "TemplateMatch",
+    "template": [
+      "domination/icon_clock.png"
+    ],
+    "roi": [
+      -165,
+      162,
+      65,
+      52
+    ],
+    "threshold": 0.72,
+    "action": "DoNothing",
+    "next": [
+      "WC4_DailySlot3"
+    ]
+  },
+  "WC4_DailySlot2_Open": {
+    "doc": "识别第 2 槽位的绿色派遣任务圆标并点开弹窗（跳过红色入侵）",
+    "recognition": "ColorMatch",
+    "roi": [
+      -240,
+      117,
+      86,
+      87
+    ],
+    "method": 4,
+    "lower": [
+      [
+        0,
+        115,
+        0
+      ]
+    ],
+    "upper": [
+      [
+        80,
+        255,
+        85
+      ]
+    ],
+    "count": 800,
+    "action": "Click",
+    "post_delay": 900,
+    "next": [
+      "WC4_DailySlot2_Recommend",
+      "WC4_DailySlot2_Close",
+      "WC4_DailySlot3"
+    ]
+  },
+  "WC4_DailySlot2_Recommend": {
+    "doc": "第 2 槽位点击【一键推荐】自动填充达标将领",
+    "recognition": "TemplateMatch",
+    "template": [
+      "domination/btn_auto_recommend.png"
+    ],
+    "roi": [
+      0,
+      540,
+      0,
+      100
+    ],
+    "threshold": 0.8,
+    "action": "Click",
+    "post_delay": 800,
+    "next": [
+      "WC4_DailySlot2_Dispatch",
+      "WC4_DailySlot2_Close"
+    ]
+  },
+  "WC4_DailySlot2_Dispatch": {
+    "doc": "第 2 槽位点击【派遣】出发执行任务",
+    "recognition": "TemplateMatch",
+    "template": [
+      "domination/btn_dispatch.png"
+    ],
+    "roi": [
+      0,
+      540,
+      0,
+      100
+    ],
+    "threshold": 0.8,
+    "action": "Click",
+    "post_delay": 1000,
+    "next": [
+      "WC4_DailySlot3"
+    ]
+  },
+  "WC4_DailySlot2_Close": {
+    "doc": "第 2 槽位空闲将领不足或无法派遣时，点左上红叉关闭弹窗并检查下一槽位",
+    "recognition": "TemplateMatch",
+    "template": [
+      "common/btn_close.png"
+    ],
+    "roi": [
+      0,
+      90,
+      0,
+      120
+    ],
+    "threshold": 0.8,
+    "action": "Click",
+    "post_delay": 600,
+    "next": [
+      "WC4_DailySlot3"
+    ]
+  },
+  "WC4_DailySlot3": {
+    "doc": "检查右侧任务栏第 3 槽位：跳过倒计时中/红色入侵，仅对空闲绿色任务一键自动派遣",
+    "action": "DoNothing",
+    "next": [
+      "WC4_DailySlot3_SkipBusy",
+      "WC4_DailySlot3_Open",
+      "WC4_DailySlot4"
+    ]
+  },
+  "WC4_DailySlot3_SkipBusy": {
+    "doc": "第 3 槽位已有时钟倒计时，直接跳过",
+    "recognition": "TemplateMatch",
+    "template": [
+      "domination/icon_clock.png"
+    ],
+    "roi": [
+      -165,
+      269,
+      65,
+      52
+    ],
+    "threshold": 0.72,
+    "action": "DoNothing",
+    "next": [
+      "WC4_DailySlot4"
+    ]
+  },
+  "WC4_DailySlot3_Open": {
+    "doc": "识别第 3 槽位的绿色派遣任务圆标并点开弹窗（跳过红色入侵）",
+    "recognition": "ColorMatch",
+    "roi": [
+      -240,
+      224,
+      86,
+      87
+    ],
+    "method": 4,
+    "lower": [
+      [
+        0,
+        115,
+        0
+      ]
+    ],
+    "upper": [
+      [
+        80,
+        255,
+        85
+      ]
+    ],
+    "count": 800,
+    "action": "Click",
+    "post_delay": 900,
+    "next": [
+      "WC4_DailySlot3_Recommend",
+      "WC4_DailySlot3_Close",
+      "WC4_DailySlot4"
+    ]
+  },
+  "WC4_DailySlot3_Recommend": {
+    "doc": "第 3 槽位点击【一键推荐】自动填充达标将领",
+    "recognition": "TemplateMatch",
+    "template": [
+      "domination/btn_auto_recommend.png"
+    ],
+    "roi": [
+      0,
+      540,
+      0,
+      100
+    ],
+    "threshold": 0.8,
+    "action": "Click",
+    "post_delay": 800,
+    "next": [
+      "WC4_DailySlot3_Dispatch",
+      "WC4_DailySlot3_Close"
+    ]
+  },
+  "WC4_DailySlot3_Dispatch": {
+    "doc": "第 3 槽位点击【派遣】出发执行任务",
+    "recognition": "TemplateMatch",
+    "template": [
+      "domination/btn_dispatch.png"
+    ],
+    "roi": [
+      0,
+      540,
+      0,
+      100
+    ],
+    "threshold": 0.8,
+    "action": "Click",
+    "post_delay": 1000,
+    "next": [
+      "WC4_DailySlot4"
+    ]
+  },
+  "WC4_DailySlot3_Close": {
+    "doc": "第 3 槽位空闲将领不足或无法派遣时，点左上红叉关闭弹窗并检查下一槽位",
+    "recognition": "TemplateMatch",
+    "template": [
+      "common/btn_close.png"
+    ],
+    "roi": [
+      0,
+      90,
+      0,
+      120
+    ],
+    "threshold": 0.8,
+    "action": "Click",
+    "post_delay": 600,
+    "next": [
+      "WC4_DailySlot4"
+    ]
+  },
+  "WC4_DailySlot4": {
+    "doc": "检查右侧任务栏第 4 槽位：跳过倒计时中/红色入侵，仅对空闲绿色任务一键自动派遣",
+    "action": "DoNothing",
+    "next": [
+      "WC4_DailySlot4_SkipBusy",
+      "WC4_DailySlot4_Open",
+      "WC4_DailySlot5"
+    ]
+  },
+  "WC4_DailySlot4_SkipBusy": {
+    "doc": "第 4 槽位已有时钟倒计时，直接跳过",
+    "recognition": "TemplateMatch",
+    "template": [
+      "domination/icon_clock.png"
+    ],
+    "roi": [
+      -165,
+      376,
+      65,
+      52
+    ],
+    "threshold": 0.72,
+    "action": "DoNothing",
+    "next": [
+      "WC4_DailySlot5"
+    ]
+  },
+  "WC4_DailySlot4_Open": {
+    "doc": "识别第 4 槽位的绿色派遣任务圆标并点开弹窗（跳过红色入侵）",
+    "recognition": "ColorMatch",
+    "roi": [
+      -240,
+      331,
+      86,
+      87
+    ],
+    "method": 4,
+    "lower": [
+      [
+        0,
+        115,
+        0
+      ]
+    ],
+    "upper": [
+      [
+        80,
+        255,
+        85
+      ]
+    ],
+    "count": 800,
+    "action": "Click",
+    "post_delay": 900,
+    "next": [
+      "WC4_DailySlot4_Recommend",
+      "WC4_DailySlot4_Close",
+      "WC4_DailySlot5"
+    ]
+  },
+  "WC4_DailySlot4_Recommend": {
+    "doc": "第 4 槽位点击【一键推荐】自动填充达标将领",
+    "recognition": "TemplateMatch",
+    "template": [
+      "domination/btn_auto_recommend.png"
+    ],
+    "roi": [
+      0,
+      540,
+      0,
+      100
+    ],
+    "threshold": 0.8,
+    "action": "Click",
+    "post_delay": 800,
+    "next": [
+      "WC4_DailySlot4_Dispatch",
+      "WC4_DailySlot4_Close"
+    ]
+  },
+  "WC4_DailySlot4_Dispatch": {
+    "doc": "第 4 槽位点击【派遣】出发执行任务",
+    "recognition": "TemplateMatch",
+    "template": [
+      "domination/btn_dispatch.png"
+    ],
+    "roi": [
+      0,
+      540,
+      0,
+      100
+    ],
+    "threshold": 0.8,
+    "action": "Click",
+    "post_delay": 1000,
+    "next": [
+      "WC4_DailySlot5"
+    ]
+  },
+  "WC4_DailySlot4_Close": {
+    "doc": "第 4 槽位空闲将领不足或无法派遣时，点左上红叉关闭弹窗并检查下一槽位",
+    "recognition": "TemplateMatch",
+    "template": [
+      "common/btn_close.png"
+    ],
+    "roi": [
+      0,
+      90,
+      0,
+      120
+    ],
+    "threshold": 0.8,
+    "action": "Click",
+    "post_delay": 600,
+    "next": [
+      "WC4_DailySlot5"
+    ]
+  },
+  "WC4_DailySlot5": {
+    "doc": "检查右侧任务栏第 5 槽位：跳过倒计时中/红色入侵，仅对空闲绿色任务一键自动派遣",
+    "action": "DoNothing",
+    "next": [
+      "WC4_DailySlot5_SkipBusy",
+      "WC4_DailySlot5_Open",
+      "WC4_DailySlot6"
+    ]
+  },
+  "WC4_DailySlot5_SkipBusy": {
+    "doc": "第 5 槽位已有时钟倒计时，直接跳过",
+    "recognition": "TemplateMatch",
+    "template": [
+      "domination/icon_clock.png"
+    ],
+    "roi": [
+      -165,
+      483,
+      65,
+      52
+    ],
+    "threshold": 0.72,
+    "action": "DoNothing",
+    "next": [
+      "WC4_DailySlot6"
+    ]
+  },
+  "WC4_DailySlot5_Open": {
+    "doc": "识别第 5 槽位的绿色派遣任务圆标并点开弹窗（跳过红色入侵）",
+    "recognition": "ColorMatch",
+    "roi": [
+      -240,
+      438,
+      86,
+      87
+    ],
+    "method": 4,
+    "lower": [
+      [
+        0,
+        115,
+        0
+      ]
+    ],
+    "upper": [
+      [
+        80,
+        255,
+        85
+      ]
+    ],
+    "count": 800,
+    "action": "Click",
+    "post_delay": 900,
+    "next": [
+      "WC4_DailySlot5_Recommend",
+      "WC4_DailySlot5_Close",
+      "WC4_DailySlot6"
+    ]
+  },
+  "WC4_DailySlot5_Recommend": {
+    "doc": "第 5 槽位点击【一键推荐】自动填充达标将领",
+    "recognition": "TemplateMatch",
+    "template": [
+      "domination/btn_auto_recommend.png"
+    ],
+    "roi": [
+      0,
+      540,
+      0,
+      100
+    ],
+    "threshold": 0.8,
+    "action": "Click",
+    "post_delay": 800,
+    "next": [
+      "WC4_DailySlot5_Dispatch",
+      "WC4_DailySlot5_Close"
+    ]
+  },
+  "WC4_DailySlot5_Dispatch": {
+    "doc": "第 5 槽位点击【派遣】出发执行任务",
+    "recognition": "TemplateMatch",
+    "template": [
+      "domination/btn_dispatch.png"
+    ],
+    "roi": [
+      0,
+      540,
+      0,
+      100
+    ],
+    "threshold": 0.8,
+    "action": "Click",
+    "post_delay": 1000,
+    "next": [
+      "WC4_DailySlot6"
+    ]
+  },
+  "WC4_DailySlot5_Close": {
+    "doc": "第 5 槽位空闲将领不足或无法派遣时，点左上红叉关闭弹窗并检查下一槽位",
+    "recognition": "TemplateMatch",
+    "template": [
+      "common/btn_close.png"
+    ],
+    "roi": [
+      0,
+      90,
+      0,
+      120
+    ],
+    "threshold": 0.8,
+    "action": "Click",
+    "post_delay": 600,
+    "next": [
+      "WC4_DailySlot6"
+    ]
+  },
+  "WC4_DailySlot6": {
+    "doc": "检查右侧任务栏第 6 槽位：跳过倒计时中/红色入侵，仅对空闲绿色任务一键自动派遣",
+    "action": "DoNothing",
+    "next": [
+      "WC4_DailySlot6_SkipBusy",
+      "WC4_DailySlot6_Open",
+      "WC4_DailyFinish"
+    ]
+  },
+  "WC4_DailySlot6_SkipBusy": {
+    "doc": "第 6 槽位已有时钟倒计时，直接跳过",
+    "recognition": "TemplateMatch",
+    "template": [
+      "domination/icon_clock.png"
+    ],
+    "roi": [
+      -165,
+      590,
+      65,
+      52
+    ],
+    "threshold": 0.72,
+    "action": "DoNothing",
+    "next": [
+      "WC4_DailyFinish"
+    ]
+  },
+  "WC4_DailySlot6_Open": {
+    "doc": "识别第 6 槽位的绿色派遣任务圆标并点开弹窗（跳过红色入侵）",
+    "recognition": "ColorMatch",
+    "roi": [
+      -240,
+      545,
+      86,
+      87
+    ],
+    "method": 4,
+    "lower": [
+      [
+        0,
+        115,
+        0
+      ]
+    ],
+    "upper": [
+      [
+        80,
+        255,
+        85
+      ]
+    ],
+    "count": 800,
+    "action": "Click",
+    "post_delay": 900,
+    "next": [
+      "WC4_DailySlot6_Recommend",
+      "WC4_DailySlot6_Close",
+      "WC4_DailyFinish"
+    ]
+  },
+  "WC4_DailySlot6_Recommend": {
+    "doc": "第 6 槽位点击【一键推荐】自动填充达标将领",
+    "recognition": "TemplateMatch",
+    "template": [
+      "domination/btn_auto_recommend.png"
+    ],
+    "roi": [
+      0,
+      540,
+      0,
+      100
+    ],
+    "threshold": 0.8,
+    "action": "Click",
+    "post_delay": 800,
+    "next": [
+      "WC4_DailySlot6_Dispatch",
+      "WC4_DailySlot6_Close"
+    ]
+  },
+  "WC4_DailySlot6_Dispatch": {
+    "doc": "第 6 槽位点击【派遣】出发执行任务",
+    "recognition": "TemplateMatch",
+    "template": [
+      "domination/btn_dispatch.png"
+    ],
+    "roi": [
+      0,
+      540,
+      0,
+      100
+    ],
+    "threshold": 0.8,
+    "action": "Click",
+    "post_delay": 1000,
+    "next": [
+      "WC4_DailyFinish"
+    ]
+  },
+  "WC4_DailySlot6_Close": {
+    "doc": "第 6 槽位空闲将领不足或无法派遣时，点左上红叉关闭弹窗并检查下一槽位",
+    "recognition": "TemplateMatch",
+    "template": [
+      "common/btn_close.png"
+    ],
+    "roi": [
+      0,
+      90,
+      0,
+      120
+    ],
+    "threshold": 0.8,
+    "action": "Click",
+    "post_delay": 600,
+    "next": [
       "WC4_DailyFinish"
     ]
   },
   "WC4_DailyFinish": {
-    "doc": "日常收菜结束收尾节点",
+    "doc": "日常收菜结束收尾节点（默认返回主大厅，可在选项中改为停留在统治界面）",
     "action": "DoNothing",
     "next": [
       "WC4_ReturnHome"

@@ -10,7 +10,7 @@ import zipfile
 from pathlib import Path
 
 PROJECT_ROOT = Path(__file__).resolve().parent.parent
-DEFAULT_VERSION = "0.2.1"
+DEFAULT_VERSION = "0.2.2"
 
 # Clean PC release interface.json (zero-Python standalone bundle for end users).
 PC_RELEASE_TASKS = [
@@ -36,9 +36,23 @@ PC_RELEASE_TASKS = [
         "name": "日常收菜",
         "entry": "WC4_DailyRoutine",
         "check": False,
-        "doc": "自动进入统治界面领取日常任务奖励（持续完善中）。",
+        "doc": "进入统治自动领取奇观奖励、收完 00:00:00 派遣奖励、领商店每日免费精英礼包并一键自动派遣空闲绿色任务。",
         "option": [
+            "商店免费每日礼包",
             "领奖后返回主界面",
+        ],
+    },
+    {
+        "name": "自动入侵",
+        "entry": "WC4_InvasionAuto",
+        "check": False,
+        "doc": "自动扫描统治界面的入侵关卡，按兵种部署最高级部队、识别头像自动上对应兵种将领，并开启 AI 自动战斗与加速直至结算。",
+        "option": [
+            "入侵执行模式",
+            "坦克入侵主将",
+            "火炮入侵主将",
+            "步兵入侵主将",
+            "海军入侵主将",
         ],
     },
 ]
@@ -97,7 +111,18 @@ def build_pc_interface(version: str) -> dict:
         "option": {
             k: v
             for k, v in src_iface.get("option", {}).items()
-            if k in {"古巴结算后动作", "跳过回合节奏", "领奖后返回主界面"}
+            if k
+            in {
+                "古巴结算后动作",
+                "跳过回合节奏",
+                "商店免费每日礼包",
+                "领奖后返回主界面",
+                "入侵执行模式",
+                "坦克入侵主将",
+                "火炮入侵主将",
+                "步兵入侵主将",
+                "海军入侵主将",
+            }
         },
     }
 

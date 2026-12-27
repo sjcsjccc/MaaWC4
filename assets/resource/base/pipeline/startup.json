@@ -72,14 +72,15 @@
     "action": "DoNothing"
   },
   "WC4_ReturnHome": {
-    "doc": "返回主界面",
+    "doc": "点击右下角红色 EXIT 按钮返回主大厅",
     "recognition": "TemplateMatch",
     "template": [
-      "common/btn_back.png"
+      "common/btn_exit_red.png"
     ],
+    "roi": [-210, -100, 0, 0],
     "threshold": 0.8,
     "action": "Click",
-    "post_delay": 800,
+    "post_delay": 1200,
     "next": [
       "WC4_AtMainLobby",
       "WC4_ReturnHome"

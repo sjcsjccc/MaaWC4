@@ -2,7 +2,7 @@
   "interface_version": 2,
   "name": "MaaWC4",
   "label": "MaaWC4 - 世界征服者4助手",
-  "version": "0.2.1",
+  "version": "0.2.2",
   "github": "https://github.com/sjcsjccc/MaaWC4",
   "description": "基于 MaaFramework 的《世界征服者4》(World Conqueror 4) 谷歌国际服安卓端自动化助手，支持 1943 挑战征服古巴全自动加速跳过至结算。",
   "welcome": "使用说明（红米/澎湃 OS）：\n1. 先安装并激活 Shizuku（开发者选项开启 USB 调试、无线调试、USB 调试安全设置）。\n2. 推荐使用【后台模式 720P 虚拟屏】，并同时勾选「启动游戏」与「1943挑战征服-古巴挂机跳过」。\n3. 前台模式也已兼容 20:9 全面屏，可直接从大厅/征服页/战场内任意位置启动。",
@@ -51,9 +51,23 @@
       "name": "日常收菜",
       "entry": "WC4_DailyRoutine",
       "check": false,
-      "doc": "进入统治界面领取日常任务奖励。",
+      "doc": "进入统治自动领取奇观奖励、收完 00:00:00 派遣奖励、领商店每日免费精英礼包并一键自动派遣空闲绿色任务。",
       "option": [
+        "商店免费每日礼包",
         "领奖后返回主界面"
+      ]
+    },
+    {
+      "name": "自动入侵",
+      "entry": "WC4_InvasionAuto",
+      "check": false,
+      "doc": "自动扫描统治界面的入侵关卡，按兵种部署最高级部队、识别头像自动上对应兵种将领，并开启 AI 自动战斗与加速直至结算。",
+      "option": [
+        "入侵执行模式",
+        "坦克入侵主将",
+        "火炮入侵主将",
+        "步兵入侵主将",
+        "海军入侵主将"
       ]
     }
   ],
@@ -108,6 +122,32 @@
         }
       ]
     },
+    "商店免费每日礼包": {
+      "default_case": "领取",
+      "cases": [
+        {
+          "name": "领取",
+          "pipeline_override": {
+            "WC4_DailyShopStep": {
+              "next": [
+                "WC4_DailyOpenShop",
+                "WC4_DailySlot1"
+              ]
+            }
+          }
+        },
+        {
+          "name": "跳过",
+          "pipeline_override": {
+            "WC4_DailyShopStep": {
+              "next": [
+                "WC4_DailySlot1"
+              ]
+            }
+          }
+        }
+      ]
+    },
     "领奖后返回主界面": {
       "default_case": "是",
       "cases": [
@@ -126,6 +166,229 @@
           "pipeline_override": {
             "WC4_DailyFinish": {
               "next": []
+            }
+          }
+        }
+      ]
+    },
+    "入侵执行模式": {
+      "default_case": "连续清空全部入侵",
+      "cases": [
+        {
+          "name": "连续清空全部入侵",
+          "pipeline_override": {
+            "WC4_InvasionRoundDone": {
+              "next": [
+                "WC4_InvasionAuto"
+              ]
+            }
+          }
+        },
+        {
+          "name": "仅打完当前一场",
+          "pipeline_override": {
+            "WC4_InvasionRoundDone": {
+              "next": []
+            }
+          }
+        }
+      ]
+    },
+    "坦克入侵主将": {
+      "default_case": "曼施坦因",
+      "cases": [
+        {
+          "name": "曼施坦因",
+          "pipeline_override": {
+            "WC4_InvasionTankPickGen1": {
+              "template": [
+                "generals/manstein.png"
+              ]
+            }
+          }
+        },
+        {
+          "name": "古德里安",
+          "pipeline_override": {
+            "WC4_InvasionTankPickGen1": {
+              "template": [
+                "generals/guderian.png"
+              ]
+            }
+          }
+        },
+        {
+          "name": "卡图科夫",
+          "pipeline_override": {
+            "WC4_InvasionTankPickGen1": {
+              "template": [
+                "generals/katukov.png"
+              ]
+            }
+          }
+        },
+        {
+          "name": "阿尼姆",
+          "pipeline_override": {
+            "WC4_InvasionTankPickGen1": {
+              "template": [
+                "generals/arnim.png"
+              ]
+            }
+          }
+        },
+        {
+          "name": "巴普洛夫",
+          "pipeline_override": {
+            "WC4_InvasionTankPickGen1": {
+              "template": [
+                "generals/pavlov.png"
+              ]
+            }
+          }
+        },
+        {
+          "name": "施米德胡贝尔",
+          "pipeline_override": {
+            "WC4_InvasionTankPickGen1": {
+              "template": [
+                "generals/schmidhuber.png"
+              ]
+            }
+          }
+        }
+      ]
+    },
+    "火炮入侵主将": {
+      "default_case": "科涅夫",
+      "cases": [
+        {
+          "name": "科涅夫",
+          "pipeline_override": {
+            "WC4_InvasionArtilleryPickGen1": {
+              "template": [
+                "generals/konev.png"
+              ]
+            }
+          }
+        },
+        {
+          "name": "寺内寿一",
+          "pipeline_override": {
+            "WC4_InvasionArtilleryPickGen1": {
+              "template": [
+                "generals/terauchi.png"
+              ]
+            }
+          }
+        },
+        {
+          "name": "曼施坦因",
+          "pipeline_override": {
+            "WC4_InvasionArtilleryPickGen1": {
+              "template": [
+                "generals/manstein.png"
+              ]
+            }
+          }
+        },
+        {
+          "name": "古德里安",
+          "pipeline_override": {
+            "WC4_InvasionArtilleryPickGen1": {
+              "template": [
+                "generals/guderian.png"
+              ]
+            }
+          }
+        }
+      ]
+    },
+    "步兵入侵主将": {
+      "default_case": "梅列茨科夫",
+      "cases": [
+        {
+          "name": "梅列茨科夫",
+          "pipeline_override": {
+            "WC4_InvasionInfantryPickGen1": {
+              "template": [
+                "generals/meretskov.png"
+              ]
+            }
+          }
+        },
+        {
+          "name": "温莱特",
+          "pipeline_override": {
+            "WC4_InvasionInfantryPickGen1": {
+              "template": [
+                "generals/wainwright.png"
+              ]
+            }
+          }
+        },
+        {
+          "name": "寺内寿一",
+          "pipeline_override": {
+            "WC4_InvasionInfantryPickGen1": {
+              "template": [
+                "generals/terauchi.png"
+              ]
+            }
+          }
+        },
+        {
+          "name": "曼施坦因",
+          "pipeline_override": {
+            "WC4_InvasionInfantryPickGen1": {
+              "template": [
+                "generals/manstein.png"
+              ]
+            }
+          }
+        }
+      ]
+    },
+    "海军入侵主将": {
+      "default_case": "山口多闻",
+      "cases": [
+        {
+          "name": "山口多闻",
+          "pipeline_override": {
+            "WC4_InvasionNavyPickGen1": {
+              "template": [
+                "generals/yamaguchi.png"
+              ]
+            }
+          }
+        },
+        {
+          "name": "达尔朗",
+          "pipeline_override": {
+            "WC4_InvasionNavyPickGen1": {
+              "template": [
+                "generals/darlan.png"
+              ]
+            }
+          }
+        },
+        {
+          "name": "霍顿",
+          "pipeline_override": {
+            "WC4_InvasionNavyPickGen1": {
+              "template": [
+                "generals/horton.png"
+              ]
+            }
+          }
+        },
+        {
+          "name": "赫尔弗里希",
+          "pipeline_override": {
+            "WC4_InvasionNavyPickGen1": {
+              "template": [
+                "generals/helfrich.png"
+              ]
             }
           }
         }

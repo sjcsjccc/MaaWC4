@@ -1,112 +1,4881 @@
 {
   "WC4_InvasionAuto": {
-    "doc": "自动入侵流程入口：扫描统治界面的入侵图标并逐个出击",
+    "doc": "自动入侵总入口：支持从大厅/统治/入侵弹窗/战前部署/战场任意界面启动，四兵种统一优先单编超级兵种→多编下一级兵种补满（步4/坦3/炮3/海2），将领优先上超级兵种并开启 AI 自动战斗（兼容 16:9 与 20:9）",
     "next": [
-      "WC4_FindInvasionIcon",
-      "WC4_EnterDomination"
+      "WC4_InvasionVictory",
+      "WC4_InvasionAnchorPanel",
+      "WC4_InvasionConfirmStart",
+      "WC4_InvasionAutoConfirm",
+      "WC4_InvasionAlreadyInBattle",
+      "WC4_InvasionDismissWonderReward",
+      "WC4_InvasionFindInDomination",
+      "WC4_InvasionEnterDomination",
+      "WC4_InvasionAllDone"
     ]
   },
-  "WC4_FindInvasionIcon": {
-    "doc": "在统治大地图中查找可攻打的入侵图标",
+  "WC4_InvasionEnterDomination": {
+    "doc": "从主大厅点击【统治】卡片进入统治界面",
+    "recognition": "TemplateMatch",
+    "template": [
+      "lobby/btn_domination.png"
+    ],
+    "roi": [
+      0,
+      440,
+      0,
+      260
+    ],
+    "threshold": 0.8,
+    "action": "Click",
+    "post_delay": 2500,
+    "next": [
+      "WC4_InvasionAuto"
+    ]
+  },
+  "WC4_InvasionDismissWonderReward": {
+    "doc": "关闭进入统治时自动弹出的【奇观奖励】窗口",
+    "recognition": "TemplateMatch",
+    "template": [
+      "domination/title_wonder_reward.png"
+    ],
+    "roi": [
+      0,
+      260,
+      0,
+      100
+    ],
+    "threshold": 0.8,
+    "action": "Click",
+    "target": [
+      640,
+      160,
+      40,
+      20
+    ],
+    "post_delay": 800,
+    "next": [
+      "WC4_InvasionAuto"
+    ]
+  },
+  "WC4_InvasionFindInDomination": {
+    "doc": "在统治界面右侧任务栏查找红色双剑【入侵】图标并点击",
     "recognition": "TemplateMatch",
     "template": [
       "invasion/icon_invasion.png"
     ],
-    "threshold": 0.75,
+    "roi": [
+      -255,
+      0,
+      125,
+      645
+    ],
+    "threshold": 0.78,
     "action": "Click",
-    "post_delay": 1000,
+    "post_delay": 1200,
     "next": [
       "WC4_InvasionConfirmStart"
     ]
   },
   "WC4_InvasionConfirmStart": {
-    "doc": "点击进入入侵战场",
+    "doc": "在入侵详情弹窗点击红色对勾进入战前部署界面",
+    "recognition": "And",
+    "all_of": [
+      {
+        "recognition": "TemplateMatch",
+        "template": [
+          "invasion/title_invasion.png"
+        ],
+        "roi": [
+          0,
+          95,
+          0,
+          80
+        ],
+        "threshold": 0.78
+      },
+      {
+        "recognition": "TemplateMatch",
+        "template": [
+          "common/btn_confirm.png"
+        ],
+        "roi": [
+          0,
+          540,
+          0,
+          110
+        ],
+        "threshold": 0.78
+      }
+    ],
+    "box_index": 1,
+    "action": "Click",
+    "post_delay": 3200,
+    "next": [
+      "WC4_InvasionAnchorPanel",
+      "WC4_InvasionAuto"
+    ]
+  },
+  "WC4_InvasionAnchorPanel": {
+    "doc": "定位战前部署底部兵种栏右下角重置箭头作为锚点（兼容 16:9 与 20:9），四兵种优先单编超级兵种，其次多编下一级主力",
     "recognition": "TemplateMatch",
     "template": [
-      "invasion/btn_attack.png",
-      "common/btn_confirm.png"
+      "invasion/btn_deploy_reset.png"
+    ],
+    "roi": [
+      0,
+      620,
+      0,
+      100
+    ],
+    "threshold": 0.8,
+    "action": "DoNothing",
+    "next": [
+      "WC4_InvasionSelectTankSuper",
+      "WC4_InvasionSelectArtillerySuper",
+      "WC4_InvasionSelectInfantrySuper",
+      "WC4_InvasionSelectNavySuper",
+      "WC4_InvasionSelectTank",
+      "WC4_InvasionSelectArtillery",
+      "WC4_InvasionSelectInfantry",
+      "WC4_InvasionSelectNavy",
+      "WC4_InvasionSelectTankFallback",
+      "WC4_InvasionSelectArtilleryFallback",
+      "WC4_InvasionSelectInfantryFallback",
+      "WC4_InvasionSelectNavyFallback"
+    ]
+  },
+  "WC4_InvasionAlreadyInBattle": {
+    "doc": "若已在入侵战斗中（右上角暂停图标可见）：若 AUTO 已亮金直接监控战斗，否则先开启 AUTO",
+    "recognition": "TemplateMatch",
+    "template": [
+      "battle/btn_pause.png"
+    ],
+    "roi": [
+      -140,
+      0,
+      0,
+      110
     ],
     "threshold": 0.78,
-    "action": "Click",
-    "post_delay": 2500,
+    "action": "DoNothing",
+    "next": [
+      "WC4_InvasionAutoAlreadyOn",
+      "WC4_InvasionEnableAuto"
+    ]
+  },
+  "WC4_InvasionAutoAlreadyOn": {
+    "doc": "通过右上角 AUTO 按钮金色高亮像素确认自动模式已开启（避免把金色 AUTO ON 误判为灰色 AUTO OFF 而点关）",
+    "recognition": "ColorMatch",
+    "roi": [
+      -95,
+      95,
+      80,
+      80
+    ],
+    "method": 4,
+    "lower": [
+      [
+        165,
+        130,
+        30
+      ]
+    ],
+    "upper": [
+      [
+        255,
+        230,
+        120
+      ]
+    ],
+    "count": 60,
+    "action": "DoNothing",
     "next": [
       "WC4_InvasionBattleLoop"
     ]
   },
-  "WC4_InvasionBattleLoop": {
-    "doc": "入侵战斗主循环",
-    "action": "DoNothing",
+  "WC4_InvasionCloseGenList": {
+    "doc": "若未匹配到可用将领，点左上红叉关闭将领选择列表并直接开启 AI 自动操作",
+    "recognition": "TemplateMatch",
+    "template": [
+      "common/btn_close.png"
+    ],
+    "roi": [
+      0,
+      30,
+      0,
+      120
+    ],
+    "threshold": 0.8,
+    "action": "Click",
+    "post_delay": 700,
     "next": [
-      "WC4_BattleVictory",
-      "WC4_BattleDefeat",
-      "WC4_ToggleGameAutoBattle",
-      "WC4_BattleNextTurn"
+      "WC4_InvasionEnableAuto"
     ]
   },
-  "WC4_ToggleGameAutoBattle": {
-    "doc": "开启游戏内置自动战斗按钮（若未开启）",
+  "WC4_InvasionEnableAuto": {
+    "doc": "点击右上角 AUTO OFF 按钮开启 AI 自动操作",
     "recognition": "TemplateMatch",
     "template": [
       "battle/btn_auto_off.png"
     ],
-    "threshold": 0.8,
-    "action": "Click",
-    "post_delay": 1500,
-    "next": [
-      "WC4_InvasionBattleLoop"
-    ]
-  },
-  "WC4_CustomTacticalStep": {
-    "doc": "调用 Python 自定义识别与战术动作执行单步操作",
-    "recognition": "Custom",
-    "custom_recognition": "WC4_BattleHudRecognizer",
-    "action": "Custom",
-    "custom_action": "WC4_TacticalStepAction",
-    "custom_action_param": {
-      "prefer_attack": true,
-      "max_actions_per_step": 3
-    },
-    "post_delay": 800,
-    "next": [
-      "WC4_InvasionBattleLoop"
-    ]
-  },
-  "WC4_BattleNextTurn": {
-    "doc": "点击右下角结束回合按钮",
-    "recognition": "TemplateMatch",
-    "template": [
-      "battle/btn_next_turn.png"
+    "roi": [
+      -130,
+      80,
+      0,
+      130
     ],
     "threshold": 0.78,
     "action": "Click",
-    "post_delay": 2500,
+    "post_delay": 900,
+    "next": [
+      "WC4_InvasionAutoConfirm",
+      "WC4_InvasionBattleLoop"
+    ]
+  },
+  "WC4_InvasionAutoConfirm": {
+    "doc": "确认【是否开启自动模式?】或战斗内带红色对勾的提示/简报弹窗",
+    "recognition": "TemplateMatch",
+    "template": [
+      "common/btn_confirm_wide.png",
+      "common/btn_confirm.png"
+    ],
+    "roi": [
+      0,
+      440,
+      0,
+      230
+    ],
+    "threshold": 0.78,
+    "action": "Click",
+    "post_delay": 1200,
+    "next": [
+      "WC4_InvasionAlreadyInBattle",
+      "WC4_InvasionBattleLoop"
+    ]
+  },
+  "WC4_InvasionBattleLoop": {
+    "doc": "AI 自动战斗监控循环：检测 VICTORY 结算、返回统治界面、清弹窗并自动点左下角快进加速（绝不重复点击右上角 AUTO）",
+    "action": "DoNothing",
+    "timeout": 300000,
+    "rate_limit": 500,
+    "next": [
+      "WC4_InvasionVictory",
+      "WC4_InvasionBackToDomination",
+      "WC4_InvasionAutoConfirm",
+      "WC4_InvasionSpeedupAi"
+    ]
+  },
+  "WC4_InvasionSpeedupAi": {
+    "doc": "点击左下角快进按钮加速跳过敌方动画",
+    "recognition": "TemplateMatch",
+    "template": [
+      "battle/btn_ai_speedup.png"
+    ],
+    "roi": [
+      0,
+      -110,
+      150,
+      0
+    ],
+    "threshold": 0.85,
+    "action": "Click",
+    "post_delay": 500,
     "next": [
       "WC4_InvasionBattleLoop"
     ]
   },
-  "WC4_BattleVictory": {
-    "doc": "识别胜利结算界面并返回",
+  "WC4_InvasionVictory": {
+    "doc": "识别入侵胜利 VICTORY 皇冠/横幅，点击屏幕中央继续结算",
     "recognition": "TemplateMatch",
     "template": [
+      "battle/banner_victory_crown.png",
       "battle/banner_victory.png"
     ],
-    "threshold": 0.78,
+    "roi": [
+      0,
+      15,
+      0,
+      380
+    ],
+    "threshold": 0.75,
     "action": "Click",
-    "target": [640, 620, 40, 20],
-    "post_delay": 2000,
+    "target": [
+      640,
+      360,
+      40,
+      40
+    ],
+    "post_delay": 2200,
+    "next": [
+      "WC4_InvasionPostVictory"
+    ]
+  },
+  "WC4_InvasionPostVictory": {
+    "doc": "胜利结算收尾：若仍在结算页继续点击直至回到统治界面",
+    "action": "DoNothing",
+    "timeout": 30000,
+    "rate_limit": 600,
+    "next": [
+      "WC4_InvasionBackToDomination",
+      "WC4_InvasionVictory",
+      "WC4_InvasionPostVictoryTap"
+    ]
+  },
+  "WC4_InvasionPostVictoryTap": {
+    "doc": "补点屏幕中央跳过结算动画返回统治界面",
+    "action": "Click",
+    "target": [
+      640,
+      360,
+      40,
+      40
+    ],
+    "post_delay": 1800,
+    "next": [
+      "WC4_InvasionBackToDomination",
+      "WC4_InvasionPostVictory"
+    ]
+  },
+  "WC4_InvasionBackToDomination": {
+    "doc": "检测到右上角紫色【部队】图标，说明本场入侵已结算并退回统治界面",
+    "recognition": "TemplateMatch",
+    "template": [
+      "domination/icon_troops.png"
+    ],
+    "roi": [
+      -340,
+      0,
+      120,
+      90
+    ],
+    "threshold": 0.8,
+    "action": "DoNothing",
+    "post_delay": 800,
+    "next": [
+      "WC4_InvasionRoundDone"
+    ]
+  },
+  "WC4_InvasionRoundDone": {
+    "doc": "单场入侵完成节点（默认继续自动攻打下一场入侵，可在选项中改为仅打一场后停止）",
+    "action": "DoNothing",
     "next": [
       "WC4_InvasionAuto"
     ]
   },
-  "WC4_BattleDefeat": {
-    "doc": "识别失败结算界面并退出",
+  "WC4_InvasionAllDone": {
+    "doc": "统治界面已无剩余入侵关卡，自动入侵任务正常结束",
+    "action": "DoNothing"
+  },
+  "WC4_InvasionSelectTankSuper": {
+    "doc": "优先检测坦克单编超级兵种【超重坦】是否亮色可用，可用则优先部署单编超重坦，再用3编重坦补满剩余蓝格",
+    "recognition": "ColorMatch",
+    "roi": "WC4_InvasionAnchorPanel",
+    "roi_offset": [
+      -8,
+      -80,
+      18,
+      16
+    ],
+    "method": 40,
+    "lower": [
+      [
+        0,
+        120,
+        110
+      ]
+    ],
+    "upper": [
+      [
+        180,
+        255,
+        255
+      ]
+    ],
+    "count": 800,
+    "connected": true,
+    "order_by": "Horizontal",
+    "index": -1,
+    "action": "Click",
+    "post_delay": 500,
+    "next": [
+      "WC4_InvasionTankSuperDeploy1"
+    ]
+  },
+  "WC4_InvasionTankSuperDeploy1": {
+    "doc": "坦克第 1 格部署单编【超重坦】（repeat=1，六边形靶心居中）",
+    "recognition": "ColorMatch",
+    "roi": [
+      0,
+      65,
+      0,
+      495
+    ],
+    "method": 40,
+    "lower": [
+      [
+        95,
+        45,
+        135
+      ]
+    ],
+    "upper": [
+      [
+        112,
+        145,
+        240
+      ]
+    ],
+    "count": 4200,
+    "connected": true,
+    "order_by": "Area",
+    "index": 0,
+    "action": "Click",
+    "target_offset": [
+      45,
+      36,
+      -90,
+      -72
+    ],
+    "repeat": 1,
+    "post_delay": 600,
+    "next": [
+      "WC4_InvasionTankSuperDeploy2",
+      "WC4_InvasionTankSuperStartBattle"
+    ]
+  },
+  "WC4_InvasionTankSuperDeploy2": {
+    "doc": "坦克第 2 格部署单编【超重坦】（repeat=1，六边形靶心居中）",
+    "recognition": "ColorMatch",
+    "roi": [
+      0,
+      65,
+      0,
+      495
+    ],
+    "method": 40,
+    "lower": [
+      [
+        95,
+        45,
+        135
+      ]
+    ],
+    "upper": [
+      [
+        112,
+        145,
+        240
+      ]
+    ],
+    "count": 4200,
+    "connected": true,
+    "order_by": "Area",
+    "index": 0,
+    "action": "Click",
+    "target_offset": [
+      45,
+      36,
+      -90,
+      -72
+    ],
+    "repeat": 1,
+    "post_delay": 600,
+    "next": [
+      "WC4_InvasionTankSuperDeploy3",
+      "WC4_InvasionTankSuperStartBattle"
+    ]
+  },
+  "WC4_InvasionTankSuperDeploy3": {
+    "doc": "坦克第 3 格部署单编【超重坦】（repeat=1，六边形靶心居中）",
+    "recognition": "ColorMatch",
+    "roi": [
+      0,
+      65,
+      0,
+      495
+    ],
+    "method": 40,
+    "lower": [
+      [
+        95,
+        45,
+        135
+      ]
+    ],
+    "upper": [
+      [
+        112,
+        145,
+        240
+      ]
+    ],
+    "count": 4200,
+    "connected": true,
+    "order_by": "Area",
+    "index": 0,
+    "action": "Click",
+    "target_offset": [
+      45,
+      36,
+      -90,
+      -72
+    ],
+    "repeat": 1,
+    "post_delay": 600,
+    "next": [
+      "WC4_InvasionTankSuperDeploy4",
+      "WC4_InvasionTankSuperStartBattle"
+    ]
+  },
+  "WC4_InvasionTankSuperDeploy4": {
+    "doc": "坦克第 4 格部署单编【超重坦】（repeat=1，六边形靶心居中）",
+    "recognition": "ColorMatch",
+    "roi": [
+      0,
+      65,
+      0,
+      495
+    ],
+    "method": 40,
+    "lower": [
+      [
+        95,
+        45,
+        135
+      ]
+    ],
+    "upper": [
+      [
+        112,
+        145,
+        240
+      ]
+    ],
+    "count": 4200,
+    "connected": true,
+    "order_by": "Area",
+    "index": 0,
+    "action": "Click",
+    "target_offset": [
+      45,
+      36,
+      -90,
+      -72
+    ],
+    "repeat": 1,
+    "post_delay": 600,
+    "next": [
+      "WC4_InvasionTankSuperDeploy5",
+      "WC4_InvasionTankSuperStartBattle"
+    ]
+  },
+  "WC4_InvasionTankSuperDeploy5": {
+    "doc": "坦克第 5 格部署单编【超重坦】（repeat=1，六边形靶心居中）",
+    "recognition": "ColorMatch",
+    "roi": [
+      0,
+      65,
+      0,
+      495
+    ],
+    "method": 40,
+    "lower": [
+      [
+        95,
+        45,
+        135
+      ]
+    ],
+    "upper": [
+      [
+        112,
+        145,
+        240
+      ]
+    ],
+    "count": 4200,
+    "connected": true,
+    "order_by": "Area",
+    "index": 0,
+    "action": "Click",
+    "target_offset": [
+      45,
+      36,
+      -90,
+      -72
+    ],
+    "repeat": 1,
+    "post_delay": 600,
+    "next": [
+      "WC4_InvasionTankSuperCheckMore",
+      "WC4_InvasionTankSuperStartBattle"
+    ]
+  },
+  "WC4_InvasionTankSuperCheckMore": {
+    "doc": "单编【超重坦】放完后若仍有空蓝格，自动切下一级【重坦】以 3 编补满",
+    "recognition": "ColorMatch",
+    "roi": [
+      0,
+      65,
+      0,
+      495
+    ],
+    "method": 40,
+    "lower": [
+      [
+        95,
+        45,
+        135
+      ]
+    ],
+    "upper": [
+      [
+        112,
+        145,
+        240
+      ]
+    ],
+    "count": 4200,
+    "connected": true,
+    "order_by": "Area",
+    "index": 0,
+    "action": "DoNothing",
+    "next": [
+      "WC4_InvasionSelectTankSuperFill",
+      "WC4_InvasionTankSuperStartBattle"
+    ]
+  },
+  "WC4_InvasionSelectTankSuperFill": {
+    "doc": "选中坦克下一级最高可叠放兵种【重坦】补满剩余空蓝格（每格 3 编）",
+    "recognition": "ColorMatch",
+    "roi": "WC4_InvasionAnchorPanel",
+    "roi_offset": [
+      -314,
+      -80,
+      248,
+      16
+    ],
+    "method": 40,
+    "lower": [
+      [
+        0,
+        120,
+        110
+      ]
+    ],
+    "upper": [
+      [
+        180,
+        255,
+        255
+      ]
+    ],
+    "count": 800,
+    "connected": true,
+    "order_by": "Horizontal",
+    "index": -1,
+    "action": "Click",
+    "post_delay": 500,
+    "next": [
+      "WC4_InvasionTankSuperFill1"
+    ]
+  },
+  "WC4_InvasionTankSuperFill1": {
+    "doc": "用 3 编【重坦】补满第 1 个剩余空蓝格",
+    "recognition": "ColorMatch",
+    "roi": [
+      0,
+      65,
+      0,
+      495
+    ],
+    "method": 40,
+    "lower": [
+      [
+        95,
+        45,
+        135
+      ]
+    ],
+    "upper": [
+      [
+        112,
+        145,
+        240
+      ]
+    ],
+    "count": 4200,
+    "connected": true,
+    "order_by": "Area",
+    "index": 0,
+    "action": "Click",
+    "target_offset": [
+      45,
+      36,
+      -90,
+      -72
+    ],
+    "repeat": 3,
+    "repeat_delay": 420,
+    "post_delay": 600,
+    "next": [
+      "WC4_InvasionTankSuperFill2",
+      "WC4_InvasionTankSuperStartBattle"
+    ]
+  },
+  "WC4_InvasionTankSuperFill2": {
+    "doc": "用 3 编【重坦】补满第 2 个剩余空蓝格",
+    "recognition": "ColorMatch",
+    "roi": [
+      0,
+      65,
+      0,
+      495
+    ],
+    "method": 40,
+    "lower": [
+      [
+        95,
+        45,
+        135
+      ]
+    ],
+    "upper": [
+      [
+        112,
+        145,
+        240
+      ]
+    ],
+    "count": 4200,
+    "connected": true,
+    "order_by": "Area",
+    "index": 0,
+    "action": "Click",
+    "target_offset": [
+      45,
+      36,
+      -90,
+      -72
+    ],
+    "repeat": 3,
+    "repeat_delay": 420,
+    "post_delay": 600,
+    "next": [
+      "WC4_InvasionTankSuperStartBattle",
+      "WC4_InvasionTankSuperStartBattle"
+    ]
+  },
+  "WC4_InvasionTankSuperStartBattle": {
+    "doc": "坦克超级兵种优先部署完成，点击右下角双剑开战",
     "recognition": "TemplateMatch",
     "template": [
-      "battle/banner_defeat.png"
+      "invasion/btn_battle_start.png"
+    ],
+    "roi": [
+      -130,
+      -120,
+      0,
+      0
+    ],
+    "threshold": 0.8,
+    "action": "Click",
+    "post_delay": 2500,
+    "next": [
+      "WC4_InvasionTankSuperBriefing",
+      "WC4_InvasionTankSuperSelectUnit1"
+    ]
+  },
+  "WC4_InvasionTankSuperBriefing": {
+    "doc": "关闭坦克入侵第 1 回合简报弹窗",
+    "recognition": "TemplateMatch",
+    "template": [
+      "common/btn_confirm.png"
+    ],
+    "roi": [
+      0,
+      560,
+      0,
+      110
+    ],
+    "threshold": 0.8,
+    "action": "Click",
+    "post_delay": 900,
+    "next": [
+      "WC4_InvasionTankSuperSelectUnit1"
+    ]
+  },
+  "WC4_InvasionTankSuperSelectUnit1": {
+    "doc": "直接点击 SuperDeploy1 坐标，将主将优先放到第 1 支【超重坦】上",
+    "action": "Click",
+    "target": "WC4_InvasionTankSuperDeploy1",
+    "target_offset": [
+      45,
+      36,
+      -90,
+      -72
+    ],
+    "post_delay": 700,
+    "next": [
+      "WC4_InvasionTankSuperOpenGen1",
+      "WC4_InvasionTankSelectUnit1Fallback",
+      "WC4_InvasionEnableAuto"
+    ]
+  },
+  "WC4_InvasionTankSuperOpenGen1": {
+    "doc": "打开将领列表为【超重坦】上场第 1 名坦克主将",
+    "recognition": "TemplateMatch",
+    "template": [
+      "invasion/btn_assign_general.png"
+    ],
+    "roi": [
+      0,
+      -90,
+      0,
+      0
     ],
     "threshold": 0.78,
     "action": "Click",
-    "target": [640, 620, 40, 20],
-    "post_delay": 2000
+    "post_delay": 800,
+    "next": [
+      "WC4_InvasionTankPickGen1",
+      "WC4_InvasionTankPickGen2Fallback",
+      "WC4_InvasionCloseGenList"
+    ]
+  },
+  "WC4_InvasionSelectTank": {
+    "doc": "未解锁超重坦时，选中坦克区最高级可多编叠放主力【重坦】（3 编叠满）",
+    "recognition": "ColorMatch",
+    "roi": "WC4_InvasionAnchorPanel",
+    "roi_offset": [
+      -314,
+      -80,
+      248,
+      16
+    ],
+    "method": 40,
+    "lower": [
+      [
+        0,
+        120,
+        110
+      ]
+    ],
+    "upper": [
+      [
+        180,
+        255,
+        255
+      ]
+    ],
+    "count": 800,
+    "connected": true,
+    "order_by": "Horizontal",
+    "index": -1,
+    "action": "Click",
+    "post_delay": 500,
+    "next": [
+      "WC4_InvasionTankDeploy1"
+    ]
+  },
+  "WC4_InvasionSelectTankFallback": {
+    "doc": "兜底选中坦克区全部亮色兵种中最右侧的高级兵种",
+    "recognition": "ColorMatch",
+    "roi": "WC4_InvasionAnchorPanel",
+    "roi_offset": [
+      -314,
+      -80,
+      324,
+      16
+    ],
+    "method": 40,
+    "lower": [
+      [
+        0,
+        120,
+        110
+      ]
+    ],
+    "upper": [
+      [
+        180,
+        255,
+        255
+      ]
+    ],
+    "count": 800,
+    "connected": true,
+    "order_by": "Horizontal",
+    "index": -1,
+    "action": "Click",
+    "post_delay": 500,
+    "next": [
+      "WC4_InvasionTankDeploy1"
+    ]
+  },
+  "WC4_InvasionTankDeploy1": {
+    "doc": "坦克主力兵种第 1 格部署（靶心连点 3 次叠满 3 编）",
+    "recognition": "ColorMatch",
+    "roi": [
+      0,
+      65,
+      0,
+      495
+    ],
+    "method": 40,
+    "lower": [
+      [
+        95,
+        45,
+        135
+      ]
+    ],
+    "upper": [
+      [
+        112,
+        145,
+        240
+      ]
+    ],
+    "count": 4200,
+    "connected": true,
+    "order_by": "Area",
+    "index": 0,
+    "action": "Click",
+    "target_offset": [
+      45,
+      36,
+      -90,
+      -72
+    ],
+    "repeat": 3,
+    "repeat_delay": 420,
+    "post_delay": 600,
+    "next": [
+      "WC4_InvasionTankDeploy2",
+      "WC4_InvasionTankStartBattle"
+    ]
+  },
+  "WC4_InvasionTankDeploy2": {
+    "doc": "坦克主力兵种第 2 格部署（靶心连点 3 次叠满 3 编）",
+    "recognition": "ColorMatch",
+    "roi": [
+      0,
+      65,
+      0,
+      495
+    ],
+    "method": 40,
+    "lower": [
+      [
+        95,
+        45,
+        135
+      ]
+    ],
+    "upper": [
+      [
+        112,
+        145,
+        240
+      ]
+    ],
+    "count": 4200,
+    "connected": true,
+    "order_by": "Area",
+    "index": 0,
+    "action": "Click",
+    "target_offset": [
+      45,
+      36,
+      -90,
+      -72
+    ],
+    "repeat": 3,
+    "repeat_delay": 420,
+    "post_delay": 600,
+    "next": [
+      "WC4_InvasionTankDeploy3",
+      "WC4_InvasionTankStartBattle"
+    ]
+  },
+  "WC4_InvasionTankDeploy3": {
+    "doc": "坦克主力兵种第 3 格部署（靶心连点 3 次叠满 3 编）",
+    "recognition": "ColorMatch",
+    "roi": [
+      0,
+      65,
+      0,
+      495
+    ],
+    "method": 40,
+    "lower": [
+      [
+        95,
+        45,
+        135
+      ]
+    ],
+    "upper": [
+      [
+        112,
+        145,
+        240
+      ]
+    ],
+    "count": 4200,
+    "connected": true,
+    "order_by": "Area",
+    "index": 0,
+    "action": "Click",
+    "target_offset": [
+      45,
+      36,
+      -90,
+      -72
+    ],
+    "repeat": 3,
+    "repeat_delay": 420,
+    "post_delay": 600,
+    "next": [
+      "WC4_InvasionTankDeploy4",
+      "WC4_InvasionTankStartBattle"
+    ]
+  },
+  "WC4_InvasionTankDeploy4": {
+    "doc": "坦克主力兵种第 4 格部署（靶心连点 3 次叠满 3 编）",
+    "recognition": "ColorMatch",
+    "roi": [
+      0,
+      65,
+      0,
+      495
+    ],
+    "method": 40,
+    "lower": [
+      [
+        95,
+        45,
+        135
+      ]
+    ],
+    "upper": [
+      [
+        112,
+        145,
+        240
+      ]
+    ],
+    "count": 4200,
+    "connected": true,
+    "order_by": "Area",
+    "index": 0,
+    "action": "Click",
+    "target_offset": [
+      45,
+      36,
+      -90,
+      -72
+    ],
+    "repeat": 3,
+    "repeat_delay": 420,
+    "post_delay": 600,
+    "next": [
+      "WC4_InvasionTankDeploy5",
+      "WC4_InvasionTankStartBattle"
+    ]
+  },
+  "WC4_InvasionTankDeploy5": {
+    "doc": "坦克主力兵种第 5 格部署（靶心连点 3 次叠满 3 编）",
+    "recognition": "ColorMatch",
+    "roi": [
+      0,
+      65,
+      0,
+      495
+    ],
+    "method": 40,
+    "lower": [
+      [
+        95,
+        45,
+        135
+      ]
+    ],
+    "upper": [
+      [
+        112,
+        145,
+        240
+      ]
+    ],
+    "count": 4200,
+    "connected": true,
+    "order_by": "Area",
+    "index": 0,
+    "action": "Click",
+    "target_offset": [
+      45,
+      36,
+      -90,
+      -72
+    ],
+    "repeat": 3,
+    "repeat_delay": 420,
+    "post_delay": 600,
+    "next": [
+      "WC4_InvasionTankCheckMoreHex",
+      "WC4_InvasionTankStartBattle"
+    ]
+  },
+  "WC4_InvasionTankCheckMoreHex": {
+    "doc": "检查坦克主力叠满后是否仍有空蓝色部署格，若有则切次高级兵种补满",
+    "recognition": "ColorMatch",
+    "roi": [
+      0,
+      65,
+      0,
+      495
+    ],
+    "method": 40,
+    "lower": [
+      [
+        95,
+        45,
+        135
+      ]
+    ],
+    "upper": [
+      [
+        112,
+        145,
+        240
+      ]
+    ],
+    "count": 4200,
+    "connected": true,
+    "order_by": "Area",
+    "index": 0,
+    "action": "DoNothing",
+    "next": [
+      "WC4_InvasionSelectTankTier2",
+      "WC4_InvasionTankStartBattle"
+    ]
+  },
+  "WC4_InvasionSelectTankTier2": {
+    "doc": "选中坦克区倒数第 2 个可叠放亮色兵种，继续填满剩余空蓝格",
+    "recognition": "ColorMatch",
+    "roi": "WC4_InvasionAnchorPanel",
+    "roi_offset": [
+      -314,
+      -80,
+      248,
+      16
+    ],
+    "method": 40,
+    "lower": [
+      [
+        0,
+        120,
+        110
+      ]
+    ],
+    "upper": [
+      [
+        180,
+        255,
+        255
+      ]
+    ],
+    "count": 800,
+    "connected": true,
+    "order_by": "Horizontal",
+    "index": -2,
+    "action": "Click",
+    "post_delay": 500,
+    "next": [
+      "WC4_InvasionTankDeploy6"
+    ]
+  },
+  "WC4_InvasionTankDeploy6": {
+    "doc": "坦克次高级兵种补满第 1 个剩余空蓝格（靶心连点 3 次叠放）",
+    "recognition": "ColorMatch",
+    "roi": [
+      0,
+      65,
+      0,
+      495
+    ],
+    "method": 40,
+    "lower": [
+      [
+        95,
+        45,
+        135
+      ]
+    ],
+    "upper": [
+      [
+        112,
+        145,
+        240
+      ]
+    ],
+    "count": 4200,
+    "connected": true,
+    "order_by": "Area",
+    "index": 0,
+    "action": "Click",
+    "target_offset": [
+      45,
+      36,
+      -90,
+      -72
+    ],
+    "repeat": 3,
+    "repeat_delay": 420,
+    "post_delay": 600,
+    "next": [
+      "WC4_InvasionTankDeploy7",
+      "WC4_InvasionTankStartBattle"
+    ]
+  },
+  "WC4_InvasionTankDeploy7": {
+    "doc": "坦克次高级兵种补满第 2 个剩余空蓝格（靶心连点 3 次叠放）",
+    "recognition": "ColorMatch",
+    "roi": [
+      0,
+      65,
+      0,
+      495
+    ],
+    "method": 40,
+    "lower": [
+      [
+        95,
+        45,
+        135
+      ]
+    ],
+    "upper": [
+      [
+        112,
+        145,
+        240
+      ]
+    ],
+    "count": 4200,
+    "connected": true,
+    "order_by": "Area",
+    "index": 0,
+    "action": "Click",
+    "target_offset": [
+      45,
+      36,
+      -90,
+      -72
+    ],
+    "repeat": 3,
+    "repeat_delay": 420,
+    "post_delay": 600,
+    "next": [
+      "WC4_InvasionTankStartBattle",
+      "WC4_InvasionTankStartBattle"
+    ]
+  },
+  "WC4_InvasionTankStartBattle": {
+    "doc": "坦克部署完成，点击右下角双剑图标开始入侵战斗",
+    "recognition": "TemplateMatch",
+    "template": [
+      "invasion/btn_battle_start.png"
+    ],
+    "roi": [
+      -130,
+      -120,
+      0,
+      0
+    ],
+    "threshold": 0.8,
+    "action": "Click",
+    "post_delay": 2500,
+    "next": [
+      "WC4_InvasionTankBriefing",
+      "WC4_InvasionTankSelectUnit1"
+    ]
+  },
+  "WC4_InvasionTankBriefing": {
+    "doc": "关闭坦克入侵第 1 回合简报弹窗",
+    "recognition": "TemplateMatch",
+    "template": [
+      "common/btn_confirm.png"
+    ],
+    "roi": [
+      0,
+      560,
+      0,
+      110
+    ],
+    "threshold": 0.8,
+    "action": "Click",
+    "post_delay": 900,
+    "next": [
+      "WC4_InvasionTankSelectUnit1"
+    ]
+  },
+  "WC4_InvasionTankSelectUnit1": {
+    "doc": "直接点击 Deploy1 坐标，精准选中第 1 支满编高级坦克主力",
+    "action": "Click",
+    "target": "WC4_InvasionTankDeploy1",
+    "target_offset": [
+      45,
+      36,
+      -90,
+      -72
+    ],
+    "post_delay": 700,
+    "next": [
+      "WC4_InvasionTankOpenGen1",
+      "WC4_InvasionTankSelectUnit1Fallback",
+      "WC4_InvasionEnableAuto"
+    ]
+  },
+  "WC4_InvasionTankSelectUnit1Fallback": {
+    "doc": "若镜头发生偏移未直接点中首支部队，回退点击右下角六边形按钮选中部队",
+    "recognition": "TemplateMatch",
+    "template": [
+      "invasion/btn_next_unit.png"
+    ],
+    "roi": [
+      -120,
+      -210,
+      0,
+      110
+    ],
+    "threshold": 0.78,
+    "action": "Click",
+    "post_delay": 700,
+    "next": [
+      "WC4_InvasionTankOpenGen1",
+      "WC4_InvasionEnableAuto"
+    ]
+  },
+  "WC4_InvasionTankOpenGen1": {
+    "doc": "点击底部军帽按钮打开将领选择面板（第 1 名坦克将领）",
+    "recognition": "TemplateMatch",
+    "template": [
+      "invasion/btn_assign_general.png"
+    ],
+    "roi": [
+      0,
+      -90,
+      0,
+      0
+    ],
+    "threshold": 0.78,
+    "action": "Click",
+    "post_delay": 800,
+    "next": [
+      "WC4_InvasionTankPickGen1",
+      "WC4_InvasionTankPickGen2Fallback",
+      "WC4_InvasionCloseGenList"
+    ]
+  },
+  "WC4_InvasionTankPickGen1": {
+    "doc": "识别并点击坦克主将头像（可在界面选项中自定义替换）",
+    "recognition": "TemplateMatch",
+    "template": [
+      "generals/manstein.png"
+    ],
+    "roi": [
+      0,
+      60,
+      0,
+      560
+    ],
+    "threshold": 0.85,
+    "action": "Click",
+    "post_delay": 600,
+    "next": [
+      "WC4_InvasionTankConfirmGen1"
+    ]
+  },
+  "WC4_InvasionTankPickGen2Fallback": {
+    "doc": "主将不可用时自动识别并点击坦克副将头像",
+    "recognition": "TemplateMatch",
+    "template": [
+      "generals/guderian.png"
+    ],
+    "roi": [
+      0,
+      60,
+      0,
+      560
+    ],
+    "threshold": 0.85,
+    "action": "Click",
+    "post_delay": 600,
+    "next": [
+      "WC4_InvasionTankConfirmGen1"
+    ]
+  },
+  "WC4_InvasionTankConfirmGen1": {
+    "doc": "点击将领头像下方的绿色对勾确认上场（第 1 名坦克将领）",
+    "recognition": "TemplateMatch",
+    "template": [
+      "invasion/btn_general_confirm.png"
+    ],
+    "roi": [
+      0,
+      120,
+      0,
+      520
+    ],
+    "threshold": 0.8,
+    "action": "Click",
+    "post_delay": 900,
+    "next": [
+      "WC4_InvasionTankSelectUnit2"
+    ]
+  },
+  "WC4_InvasionTankSelectUnit2": {
+    "doc": "切换到下一支坦克主力部队，检查本关是否允许上第 2 名将领",
+    "recognition": "TemplateMatch",
+    "template": [
+      "invasion/btn_next_unit.png"
+    ],
+    "roi": [
+      -120,
+      -210,
+      0,
+      110
+    ],
+    "threshold": 0.78,
+    "action": "Click",
+    "post_delay": 700,
+    "next": [
+      "WC4_InvasionTankOpenGen2",
+      "WC4_InvasionEnableAuto"
+    ]
+  },
+  "WC4_InvasionTankOpenGen2": {
+    "doc": "若军帽按钮仍在（2 将入侵），打开将领面板上第 2 名坦克将领",
+    "recognition": "TemplateMatch",
+    "template": [
+      "invasion/btn_assign_general.png"
+    ],
+    "roi": [
+      0,
+      -90,
+      0,
+      0
+    ],
+    "threshold": 0.78,
+    "action": "Click",
+    "post_delay": 800,
+    "next": [
+      "WC4_InvasionTankPickGen2",
+      "WC4_InvasionCloseGenList"
+    ]
+  },
+  "WC4_InvasionTankPickGen2": {
+    "doc": "识别并点击坦克副将头像",
+    "recognition": "TemplateMatch",
+    "template": [
+      "generals/guderian.png"
+    ],
+    "roi": [
+      0,
+      60,
+      0,
+      560
+    ],
+    "threshold": 0.85,
+    "action": "Click",
+    "post_delay": 600,
+    "next": [
+      "WC4_InvasionTankConfirmGen2"
+    ]
+  },
+  "WC4_InvasionTankConfirmGen2": {
+    "doc": "点击绿色对勾确认上场第 2 名坦克将领，随后开启 AI 自动操作",
+    "recognition": "TemplateMatch",
+    "template": [
+      "invasion/btn_general_confirm.png"
+    ],
+    "roi": [
+      0,
+      120,
+      0,
+      520
+    ],
+    "threshold": 0.8,
+    "action": "Click",
+    "post_delay": 900,
+    "next": [
+      "WC4_InvasionEnableAuto"
+    ]
+  },
+  "WC4_InvasionSelectArtillerySuper": {
+    "doc": "优先检测火炮单编超级兵种【超级火炮】是否亮色可用，可用则优先部署单编超级火炮，再用3编火箭炮补满剩余蓝格",
+    "recognition": "ColorMatch",
+    "roi": "WC4_InvasionAnchorPanel",
+    "roi_offset": [
+      -466,
+      -4,
+      18,
+      16
+    ],
+    "method": 40,
+    "lower": [
+      [
+        0,
+        120,
+        110
+      ]
+    ],
+    "upper": [
+      [
+        180,
+        255,
+        255
+      ]
+    ],
+    "count": 800,
+    "connected": true,
+    "order_by": "Horizontal",
+    "index": -1,
+    "action": "Click",
+    "post_delay": 500,
+    "next": [
+      "WC4_InvasionArtillerySuperDeploy1"
+    ]
+  },
+  "WC4_InvasionArtillerySuperDeploy1": {
+    "doc": "火炮第 1 格部署单编【超级火炮】（repeat=1，六边形靶心居中）",
+    "recognition": "ColorMatch",
+    "roi": [
+      0,
+      65,
+      0,
+      495
+    ],
+    "method": 40,
+    "lower": [
+      [
+        95,
+        45,
+        135
+      ]
+    ],
+    "upper": [
+      [
+        112,
+        145,
+        240
+      ]
+    ],
+    "count": 4200,
+    "connected": true,
+    "order_by": "Area",
+    "index": 0,
+    "action": "Click",
+    "target_offset": [
+      45,
+      36,
+      -90,
+      -72
+    ],
+    "repeat": 1,
+    "post_delay": 600,
+    "next": [
+      "WC4_InvasionArtillerySuperDeploy2",
+      "WC4_InvasionArtillerySuperStartBattle"
+    ]
+  },
+  "WC4_InvasionArtillerySuperDeploy2": {
+    "doc": "火炮第 2 格部署单编【超级火炮】（repeat=1，六边形靶心居中）",
+    "recognition": "ColorMatch",
+    "roi": [
+      0,
+      65,
+      0,
+      495
+    ],
+    "method": 40,
+    "lower": [
+      [
+        95,
+        45,
+        135
+      ]
+    ],
+    "upper": [
+      [
+        112,
+        145,
+        240
+      ]
+    ],
+    "count": 4200,
+    "connected": true,
+    "order_by": "Area",
+    "index": 0,
+    "action": "Click",
+    "target_offset": [
+      45,
+      36,
+      -90,
+      -72
+    ],
+    "repeat": 1,
+    "post_delay": 600,
+    "next": [
+      "WC4_InvasionArtillerySuperDeploy3",
+      "WC4_InvasionArtillerySuperStartBattle"
+    ]
+  },
+  "WC4_InvasionArtillerySuperDeploy3": {
+    "doc": "火炮第 3 格部署单编【超级火炮】（repeat=1，六边形靶心居中）",
+    "recognition": "ColorMatch",
+    "roi": [
+      0,
+      65,
+      0,
+      495
+    ],
+    "method": 40,
+    "lower": [
+      [
+        95,
+        45,
+        135
+      ]
+    ],
+    "upper": [
+      [
+        112,
+        145,
+        240
+      ]
+    ],
+    "count": 4200,
+    "connected": true,
+    "order_by": "Area",
+    "index": 0,
+    "action": "Click",
+    "target_offset": [
+      45,
+      36,
+      -90,
+      -72
+    ],
+    "repeat": 1,
+    "post_delay": 600,
+    "next": [
+      "WC4_InvasionArtillerySuperDeploy4",
+      "WC4_InvasionArtillerySuperStartBattle"
+    ]
+  },
+  "WC4_InvasionArtillerySuperDeploy4": {
+    "doc": "火炮第 4 格部署单编【超级火炮】（repeat=1，六边形靶心居中）",
+    "recognition": "ColorMatch",
+    "roi": [
+      0,
+      65,
+      0,
+      495
+    ],
+    "method": 40,
+    "lower": [
+      [
+        95,
+        45,
+        135
+      ]
+    ],
+    "upper": [
+      [
+        112,
+        145,
+        240
+      ]
+    ],
+    "count": 4200,
+    "connected": true,
+    "order_by": "Area",
+    "index": 0,
+    "action": "Click",
+    "target_offset": [
+      45,
+      36,
+      -90,
+      -72
+    ],
+    "repeat": 1,
+    "post_delay": 600,
+    "next": [
+      "WC4_InvasionArtillerySuperDeploy5",
+      "WC4_InvasionArtillerySuperStartBattle"
+    ]
+  },
+  "WC4_InvasionArtillerySuperDeploy5": {
+    "doc": "火炮第 5 格部署单编【超级火炮】（repeat=1，六边形靶心居中）",
+    "recognition": "ColorMatch",
+    "roi": [
+      0,
+      65,
+      0,
+      495
+    ],
+    "method": 40,
+    "lower": [
+      [
+        95,
+        45,
+        135
+      ]
+    ],
+    "upper": [
+      [
+        112,
+        145,
+        240
+      ]
+    ],
+    "count": 4200,
+    "connected": true,
+    "order_by": "Area",
+    "index": 0,
+    "action": "Click",
+    "target_offset": [
+      45,
+      36,
+      -90,
+      -72
+    ],
+    "repeat": 1,
+    "post_delay": 600,
+    "next": [
+      "WC4_InvasionArtillerySuperCheckMore",
+      "WC4_InvasionArtillerySuperStartBattle"
+    ]
+  },
+  "WC4_InvasionArtillerySuperCheckMore": {
+    "doc": "单编【超级火炮】放完后若仍有空蓝格，自动切下一级【火箭炮】以 3 编补满",
+    "recognition": "ColorMatch",
+    "roi": [
+      0,
+      65,
+      0,
+      495
+    ],
+    "method": 40,
+    "lower": [
+      [
+        95,
+        45,
+        135
+      ]
+    ],
+    "upper": [
+      [
+        112,
+        145,
+        240
+      ]
+    ],
+    "count": 4200,
+    "connected": true,
+    "order_by": "Area",
+    "index": 0,
+    "action": "DoNothing",
+    "next": [
+      "WC4_InvasionSelectArtillerySuperFill",
+      "WC4_InvasionArtillerySuperStartBattle"
+    ]
+  },
+  "WC4_InvasionSelectArtillerySuperFill": {
+    "doc": "选中火炮下一级最高可叠放兵种【火箭炮】补满剩余空蓝格（每格 3 编）",
+    "recognition": "ColorMatch",
+    "roi": "WC4_InvasionAnchorPanel",
+    "roi_offset": [
+      -696,
+      -4,
+      172,
+      16
+    ],
+    "method": 40,
+    "lower": [
+      [
+        0,
+        120,
+        110
+      ]
+    ],
+    "upper": [
+      [
+        180,
+        255,
+        255
+      ]
+    ],
+    "count": 800,
+    "connected": true,
+    "order_by": "Horizontal",
+    "index": -1,
+    "action": "Click",
+    "post_delay": 500,
+    "next": [
+      "WC4_InvasionArtillerySuperFill1"
+    ]
+  },
+  "WC4_InvasionArtillerySuperFill1": {
+    "doc": "用 3 编【火箭炮】补满第 1 个剩余空蓝格",
+    "recognition": "ColorMatch",
+    "roi": [
+      0,
+      65,
+      0,
+      495
+    ],
+    "method": 40,
+    "lower": [
+      [
+        95,
+        45,
+        135
+      ]
+    ],
+    "upper": [
+      [
+        112,
+        145,
+        240
+      ]
+    ],
+    "count": 4200,
+    "connected": true,
+    "order_by": "Area",
+    "index": 0,
+    "action": "Click",
+    "target_offset": [
+      45,
+      36,
+      -90,
+      -72
+    ],
+    "repeat": 3,
+    "repeat_delay": 420,
+    "post_delay": 600,
+    "next": [
+      "WC4_InvasionArtillerySuperFill2",
+      "WC4_InvasionArtillerySuperStartBattle"
+    ]
+  },
+  "WC4_InvasionArtillerySuperFill2": {
+    "doc": "用 3 编【火箭炮】补满第 2 个剩余空蓝格",
+    "recognition": "ColorMatch",
+    "roi": [
+      0,
+      65,
+      0,
+      495
+    ],
+    "method": 40,
+    "lower": [
+      [
+        95,
+        45,
+        135
+      ]
+    ],
+    "upper": [
+      [
+        112,
+        145,
+        240
+      ]
+    ],
+    "count": 4200,
+    "connected": true,
+    "order_by": "Area",
+    "index": 0,
+    "action": "Click",
+    "target_offset": [
+      45,
+      36,
+      -90,
+      -72
+    ],
+    "repeat": 3,
+    "repeat_delay": 420,
+    "post_delay": 600,
+    "next": [
+      "WC4_InvasionArtillerySuperStartBattle",
+      "WC4_InvasionArtillerySuperStartBattle"
+    ]
+  },
+  "WC4_InvasionArtillerySuperStartBattle": {
+    "doc": "火炮超级兵种优先部署完成，点击右下角双剑开战",
+    "recognition": "TemplateMatch",
+    "template": [
+      "invasion/btn_battle_start.png"
+    ],
+    "roi": [
+      -130,
+      -120,
+      0,
+      0
+    ],
+    "threshold": 0.8,
+    "action": "Click",
+    "post_delay": 2500,
+    "next": [
+      "WC4_InvasionArtillerySuperBriefing",
+      "WC4_InvasionArtillerySuperSelectUnit1"
+    ]
+  },
+  "WC4_InvasionArtillerySuperBriefing": {
+    "doc": "关闭火炮入侵第 1 回合简报弹窗",
+    "recognition": "TemplateMatch",
+    "template": [
+      "common/btn_confirm.png"
+    ],
+    "roi": [
+      0,
+      560,
+      0,
+      110
+    ],
+    "threshold": 0.8,
+    "action": "Click",
+    "post_delay": 900,
+    "next": [
+      "WC4_InvasionArtillerySuperSelectUnit1"
+    ]
+  },
+  "WC4_InvasionArtillerySuperSelectUnit1": {
+    "doc": "直接点击 SuperDeploy1 坐标，将主将优先放到第 1 支【超级火炮】上",
+    "action": "Click",
+    "target": "WC4_InvasionArtillerySuperDeploy1",
+    "target_offset": [
+      45,
+      36,
+      -90,
+      -72
+    ],
+    "post_delay": 700,
+    "next": [
+      "WC4_InvasionArtillerySuperOpenGen1",
+      "WC4_InvasionArtillerySelectUnit1Fallback",
+      "WC4_InvasionEnableAuto"
+    ]
+  },
+  "WC4_InvasionArtillerySuperOpenGen1": {
+    "doc": "打开将领列表为【超级火炮】上场第 1 名火炮主将",
+    "recognition": "TemplateMatch",
+    "template": [
+      "invasion/btn_assign_general.png"
+    ],
+    "roi": [
+      0,
+      -90,
+      0,
+      0
+    ],
+    "threshold": 0.78,
+    "action": "Click",
+    "post_delay": 800,
+    "next": [
+      "WC4_InvasionArtilleryPickGen1",
+      "WC4_InvasionArtilleryPickGen2Fallback",
+      "WC4_InvasionCloseGenList"
+    ]
+  },
+  "WC4_InvasionSelectArtillery": {
+    "doc": "未解锁超级火炮时，选中火炮区最高级可多编叠放主力【火箭炮】（3 编叠满）",
+    "recognition": "ColorMatch",
+    "roi": "WC4_InvasionAnchorPanel",
+    "roi_offset": [
+      -696,
+      -4,
+      172,
+      16
+    ],
+    "method": 40,
+    "lower": [
+      [
+        0,
+        120,
+        110
+      ]
+    ],
+    "upper": [
+      [
+        180,
+        255,
+        255
+      ]
+    ],
+    "count": 800,
+    "connected": true,
+    "order_by": "Horizontal",
+    "index": -1,
+    "action": "Click",
+    "post_delay": 500,
+    "next": [
+      "WC4_InvasionArtilleryDeploy1"
+    ]
+  },
+  "WC4_InvasionSelectArtilleryFallback": {
+    "doc": "兜底选中火炮区全部亮色兵种中最右侧的高级兵种",
+    "recognition": "ColorMatch",
+    "roi": "WC4_InvasionAnchorPanel",
+    "roi_offset": [
+      -696,
+      -4,
+      248,
+      16
+    ],
+    "method": 40,
+    "lower": [
+      [
+        0,
+        120,
+        110
+      ]
+    ],
+    "upper": [
+      [
+        180,
+        255,
+        255
+      ]
+    ],
+    "count": 800,
+    "connected": true,
+    "order_by": "Horizontal",
+    "index": -1,
+    "action": "Click",
+    "post_delay": 500,
+    "next": [
+      "WC4_InvasionArtilleryDeploy1"
+    ]
+  },
+  "WC4_InvasionArtilleryDeploy1": {
+    "doc": "火炮主力兵种第 1 格部署（靶心连点 3 次叠满 3 编）",
+    "recognition": "ColorMatch",
+    "roi": [
+      0,
+      65,
+      0,
+      495
+    ],
+    "method": 40,
+    "lower": [
+      [
+        95,
+        45,
+        135
+      ]
+    ],
+    "upper": [
+      [
+        112,
+        145,
+        240
+      ]
+    ],
+    "count": 4200,
+    "connected": true,
+    "order_by": "Area",
+    "index": 0,
+    "action": "Click",
+    "target_offset": [
+      45,
+      36,
+      -90,
+      -72
+    ],
+    "repeat": 3,
+    "repeat_delay": 420,
+    "post_delay": 600,
+    "next": [
+      "WC4_InvasionArtilleryDeploy2",
+      "WC4_InvasionArtilleryStartBattle"
+    ]
+  },
+  "WC4_InvasionArtilleryDeploy2": {
+    "doc": "火炮主力兵种第 2 格部署（靶心连点 3 次叠满 3 编）",
+    "recognition": "ColorMatch",
+    "roi": [
+      0,
+      65,
+      0,
+      495
+    ],
+    "method": 40,
+    "lower": [
+      [
+        95,
+        45,
+        135
+      ]
+    ],
+    "upper": [
+      [
+        112,
+        145,
+        240
+      ]
+    ],
+    "count": 4200,
+    "connected": true,
+    "order_by": "Area",
+    "index": 0,
+    "action": "Click",
+    "target_offset": [
+      45,
+      36,
+      -90,
+      -72
+    ],
+    "repeat": 3,
+    "repeat_delay": 420,
+    "post_delay": 600,
+    "next": [
+      "WC4_InvasionArtilleryDeploy3",
+      "WC4_InvasionArtilleryStartBattle"
+    ]
+  },
+  "WC4_InvasionArtilleryDeploy3": {
+    "doc": "火炮主力兵种第 3 格部署（靶心连点 3 次叠满 3 编）",
+    "recognition": "ColorMatch",
+    "roi": [
+      0,
+      65,
+      0,
+      495
+    ],
+    "method": 40,
+    "lower": [
+      [
+        95,
+        45,
+        135
+      ]
+    ],
+    "upper": [
+      [
+        112,
+        145,
+        240
+      ]
+    ],
+    "count": 4200,
+    "connected": true,
+    "order_by": "Area",
+    "index": 0,
+    "action": "Click",
+    "target_offset": [
+      45,
+      36,
+      -90,
+      -72
+    ],
+    "repeat": 3,
+    "repeat_delay": 420,
+    "post_delay": 600,
+    "next": [
+      "WC4_InvasionArtilleryDeploy4",
+      "WC4_InvasionArtilleryStartBattle"
+    ]
+  },
+  "WC4_InvasionArtilleryDeploy4": {
+    "doc": "火炮主力兵种第 4 格部署（靶心连点 3 次叠满 3 编）",
+    "recognition": "ColorMatch",
+    "roi": [
+      0,
+      65,
+      0,
+      495
+    ],
+    "method": 40,
+    "lower": [
+      [
+        95,
+        45,
+        135
+      ]
+    ],
+    "upper": [
+      [
+        112,
+        145,
+        240
+      ]
+    ],
+    "count": 4200,
+    "connected": true,
+    "order_by": "Area",
+    "index": 0,
+    "action": "Click",
+    "target_offset": [
+      45,
+      36,
+      -90,
+      -72
+    ],
+    "repeat": 3,
+    "repeat_delay": 420,
+    "post_delay": 600,
+    "next": [
+      "WC4_InvasionArtilleryDeploy5",
+      "WC4_InvasionArtilleryStartBattle"
+    ]
+  },
+  "WC4_InvasionArtilleryDeploy5": {
+    "doc": "火炮主力兵种第 5 格部署（靶心连点 3 次叠满 3 编）",
+    "recognition": "ColorMatch",
+    "roi": [
+      0,
+      65,
+      0,
+      495
+    ],
+    "method": 40,
+    "lower": [
+      [
+        95,
+        45,
+        135
+      ]
+    ],
+    "upper": [
+      [
+        112,
+        145,
+        240
+      ]
+    ],
+    "count": 4200,
+    "connected": true,
+    "order_by": "Area",
+    "index": 0,
+    "action": "Click",
+    "target_offset": [
+      45,
+      36,
+      -90,
+      -72
+    ],
+    "repeat": 3,
+    "repeat_delay": 420,
+    "post_delay": 600,
+    "next": [
+      "WC4_InvasionArtilleryCheckMoreHex",
+      "WC4_InvasionArtilleryStartBattle"
+    ]
+  },
+  "WC4_InvasionArtilleryCheckMoreHex": {
+    "doc": "检查火炮主力叠满后是否仍有空蓝色部署格，若有则切次高级兵种补满",
+    "recognition": "ColorMatch",
+    "roi": [
+      0,
+      65,
+      0,
+      495
+    ],
+    "method": 40,
+    "lower": [
+      [
+        95,
+        45,
+        135
+      ]
+    ],
+    "upper": [
+      [
+        112,
+        145,
+        240
+      ]
+    ],
+    "count": 4200,
+    "connected": true,
+    "order_by": "Area",
+    "index": 0,
+    "action": "DoNothing",
+    "next": [
+      "WC4_InvasionSelectArtilleryTier2",
+      "WC4_InvasionArtilleryStartBattle"
+    ]
+  },
+  "WC4_InvasionSelectArtilleryTier2": {
+    "doc": "选中火炮区倒数第 2 个可叠放亮色兵种，继续填满剩余空蓝格",
+    "recognition": "ColorMatch",
+    "roi": "WC4_InvasionAnchorPanel",
+    "roi_offset": [
+      -696,
+      -4,
+      172,
+      16
+    ],
+    "method": 40,
+    "lower": [
+      [
+        0,
+        120,
+        110
+      ]
+    ],
+    "upper": [
+      [
+        180,
+        255,
+        255
+      ]
+    ],
+    "count": 800,
+    "connected": true,
+    "order_by": "Horizontal",
+    "index": -2,
+    "action": "Click",
+    "post_delay": 500,
+    "next": [
+      "WC4_InvasionArtilleryDeploy6"
+    ]
+  },
+  "WC4_InvasionArtilleryDeploy6": {
+    "doc": "火炮次高级兵种补满第 1 个剩余空蓝格（靶心连点 3 次叠放）",
+    "recognition": "ColorMatch",
+    "roi": [
+      0,
+      65,
+      0,
+      495
+    ],
+    "method": 40,
+    "lower": [
+      [
+        95,
+        45,
+        135
+      ]
+    ],
+    "upper": [
+      [
+        112,
+        145,
+        240
+      ]
+    ],
+    "count": 4200,
+    "connected": true,
+    "order_by": "Area",
+    "index": 0,
+    "action": "Click",
+    "target_offset": [
+      45,
+      36,
+      -90,
+      -72
+    ],
+    "repeat": 3,
+    "repeat_delay": 420,
+    "post_delay": 600,
+    "next": [
+      "WC4_InvasionArtilleryDeploy7",
+      "WC4_InvasionArtilleryStartBattle"
+    ]
+  },
+  "WC4_InvasionArtilleryDeploy7": {
+    "doc": "火炮次高级兵种补满第 2 个剩余空蓝格（靶心连点 3 次叠放）",
+    "recognition": "ColorMatch",
+    "roi": [
+      0,
+      65,
+      0,
+      495
+    ],
+    "method": 40,
+    "lower": [
+      [
+        95,
+        45,
+        135
+      ]
+    ],
+    "upper": [
+      [
+        112,
+        145,
+        240
+      ]
+    ],
+    "count": 4200,
+    "connected": true,
+    "order_by": "Area",
+    "index": 0,
+    "action": "Click",
+    "target_offset": [
+      45,
+      36,
+      -90,
+      -72
+    ],
+    "repeat": 3,
+    "repeat_delay": 420,
+    "post_delay": 600,
+    "next": [
+      "WC4_InvasionArtilleryStartBattle",
+      "WC4_InvasionArtilleryStartBattle"
+    ]
+  },
+  "WC4_InvasionArtilleryStartBattle": {
+    "doc": "火炮部署完成，点击右下角双剑图标开始入侵战斗",
+    "recognition": "TemplateMatch",
+    "template": [
+      "invasion/btn_battle_start.png"
+    ],
+    "roi": [
+      -130,
+      -120,
+      0,
+      0
+    ],
+    "threshold": 0.8,
+    "action": "Click",
+    "post_delay": 2500,
+    "next": [
+      "WC4_InvasionArtilleryBriefing",
+      "WC4_InvasionArtillerySelectUnit1"
+    ]
+  },
+  "WC4_InvasionArtilleryBriefing": {
+    "doc": "关闭火炮入侵第 1 回合简报弹窗",
+    "recognition": "TemplateMatch",
+    "template": [
+      "common/btn_confirm.png"
+    ],
+    "roi": [
+      0,
+      560,
+      0,
+      110
+    ],
+    "threshold": 0.8,
+    "action": "Click",
+    "post_delay": 900,
+    "next": [
+      "WC4_InvasionArtillerySelectUnit1"
+    ]
+  },
+  "WC4_InvasionArtillerySelectUnit1": {
+    "doc": "直接点击 Deploy1 坐标，精准选中第 1 支满编高级火炮主力",
+    "action": "Click",
+    "target": "WC4_InvasionArtilleryDeploy1",
+    "target_offset": [
+      45,
+      36,
+      -90,
+      -72
+    ],
+    "post_delay": 700,
+    "next": [
+      "WC4_InvasionArtilleryOpenGen1",
+      "WC4_InvasionArtillerySelectUnit1Fallback",
+      "WC4_InvasionEnableAuto"
+    ]
+  },
+  "WC4_InvasionArtillerySelectUnit1Fallback": {
+    "doc": "若镜头发生偏移未直接点中首支部队，回退点击右下角六边形按钮选中部队",
+    "recognition": "TemplateMatch",
+    "template": [
+      "invasion/btn_next_unit.png"
+    ],
+    "roi": [
+      -120,
+      -210,
+      0,
+      110
+    ],
+    "threshold": 0.78,
+    "action": "Click",
+    "post_delay": 700,
+    "next": [
+      "WC4_InvasionArtilleryOpenGen1",
+      "WC4_InvasionEnableAuto"
+    ]
+  },
+  "WC4_InvasionArtilleryOpenGen1": {
+    "doc": "点击底部军帽按钮打开将领选择面板（第 1 名火炮将领）",
+    "recognition": "TemplateMatch",
+    "template": [
+      "invasion/btn_assign_general.png"
+    ],
+    "roi": [
+      0,
+      -90,
+      0,
+      0
+    ],
+    "threshold": 0.78,
+    "action": "Click",
+    "post_delay": 800,
+    "next": [
+      "WC4_InvasionArtilleryPickGen1",
+      "WC4_InvasionArtilleryPickGen2Fallback",
+      "WC4_InvasionCloseGenList"
+    ]
+  },
+  "WC4_InvasionArtilleryPickGen1": {
+    "doc": "识别并点击火炮主将头像（可在界面选项中自定义替换）",
+    "recognition": "TemplateMatch",
+    "template": [
+      "generals/konev.png"
+    ],
+    "roi": [
+      0,
+      60,
+      0,
+      560
+    ],
+    "threshold": 0.85,
+    "action": "Click",
+    "post_delay": 600,
+    "next": [
+      "WC4_InvasionArtilleryConfirmGen1"
+    ]
+  },
+  "WC4_InvasionArtilleryPickGen2Fallback": {
+    "doc": "主将不可用时自动识别并点击火炮副将头像",
+    "recognition": "TemplateMatch",
+    "template": [
+      "generals/terauchi.png"
+    ],
+    "roi": [
+      0,
+      60,
+      0,
+      560
+    ],
+    "threshold": 0.85,
+    "action": "Click",
+    "post_delay": 600,
+    "next": [
+      "WC4_InvasionArtilleryConfirmGen1"
+    ]
+  },
+  "WC4_InvasionArtilleryConfirmGen1": {
+    "doc": "点击将领头像下方的绿色对勾确认上场（第 1 名火炮将领）",
+    "recognition": "TemplateMatch",
+    "template": [
+      "invasion/btn_general_confirm.png"
+    ],
+    "roi": [
+      0,
+      120,
+      0,
+      520
+    ],
+    "threshold": 0.8,
+    "action": "Click",
+    "post_delay": 900,
+    "next": [
+      "WC4_InvasionArtillerySelectUnit2"
+    ]
+  },
+  "WC4_InvasionArtillerySelectUnit2": {
+    "doc": "切换到下一支火炮主力部队，检查本关是否允许上第 2 名将领",
+    "recognition": "TemplateMatch",
+    "template": [
+      "invasion/btn_next_unit.png"
+    ],
+    "roi": [
+      -120,
+      -210,
+      0,
+      110
+    ],
+    "threshold": 0.78,
+    "action": "Click",
+    "post_delay": 700,
+    "next": [
+      "WC4_InvasionArtilleryOpenGen2",
+      "WC4_InvasionEnableAuto"
+    ]
+  },
+  "WC4_InvasionArtilleryOpenGen2": {
+    "doc": "若军帽按钮仍在（2 将入侵），打开将领面板上第 2 名火炮将领",
+    "recognition": "TemplateMatch",
+    "template": [
+      "invasion/btn_assign_general.png"
+    ],
+    "roi": [
+      0,
+      -90,
+      0,
+      0
+    ],
+    "threshold": 0.78,
+    "action": "Click",
+    "post_delay": 800,
+    "next": [
+      "WC4_InvasionArtilleryPickGen2",
+      "WC4_InvasionCloseGenList"
+    ]
+  },
+  "WC4_InvasionArtilleryPickGen2": {
+    "doc": "识别并点击火炮副将头像",
+    "recognition": "TemplateMatch",
+    "template": [
+      "generals/terauchi.png"
+    ],
+    "roi": [
+      0,
+      60,
+      0,
+      560
+    ],
+    "threshold": 0.85,
+    "action": "Click",
+    "post_delay": 600,
+    "next": [
+      "WC4_InvasionArtilleryConfirmGen2"
+    ]
+  },
+  "WC4_InvasionArtilleryConfirmGen2": {
+    "doc": "点击绿色对勾确认上场第 2 名火炮将领，随后开启 AI 自动操作",
+    "recognition": "TemplateMatch",
+    "template": [
+      "invasion/btn_general_confirm.png"
+    ],
+    "roi": [
+      0,
+      120,
+      0,
+      520
+    ],
+    "threshold": 0.8,
+    "action": "Click",
+    "post_delay": 900,
+    "next": [
+      "WC4_InvasionEnableAuto"
+    ]
+  },
+  "WC4_InvasionSelectInfantrySuper": {
+    "doc": "优先检测步兵单编超级兵种【超级步兵】是否亮色可用，可用则优先部署单编超级步兵，再用4编机械化步兵补满剩余蓝格",
+    "recognition": "ColorMatch",
+    "roi": "WC4_InvasionAnchorPanel",
+    "roi_offset": [
+      -390,
+      -80,
+      18,
+      16
+    ],
+    "method": 40,
+    "lower": [
+      [
+        0,
+        120,
+        110
+      ]
+    ],
+    "upper": [
+      [
+        180,
+        255,
+        255
+      ]
+    ],
+    "count": 800,
+    "connected": true,
+    "order_by": "Horizontal",
+    "index": -1,
+    "action": "Click",
+    "post_delay": 500,
+    "next": [
+      "WC4_InvasionInfantrySuperDeploy1"
+    ]
+  },
+  "WC4_InvasionInfantrySuperDeploy1": {
+    "doc": "步兵第 1 格部署单编【超级步兵】（repeat=1，六边形靶心居中）",
+    "recognition": "ColorMatch",
+    "roi": [
+      0,
+      65,
+      0,
+      495
+    ],
+    "method": 40,
+    "lower": [
+      [
+        95,
+        45,
+        135
+      ]
+    ],
+    "upper": [
+      [
+        112,
+        145,
+        240
+      ]
+    ],
+    "count": 4200,
+    "connected": true,
+    "order_by": "Area",
+    "index": 0,
+    "action": "Click",
+    "target_offset": [
+      45,
+      36,
+      -90,
+      -72
+    ],
+    "repeat": 1,
+    "post_delay": 600,
+    "next": [
+      "WC4_InvasionInfantrySuperDeploy2",
+      "WC4_InvasionInfantrySuperStartBattle"
+    ]
+  },
+  "WC4_InvasionInfantrySuperDeploy2": {
+    "doc": "步兵第 2 格部署单编【超级步兵】（repeat=1，六边形靶心居中）",
+    "recognition": "ColorMatch",
+    "roi": [
+      0,
+      65,
+      0,
+      495
+    ],
+    "method": 40,
+    "lower": [
+      [
+        95,
+        45,
+        135
+      ]
+    ],
+    "upper": [
+      [
+        112,
+        145,
+        240
+      ]
+    ],
+    "count": 4200,
+    "connected": true,
+    "order_by": "Area",
+    "index": 0,
+    "action": "Click",
+    "target_offset": [
+      45,
+      36,
+      -90,
+      -72
+    ],
+    "repeat": 1,
+    "post_delay": 600,
+    "next": [
+      "WC4_InvasionInfantrySuperDeploy3",
+      "WC4_InvasionInfantrySuperStartBattle"
+    ]
+  },
+  "WC4_InvasionInfantrySuperDeploy3": {
+    "doc": "步兵第 3 格部署单编【超级步兵】（repeat=1，六边形靶心居中）",
+    "recognition": "ColorMatch",
+    "roi": [
+      0,
+      65,
+      0,
+      495
+    ],
+    "method": 40,
+    "lower": [
+      [
+        95,
+        45,
+        135
+      ]
+    ],
+    "upper": [
+      [
+        112,
+        145,
+        240
+      ]
+    ],
+    "count": 4200,
+    "connected": true,
+    "order_by": "Area",
+    "index": 0,
+    "action": "Click",
+    "target_offset": [
+      45,
+      36,
+      -90,
+      -72
+    ],
+    "repeat": 1,
+    "post_delay": 600,
+    "next": [
+      "WC4_InvasionInfantrySuperDeploy4",
+      "WC4_InvasionInfantrySuperStartBattle"
+    ]
+  },
+  "WC4_InvasionInfantrySuperDeploy4": {
+    "doc": "步兵第 4 格部署单编【超级步兵】（repeat=1，六边形靶心居中）",
+    "recognition": "ColorMatch",
+    "roi": [
+      0,
+      65,
+      0,
+      495
+    ],
+    "method": 40,
+    "lower": [
+      [
+        95,
+        45,
+        135
+      ]
+    ],
+    "upper": [
+      [
+        112,
+        145,
+        240
+      ]
+    ],
+    "count": 4200,
+    "connected": true,
+    "order_by": "Area",
+    "index": 0,
+    "action": "Click",
+    "target_offset": [
+      45,
+      36,
+      -90,
+      -72
+    ],
+    "repeat": 1,
+    "post_delay": 600,
+    "next": [
+      "WC4_InvasionInfantrySuperDeploy5",
+      "WC4_InvasionInfantrySuperStartBattle"
+    ]
+  },
+  "WC4_InvasionInfantrySuperDeploy5": {
+    "doc": "步兵第 5 格部署单编【超级步兵】（repeat=1，六边形靶心居中）",
+    "recognition": "ColorMatch",
+    "roi": [
+      0,
+      65,
+      0,
+      495
+    ],
+    "method": 40,
+    "lower": [
+      [
+        95,
+        45,
+        135
+      ]
+    ],
+    "upper": [
+      [
+        112,
+        145,
+        240
+      ]
+    ],
+    "count": 4200,
+    "connected": true,
+    "order_by": "Area",
+    "index": 0,
+    "action": "Click",
+    "target_offset": [
+      45,
+      36,
+      -90,
+      -72
+    ],
+    "repeat": 1,
+    "post_delay": 600,
+    "next": [
+      "WC4_InvasionInfantrySuperCheckMore",
+      "WC4_InvasionInfantrySuperStartBattle"
+    ]
+  },
+  "WC4_InvasionInfantrySuperCheckMore": {
+    "doc": "单编【超级步兵】放完后若仍有空蓝格，自动切下一级【机械化步兵】以 4 编补满",
+    "recognition": "ColorMatch",
+    "roi": [
+      0,
+      65,
+      0,
+      495
+    ],
+    "method": 40,
+    "lower": [
+      [
+        95,
+        45,
+        135
+      ]
+    ],
+    "upper": [
+      [
+        112,
+        145,
+        240
+      ]
+    ],
+    "count": 4200,
+    "connected": true,
+    "order_by": "Area",
+    "index": 0,
+    "action": "DoNothing",
+    "next": [
+      "WC4_InvasionSelectInfantrySuperFill",
+      "WC4_InvasionInfantrySuperStartBattle"
+    ]
+  },
+  "WC4_InvasionSelectInfantrySuperFill": {
+    "doc": "选中步兵下一级最高可叠放兵种【机械化步兵】补满剩余空蓝格（每格 4 编）",
+    "recognition": "ColorMatch",
+    "roi": "WC4_InvasionAnchorPanel",
+    "roi_offset": [
+      -696,
+      -80,
+      248,
+      16
+    ],
+    "method": 40,
+    "lower": [
+      [
+        0,
+        120,
+        110
+      ]
+    ],
+    "upper": [
+      [
+        180,
+        255,
+        255
+      ]
+    ],
+    "count": 800,
+    "connected": true,
+    "order_by": "Horizontal",
+    "index": -1,
+    "action": "Click",
+    "post_delay": 500,
+    "next": [
+      "WC4_InvasionInfantrySuperFill1"
+    ]
+  },
+  "WC4_InvasionInfantrySuperFill1": {
+    "doc": "用 4 编【机械化步兵】补满第 1 个剩余空蓝格",
+    "recognition": "ColorMatch",
+    "roi": [
+      0,
+      65,
+      0,
+      495
+    ],
+    "method": 40,
+    "lower": [
+      [
+        95,
+        45,
+        135
+      ]
+    ],
+    "upper": [
+      [
+        112,
+        145,
+        240
+      ]
+    ],
+    "count": 4200,
+    "connected": true,
+    "order_by": "Area",
+    "index": 0,
+    "action": "Click",
+    "target_offset": [
+      45,
+      36,
+      -90,
+      -72
+    ],
+    "repeat": 4,
+    "repeat_delay": 420,
+    "post_delay": 600,
+    "next": [
+      "WC4_InvasionInfantrySuperFill2",
+      "WC4_InvasionInfantrySuperStartBattle"
+    ]
+  },
+  "WC4_InvasionInfantrySuperFill2": {
+    "doc": "用 4 编【机械化步兵】补满第 2 个剩余空蓝格",
+    "recognition": "ColorMatch",
+    "roi": [
+      0,
+      65,
+      0,
+      495
+    ],
+    "method": 40,
+    "lower": [
+      [
+        95,
+        45,
+        135
+      ]
+    ],
+    "upper": [
+      [
+        112,
+        145,
+        240
+      ]
+    ],
+    "count": 4200,
+    "connected": true,
+    "order_by": "Area",
+    "index": 0,
+    "action": "Click",
+    "target_offset": [
+      45,
+      36,
+      -90,
+      -72
+    ],
+    "repeat": 4,
+    "repeat_delay": 420,
+    "post_delay": 600,
+    "next": [
+      "WC4_InvasionInfantrySuperStartBattle",
+      "WC4_InvasionInfantrySuperStartBattle"
+    ]
+  },
+  "WC4_InvasionInfantrySuperStartBattle": {
+    "doc": "步兵超级兵种优先部署完成，点击右下角双剑开战",
+    "recognition": "TemplateMatch",
+    "template": [
+      "invasion/btn_battle_start.png"
+    ],
+    "roi": [
+      -130,
+      -120,
+      0,
+      0
+    ],
+    "threshold": 0.8,
+    "action": "Click",
+    "post_delay": 2500,
+    "next": [
+      "WC4_InvasionInfantrySuperBriefing",
+      "WC4_InvasionInfantrySuperSelectUnit1"
+    ]
+  },
+  "WC4_InvasionInfantrySuperBriefing": {
+    "doc": "关闭步兵入侵第 1 回合简报弹窗",
+    "recognition": "TemplateMatch",
+    "template": [
+      "common/btn_confirm.png"
+    ],
+    "roi": [
+      0,
+      560,
+      0,
+      110
+    ],
+    "threshold": 0.8,
+    "action": "Click",
+    "post_delay": 900,
+    "next": [
+      "WC4_InvasionInfantrySuperSelectUnit1"
+    ]
+  },
+  "WC4_InvasionInfantrySuperSelectUnit1": {
+    "doc": "直接点击 SuperDeploy1 坐标，将主将优先放到第 1 支【超级步兵】上",
+    "action": "Click",
+    "target": "WC4_InvasionInfantrySuperDeploy1",
+    "target_offset": [
+      45,
+      36,
+      -90,
+      -72
+    ],
+    "post_delay": 700,
+    "next": [
+      "WC4_InvasionInfantrySuperOpenGen1",
+      "WC4_InvasionInfantrySelectUnit1Fallback",
+      "WC4_InvasionEnableAuto"
+    ]
+  },
+  "WC4_InvasionInfantrySuperOpenGen1": {
+    "doc": "打开将领列表为【超级步兵】上场第 1 名步兵主将",
+    "recognition": "TemplateMatch",
+    "template": [
+      "invasion/btn_assign_general.png"
+    ],
+    "roi": [
+      0,
+      -90,
+      0,
+      0
+    ],
+    "threshold": 0.78,
+    "action": "Click",
+    "post_delay": 800,
+    "next": [
+      "WC4_InvasionInfantryPickGen1",
+      "WC4_InvasionInfantryPickGen2Fallback",
+      "WC4_InvasionCloseGenList"
+    ]
+  },
+  "WC4_InvasionSelectInfantry": {
+    "doc": "未解锁超级步兵时，选中步兵区最高级可多编叠放主力【机械化步兵】（4 编叠满）",
+    "recognition": "ColorMatch",
+    "roi": "WC4_InvasionAnchorPanel",
+    "roi_offset": [
+      -696,
+      -80,
+      248,
+      16
+    ],
+    "method": 40,
+    "lower": [
+      [
+        0,
+        120,
+        110
+      ]
+    ],
+    "upper": [
+      [
+        180,
+        255,
+        255
+      ]
+    ],
+    "count": 800,
+    "connected": true,
+    "order_by": "Horizontal",
+    "index": -1,
+    "action": "Click",
+    "post_delay": 500,
+    "next": [
+      "WC4_InvasionInfantryDeploy1"
+    ]
+  },
+  "WC4_InvasionSelectInfantryFallback": {
+    "doc": "兜底选中步兵区全部亮色兵种中最右侧的高级兵种",
+    "recognition": "ColorMatch",
+    "roi": "WC4_InvasionAnchorPanel",
+    "roi_offset": [
+      -696,
+      -80,
+      324,
+      16
+    ],
+    "method": 40,
+    "lower": [
+      [
+        0,
+        120,
+        110
+      ]
+    ],
+    "upper": [
+      [
+        180,
+        255,
+        255
+      ]
+    ],
+    "count": 800,
+    "connected": true,
+    "order_by": "Horizontal",
+    "index": -1,
+    "action": "Click",
+    "post_delay": 500,
+    "next": [
+      "WC4_InvasionInfantryDeploy1"
+    ]
+  },
+  "WC4_InvasionInfantryDeploy1": {
+    "doc": "步兵主力兵种第 1 格部署（靶心连点 4 次叠满 4 编）",
+    "recognition": "ColorMatch",
+    "roi": [
+      0,
+      65,
+      0,
+      495
+    ],
+    "method": 40,
+    "lower": [
+      [
+        95,
+        45,
+        135
+      ]
+    ],
+    "upper": [
+      [
+        112,
+        145,
+        240
+      ]
+    ],
+    "count": 4200,
+    "connected": true,
+    "order_by": "Area",
+    "index": 0,
+    "action": "Click",
+    "target_offset": [
+      45,
+      36,
+      -90,
+      -72
+    ],
+    "repeat": 4,
+    "repeat_delay": 420,
+    "post_delay": 600,
+    "next": [
+      "WC4_InvasionInfantryDeploy2",
+      "WC4_InvasionInfantryStartBattle"
+    ]
+  },
+  "WC4_InvasionInfantryDeploy2": {
+    "doc": "步兵主力兵种第 2 格部署（靶心连点 4 次叠满 4 编）",
+    "recognition": "ColorMatch",
+    "roi": [
+      0,
+      65,
+      0,
+      495
+    ],
+    "method": 40,
+    "lower": [
+      [
+        95,
+        45,
+        135
+      ]
+    ],
+    "upper": [
+      [
+        112,
+        145,
+        240
+      ]
+    ],
+    "count": 4200,
+    "connected": true,
+    "order_by": "Area",
+    "index": 0,
+    "action": "Click",
+    "target_offset": [
+      45,
+      36,
+      -90,
+      -72
+    ],
+    "repeat": 4,
+    "repeat_delay": 420,
+    "post_delay": 600,
+    "next": [
+      "WC4_InvasionInfantryDeploy3",
+      "WC4_InvasionInfantryStartBattle"
+    ]
+  },
+  "WC4_InvasionInfantryDeploy3": {
+    "doc": "步兵主力兵种第 3 格部署（靶心连点 4 次叠满 4 编）",
+    "recognition": "ColorMatch",
+    "roi": [
+      0,
+      65,
+      0,
+      495
+    ],
+    "method": 40,
+    "lower": [
+      [
+        95,
+        45,
+        135
+      ]
+    ],
+    "upper": [
+      [
+        112,
+        145,
+        240
+      ]
+    ],
+    "count": 4200,
+    "connected": true,
+    "order_by": "Area",
+    "index": 0,
+    "action": "Click",
+    "target_offset": [
+      45,
+      36,
+      -90,
+      -72
+    ],
+    "repeat": 4,
+    "repeat_delay": 420,
+    "post_delay": 600,
+    "next": [
+      "WC4_InvasionInfantryDeploy4",
+      "WC4_InvasionInfantryStartBattle"
+    ]
+  },
+  "WC4_InvasionInfantryDeploy4": {
+    "doc": "步兵主力兵种第 4 格部署（靶心连点 4 次叠满 4 编）",
+    "recognition": "ColorMatch",
+    "roi": [
+      0,
+      65,
+      0,
+      495
+    ],
+    "method": 40,
+    "lower": [
+      [
+        95,
+        45,
+        135
+      ]
+    ],
+    "upper": [
+      [
+        112,
+        145,
+        240
+      ]
+    ],
+    "count": 4200,
+    "connected": true,
+    "order_by": "Area",
+    "index": 0,
+    "action": "Click",
+    "target_offset": [
+      45,
+      36,
+      -90,
+      -72
+    ],
+    "repeat": 4,
+    "repeat_delay": 420,
+    "post_delay": 600,
+    "next": [
+      "WC4_InvasionInfantryDeploy5",
+      "WC4_InvasionInfantryStartBattle"
+    ]
+  },
+  "WC4_InvasionInfantryDeploy5": {
+    "doc": "步兵主力兵种第 5 格部署（靶心连点 4 次叠满 4 编）",
+    "recognition": "ColorMatch",
+    "roi": [
+      0,
+      65,
+      0,
+      495
+    ],
+    "method": 40,
+    "lower": [
+      [
+        95,
+        45,
+        135
+      ]
+    ],
+    "upper": [
+      [
+        112,
+        145,
+        240
+      ]
+    ],
+    "count": 4200,
+    "connected": true,
+    "order_by": "Area",
+    "index": 0,
+    "action": "Click",
+    "target_offset": [
+      45,
+      36,
+      -90,
+      -72
+    ],
+    "repeat": 4,
+    "repeat_delay": 420,
+    "post_delay": 600,
+    "next": [
+      "WC4_InvasionInfantryCheckMoreHex",
+      "WC4_InvasionInfantryStartBattle"
+    ]
+  },
+  "WC4_InvasionInfantryCheckMoreHex": {
+    "doc": "检查步兵主力叠满后是否仍有空蓝色部署格，若有则切次高级兵种补满",
+    "recognition": "ColorMatch",
+    "roi": [
+      0,
+      65,
+      0,
+      495
+    ],
+    "method": 40,
+    "lower": [
+      [
+        95,
+        45,
+        135
+      ]
+    ],
+    "upper": [
+      [
+        112,
+        145,
+        240
+      ]
+    ],
+    "count": 4200,
+    "connected": true,
+    "order_by": "Area",
+    "index": 0,
+    "action": "DoNothing",
+    "next": [
+      "WC4_InvasionSelectInfantryTier2",
+      "WC4_InvasionInfantryStartBattle"
+    ]
+  },
+  "WC4_InvasionSelectInfantryTier2": {
+    "doc": "选中步兵区倒数第 2 个可叠放亮色兵种，继续填满剩余空蓝格",
+    "recognition": "ColorMatch",
+    "roi": "WC4_InvasionAnchorPanel",
+    "roi_offset": [
+      -696,
+      -80,
+      248,
+      16
+    ],
+    "method": 40,
+    "lower": [
+      [
+        0,
+        120,
+        110
+      ]
+    ],
+    "upper": [
+      [
+        180,
+        255,
+        255
+      ]
+    ],
+    "count": 800,
+    "connected": true,
+    "order_by": "Horizontal",
+    "index": -2,
+    "action": "Click",
+    "post_delay": 500,
+    "next": [
+      "WC4_InvasionInfantryDeploy6"
+    ]
+  },
+  "WC4_InvasionInfantryDeploy6": {
+    "doc": "步兵次高级兵种补满第 1 个剩余空蓝格（靶心连点 4 次叠放）",
+    "recognition": "ColorMatch",
+    "roi": [
+      0,
+      65,
+      0,
+      495
+    ],
+    "method": 40,
+    "lower": [
+      [
+        95,
+        45,
+        135
+      ]
+    ],
+    "upper": [
+      [
+        112,
+        145,
+        240
+      ]
+    ],
+    "count": 4200,
+    "connected": true,
+    "order_by": "Area",
+    "index": 0,
+    "action": "Click",
+    "target_offset": [
+      45,
+      36,
+      -90,
+      -72
+    ],
+    "repeat": 4,
+    "repeat_delay": 420,
+    "post_delay": 600,
+    "next": [
+      "WC4_InvasionInfantryDeploy7",
+      "WC4_InvasionInfantryStartBattle"
+    ]
+  },
+  "WC4_InvasionInfantryDeploy7": {
+    "doc": "步兵次高级兵种补满第 2 个剩余空蓝格（靶心连点 4 次叠放）",
+    "recognition": "ColorMatch",
+    "roi": [
+      0,
+      65,
+      0,
+      495
+    ],
+    "method": 40,
+    "lower": [
+      [
+        95,
+        45,
+        135
+      ]
+    ],
+    "upper": [
+      [
+        112,
+        145,
+        240
+      ]
+    ],
+    "count": 4200,
+    "connected": true,
+    "order_by": "Area",
+    "index": 0,
+    "action": "Click",
+    "target_offset": [
+      45,
+      36,
+      -90,
+      -72
+    ],
+    "repeat": 4,
+    "repeat_delay": 420,
+    "post_delay": 600,
+    "next": [
+      "WC4_InvasionInfantryStartBattle",
+      "WC4_InvasionInfantryStartBattle"
+    ]
+  },
+  "WC4_InvasionInfantryStartBattle": {
+    "doc": "步兵部署完成，点击右下角双剑图标开始入侵战斗",
+    "recognition": "TemplateMatch",
+    "template": [
+      "invasion/btn_battle_start.png"
+    ],
+    "roi": [
+      -130,
+      -120,
+      0,
+      0
+    ],
+    "threshold": 0.8,
+    "action": "Click",
+    "post_delay": 2500,
+    "next": [
+      "WC4_InvasionInfantryBriefing",
+      "WC4_InvasionInfantrySelectUnit1"
+    ]
+  },
+  "WC4_InvasionInfantryBriefing": {
+    "doc": "关闭步兵入侵第 1 回合简报弹窗",
+    "recognition": "TemplateMatch",
+    "template": [
+      "common/btn_confirm.png"
+    ],
+    "roi": [
+      0,
+      560,
+      0,
+      110
+    ],
+    "threshold": 0.8,
+    "action": "Click",
+    "post_delay": 900,
+    "next": [
+      "WC4_InvasionInfantrySelectUnit1"
+    ]
+  },
+  "WC4_InvasionInfantrySelectUnit1": {
+    "doc": "直接点击 Deploy1 坐标，精准选中第 1 支满编高级步兵主力",
+    "action": "Click",
+    "target": "WC4_InvasionInfantryDeploy1",
+    "target_offset": [
+      45,
+      36,
+      -90,
+      -72
+    ],
+    "post_delay": 700,
+    "next": [
+      "WC4_InvasionInfantryOpenGen1",
+      "WC4_InvasionInfantrySelectUnit1Fallback",
+      "WC4_InvasionEnableAuto"
+    ]
+  },
+  "WC4_InvasionInfantrySelectUnit1Fallback": {
+    "doc": "若镜头发生偏移未直接点中首支部队，回退点击右下角六边形按钮选中部队",
+    "recognition": "TemplateMatch",
+    "template": [
+      "invasion/btn_next_unit.png"
+    ],
+    "roi": [
+      -120,
+      -210,
+      0,
+      110
+    ],
+    "threshold": 0.78,
+    "action": "Click",
+    "post_delay": 700,
+    "next": [
+      "WC4_InvasionInfantryOpenGen1",
+      "WC4_InvasionEnableAuto"
+    ]
+  },
+  "WC4_InvasionInfantryOpenGen1": {
+    "doc": "点击底部军帽按钮打开将领选择面板（第 1 名步兵将领）",
+    "recognition": "TemplateMatch",
+    "template": [
+      "invasion/btn_assign_general.png"
+    ],
+    "roi": [
+      0,
+      -90,
+      0,
+      0
+    ],
+    "threshold": 0.78,
+    "action": "Click",
+    "post_delay": 800,
+    "next": [
+      "WC4_InvasionInfantryPickGen1",
+      "WC4_InvasionInfantryPickGen2Fallback",
+      "WC4_InvasionCloseGenList"
+    ]
+  },
+  "WC4_InvasionInfantryPickGen1": {
+    "doc": "识别并点击步兵主将头像（可在界面选项中自定义替换）",
+    "recognition": "TemplateMatch",
+    "template": [
+      "generals/meretskov.png"
+    ],
+    "roi": [
+      0,
+      60,
+      0,
+      560
+    ],
+    "threshold": 0.85,
+    "action": "Click",
+    "post_delay": 600,
+    "next": [
+      "WC4_InvasionInfantryConfirmGen1"
+    ]
+  },
+  "WC4_InvasionInfantryPickGen2Fallback": {
+    "doc": "主将不可用时自动识别并点击步兵副将头像",
+    "recognition": "TemplateMatch",
+    "template": [
+      "generals/wainwright.png"
+    ],
+    "roi": [
+      0,
+      60,
+      0,
+      560
+    ],
+    "threshold": 0.85,
+    "action": "Click",
+    "post_delay": 600,
+    "next": [
+      "WC4_InvasionInfantryConfirmGen1"
+    ]
+  },
+  "WC4_InvasionInfantryConfirmGen1": {
+    "doc": "点击将领头像下方的绿色对勾确认上场（第 1 名步兵将领）",
+    "recognition": "TemplateMatch",
+    "template": [
+      "invasion/btn_general_confirm.png"
+    ],
+    "roi": [
+      0,
+      120,
+      0,
+      520
+    ],
+    "threshold": 0.8,
+    "action": "Click",
+    "post_delay": 900,
+    "next": [
+      "WC4_InvasionInfantrySelectUnit2"
+    ]
+  },
+  "WC4_InvasionInfantrySelectUnit2": {
+    "doc": "切换到下一支步兵主力部队，检查本关是否允许上第 2 名将领",
+    "recognition": "TemplateMatch",
+    "template": [
+      "invasion/btn_next_unit.png"
+    ],
+    "roi": [
+      -120,
+      -210,
+      0,
+      110
+    ],
+    "threshold": 0.78,
+    "action": "Click",
+    "post_delay": 700,
+    "next": [
+      "WC4_InvasionInfantryOpenGen2",
+      "WC4_InvasionEnableAuto"
+    ]
+  },
+  "WC4_InvasionInfantryOpenGen2": {
+    "doc": "若军帽按钮仍在（2 将入侵），打开将领面板上第 2 名步兵将领",
+    "recognition": "TemplateMatch",
+    "template": [
+      "invasion/btn_assign_general.png"
+    ],
+    "roi": [
+      0,
+      -90,
+      0,
+      0
+    ],
+    "threshold": 0.78,
+    "action": "Click",
+    "post_delay": 800,
+    "next": [
+      "WC4_InvasionInfantryPickGen2",
+      "WC4_InvasionCloseGenList"
+    ]
+  },
+  "WC4_InvasionInfantryPickGen2": {
+    "doc": "识别并点击步兵副将头像",
+    "recognition": "TemplateMatch",
+    "template": [
+      "generals/wainwright.png"
+    ],
+    "roi": [
+      0,
+      60,
+      0,
+      560
+    ],
+    "threshold": 0.85,
+    "action": "Click",
+    "post_delay": 600,
+    "next": [
+      "WC4_InvasionInfantryConfirmGen2"
+    ]
+  },
+  "WC4_InvasionInfantryConfirmGen2": {
+    "doc": "点击绿色对勾确认上场第 2 名步兵将领，随后开启 AI 自动操作",
+    "recognition": "TemplateMatch",
+    "template": [
+      "invasion/btn_general_confirm.png"
+    ],
+    "roi": [
+      0,
+      120,
+      0,
+      520
+    ],
+    "threshold": 0.8,
+    "action": "Click",
+    "post_delay": 900,
+    "next": [
+      "WC4_InvasionEnableAuto"
+    ]
+  },
+  "WC4_InvasionSelectNavySuper": {
+    "doc": "优先检测海军单编超级兵种【超级舰船】是否亮色可用，可用则优先部署单编超级舰船，再用2编双编巡洋舰补满剩余蓝格",
+    "recognition": "ColorMatch",
+    "roi": "WC4_InvasionAnchorPanel",
+    "roi_offset": [
+      -84,
+      -4,
+      18,
+      16
+    ],
+    "method": 40,
+    "lower": [
+      [
+        0,
+        120,
+        110
+      ]
+    ],
+    "upper": [
+      [
+        180,
+        255,
+        255
+      ]
+    ],
+    "count": 800,
+    "connected": true,
+    "order_by": "Horizontal",
+    "index": -1,
+    "action": "Click",
+    "post_delay": 500,
+    "next": [
+      "WC4_InvasionNavySuperDeploy1"
+    ]
+  },
+  "WC4_InvasionNavySuperDeploy1": {
+    "doc": "海军第 1 格部署单编【超级舰船】（repeat=1，六边形靶心居中）",
+    "recognition": "ColorMatch",
+    "roi": [
+      0,
+      65,
+      0,
+      495
+    ],
+    "method": 40,
+    "lower": [
+      [
+        95,
+        45,
+        135
+      ]
+    ],
+    "upper": [
+      [
+        112,
+        145,
+        240
+      ]
+    ],
+    "count": 4200,
+    "connected": true,
+    "order_by": "Area",
+    "index": 0,
+    "action": "Click",
+    "target_offset": [
+      45,
+      36,
+      -90,
+      -72
+    ],
+    "repeat": 1,
+    "post_delay": 600,
+    "next": [
+      "WC4_InvasionNavySuperDeploy2",
+      "WC4_InvasionNavySuperStartBattle"
+    ]
+  },
+  "WC4_InvasionNavySuperDeploy2": {
+    "doc": "海军第 2 格部署单编【超级舰船】（repeat=1，六边形靶心居中）",
+    "recognition": "ColorMatch",
+    "roi": [
+      0,
+      65,
+      0,
+      495
+    ],
+    "method": 40,
+    "lower": [
+      [
+        95,
+        45,
+        135
+      ]
+    ],
+    "upper": [
+      [
+        112,
+        145,
+        240
+      ]
+    ],
+    "count": 4200,
+    "connected": true,
+    "order_by": "Area",
+    "index": 0,
+    "action": "Click",
+    "target_offset": [
+      45,
+      36,
+      -90,
+      -72
+    ],
+    "repeat": 1,
+    "post_delay": 600,
+    "next": [
+      "WC4_InvasionNavySuperDeploy3",
+      "WC4_InvasionNavySuperStartBattle"
+    ]
+  },
+  "WC4_InvasionNavySuperDeploy3": {
+    "doc": "海军第 3 格部署单编【超级舰船】（repeat=1，六边形靶心居中）",
+    "recognition": "ColorMatch",
+    "roi": [
+      0,
+      65,
+      0,
+      495
+    ],
+    "method": 40,
+    "lower": [
+      [
+        95,
+        45,
+        135
+      ]
+    ],
+    "upper": [
+      [
+        112,
+        145,
+        240
+      ]
+    ],
+    "count": 4200,
+    "connected": true,
+    "order_by": "Area",
+    "index": 0,
+    "action": "Click",
+    "target_offset": [
+      45,
+      36,
+      -90,
+      -72
+    ],
+    "repeat": 1,
+    "post_delay": 600,
+    "next": [
+      "WC4_InvasionNavySuperCheckMore",
+      "WC4_InvasionNavySuperStartBattle"
+    ]
+  },
+  "WC4_InvasionNavySuperCheckMore": {
+    "doc": "单编【超级舰船】放完后若仍有空蓝格，自动切下一级【双编巡洋舰】以 2 编补满",
+    "recognition": "ColorMatch",
+    "roi": [
+      0,
+      65,
+      0,
+      495
+    ],
+    "method": 40,
+    "lower": [
+      [
+        95,
+        45,
+        135
+      ]
+    ],
+    "upper": [
+      [
+        112,
+        145,
+        240
+      ]
+    ],
+    "count": 4200,
+    "connected": true,
+    "order_by": "Area",
+    "index": 0,
+    "action": "DoNothing",
+    "next": [
+      "WC4_InvasionSelectNavySuperFill",
+      "WC4_InvasionNavySuperStartBattle"
+    ]
+  },
+  "WC4_InvasionSelectNavySuperFill": {
+    "doc": "选中海军下一级最高可叠放兵种【双编巡洋舰】补满剩余空蓝格（每格 2 编）",
+    "recognition": "ColorMatch",
+    "roi": "WC4_InvasionAnchorPanel",
+    "roi_offset": [
+      -390,
+      -4,
+      172,
+      16
+    ],
+    "method": 40,
+    "lower": [
+      [
+        0,
+        120,
+        110
+      ]
+    ],
+    "upper": [
+      [
+        180,
+        255,
+        255
+      ]
+    ],
+    "count": 800,
+    "connected": true,
+    "order_by": "Horizontal",
+    "index": -1,
+    "action": "Click",
+    "post_delay": 500,
+    "next": [
+      "WC4_InvasionNavySuperFill1"
+    ]
+  },
+  "WC4_InvasionNavySuperFill1": {
+    "doc": "用 2 编【双编巡洋舰】补满第 1 个剩余空蓝格",
+    "recognition": "ColorMatch",
+    "roi": [
+      0,
+      65,
+      0,
+      495
+    ],
+    "method": 40,
+    "lower": [
+      [
+        95,
+        45,
+        135
+      ]
+    ],
+    "upper": [
+      [
+        112,
+        145,
+        240
+      ]
+    ],
+    "count": 4200,
+    "connected": true,
+    "order_by": "Area",
+    "index": 0,
+    "action": "Click",
+    "target_offset": [
+      45,
+      36,
+      -90,
+      -72
+    ],
+    "repeat": 2,
+    "repeat_delay": 420,
+    "post_delay": 600,
+    "next": [
+      "WC4_InvasionNavySuperFill2",
+      "WC4_InvasionNavySuperStartBattle"
+    ]
+  },
+  "WC4_InvasionNavySuperFill2": {
+    "doc": "用 2 编【双编巡洋舰】补满第 2 个剩余空蓝格",
+    "recognition": "ColorMatch",
+    "roi": [
+      0,
+      65,
+      0,
+      495
+    ],
+    "method": 40,
+    "lower": [
+      [
+        95,
+        45,
+        135
+      ]
+    ],
+    "upper": [
+      [
+        112,
+        145,
+        240
+      ]
+    ],
+    "count": 4200,
+    "connected": true,
+    "order_by": "Area",
+    "index": 0,
+    "action": "Click",
+    "target_offset": [
+      45,
+      36,
+      -90,
+      -72
+    ],
+    "repeat": 2,
+    "repeat_delay": 420,
+    "post_delay": 600,
+    "next": [
+      "WC4_InvasionNavySuperStartBattle",
+      "WC4_InvasionNavySuperStartBattle"
+    ]
+  },
+  "WC4_InvasionNavySuperStartBattle": {
+    "doc": "海军超级兵种优先部署完成，点击右下角双剑开战",
+    "recognition": "TemplateMatch",
+    "template": [
+      "invasion/btn_battle_start.png"
+    ],
+    "roi": [
+      -130,
+      -120,
+      0,
+      0
+    ],
+    "threshold": 0.8,
+    "action": "Click",
+    "post_delay": 2500,
+    "next": [
+      "WC4_InvasionNavySuperBriefing",
+      "WC4_InvasionNavySuperSelectUnit1"
+    ]
+  },
+  "WC4_InvasionNavySuperBriefing": {
+    "doc": "关闭海军入侵第 1 回合简报弹窗",
+    "recognition": "TemplateMatch",
+    "template": [
+      "common/btn_confirm.png"
+    ],
+    "roi": [
+      0,
+      560,
+      0,
+      110
+    ],
+    "threshold": 0.8,
+    "action": "Click",
+    "post_delay": 900,
+    "next": [
+      "WC4_InvasionNavySuperSelectUnit1"
+    ]
+  },
+  "WC4_InvasionNavySuperSelectUnit1": {
+    "doc": "直接点击 SuperDeploy1 坐标，将主将优先放到第 1 支【超级舰船】上",
+    "action": "Click",
+    "target": "WC4_InvasionNavySuperDeploy1",
+    "target_offset": [
+      45,
+      36,
+      -90,
+      -72
+    ],
+    "post_delay": 700,
+    "next": [
+      "WC4_InvasionNavySuperOpenGen1",
+      "WC4_InvasionNavySelectUnit1Fallback",
+      "WC4_InvasionEnableAuto"
+    ]
+  },
+  "WC4_InvasionNavySuperOpenGen1": {
+    "doc": "打开将领列表为【超级舰船】上场第 1 名海军主将",
+    "recognition": "TemplateMatch",
+    "template": [
+      "invasion/btn_assign_general.png"
+    ],
+    "roi": [
+      0,
+      -90,
+      0,
+      0
+    ],
+    "threshold": 0.78,
+    "action": "Click",
+    "post_delay": 800,
+    "next": [
+      "WC4_InvasionNavyPickGen1",
+      "WC4_InvasionNavyPickGen2Fallback",
+      "WC4_InvasionCloseGenList"
+    ]
+  },
+  "WC4_InvasionSelectNavy": {
+    "doc": "未解锁超级舰船时，选中海军区最高级可多编叠放主力【双编巡洋舰】（2 编叠满）",
+    "recognition": "ColorMatch",
+    "roi": "WC4_InvasionAnchorPanel",
+    "roi_offset": [
+      -390,
+      -4,
+      172,
+      16
+    ],
+    "method": 40,
+    "lower": [
+      [
+        0,
+        120,
+        110
+      ]
+    ],
+    "upper": [
+      [
+        180,
+        255,
+        255
+      ]
+    ],
+    "count": 800,
+    "connected": true,
+    "order_by": "Horizontal",
+    "index": -1,
+    "action": "Click",
+    "post_delay": 500,
+    "next": [
+      "WC4_InvasionNavyDeploy1"
+    ]
+  },
+  "WC4_InvasionSelectNavyFallback": {
+    "doc": "兜底选中海军区全部亮色兵种中最右侧的高级兵种",
+    "recognition": "ColorMatch",
+    "roi": "WC4_InvasionAnchorPanel",
+    "roi_offset": [
+      -390,
+      -4,
+      324,
+      16
+    ],
+    "method": 40,
+    "lower": [
+      [
+        0,
+        120,
+        110
+      ]
+    ],
+    "upper": [
+      [
+        180,
+        255,
+        255
+      ]
+    ],
+    "count": 800,
+    "connected": true,
+    "order_by": "Horizontal",
+    "index": -1,
+    "action": "Click",
+    "post_delay": 500,
+    "next": [
+      "WC4_InvasionNavyDeploy1"
+    ]
+  },
+  "WC4_InvasionNavyDeploy1": {
+    "doc": "海军主力兵种第 1 格部署（靶心连点 2 次叠满 2 编）",
+    "recognition": "ColorMatch",
+    "roi": [
+      0,
+      65,
+      0,
+      495
+    ],
+    "method": 40,
+    "lower": [
+      [
+        95,
+        45,
+        135
+      ]
+    ],
+    "upper": [
+      [
+        112,
+        145,
+        240
+      ]
+    ],
+    "count": 4200,
+    "connected": true,
+    "order_by": "Area",
+    "index": 0,
+    "action": "Click",
+    "target_offset": [
+      45,
+      36,
+      -90,
+      -72
+    ],
+    "repeat": 2,
+    "repeat_delay": 420,
+    "post_delay": 600,
+    "next": [
+      "WC4_InvasionNavyDeploy2",
+      "WC4_InvasionNavyStartBattle"
+    ]
+  },
+  "WC4_InvasionNavyDeploy2": {
+    "doc": "海军主力兵种第 2 格部署（靶心连点 2 次叠满 2 编）",
+    "recognition": "ColorMatch",
+    "roi": [
+      0,
+      65,
+      0,
+      495
+    ],
+    "method": 40,
+    "lower": [
+      [
+        95,
+        45,
+        135
+      ]
+    ],
+    "upper": [
+      [
+        112,
+        145,
+        240
+      ]
+    ],
+    "count": 4200,
+    "connected": true,
+    "order_by": "Area",
+    "index": 0,
+    "action": "Click",
+    "target_offset": [
+      45,
+      36,
+      -90,
+      -72
+    ],
+    "repeat": 2,
+    "repeat_delay": 420,
+    "post_delay": 600,
+    "next": [
+      "WC4_InvasionNavyDeploy3",
+      "WC4_InvasionNavyStartBattle"
+    ]
+  },
+  "WC4_InvasionNavyDeploy3": {
+    "doc": "海军主力兵种第 3 格部署（靶心连点 2 次叠满 2 编）",
+    "recognition": "ColorMatch",
+    "roi": [
+      0,
+      65,
+      0,
+      495
+    ],
+    "method": 40,
+    "lower": [
+      [
+        95,
+        45,
+        135
+      ]
+    ],
+    "upper": [
+      [
+        112,
+        145,
+        240
+      ]
+    ],
+    "count": 4200,
+    "connected": true,
+    "order_by": "Area",
+    "index": 0,
+    "action": "Click",
+    "target_offset": [
+      45,
+      36,
+      -90,
+      -72
+    ],
+    "repeat": 2,
+    "repeat_delay": 420,
+    "post_delay": 600,
+    "next": [
+      "WC4_InvasionNavyDeploy4",
+      "WC4_InvasionNavyStartBattle"
+    ]
+  },
+  "WC4_InvasionNavyDeploy4": {
+    "doc": "海军主力兵种第 4 格部署（靶心连点 2 次叠满 2 编）",
+    "recognition": "ColorMatch",
+    "roi": [
+      0,
+      65,
+      0,
+      495
+    ],
+    "method": 40,
+    "lower": [
+      [
+        95,
+        45,
+        135
+      ]
+    ],
+    "upper": [
+      [
+        112,
+        145,
+        240
+      ]
+    ],
+    "count": 4200,
+    "connected": true,
+    "order_by": "Area",
+    "index": 0,
+    "action": "Click",
+    "target_offset": [
+      45,
+      36,
+      -90,
+      -72
+    ],
+    "repeat": 2,
+    "repeat_delay": 420,
+    "post_delay": 600,
+    "next": [
+      "WC4_InvasionNavyDeploy5",
+      "WC4_InvasionNavyStartBattle"
+    ]
+  },
+  "WC4_InvasionNavyDeploy5": {
+    "doc": "海军主力兵种第 5 格部署（靶心连点 2 次叠满 2 编）",
+    "recognition": "ColorMatch",
+    "roi": [
+      0,
+      65,
+      0,
+      495
+    ],
+    "method": 40,
+    "lower": [
+      [
+        95,
+        45,
+        135
+      ]
+    ],
+    "upper": [
+      [
+        112,
+        145,
+        240
+      ]
+    ],
+    "count": 4200,
+    "connected": true,
+    "order_by": "Area",
+    "index": 0,
+    "action": "Click",
+    "target_offset": [
+      45,
+      36,
+      -90,
+      -72
+    ],
+    "repeat": 2,
+    "repeat_delay": 420,
+    "post_delay": 600,
+    "next": [
+      "WC4_InvasionNavyCheckMoreHex",
+      "WC4_InvasionNavyStartBattle"
+    ]
+  },
+  "WC4_InvasionNavyCheckMoreHex": {
+    "doc": "检查海军主力叠满后是否仍有空蓝色部署格，若有则切次高级兵种补满",
+    "recognition": "ColorMatch",
+    "roi": [
+      0,
+      65,
+      0,
+      495
+    ],
+    "method": 40,
+    "lower": [
+      [
+        95,
+        45,
+        135
+      ]
+    ],
+    "upper": [
+      [
+        112,
+        145,
+        240
+      ]
+    ],
+    "count": 4200,
+    "connected": true,
+    "order_by": "Area",
+    "index": 0,
+    "action": "DoNothing",
+    "next": [
+      "WC4_InvasionSelectNavyTier2",
+      "WC4_InvasionNavyStartBattle"
+    ]
+  },
+  "WC4_InvasionSelectNavyTier2": {
+    "doc": "选中海军区倒数第 2 个可叠放亮色兵种，继续填满剩余空蓝格",
+    "recognition": "ColorMatch",
+    "roi": "WC4_InvasionAnchorPanel",
+    "roi_offset": [
+      -390,
+      -4,
+      172,
+      16
+    ],
+    "method": 40,
+    "lower": [
+      [
+        0,
+        120,
+        110
+      ]
+    ],
+    "upper": [
+      [
+        180,
+        255,
+        255
+      ]
+    ],
+    "count": 800,
+    "connected": true,
+    "order_by": "Horizontal",
+    "index": -2,
+    "action": "Click",
+    "post_delay": 500,
+    "next": [
+      "WC4_InvasionNavyDeploy6"
+    ]
+  },
+  "WC4_InvasionNavyDeploy6": {
+    "doc": "海军次高级兵种补满第 1 个剩余空蓝格（靶心连点 2 次叠放）",
+    "recognition": "ColorMatch",
+    "roi": [
+      0,
+      65,
+      0,
+      495
+    ],
+    "method": 40,
+    "lower": [
+      [
+        95,
+        45,
+        135
+      ]
+    ],
+    "upper": [
+      [
+        112,
+        145,
+        240
+      ]
+    ],
+    "count": 4200,
+    "connected": true,
+    "order_by": "Area",
+    "index": 0,
+    "action": "Click",
+    "target_offset": [
+      45,
+      36,
+      -90,
+      -72
+    ],
+    "repeat": 2,
+    "repeat_delay": 420,
+    "post_delay": 600,
+    "next": [
+      "WC4_InvasionNavyDeploy7",
+      "WC4_InvasionNavyStartBattle"
+    ]
+  },
+  "WC4_InvasionNavyDeploy7": {
+    "doc": "海军次高级兵种补满第 2 个剩余空蓝格（靶心连点 2 次叠放）",
+    "recognition": "ColorMatch",
+    "roi": [
+      0,
+      65,
+      0,
+      495
+    ],
+    "method": 40,
+    "lower": [
+      [
+        95,
+        45,
+        135
+      ]
+    ],
+    "upper": [
+      [
+        112,
+        145,
+        240
+      ]
+    ],
+    "count": 4200,
+    "connected": true,
+    "order_by": "Area",
+    "index": 0,
+    "action": "Click",
+    "target_offset": [
+      45,
+      36,
+      -90,
+      -72
+    ],
+    "repeat": 2,
+    "repeat_delay": 420,
+    "post_delay": 600,
+    "next": [
+      "WC4_InvasionNavyStartBattle",
+      "WC4_InvasionNavyStartBattle"
+    ]
+  },
+  "WC4_InvasionNavyStartBattle": {
+    "doc": "海军部署完成，点击右下角双剑图标开始入侵战斗",
+    "recognition": "TemplateMatch",
+    "template": [
+      "invasion/btn_battle_start.png"
+    ],
+    "roi": [
+      -130,
+      -120,
+      0,
+      0
+    ],
+    "threshold": 0.8,
+    "action": "Click",
+    "post_delay": 2500,
+    "next": [
+      "WC4_InvasionNavyBriefing",
+      "WC4_InvasionNavySelectUnit1"
+    ]
+  },
+  "WC4_InvasionNavyBriefing": {
+    "doc": "关闭海军入侵第 1 回合简报弹窗",
+    "recognition": "TemplateMatch",
+    "template": [
+      "common/btn_confirm.png"
+    ],
+    "roi": [
+      0,
+      560,
+      0,
+      110
+    ],
+    "threshold": 0.8,
+    "action": "Click",
+    "post_delay": 900,
+    "next": [
+      "WC4_InvasionNavySelectUnit1"
+    ]
+  },
+  "WC4_InvasionNavySelectUnit1": {
+    "doc": "直接点击 Deploy1 坐标，精准选中第 1 支满编高级海军主力",
+    "action": "Click",
+    "target": "WC4_InvasionNavyDeploy1",
+    "target_offset": [
+      45,
+      36,
+      -90,
+      -72
+    ],
+    "post_delay": 700,
+    "next": [
+      "WC4_InvasionNavyOpenGen1",
+      "WC4_InvasionNavySelectUnit1Fallback",
+      "WC4_InvasionEnableAuto"
+    ]
+  },
+  "WC4_InvasionNavySelectUnit1Fallback": {
+    "doc": "若镜头发生偏移未直接点中首支部队，回退点击右下角六边形按钮选中部队",
+    "recognition": "TemplateMatch",
+    "template": [
+      "invasion/btn_next_unit.png"
+    ],
+    "roi": [
+      -120,
+      -210,
+      0,
+      110
+    ],
+    "threshold": 0.78,
+    "action": "Click",
+    "post_delay": 700,
+    "next": [
+      "WC4_InvasionNavyOpenGen1",
+      "WC4_InvasionEnableAuto"
+    ]
+  },
+  "WC4_InvasionNavyOpenGen1": {
+    "doc": "点击底部军帽按钮打开将领选择面板（第 1 名海军将领）",
+    "recognition": "TemplateMatch",
+    "template": [
+      "invasion/btn_assign_general.png"
+    ],
+    "roi": [
+      0,
+      -90,
+      0,
+      0
+    ],
+    "threshold": 0.78,
+    "action": "Click",
+    "post_delay": 800,
+    "next": [
+      "WC4_InvasionNavyPickGen1",
+      "WC4_InvasionNavyPickGen2Fallback",
+      "WC4_InvasionCloseGenList"
+    ]
+  },
+  "WC4_InvasionNavyPickGen1": {
+    "doc": "识别并点击海军主将头像（可在界面选项中自定义替换）",
+    "recognition": "TemplateMatch",
+    "template": [
+      "generals/yamaguchi.png"
+    ],
+    "roi": [
+      0,
+      60,
+      0,
+      560
+    ],
+    "threshold": 0.85,
+    "action": "Click",
+    "post_delay": 600,
+    "next": [
+      "WC4_InvasionNavyConfirmGen1"
+    ]
+  },
+  "WC4_InvasionNavyPickGen2Fallback": {
+    "doc": "主将不可用时自动识别并点击海军副将头像",
+    "recognition": "TemplateMatch",
+    "template": [
+      "generals/darlan.png"
+    ],
+    "roi": [
+      0,
+      60,
+      0,
+      560
+    ],
+    "threshold": 0.85,
+    "action": "Click",
+    "post_delay": 600,
+    "next": [
+      "WC4_InvasionNavyConfirmGen1"
+    ]
+  },
+  "WC4_InvasionNavyConfirmGen1": {
+    "doc": "点击将领头像下方的绿色对勾确认上场（第 1 名海军将领）",
+    "recognition": "TemplateMatch",
+    "template": [
+      "invasion/btn_general_confirm.png"
+    ],
+    "roi": [
+      0,
+      120,
+      0,
+      520
+    ],
+    "threshold": 0.8,
+    "action": "Click",
+    "post_delay": 900,
+    "next": [
+      "WC4_InvasionNavySelectUnit2"
+    ]
+  },
+  "WC4_InvasionNavySelectUnit2": {
+    "doc": "切换到下一支海军主力部队，检查本关是否允许上第 2 名将领",
+    "recognition": "TemplateMatch",
+    "template": [
+      "invasion/btn_next_unit.png"
+    ],
+    "roi": [
+      -120,
+      -210,
+      0,
+      110
+    ],
+    "threshold": 0.78,
+    "action": "Click",
+    "post_delay": 700,
+    "next": [
+      "WC4_InvasionNavyOpenGen2",
+      "WC4_InvasionEnableAuto"
+    ]
+  },
+  "WC4_InvasionNavyOpenGen2": {
+    "doc": "若军帽按钮仍在（2 将入侵），打开将领面板上第 2 名海军将领",
+    "recognition": "TemplateMatch",
+    "template": [
+      "invasion/btn_assign_general.png"
+    ],
+    "roi": [
+      0,
+      -90,
+      0,
+      0
+    ],
+    "threshold": 0.78,
+    "action": "Click",
+    "post_delay": 800,
+    "next": [
+      "WC4_InvasionNavyPickGen2",
+      "WC4_InvasionCloseGenList"
+    ]
+  },
+  "WC4_InvasionNavyPickGen2": {
+    "doc": "识别并点击海军副将头像",
+    "recognition": "TemplateMatch",
+    "template": [
+      "generals/darlan.png"
+    ],
+    "roi": [
+      0,
+      60,
+      0,
+      560
+    ],
+    "threshold": 0.85,
+    "action": "Click",
+    "post_delay": 600,
+    "next": [
+      "WC4_InvasionNavyConfirmGen2"
+    ]
+  },
+  "WC4_InvasionNavyConfirmGen2": {
+    "doc": "点击绿色对勾确认上场第 2 名海军将领，随后开启 AI 自动操作",
+    "recognition": "TemplateMatch",
+    "template": [
+      "invasion/btn_general_confirm.png"
+    ],
+    "roi": [
+      0,
+      120,
+      0,
+      520
+    ],
+    "threshold": 0.8,
+    "action": "Click",
+    "post_delay": 900,
+    "next": [
+      "WC4_InvasionEnableAuto"
+    ]
   }
 }
