@@ -58,6 +58,7 @@ def test_cuba_1943_templates_exist() -> None:
         "conquest/year_1943_selected.png",
         "conquest/flag_cuba.png",
         "conquest/label_cuba.png",
+        "conquest/prompt_overwrite_save.png",
         "common/btn_confirm.png",
         "common/btn_confirm_wide.png",
         "common/btn_close.png",

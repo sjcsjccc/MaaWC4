@@ -2,7 +2,7 @@
   "interface_version": 2,
   "name": "MaaWC4",
   "label": "MaaWC4 - 世界征服者4自动化助手",
-  "version": "0.2.6",
+  "version": "0.2.7",
   "github": "https://github.com/sjcsjccc/MaaWC4",
   "description": "基于 MaaFramework 的《世界征服者4》(World Conqueror 4) 谷歌服自动化助手，适配蓝叠模拟器。",
   "controller": [
@@ -40,6 +40,7 @@
       "doc": "从大厅/征服界面/战场内任意状态启动，自动选 1943 挑战征服古巴开局，自动清参战与确认弹窗并一直跳过回合直至结算。",
       "option": [
         "古巴结算后动作",
+        "已有征服存档处理",
         "跳过回合节奏"
       ]
     },
@@ -136,6 +137,34 @@
           }
         }
       }
+    },
+    "已有征服存档处理": {
+      "default_case": "自动覆盖开始新局",
+      "cases": [
+        {
+          "name": "自动覆盖开始新局",
+          "pipeline_override": {
+            "WC4_ConfirmOverwriteSave": {
+              "action": "Click",
+              "next": [
+                "WC4_WaitEnterBattle"
+              ]
+            }
+          }
+        },
+        {
+          "name": "保留存档并停止",
+          "pipeline_override": {
+            "WC4_ConfirmOverwriteSave": {
+              "action": "DoNothing",
+              "focus": {
+                "Node.Action.Succeeded": "检测到已有征服存档，按设置保留原存档并停止任务"
+              },
+              "next": []
+            }
+          }
+        }
+      ]
     },
     "跳过回合节奏": {
       "default_case": "标准稳定",

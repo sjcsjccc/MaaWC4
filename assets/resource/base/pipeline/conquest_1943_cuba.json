@@ -77,6 +77,7 @@
     "next": [
       "WC4_CubaVictoryBanner",
       "WC4_CubaAlreadyInBattle",
+      "WC4_ConfirmOverwriteSave",
       "WC4_ConfirmStartCuba",
       "WC4_ClickCubaFlag",
       "WC4_NudgeCubaUpFromBottom",
@@ -339,6 +340,7 @@
     "action": "Click",
     "post_delay": 1200,
     "next": [
+      "WC4_ConfirmOverwriteSave",
       "WC4_ConfirmStartCuba",
       "WC4_DismissWrongCountry",
       "WC4_ClickCubaFlag",
@@ -406,7 +408,103 @@
     ],
     "box_index": 1,
     "action": "Click",
-    "post_delay": 4500,
+    "post_delay": 1500,
+    "next": [
+      "WC4_ConfirmOverwriteSave",
+      "WC4_WaitEnterBattle"
+    ]
+  },
+  "WC4_ConfirmOverwriteSave": {
+    "doc": "若已有征服存档，弹出【如果开始新游戏,之前的存档将被删除,是否继续?】提示框时默认点击红色对勾覆盖开新局（可在选项中切换为保留存档并停止）",
+    "recognition": "And",
+    "all_of": [
+      {
+        "recognition": "TemplateMatch",
+        "template": [
+          "conquest/prompt_overwrite_save.png"
+        ],
+        "roi": [
+          0,
+          260,
+          0,
+          170
+        ],
+        "threshold": 0.78
+      },
+      {
+        "recognition": "TemplateMatch",
+        "template": [
+          "common/btn_confirm_wide.png",
+          "common/btn_confirm.png"
+        ],
+        "roi": [
+          0,
+          440,
+          0,
+          140
+        ],
+        "threshold": 0.78
+      }
+    ],
+    "box_index": 1,
+    "action": "Click",
+    "post_delay": 2000,
+    "focus": {
+      "Node.Action.Succeeded": "检测到已有征服存档，已自动确认覆盖并开始新局"
+    },
+    "next": [
+      "WC4_WaitEnterBattle"
+    ]
+  },
+  "WC4_WaitEnterBattle": {
+    "doc": "等待真正进入 1943 挑战征服战场后再启动跳过循环（避免弹窗或加载期间把征服地图右下角 EXIT 误判为本局已结算）",
+    "action": "DoNothing",
+    "timeout": 30000,
+    "rate_limit": 400,
+    "next": [
+      "WC4_ConfirmOverwriteSave",
+      "WC4_CubaAlreadyInBattle",
+      "WC4_CubaSkipTurn",
+      "WC4_CubaSpeedupAi",
+      "WC4_CubaBattleEntered"
+    ]
+  },
+  "WC4_CubaBattleEntered": {
+    "doc": "确认已离开征服地图（右下角无 EXIT）且出现战场开局简报确认框，点击确认并进入跳过回合主循环",
+    "recognition": "And",
+    "all_of": [
+      {
+        "recognition": "TemplateMatch",
+        "template": [
+          "common/btn_exit_red.png"
+        ],
+        "roi": [
+          -210,
+          -100,
+          0,
+          0
+        ],
+        "threshold": 0.78,
+        "inverse": true
+      },
+      {
+        "recognition": "TemplateMatch",
+        "template": [
+          "common/btn_confirm.png",
+          "common/btn_confirm_wide.png"
+        ],
+        "roi": [
+          0,
+          390,
+          0,
+          325
+        ],
+        "threshold": 0.78
+      }
+    ],
+    "box_index": 1,
+    "action": "Click",
+    "post_delay": 600,
     "next": [
       "WC4_CubaSkipLoop"
     ]

@@ -2,7 +2,7 @@
   "interface_version": 2,
   "name": "MaaWC4",
   "label": "MaaWC4 - 世界征服者4助手",
-  "version": "0.2.6",
+  "version": "0.2.7",
   "github": "https://github.com/sjcsjccc/MaaWC4",
   "description": "基于 MaaFramework 的《世界征服者4》(World Conqueror 4) 谷歌国际服安卓端自动化助手，支持 1943 挑战征服古巴全自动加速跳过至结算。",
   "welcome": "使用说明（红米/澎湃 OS）：\n1. 先安装并激活 Shizuku（开发者选项开启 USB 调试、无线调试、USB 调试安全设置）。\n2. 推荐使用【后台模式 720P 虚拟屏】，并同时勾选「启动游戏」与「1943挑战征服-古巴挂机跳过」。\n3. 前台模式也已兼容 20:9 全面屏，可直接从大厅/征服页/战场内任意位置启动。",
@@ -44,6 +44,7 @@
       "doc": "自动选 1943 挑战征服古巴开局，自动清参战/事件/确认弹窗、点左下角加速并一直跳过回合直至 VICTORY 结算。",
       "option": [
         "古巴结算后动作",
+        "已有征服存档处理",
         "跳过回合节奏"
       ]
     },
@@ -133,6 +134,34 @@
           }
         }
       }
+    },
+    "已有征服存档处理": {
+      "default_case": "自动覆盖开始新局",
+      "cases": [
+        {
+          "name": "自动覆盖开始新局",
+          "pipeline_override": {
+            "WC4_ConfirmOverwriteSave": {
+              "action": "Click",
+              "next": [
+                "WC4_WaitEnterBattle"
+              ]
+            }
+          }
+        },
+        {
+          "name": "保留存档并停止",
+          "pipeline_override": {
+            "WC4_ConfirmOverwriteSave": {
+              "action": "DoNothing",
+              "focus": {
+                "Node.Action.Succeeded": "检测到已有征服存档，按设置保留原存档并停止任务"
+              },
+              "next": []
+            }
+          }
+        }
+      ]
     },
     "跳过回合节奏": {
       "default_case": "标准稳定",

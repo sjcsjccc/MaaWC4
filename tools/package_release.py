@@ -10,7 +10,7 @@ import zipfile
 from pathlib import Path
 
 PROJECT_ROOT = Path(__file__).resolve().parent.parent
-DEFAULT_VERSION = "0.2.6"
+DEFAULT_VERSION = "0.2.7"
 
 # Clean PC release interface.json (zero-Python standalone bundle for end users).
 PC_RELEASE_TASKS = [
@@ -23,6 +23,7 @@ PC_RELEASE_TASKS = [
         "doc": "从大厅/征服界面/战场内任意位置启动，自动选 1943 挑战征服古巴开局，自动清参战与历史事件弹窗、点左下角加速并一直跳过回合直至 VICTORY 结算。",
         "option": [
             "古巴结算后动作",
+            "已有征服存档处理",
             "跳过回合节奏",
         ],
     },
@@ -125,6 +126,7 @@ def build_pc_interface(version: str) -> dict:
             in {
                 "古巴结算后动作",
                 "古巴循环次数",
+                "已有征服存档处理",
                 "跳过回合节奏",
                 "商店免费每日礼包",
                 "领奖后返回主界面",
