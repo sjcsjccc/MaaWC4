@@ -1,6 +1,6 @@
 {
   "WC4_InvasionAuto": {
-    "doc": "自动入侵总入口：支持从大厅/统治/入侵弹窗/战前部署/战场任意界面启动，四兵种统一优先单编超级兵种→多编下一级兵种补满（步4/坦3/炮3/海2），将领优先上超级兵种并开启 AI 自动战斗（兼容 16:9 与 20:9）",
+    "doc": "自动入侵总入口：支持从大厅/统治/入侵弹窗/战前部署/战场任意界面启动，四兵种统一优先单编超级兵种→多编下一级兵种补满（步4/坦3/炮3/海2），严禁覆盖已部署格并防呼吸动画误判提前开战，将领优先上超级兵种并开启 AI 自动战斗（兼容 16:9 与 20:9）",
     "next": [
       "WC4_InvasionVictory",
       "WC4_InvasionAnchorPanel",
@@ -367,7 +367,7 @@
     "action": "DoNothing"
   },
   "WC4_InvasionSelectTankSuper": {
-    "doc": "优先检测坦克单编超级兵种【超重坦】是否亮色可用，可用则优先部署单编超重坦，再用3编重坦补满剩余蓝格",
+    "doc": "优先检测坦克单编超级兵种【超重坦】是否亮色可用，可用则优先部署单编超重坦，再用3编重坦补满剩余空蓝格",
     "recognition": "ColorMatch",
     "roi": "WC4_InvasionAnchorPanel",
     "roi_offset": [
@@ -396,31 +396,31 @@
     "order_by": "Horizontal",
     "index": -1,
     "action": "Click",
-    "post_delay": 500,
+    "post_delay": 550,
     "next": [
       "WC4_InvasionTankSuperDeploy1"
     ]
   },
   "WC4_InvasionTankSuperDeploy1": {
-    "doc": "坦克第 1 格部署单编【超重坦】（repeat=1，六边形靶心居中）",
+    "doc": "坦克单编【超重坦】 第 1 格部署（repeat=1，仅点未占位空蓝格）",
     "recognition": "ColorMatch",
     "roi": [
       0,
-      65,
+      36,
       0,
-      495
+      529
     ],
     "method": 40,
     "lower": [
       [
-        95,
-        45,
-        135
+        85,
+        40,
+        130
       ]
     ],
     "upper": [
       [
-        112,
+        114,
         145,
         240
       ]
@@ -428,41 +428,50 @@
     "count": 4200,
     "connected": true,
     "order_by": "Area",
-    "index": 0,
+    "index": -1,
     "action": "Click",
     "target_offset": [
-      45,
+      42,
       36,
-      -90,
+      -84,
       -72
     ],
     "repeat": 1,
-    "post_delay": 600,
+    "post_delay": 650,
+    "next": [
+      "WC4_InvasionTankSuperDeploy2",
+      "WC4_InvasionTankSuperDeployWait1"
+    ]
+  },
+  "WC4_InvasionTankSuperDeployWait1": {
+    "doc": "坦克单编【超重坦】 第 1 格后暂未见空蓝格：等待 550ms 避开呼吸暗谷并二次确认，防止手机端提前开战",
+    "action": "DoNothing",
+    "post_delay": 550,
     "next": [
       "WC4_InvasionTankSuperDeploy2",
       "WC4_InvasionTankSuperStartBattle"
     ]
   },
   "WC4_InvasionTankSuperDeploy2": {
-    "doc": "坦克第 2 格部署单编【超重坦】（repeat=1，六边形靶心居中）",
+    "doc": "坦克单编【超重坦】 第 2 格部署（repeat=1，仅点未占位空蓝格）",
     "recognition": "ColorMatch",
     "roi": [
       0,
-      65,
+      36,
       0,
-      495
+      529
     ],
     "method": 40,
     "lower": [
       [
-        95,
-        45,
-        135
+        85,
+        40,
+        130
       ]
     ],
     "upper": [
       [
-        112,
+        114,
         145,
         240
       ]
@@ -470,41 +479,50 @@
     "count": 4200,
     "connected": true,
     "order_by": "Area",
-    "index": 0,
+    "index": -1,
     "action": "Click",
     "target_offset": [
-      45,
+      42,
       36,
-      -90,
+      -84,
       -72
     ],
     "repeat": 1,
-    "post_delay": 600,
+    "post_delay": 650,
+    "next": [
+      "WC4_InvasionTankSuperDeploy3",
+      "WC4_InvasionTankSuperDeployWait2"
+    ]
+  },
+  "WC4_InvasionTankSuperDeployWait2": {
+    "doc": "坦克单编【超重坦】 第 2 格后暂未见空蓝格：等待 550ms 避开呼吸暗谷并二次确认，防止手机端提前开战",
+    "action": "DoNothing",
+    "post_delay": 550,
     "next": [
       "WC4_InvasionTankSuperDeploy3",
       "WC4_InvasionTankSuperStartBattle"
     ]
   },
   "WC4_InvasionTankSuperDeploy3": {
-    "doc": "坦克第 3 格部署单编【超重坦】（repeat=1，六边形靶心居中）",
+    "doc": "坦克单编【超重坦】 第 3 格部署（repeat=1，仅点未占位空蓝格）",
     "recognition": "ColorMatch",
     "roi": [
       0,
-      65,
+      36,
       0,
-      495
+      529
     ],
     "method": 40,
     "lower": [
       [
-        95,
-        45,
-        135
+        85,
+        40,
+        130
       ]
     ],
     "upper": [
       [
-        112,
+        114,
         145,
         240
       ]
@@ -512,41 +530,50 @@
     "count": 4200,
     "connected": true,
     "order_by": "Area",
-    "index": 0,
+    "index": -1,
     "action": "Click",
     "target_offset": [
-      45,
+      42,
       36,
-      -90,
+      -84,
       -72
     ],
     "repeat": 1,
-    "post_delay": 600,
+    "post_delay": 650,
+    "next": [
+      "WC4_InvasionTankSuperDeploy4",
+      "WC4_InvasionTankSuperDeployWait3"
+    ]
+  },
+  "WC4_InvasionTankSuperDeployWait3": {
+    "doc": "坦克单编【超重坦】 第 3 格后暂未见空蓝格：等待 550ms 避开呼吸暗谷并二次确认，防止手机端提前开战",
+    "action": "DoNothing",
+    "post_delay": 550,
     "next": [
       "WC4_InvasionTankSuperDeploy4",
       "WC4_InvasionTankSuperStartBattle"
     ]
   },
   "WC4_InvasionTankSuperDeploy4": {
-    "doc": "坦克第 4 格部署单编【超重坦】（repeat=1，六边形靶心居中）",
+    "doc": "坦克单编【超重坦】 第 4 格部署（repeat=1，仅点未占位空蓝格）",
     "recognition": "ColorMatch",
     "roi": [
       0,
-      65,
+      36,
       0,
-      495
+      529
     ],
     "method": 40,
     "lower": [
       [
-        95,
-        45,
-        135
+        85,
+        40,
+        130
       ]
     ],
     "upper": [
       [
-        112,
+        114,
         145,
         240
       ]
@@ -554,41 +581,50 @@
     "count": 4200,
     "connected": true,
     "order_by": "Area",
-    "index": 0,
+    "index": -1,
     "action": "Click",
     "target_offset": [
-      45,
+      42,
       36,
-      -90,
+      -84,
       -72
     ],
     "repeat": 1,
-    "post_delay": 600,
+    "post_delay": 650,
+    "next": [
+      "WC4_InvasionTankSuperDeploy5",
+      "WC4_InvasionTankSuperDeployWait4"
+    ]
+  },
+  "WC4_InvasionTankSuperDeployWait4": {
+    "doc": "坦克单编【超重坦】 第 4 格后暂未见空蓝格：等待 550ms 避开呼吸暗谷并二次确认，防止手机端提前开战",
+    "action": "DoNothing",
+    "post_delay": 550,
     "next": [
       "WC4_InvasionTankSuperDeploy5",
       "WC4_InvasionTankSuperStartBattle"
     ]
   },
   "WC4_InvasionTankSuperDeploy5": {
-    "doc": "坦克第 5 格部署单编【超重坦】（repeat=1，六边形靶心居中）",
+    "doc": "坦克单编【超重坦】 第 5 格部署（repeat=1，仅点未占位空蓝格）",
     "recognition": "ColorMatch",
     "roi": [
       0,
-      65,
+      36,
       0,
-      495
+      529
     ],
     "method": 40,
     "lower": [
       [
-        95,
-        45,
-        135
+        85,
+        40,
+        130
       ]
     ],
     "upper": [
       [
-        112,
+        114,
         145,
         240
       ]
@@ -596,41 +632,50 @@
     "count": 4200,
     "connected": true,
     "order_by": "Area",
-    "index": 0,
+    "index": -1,
     "action": "Click",
     "target_offset": [
-      45,
+      42,
       36,
-      -90,
+      -84,
       -72
     ],
     "repeat": 1,
-    "post_delay": 600,
+    "post_delay": 650,
+    "next": [
+      "WC4_InvasionTankSuperCheckMore",
+      "WC4_InvasionTankSuperDeployWait5"
+    ]
+  },
+  "WC4_InvasionTankSuperDeployWait5": {
+    "doc": "坦克单编【超重坦】 第 5 格后暂未见空蓝格：等待 550ms 避开呼吸暗谷并二次确认，防止手机端提前开战",
+    "action": "DoNothing",
+    "post_delay": 550,
     "next": [
       "WC4_InvasionTankSuperCheckMore",
       "WC4_InvasionTankSuperStartBattle"
     ]
   },
   "WC4_InvasionTankSuperCheckMore": {
-    "doc": "单编【超重坦】放完后若仍有空蓝格，自动切下一级【重坦】以 3 编补满",
+    "doc": "单编【超重坦】放完后若仍有空蓝格，自动切下一级【重坦】以 3 编补满（绝不覆盖已占位格）",
     "recognition": "ColorMatch",
     "roi": [
       0,
-      65,
+      36,
       0,
-      495
+      529
     ],
     "method": 40,
     "lower": [
       [
-        95,
-        45,
-        135
+        85,
+        40,
+        130
       ]
     ],
     "upper": [
       [
-        112,
+        114,
         145,
         240
       ]
@@ -638,7 +683,7 @@
     "count": 4200,
     "connected": true,
     "order_by": "Area",
-    "index": 0,
+    "index": -1,
     "action": "DoNothing",
     "next": [
       "WC4_InvasionSelectTankSuperFill",
@@ -675,31 +720,31 @@
     "order_by": "Horizontal",
     "index": -1,
     "action": "Click",
-    "post_delay": 500,
+    "post_delay": 550,
     "next": [
       "WC4_InvasionTankSuperFill1"
     ]
   },
   "WC4_InvasionTankSuperFill1": {
-    "doc": "用 3 编【重坦】补满第 1 个剩余空蓝格",
+    "doc": "坦克超级补满【重坦】 第 1 格部署（repeat=3，仅点未占位空蓝格）",
     "recognition": "ColorMatch",
     "roi": [
       0,
-      65,
+      36,
       0,
-      495
+      529
     ],
     "method": 40,
     "lower": [
       [
-        95,
-        45,
-        135
+        85,
+        40,
+        130
       ]
     ],
     "upper": [
       [
-        112,
+        114,
         145,
         240
       ]
@@ -707,42 +752,51 @@
     "count": 4200,
     "connected": true,
     "order_by": "Area",
-    "index": 0,
+    "index": -1,
     "action": "Click",
     "target_offset": [
-      45,
+      42,
       36,
-      -90,
+      -84,
       -72
     ],
     "repeat": 3,
-    "repeat_delay": 420,
-    "post_delay": 600,
+    "post_delay": 650,
+    "next": [
+      "WC4_InvasionTankSuperFill2",
+      "WC4_InvasionTankSuperFillWait1"
+    ],
+    "repeat_delay": 420
+  },
+  "WC4_InvasionTankSuperFillWait1": {
+    "doc": "坦克超级补满【重坦】 第 1 格后暂未见空蓝格：等待 550ms 避开呼吸暗谷并二次确认，防止手机端提前开战",
+    "action": "DoNothing",
+    "post_delay": 550,
     "next": [
       "WC4_InvasionTankSuperFill2",
       "WC4_InvasionTankSuperStartBattle"
     ]
   },
   "WC4_InvasionTankSuperFill2": {
-    "doc": "用 3 编【重坦】补满第 2 个剩余空蓝格",
+    "doc": "坦克超级补满【重坦】 第 2 格部署（repeat=3，仅点未占位空蓝格）",
     "recognition": "ColorMatch",
     "roi": [
       0,
-      65,
+      36,
       0,
-      495
+      529
     ],
     "method": 40,
     "lower": [
       [
-        95,
-        45,
-        135
+        85,
+        40,
+        130
       ]
     ],
     "upper": [
       [
-        112,
+        114,
         145,
         240
       ]
@@ -750,17 +804,511 @@
     "count": 4200,
     "connected": true,
     "order_by": "Area",
-    "index": 0,
+    "index": -1,
     "action": "Click",
     "target_offset": [
-      45,
+      42,
       36,
-      -90,
+      -84,
       -72
     ],
     "repeat": 3,
-    "repeat_delay": 420,
-    "post_delay": 600,
+    "post_delay": 650,
+    "next": [
+      "WC4_InvasionTankSuperFill3",
+      "WC4_InvasionTankSuperFillWait2"
+    ],
+    "repeat_delay": 420
+  },
+  "WC4_InvasionTankSuperFillWait2": {
+    "doc": "坦克超级补满【重坦】 第 2 格后暂未见空蓝格：等待 550ms 避开呼吸暗谷并二次确认，防止手机端提前开战",
+    "action": "DoNothing",
+    "post_delay": 550,
+    "next": [
+      "WC4_InvasionTankSuperFill3",
+      "WC4_InvasionTankSuperStartBattle"
+    ]
+  },
+  "WC4_InvasionTankSuperFill3": {
+    "doc": "坦克超级补满【重坦】 第 3 格部署（repeat=3，仅点未占位空蓝格）",
+    "recognition": "ColorMatch",
+    "roi": [
+      0,
+      36,
+      0,
+      529
+    ],
+    "method": 40,
+    "lower": [
+      [
+        85,
+        40,
+        130
+      ]
+    ],
+    "upper": [
+      [
+        114,
+        145,
+        240
+      ]
+    ],
+    "count": 4200,
+    "connected": true,
+    "order_by": "Area",
+    "index": -1,
+    "action": "Click",
+    "target_offset": [
+      42,
+      36,
+      -84,
+      -72
+    ],
+    "repeat": 3,
+    "post_delay": 650,
+    "next": [
+      "WC4_InvasionTankSuperFill4",
+      "WC4_InvasionTankSuperFillWait3"
+    ],
+    "repeat_delay": 420
+  },
+  "WC4_InvasionTankSuperFillWait3": {
+    "doc": "坦克超级补满【重坦】 第 3 格后暂未见空蓝格：等待 550ms 避开呼吸暗谷并二次确认，防止手机端提前开战",
+    "action": "DoNothing",
+    "post_delay": 550,
+    "next": [
+      "WC4_InvasionTankSuperFill4",
+      "WC4_InvasionTankSuperStartBattle"
+    ]
+  },
+  "WC4_InvasionTankSuperFill4": {
+    "doc": "坦克超级补满【重坦】 第 4 格部署（repeat=3，仅点未占位空蓝格）",
+    "recognition": "ColorMatch",
+    "roi": [
+      0,
+      36,
+      0,
+      529
+    ],
+    "method": 40,
+    "lower": [
+      [
+        85,
+        40,
+        130
+      ]
+    ],
+    "upper": [
+      [
+        114,
+        145,
+        240
+      ]
+    ],
+    "count": 4200,
+    "connected": true,
+    "order_by": "Area",
+    "index": -1,
+    "action": "Click",
+    "target_offset": [
+      42,
+      36,
+      -84,
+      -72
+    ],
+    "repeat": 3,
+    "post_delay": 650,
+    "next": [
+      "WC4_InvasionTankSuperFill5",
+      "WC4_InvasionTankSuperFillWait4"
+    ],
+    "repeat_delay": 420
+  },
+  "WC4_InvasionTankSuperFillWait4": {
+    "doc": "坦克超级补满【重坦】 第 4 格后暂未见空蓝格：等待 550ms 避开呼吸暗谷并二次确认，防止手机端提前开战",
+    "action": "DoNothing",
+    "post_delay": 550,
+    "next": [
+      "WC4_InvasionTankSuperFill5",
+      "WC4_InvasionTankSuperStartBattle"
+    ]
+  },
+  "WC4_InvasionTankSuperFill5": {
+    "doc": "坦克超级补满【重坦】 第 5 格部署（repeat=3，仅点未占位空蓝格）",
+    "recognition": "ColorMatch",
+    "roi": [
+      0,
+      36,
+      0,
+      529
+    ],
+    "method": 40,
+    "lower": [
+      [
+        85,
+        40,
+        130
+      ]
+    ],
+    "upper": [
+      [
+        114,
+        145,
+        240
+      ]
+    ],
+    "count": 4200,
+    "connected": true,
+    "order_by": "Area",
+    "index": -1,
+    "action": "Click",
+    "target_offset": [
+      42,
+      36,
+      -84,
+      -72
+    ],
+    "repeat": 3,
+    "post_delay": 650,
+    "next": [
+      "WC4_InvasionTankSuperFillCheckMore",
+      "WC4_InvasionTankSuperFillWait5"
+    ],
+    "repeat_delay": 420
+  },
+  "WC4_InvasionTankSuperFillWait5": {
+    "doc": "坦克超级补满【重坦】 第 5 格后暂未见空蓝格：等待 550ms 避开呼吸暗谷并二次确认，防止手机端提前开战",
+    "action": "DoNothing",
+    "post_delay": 550,
+    "next": [
+      "WC4_InvasionTankSuperFillCheckMore",
+      "WC4_InvasionTankSuperStartBattle"
+    ]
+  },
+  "WC4_InvasionTankSuperFillCheckMore": {
+    "doc": "若【重坦】库存耗尽且仍有空蓝格，切次高级兵种继续填满空蓝格",
+    "recognition": "ColorMatch",
+    "roi": [
+      0,
+      36,
+      0,
+      529
+    ],
+    "method": 40,
+    "lower": [
+      [
+        85,
+        40,
+        130
+      ]
+    ],
+    "upper": [
+      [
+        114,
+        145,
+        240
+      ]
+    ],
+    "count": 4200,
+    "connected": true,
+    "order_by": "Area",
+    "index": -1,
+    "action": "DoNothing",
+    "next": [
+      "WC4_InvasionSelectTankSuperTier2",
+      "WC4_InvasionTankSuperStartBattle"
+    ]
+  },
+  "WC4_InvasionSelectTankSuperTier2": {
+    "doc": "选中坦克倒数第 2 个可叠放亮色兵种补满最后剩余空蓝格",
+    "recognition": "ColorMatch",
+    "roi": "WC4_InvasionAnchorPanel",
+    "roi_offset": [
+      -314,
+      -80,
+      248,
+      16
+    ],
+    "method": 40,
+    "lower": [
+      [
+        0,
+        120,
+        110
+      ]
+    ],
+    "upper": [
+      [
+        180,
+        255,
+        255
+      ]
+    ],
+    "count": 800,
+    "connected": true,
+    "order_by": "Horizontal",
+    "index": -2,
+    "action": "Click",
+    "post_delay": 550,
+    "next": [
+      "WC4_InvasionTankSuperTier2Deploy1"
+    ]
+  },
+  "WC4_InvasionTankSuperTier2Deploy1": {
+    "doc": "坦克次级补满 第 1 格部署（repeat=3，仅点未占位空蓝格）",
+    "recognition": "ColorMatch",
+    "roi": [
+      0,
+      36,
+      0,
+      529
+    ],
+    "method": 40,
+    "lower": [
+      [
+        85,
+        40,
+        130
+      ]
+    ],
+    "upper": [
+      [
+        114,
+        145,
+        240
+      ]
+    ],
+    "count": 4200,
+    "connected": true,
+    "order_by": "Area",
+    "index": -1,
+    "action": "Click",
+    "target_offset": [
+      42,
+      36,
+      -84,
+      -72
+    ],
+    "repeat": 3,
+    "post_delay": 650,
+    "next": [
+      "WC4_InvasionTankSuperTier2Deploy2",
+      "WC4_InvasionTankSuperTier2DeployWait1"
+    ],
+    "repeat_delay": 420
+  },
+  "WC4_InvasionTankSuperTier2DeployWait1": {
+    "doc": "坦克次级补满 第 1 格后暂未见空蓝格：等待 550ms 避开呼吸暗谷并二次确认，防止手机端提前开战",
+    "action": "DoNothing",
+    "post_delay": 550,
+    "next": [
+      "WC4_InvasionTankSuperTier2Deploy2",
+      "WC4_InvasionTankSuperStartBattle"
+    ]
+  },
+  "WC4_InvasionTankSuperTier2Deploy2": {
+    "doc": "坦克次级补满 第 2 格部署（repeat=3，仅点未占位空蓝格）",
+    "recognition": "ColorMatch",
+    "roi": [
+      0,
+      36,
+      0,
+      529
+    ],
+    "method": 40,
+    "lower": [
+      [
+        85,
+        40,
+        130
+      ]
+    ],
+    "upper": [
+      [
+        114,
+        145,
+        240
+      ]
+    ],
+    "count": 4200,
+    "connected": true,
+    "order_by": "Area",
+    "index": -1,
+    "action": "Click",
+    "target_offset": [
+      42,
+      36,
+      -84,
+      -72
+    ],
+    "repeat": 3,
+    "post_delay": 650,
+    "next": [
+      "WC4_InvasionTankSuperTier2Deploy3",
+      "WC4_InvasionTankSuperTier2DeployWait2"
+    ],
+    "repeat_delay": 420
+  },
+  "WC4_InvasionTankSuperTier2DeployWait2": {
+    "doc": "坦克次级补满 第 2 格后暂未见空蓝格：等待 550ms 避开呼吸暗谷并二次确认，防止手机端提前开战",
+    "action": "DoNothing",
+    "post_delay": 550,
+    "next": [
+      "WC4_InvasionTankSuperTier2Deploy3",
+      "WC4_InvasionTankSuperStartBattle"
+    ]
+  },
+  "WC4_InvasionTankSuperTier2Deploy3": {
+    "doc": "坦克次级补满 第 3 格部署（repeat=3，仅点未占位空蓝格）",
+    "recognition": "ColorMatch",
+    "roi": [
+      0,
+      36,
+      0,
+      529
+    ],
+    "method": 40,
+    "lower": [
+      [
+        85,
+        40,
+        130
+      ]
+    ],
+    "upper": [
+      [
+        114,
+        145,
+        240
+      ]
+    ],
+    "count": 4200,
+    "connected": true,
+    "order_by": "Area",
+    "index": -1,
+    "action": "Click",
+    "target_offset": [
+      42,
+      36,
+      -84,
+      -72
+    ],
+    "repeat": 3,
+    "post_delay": 650,
+    "next": [
+      "WC4_InvasionTankSuperTier2Deploy4",
+      "WC4_InvasionTankSuperTier2DeployWait3"
+    ],
+    "repeat_delay": 420
+  },
+  "WC4_InvasionTankSuperTier2DeployWait3": {
+    "doc": "坦克次级补满 第 3 格后暂未见空蓝格：等待 550ms 避开呼吸暗谷并二次确认，防止手机端提前开战",
+    "action": "DoNothing",
+    "post_delay": 550,
+    "next": [
+      "WC4_InvasionTankSuperTier2Deploy4",
+      "WC4_InvasionTankSuperStartBattle"
+    ]
+  },
+  "WC4_InvasionTankSuperTier2Deploy4": {
+    "doc": "坦克次级补满 第 4 格部署（repeat=3，仅点未占位空蓝格）",
+    "recognition": "ColorMatch",
+    "roi": [
+      0,
+      36,
+      0,
+      529
+    ],
+    "method": 40,
+    "lower": [
+      [
+        85,
+        40,
+        130
+      ]
+    ],
+    "upper": [
+      [
+        114,
+        145,
+        240
+      ]
+    ],
+    "count": 4200,
+    "connected": true,
+    "order_by": "Area",
+    "index": -1,
+    "action": "Click",
+    "target_offset": [
+      42,
+      36,
+      -84,
+      -72
+    ],
+    "repeat": 3,
+    "post_delay": 650,
+    "next": [
+      "WC4_InvasionTankSuperTier2Deploy5",
+      "WC4_InvasionTankSuperTier2DeployWait4"
+    ],
+    "repeat_delay": 420
+  },
+  "WC4_InvasionTankSuperTier2DeployWait4": {
+    "doc": "坦克次级补满 第 4 格后暂未见空蓝格：等待 550ms 避开呼吸暗谷并二次确认，防止手机端提前开战",
+    "action": "DoNothing",
+    "post_delay": 550,
+    "next": [
+      "WC4_InvasionTankSuperTier2Deploy5",
+      "WC4_InvasionTankSuperStartBattle"
+    ]
+  },
+  "WC4_InvasionTankSuperTier2Deploy5": {
+    "doc": "坦克次级补满 第 5 格部署（repeat=3，仅点未占位空蓝格）",
+    "recognition": "ColorMatch",
+    "roi": [
+      0,
+      36,
+      0,
+      529
+    ],
+    "method": 40,
+    "lower": [
+      [
+        85,
+        40,
+        130
+      ]
+    ],
+    "upper": [
+      [
+        114,
+        145,
+        240
+      ]
+    ],
+    "count": 4200,
+    "connected": true,
+    "order_by": "Area",
+    "index": -1,
+    "action": "Click",
+    "target_offset": [
+      42,
+      36,
+      -84,
+      -72
+    ],
+    "repeat": 3,
+    "post_delay": 650,
+    "next": [
+      "WC4_InvasionTankSuperStartBattle",
+      "WC4_InvasionTankSuperTier2DeployWait5"
+    ],
+    "repeat_delay": 420
+  },
+  "WC4_InvasionTankSuperTier2DeployWait5": {
+    "doc": "坦克次级补满 第 5 格后暂未见空蓝格：等待 550ms 避开呼吸暗谷并二次确认，防止手机端提前开战",
+    "action": "DoNothing",
+    "post_delay": 550,
     "next": [
       "WC4_InvasionTankSuperStartBattle",
       "WC4_InvasionTankSuperStartBattle"
@@ -810,9 +1358,9 @@
     "action": "Click",
     "target": "WC4_InvasionTankSuperDeploy1",
     "target_offset": [
-      45,
+      42,
       36,
-      -90,
+      -84,
       -72
     ],
     "post_delay": 700,
@@ -873,7 +1421,7 @@
     "order_by": "Horizontal",
     "index": -1,
     "action": "Click",
-    "post_delay": 500,
+    "post_delay": 550,
     "next": [
       "WC4_InvasionTankDeploy1"
     ]
@@ -908,31 +1456,31 @@
     "order_by": "Horizontal",
     "index": -1,
     "action": "Click",
-    "post_delay": 500,
+    "post_delay": 550,
     "next": [
       "WC4_InvasionTankDeploy1"
     ]
   },
   "WC4_InvasionTankDeploy1": {
-    "doc": "坦克主力兵种第 1 格部署（靶心连点 3 次叠满 3 编）",
+    "doc": "坦克主力【重坦】 第 1 格部署（repeat=3，仅点未占位空蓝格）",
     "recognition": "ColorMatch",
     "roi": [
       0,
-      65,
+      36,
       0,
-      495
+      529
     ],
     "method": 40,
     "lower": [
       [
-        95,
-        45,
-        135
+        85,
+        40,
+        130
       ]
     ],
     "upper": [
       [
-        112,
+        114,
         145,
         240
       ]
@@ -940,42 +1488,51 @@
     "count": 4200,
     "connected": true,
     "order_by": "Area",
-    "index": 0,
+    "index": -1,
     "action": "Click",
     "target_offset": [
-      45,
+      42,
       36,
-      -90,
+      -84,
       -72
     ],
     "repeat": 3,
-    "repeat_delay": 420,
-    "post_delay": 600,
+    "post_delay": 650,
+    "next": [
+      "WC4_InvasionTankDeploy2",
+      "WC4_InvasionTankDeployWait1"
+    ],
+    "repeat_delay": 420
+  },
+  "WC4_InvasionTankDeployWait1": {
+    "doc": "坦克主力【重坦】 第 1 格后暂未见空蓝格：等待 550ms 避开呼吸暗谷并二次确认，防止手机端提前开战",
+    "action": "DoNothing",
+    "post_delay": 550,
     "next": [
       "WC4_InvasionTankDeploy2",
       "WC4_InvasionTankStartBattle"
     ]
   },
   "WC4_InvasionTankDeploy2": {
-    "doc": "坦克主力兵种第 2 格部署（靶心连点 3 次叠满 3 编）",
+    "doc": "坦克主力【重坦】 第 2 格部署（repeat=3，仅点未占位空蓝格）",
     "recognition": "ColorMatch",
     "roi": [
       0,
-      65,
+      36,
       0,
-      495
+      529
     ],
     "method": 40,
     "lower": [
       [
-        95,
-        45,
-        135
+        85,
+        40,
+        130
       ]
     ],
     "upper": [
       [
-        112,
+        114,
         145,
         240
       ]
@@ -983,42 +1540,51 @@
     "count": 4200,
     "connected": true,
     "order_by": "Area",
-    "index": 0,
+    "index": -1,
     "action": "Click",
     "target_offset": [
-      45,
+      42,
       36,
-      -90,
+      -84,
       -72
     ],
     "repeat": 3,
-    "repeat_delay": 420,
-    "post_delay": 600,
+    "post_delay": 650,
+    "next": [
+      "WC4_InvasionTankDeploy3",
+      "WC4_InvasionTankDeployWait2"
+    ],
+    "repeat_delay": 420
+  },
+  "WC4_InvasionTankDeployWait2": {
+    "doc": "坦克主力【重坦】 第 2 格后暂未见空蓝格：等待 550ms 避开呼吸暗谷并二次确认，防止手机端提前开战",
+    "action": "DoNothing",
+    "post_delay": 550,
     "next": [
       "WC4_InvasionTankDeploy3",
       "WC4_InvasionTankStartBattle"
     ]
   },
   "WC4_InvasionTankDeploy3": {
-    "doc": "坦克主力兵种第 3 格部署（靶心连点 3 次叠满 3 编）",
+    "doc": "坦克主力【重坦】 第 3 格部署（repeat=3，仅点未占位空蓝格）",
     "recognition": "ColorMatch",
     "roi": [
       0,
-      65,
+      36,
       0,
-      495
+      529
     ],
     "method": 40,
     "lower": [
       [
-        95,
-        45,
-        135
+        85,
+        40,
+        130
       ]
     ],
     "upper": [
       [
-        112,
+        114,
         145,
         240
       ]
@@ -1026,42 +1592,51 @@
     "count": 4200,
     "connected": true,
     "order_by": "Area",
-    "index": 0,
+    "index": -1,
     "action": "Click",
     "target_offset": [
-      45,
+      42,
       36,
-      -90,
+      -84,
       -72
     ],
     "repeat": 3,
-    "repeat_delay": 420,
-    "post_delay": 600,
+    "post_delay": 650,
+    "next": [
+      "WC4_InvasionTankDeploy4",
+      "WC4_InvasionTankDeployWait3"
+    ],
+    "repeat_delay": 420
+  },
+  "WC4_InvasionTankDeployWait3": {
+    "doc": "坦克主力【重坦】 第 3 格后暂未见空蓝格：等待 550ms 避开呼吸暗谷并二次确认，防止手机端提前开战",
+    "action": "DoNothing",
+    "post_delay": 550,
     "next": [
       "WC4_InvasionTankDeploy4",
       "WC4_InvasionTankStartBattle"
     ]
   },
   "WC4_InvasionTankDeploy4": {
-    "doc": "坦克主力兵种第 4 格部署（靶心连点 3 次叠满 3 编）",
+    "doc": "坦克主力【重坦】 第 4 格部署（repeat=3，仅点未占位空蓝格）",
     "recognition": "ColorMatch",
     "roi": [
       0,
-      65,
+      36,
       0,
-      495
+      529
     ],
     "method": 40,
     "lower": [
       [
-        95,
-        45,
-        135
+        85,
+        40,
+        130
       ]
     ],
     "upper": [
       [
-        112,
+        114,
         145,
         240
       ]
@@ -1069,42 +1644,51 @@
     "count": 4200,
     "connected": true,
     "order_by": "Area",
-    "index": 0,
+    "index": -1,
     "action": "Click",
     "target_offset": [
-      45,
+      42,
       36,
-      -90,
+      -84,
       -72
     ],
     "repeat": 3,
-    "repeat_delay": 420,
-    "post_delay": 600,
+    "post_delay": 650,
+    "next": [
+      "WC4_InvasionTankDeploy5",
+      "WC4_InvasionTankDeployWait4"
+    ],
+    "repeat_delay": 420
+  },
+  "WC4_InvasionTankDeployWait4": {
+    "doc": "坦克主力【重坦】 第 4 格后暂未见空蓝格：等待 550ms 避开呼吸暗谷并二次确认，防止手机端提前开战",
+    "action": "DoNothing",
+    "post_delay": 550,
     "next": [
       "WC4_InvasionTankDeploy5",
       "WC4_InvasionTankStartBattle"
     ]
   },
   "WC4_InvasionTankDeploy5": {
-    "doc": "坦克主力兵种第 5 格部署（靶心连点 3 次叠满 3 编）",
+    "doc": "坦克主力【重坦】 第 5 格部署（repeat=3，仅点未占位空蓝格）",
     "recognition": "ColorMatch",
     "roi": [
       0,
-      65,
+      36,
       0,
-      495
+      529
     ],
     "method": 40,
     "lower": [
       [
-        95,
-        45,
-        135
+        85,
+        40,
+        130
       ]
     ],
     "upper": [
       [
-        112,
+        114,
         145,
         240
       ]
@@ -1112,42 +1696,51 @@
     "count": 4200,
     "connected": true,
     "order_by": "Area",
-    "index": 0,
+    "index": -1,
     "action": "Click",
     "target_offset": [
-      45,
+      42,
       36,
-      -90,
+      -84,
       -72
     ],
     "repeat": 3,
-    "repeat_delay": 420,
-    "post_delay": 600,
+    "post_delay": 650,
+    "next": [
+      "WC4_InvasionTankCheckMoreHex",
+      "WC4_InvasionTankDeployWait5"
+    ],
+    "repeat_delay": 420
+  },
+  "WC4_InvasionTankDeployWait5": {
+    "doc": "坦克主力【重坦】 第 5 格后暂未见空蓝格：等待 550ms 避开呼吸暗谷并二次确认，防止手机端提前开战",
+    "action": "DoNothing",
+    "post_delay": 550,
     "next": [
       "WC4_InvasionTankCheckMoreHex",
       "WC4_InvasionTankStartBattle"
     ]
   },
   "WC4_InvasionTankCheckMoreHex": {
-    "doc": "检查坦克主力叠满后是否仍有空蓝色部署格，若有则切次高级兵种补满",
+    "doc": "检查坦克主力库存耗尽后是否仍有未占位空蓝格，若有则切次高级兵种补满（绝不覆盖已部署格）",
     "recognition": "ColorMatch",
     "roi": [
       0,
-      65,
+      36,
       0,
-      495
+      529
     ],
     "method": 40,
     "lower": [
       [
-        95,
-        45,
-        135
+        85,
+        40,
+        130
       ]
     ],
     "upper": [
       [
-        112,
+        114,
         145,
         240
       ]
@@ -1155,7 +1748,7 @@
     "count": 4200,
     "connected": true,
     "order_by": "Area",
-    "index": 0,
+    "index": -1,
     "action": "DoNothing",
     "next": [
       "WC4_InvasionSelectTankTier2",
@@ -1192,31 +1785,31 @@
     "order_by": "Horizontal",
     "index": -2,
     "action": "Click",
-    "post_delay": 500,
+    "post_delay": 550,
     "next": [
-      "WC4_InvasionTankDeploy6"
+      "WC4_InvasionTankTier2Deploy1"
     ]
   },
-  "WC4_InvasionTankDeploy6": {
-    "doc": "坦克次高级兵种补满第 1 个剩余空蓝格（靶心连点 3 次叠放）",
+  "WC4_InvasionTankTier2Deploy1": {
+    "doc": "坦克次高级补满 第 1 格部署（repeat=3，仅点未占位空蓝格）",
     "recognition": "ColorMatch",
     "roi": [
       0,
-      65,
+      36,
       0,
-      495
+      529
     ],
     "method": 40,
     "lower": [
       [
-        95,
-        45,
-        135
+        85,
+        40,
+        130
       ]
     ],
     "upper": [
       [
-        112,
+        114,
         145,
         240
       ]
@@ -1224,42 +1817,51 @@
     "count": 4200,
     "connected": true,
     "order_by": "Area",
-    "index": 0,
+    "index": -1,
     "action": "Click",
     "target_offset": [
-      45,
+      42,
       36,
-      -90,
+      -84,
       -72
     ],
     "repeat": 3,
-    "repeat_delay": 420,
-    "post_delay": 600,
+    "post_delay": 650,
     "next": [
-      "WC4_InvasionTankDeploy7",
+      "WC4_InvasionTankTier2Deploy2",
+      "WC4_InvasionTankTier2DeployWait1"
+    ],
+    "repeat_delay": 420
+  },
+  "WC4_InvasionTankTier2DeployWait1": {
+    "doc": "坦克次高级补满 第 1 格后暂未见空蓝格：等待 550ms 避开呼吸暗谷并二次确认，防止手机端提前开战",
+    "action": "DoNothing",
+    "post_delay": 550,
+    "next": [
+      "WC4_InvasionTankTier2Deploy2",
       "WC4_InvasionTankStartBattle"
     ]
   },
-  "WC4_InvasionTankDeploy7": {
-    "doc": "坦克次高级兵种补满第 2 个剩余空蓝格（靶心连点 3 次叠放）",
+  "WC4_InvasionTankTier2Deploy2": {
+    "doc": "坦克次高级补满 第 2 格部署（repeat=3，仅点未占位空蓝格）",
     "recognition": "ColorMatch",
     "roi": [
       0,
-      65,
+      36,
       0,
-      495
+      529
     ],
     "method": 40,
     "lower": [
       [
-        95,
-        45,
-        135
+        85,
+        40,
+        130
       ]
     ],
     "upper": [
       [
-        112,
+        114,
         145,
         240
       ]
@@ -1267,17 +1869,182 @@
     "count": 4200,
     "connected": true,
     "order_by": "Area",
-    "index": 0,
+    "index": -1,
     "action": "Click",
     "target_offset": [
-      45,
+      42,
       36,
-      -90,
+      -84,
       -72
     ],
     "repeat": 3,
-    "repeat_delay": 420,
-    "post_delay": 600,
+    "post_delay": 650,
+    "next": [
+      "WC4_InvasionTankTier2Deploy3",
+      "WC4_InvasionTankTier2DeployWait2"
+    ],
+    "repeat_delay": 420
+  },
+  "WC4_InvasionTankTier2DeployWait2": {
+    "doc": "坦克次高级补满 第 2 格后暂未见空蓝格：等待 550ms 避开呼吸暗谷并二次确认，防止手机端提前开战",
+    "action": "DoNothing",
+    "post_delay": 550,
+    "next": [
+      "WC4_InvasionTankTier2Deploy3",
+      "WC4_InvasionTankStartBattle"
+    ]
+  },
+  "WC4_InvasionTankTier2Deploy3": {
+    "doc": "坦克次高级补满 第 3 格部署（repeat=3，仅点未占位空蓝格）",
+    "recognition": "ColorMatch",
+    "roi": [
+      0,
+      36,
+      0,
+      529
+    ],
+    "method": 40,
+    "lower": [
+      [
+        85,
+        40,
+        130
+      ]
+    ],
+    "upper": [
+      [
+        114,
+        145,
+        240
+      ]
+    ],
+    "count": 4200,
+    "connected": true,
+    "order_by": "Area",
+    "index": -1,
+    "action": "Click",
+    "target_offset": [
+      42,
+      36,
+      -84,
+      -72
+    ],
+    "repeat": 3,
+    "post_delay": 650,
+    "next": [
+      "WC4_InvasionTankTier2Deploy4",
+      "WC4_InvasionTankTier2DeployWait3"
+    ],
+    "repeat_delay": 420
+  },
+  "WC4_InvasionTankTier2DeployWait3": {
+    "doc": "坦克次高级补满 第 3 格后暂未见空蓝格：等待 550ms 避开呼吸暗谷并二次确认，防止手机端提前开战",
+    "action": "DoNothing",
+    "post_delay": 550,
+    "next": [
+      "WC4_InvasionTankTier2Deploy4",
+      "WC4_InvasionTankStartBattle"
+    ]
+  },
+  "WC4_InvasionTankTier2Deploy4": {
+    "doc": "坦克次高级补满 第 4 格部署（repeat=3，仅点未占位空蓝格）",
+    "recognition": "ColorMatch",
+    "roi": [
+      0,
+      36,
+      0,
+      529
+    ],
+    "method": 40,
+    "lower": [
+      [
+        85,
+        40,
+        130
+      ]
+    ],
+    "upper": [
+      [
+        114,
+        145,
+        240
+      ]
+    ],
+    "count": 4200,
+    "connected": true,
+    "order_by": "Area",
+    "index": -1,
+    "action": "Click",
+    "target_offset": [
+      42,
+      36,
+      -84,
+      -72
+    ],
+    "repeat": 3,
+    "post_delay": 650,
+    "next": [
+      "WC4_InvasionTankTier2Deploy5",
+      "WC4_InvasionTankTier2DeployWait4"
+    ],
+    "repeat_delay": 420
+  },
+  "WC4_InvasionTankTier2DeployWait4": {
+    "doc": "坦克次高级补满 第 4 格后暂未见空蓝格：等待 550ms 避开呼吸暗谷并二次确认，防止手机端提前开战",
+    "action": "DoNothing",
+    "post_delay": 550,
+    "next": [
+      "WC4_InvasionTankTier2Deploy5",
+      "WC4_InvasionTankStartBattle"
+    ]
+  },
+  "WC4_InvasionTankTier2Deploy5": {
+    "doc": "坦克次高级补满 第 5 格部署（repeat=3，仅点未占位空蓝格）",
+    "recognition": "ColorMatch",
+    "roi": [
+      0,
+      36,
+      0,
+      529
+    ],
+    "method": 40,
+    "lower": [
+      [
+        85,
+        40,
+        130
+      ]
+    ],
+    "upper": [
+      [
+        114,
+        145,
+        240
+      ]
+    ],
+    "count": 4200,
+    "connected": true,
+    "order_by": "Area",
+    "index": -1,
+    "action": "Click",
+    "target_offset": [
+      42,
+      36,
+      -84,
+      -72
+    ],
+    "repeat": 3,
+    "post_delay": 650,
+    "next": [
+      "WC4_InvasionTankStartBattle",
+      "WC4_InvasionTankTier2DeployWait5"
+    ],
+    "repeat_delay": 420
+  },
+  "WC4_InvasionTankTier2DeployWait5": {
+    "doc": "坦克次高级补满 第 5 格后暂未见空蓝格：等待 550ms 避开呼吸暗谷并二次确认，防止手机端提前开战",
+    "action": "DoNothing",
+    "post_delay": 550,
     "next": [
       "WC4_InvasionTankStartBattle",
       "WC4_InvasionTankStartBattle"
@@ -1327,9 +2094,9 @@
     "action": "Click",
     "target": "WC4_InvasionTankDeploy1",
     "target_offset": [
-      45,
+      42,
       36,
-      -90,
+      -84,
       -72
     ],
     "post_delay": 700,
@@ -1392,7 +2159,7 @@
       0,
       560
     ],
-    "threshold": 0.85,
+    "threshold": 0.88,
     "action": "Click",
     "post_delay": 600,
     "next": [
@@ -1411,7 +2178,7 @@
       0,
       560
     ],
-    "threshold": 0.85,
+    "threshold": 0.88,
     "action": "Click",
     "post_delay": 600,
     "next": [
@@ -1489,7 +2256,7 @@
       0,
       560
     ],
-    "threshold": 0.85,
+    "threshold": 0.88,
     "action": "Click",
     "post_delay": 600,
     "next": [
@@ -1516,7 +2283,7 @@
     ]
   },
   "WC4_InvasionSelectArtillerySuper": {
-    "doc": "优先检测火炮单编超级兵种【超级火炮】是否亮色可用，可用则优先部署单编超级火炮，再用3编火箭炮补满剩余蓝格",
+    "doc": "优先检测火炮单编超级兵种【超级火炮】是否亮色可用，可用则优先部署单编超级火炮，再用3编火箭炮补满剩余空蓝格",
     "recognition": "ColorMatch",
     "roi": "WC4_InvasionAnchorPanel",
     "roi_offset": [
@@ -1545,31 +2312,31 @@
     "order_by": "Horizontal",
     "index": -1,
     "action": "Click",
-    "post_delay": 500,
+    "post_delay": 550,
     "next": [
       "WC4_InvasionArtillerySuperDeploy1"
     ]
   },
   "WC4_InvasionArtillerySuperDeploy1": {
-    "doc": "火炮第 1 格部署单编【超级火炮】（repeat=1，六边形靶心居中）",
+    "doc": "火炮单编【超级火炮】 第 1 格部署（repeat=1，仅点未占位空蓝格）",
     "recognition": "ColorMatch",
     "roi": [
       0,
-      65,
+      36,
       0,
-      495
+      529
     ],
     "method": 40,
     "lower": [
       [
-        95,
-        45,
-        135
+        85,
+        40,
+        130
       ]
     ],
     "upper": [
       [
-        112,
+        114,
         145,
         240
       ]
@@ -1577,41 +2344,50 @@
     "count": 4200,
     "connected": true,
     "order_by": "Area",
-    "index": 0,
+    "index": -1,
     "action": "Click",
     "target_offset": [
-      45,
+      42,
       36,
-      -90,
+      -84,
       -72
     ],
     "repeat": 1,
-    "post_delay": 600,
+    "post_delay": 650,
+    "next": [
+      "WC4_InvasionArtillerySuperDeploy2",
+      "WC4_InvasionArtillerySuperDeployWait1"
+    ]
+  },
+  "WC4_InvasionArtillerySuperDeployWait1": {
+    "doc": "火炮单编【超级火炮】 第 1 格后暂未见空蓝格：等待 550ms 避开呼吸暗谷并二次确认，防止手机端提前开战",
+    "action": "DoNothing",
+    "post_delay": 550,
     "next": [
       "WC4_InvasionArtillerySuperDeploy2",
       "WC4_InvasionArtillerySuperStartBattle"
     ]
   },
   "WC4_InvasionArtillerySuperDeploy2": {
-    "doc": "火炮第 2 格部署单编【超级火炮】（repeat=1，六边形靶心居中）",
+    "doc": "火炮单编【超级火炮】 第 2 格部署（repeat=1，仅点未占位空蓝格）",
     "recognition": "ColorMatch",
     "roi": [
       0,
-      65,
+      36,
       0,
-      495
+      529
     ],
     "method": 40,
     "lower": [
       [
-        95,
-        45,
-        135
+        85,
+        40,
+        130
       ]
     ],
     "upper": [
       [
-        112,
+        114,
         145,
         240
       ]
@@ -1619,41 +2395,50 @@
     "count": 4200,
     "connected": true,
     "order_by": "Area",
-    "index": 0,
+    "index": -1,
     "action": "Click",
     "target_offset": [
-      45,
+      42,
       36,
-      -90,
+      -84,
       -72
     ],
     "repeat": 1,
-    "post_delay": 600,
+    "post_delay": 650,
+    "next": [
+      "WC4_InvasionArtillerySuperDeploy3",
+      "WC4_InvasionArtillerySuperDeployWait2"
+    ]
+  },
+  "WC4_InvasionArtillerySuperDeployWait2": {
+    "doc": "火炮单编【超级火炮】 第 2 格后暂未见空蓝格：等待 550ms 避开呼吸暗谷并二次确认，防止手机端提前开战",
+    "action": "DoNothing",
+    "post_delay": 550,
     "next": [
       "WC4_InvasionArtillerySuperDeploy3",
       "WC4_InvasionArtillerySuperStartBattle"
     ]
   },
   "WC4_InvasionArtillerySuperDeploy3": {
-    "doc": "火炮第 3 格部署单编【超级火炮】（repeat=1，六边形靶心居中）",
+    "doc": "火炮单编【超级火炮】 第 3 格部署（repeat=1，仅点未占位空蓝格）",
     "recognition": "ColorMatch",
     "roi": [
       0,
-      65,
+      36,
       0,
-      495
+      529
     ],
     "method": 40,
     "lower": [
       [
-        95,
-        45,
-        135
+        85,
+        40,
+        130
       ]
     ],
     "upper": [
       [
-        112,
+        114,
         145,
         240
       ]
@@ -1661,41 +2446,50 @@
     "count": 4200,
     "connected": true,
     "order_by": "Area",
-    "index": 0,
+    "index": -1,
     "action": "Click",
     "target_offset": [
-      45,
+      42,
       36,
-      -90,
+      -84,
       -72
     ],
     "repeat": 1,
-    "post_delay": 600,
+    "post_delay": 650,
+    "next": [
+      "WC4_InvasionArtillerySuperDeploy4",
+      "WC4_InvasionArtillerySuperDeployWait3"
+    ]
+  },
+  "WC4_InvasionArtillerySuperDeployWait3": {
+    "doc": "火炮单编【超级火炮】 第 3 格后暂未见空蓝格：等待 550ms 避开呼吸暗谷并二次确认，防止手机端提前开战",
+    "action": "DoNothing",
+    "post_delay": 550,
     "next": [
       "WC4_InvasionArtillerySuperDeploy4",
       "WC4_InvasionArtillerySuperStartBattle"
     ]
   },
   "WC4_InvasionArtillerySuperDeploy4": {
-    "doc": "火炮第 4 格部署单编【超级火炮】（repeat=1，六边形靶心居中）",
+    "doc": "火炮单编【超级火炮】 第 4 格部署（repeat=1，仅点未占位空蓝格）",
     "recognition": "ColorMatch",
     "roi": [
       0,
-      65,
+      36,
       0,
-      495
+      529
     ],
     "method": 40,
     "lower": [
       [
-        95,
-        45,
-        135
+        85,
+        40,
+        130
       ]
     ],
     "upper": [
       [
-        112,
+        114,
         145,
         240
       ]
@@ -1703,41 +2497,50 @@
     "count": 4200,
     "connected": true,
     "order_by": "Area",
-    "index": 0,
+    "index": -1,
     "action": "Click",
     "target_offset": [
-      45,
+      42,
       36,
-      -90,
+      -84,
       -72
     ],
     "repeat": 1,
-    "post_delay": 600,
+    "post_delay": 650,
+    "next": [
+      "WC4_InvasionArtillerySuperDeploy5",
+      "WC4_InvasionArtillerySuperDeployWait4"
+    ]
+  },
+  "WC4_InvasionArtillerySuperDeployWait4": {
+    "doc": "火炮单编【超级火炮】 第 4 格后暂未见空蓝格：等待 550ms 避开呼吸暗谷并二次确认，防止手机端提前开战",
+    "action": "DoNothing",
+    "post_delay": 550,
     "next": [
       "WC4_InvasionArtillerySuperDeploy5",
       "WC4_InvasionArtillerySuperStartBattle"
     ]
   },
   "WC4_InvasionArtillerySuperDeploy5": {
-    "doc": "火炮第 5 格部署单编【超级火炮】（repeat=1，六边形靶心居中）",
+    "doc": "火炮单编【超级火炮】 第 5 格部署（repeat=1，仅点未占位空蓝格）",
     "recognition": "ColorMatch",
     "roi": [
       0,
-      65,
+      36,
       0,
-      495
+      529
     ],
     "method": 40,
     "lower": [
       [
-        95,
-        45,
-        135
+        85,
+        40,
+        130
       ]
     ],
     "upper": [
       [
-        112,
+        114,
         145,
         240
       ]
@@ -1745,41 +2548,50 @@
     "count": 4200,
     "connected": true,
     "order_by": "Area",
-    "index": 0,
+    "index": -1,
     "action": "Click",
     "target_offset": [
-      45,
+      42,
       36,
-      -90,
+      -84,
       -72
     ],
     "repeat": 1,
-    "post_delay": 600,
+    "post_delay": 650,
+    "next": [
+      "WC4_InvasionArtillerySuperCheckMore",
+      "WC4_InvasionArtillerySuperDeployWait5"
+    ]
+  },
+  "WC4_InvasionArtillerySuperDeployWait5": {
+    "doc": "火炮单编【超级火炮】 第 5 格后暂未见空蓝格：等待 550ms 避开呼吸暗谷并二次确认，防止手机端提前开战",
+    "action": "DoNothing",
+    "post_delay": 550,
     "next": [
       "WC4_InvasionArtillerySuperCheckMore",
       "WC4_InvasionArtillerySuperStartBattle"
     ]
   },
   "WC4_InvasionArtillerySuperCheckMore": {
-    "doc": "单编【超级火炮】放完后若仍有空蓝格，自动切下一级【火箭炮】以 3 编补满",
+    "doc": "单编【超级火炮】放完后若仍有空蓝格，自动切下一级【火箭炮】以 3 编补满（绝不覆盖已占位格）",
     "recognition": "ColorMatch",
     "roi": [
       0,
-      65,
+      36,
       0,
-      495
+      529
     ],
     "method": 40,
     "lower": [
       [
-        95,
-        45,
-        135
+        85,
+        40,
+        130
       ]
     ],
     "upper": [
       [
-        112,
+        114,
         145,
         240
       ]
@@ -1787,7 +2599,7 @@
     "count": 4200,
     "connected": true,
     "order_by": "Area",
-    "index": 0,
+    "index": -1,
     "action": "DoNothing",
     "next": [
       "WC4_InvasionSelectArtillerySuperFill",
@@ -1824,31 +2636,31 @@
     "order_by": "Horizontal",
     "index": -1,
     "action": "Click",
-    "post_delay": 500,
+    "post_delay": 550,
     "next": [
       "WC4_InvasionArtillerySuperFill1"
     ]
   },
   "WC4_InvasionArtillerySuperFill1": {
-    "doc": "用 3 编【火箭炮】补满第 1 个剩余空蓝格",
+    "doc": "火炮超级补满【火箭炮】 第 1 格部署（repeat=3，仅点未占位空蓝格）",
     "recognition": "ColorMatch",
     "roi": [
       0,
-      65,
+      36,
       0,
-      495
+      529
     ],
     "method": 40,
     "lower": [
       [
-        95,
-        45,
-        135
+        85,
+        40,
+        130
       ]
     ],
     "upper": [
       [
-        112,
+        114,
         145,
         240
       ]
@@ -1856,42 +2668,51 @@
     "count": 4200,
     "connected": true,
     "order_by": "Area",
-    "index": 0,
+    "index": -1,
     "action": "Click",
     "target_offset": [
-      45,
+      42,
       36,
-      -90,
+      -84,
       -72
     ],
     "repeat": 3,
-    "repeat_delay": 420,
-    "post_delay": 600,
+    "post_delay": 650,
+    "next": [
+      "WC4_InvasionArtillerySuperFill2",
+      "WC4_InvasionArtillerySuperFillWait1"
+    ],
+    "repeat_delay": 420
+  },
+  "WC4_InvasionArtillerySuperFillWait1": {
+    "doc": "火炮超级补满【火箭炮】 第 1 格后暂未见空蓝格：等待 550ms 避开呼吸暗谷并二次确认，防止手机端提前开战",
+    "action": "DoNothing",
+    "post_delay": 550,
     "next": [
       "WC4_InvasionArtillerySuperFill2",
       "WC4_InvasionArtillerySuperStartBattle"
     ]
   },
   "WC4_InvasionArtillerySuperFill2": {
-    "doc": "用 3 编【火箭炮】补满第 2 个剩余空蓝格",
+    "doc": "火炮超级补满【火箭炮】 第 2 格部署（repeat=3，仅点未占位空蓝格）",
     "recognition": "ColorMatch",
     "roi": [
       0,
-      65,
+      36,
       0,
-      495
+      529
     ],
     "method": 40,
     "lower": [
       [
-        95,
-        45,
-        135
+        85,
+        40,
+        130
       ]
     ],
     "upper": [
       [
-        112,
+        114,
         145,
         240
       ]
@@ -1899,17 +2720,511 @@
     "count": 4200,
     "connected": true,
     "order_by": "Area",
-    "index": 0,
+    "index": -1,
     "action": "Click",
     "target_offset": [
-      45,
+      42,
       36,
-      -90,
+      -84,
       -72
     ],
     "repeat": 3,
-    "repeat_delay": 420,
-    "post_delay": 600,
+    "post_delay": 650,
+    "next": [
+      "WC4_InvasionArtillerySuperFill3",
+      "WC4_InvasionArtillerySuperFillWait2"
+    ],
+    "repeat_delay": 420
+  },
+  "WC4_InvasionArtillerySuperFillWait2": {
+    "doc": "火炮超级补满【火箭炮】 第 2 格后暂未见空蓝格：等待 550ms 避开呼吸暗谷并二次确认，防止手机端提前开战",
+    "action": "DoNothing",
+    "post_delay": 550,
+    "next": [
+      "WC4_InvasionArtillerySuperFill3",
+      "WC4_InvasionArtillerySuperStartBattle"
+    ]
+  },
+  "WC4_InvasionArtillerySuperFill3": {
+    "doc": "火炮超级补满【火箭炮】 第 3 格部署（repeat=3，仅点未占位空蓝格）",
+    "recognition": "ColorMatch",
+    "roi": [
+      0,
+      36,
+      0,
+      529
+    ],
+    "method": 40,
+    "lower": [
+      [
+        85,
+        40,
+        130
+      ]
+    ],
+    "upper": [
+      [
+        114,
+        145,
+        240
+      ]
+    ],
+    "count": 4200,
+    "connected": true,
+    "order_by": "Area",
+    "index": -1,
+    "action": "Click",
+    "target_offset": [
+      42,
+      36,
+      -84,
+      -72
+    ],
+    "repeat": 3,
+    "post_delay": 650,
+    "next": [
+      "WC4_InvasionArtillerySuperFill4",
+      "WC4_InvasionArtillerySuperFillWait3"
+    ],
+    "repeat_delay": 420
+  },
+  "WC4_InvasionArtillerySuperFillWait3": {
+    "doc": "火炮超级补满【火箭炮】 第 3 格后暂未见空蓝格：等待 550ms 避开呼吸暗谷并二次确认，防止手机端提前开战",
+    "action": "DoNothing",
+    "post_delay": 550,
+    "next": [
+      "WC4_InvasionArtillerySuperFill4",
+      "WC4_InvasionArtillerySuperStartBattle"
+    ]
+  },
+  "WC4_InvasionArtillerySuperFill4": {
+    "doc": "火炮超级补满【火箭炮】 第 4 格部署（repeat=3，仅点未占位空蓝格）",
+    "recognition": "ColorMatch",
+    "roi": [
+      0,
+      36,
+      0,
+      529
+    ],
+    "method": 40,
+    "lower": [
+      [
+        85,
+        40,
+        130
+      ]
+    ],
+    "upper": [
+      [
+        114,
+        145,
+        240
+      ]
+    ],
+    "count": 4200,
+    "connected": true,
+    "order_by": "Area",
+    "index": -1,
+    "action": "Click",
+    "target_offset": [
+      42,
+      36,
+      -84,
+      -72
+    ],
+    "repeat": 3,
+    "post_delay": 650,
+    "next": [
+      "WC4_InvasionArtillerySuperFill5",
+      "WC4_InvasionArtillerySuperFillWait4"
+    ],
+    "repeat_delay": 420
+  },
+  "WC4_InvasionArtillerySuperFillWait4": {
+    "doc": "火炮超级补满【火箭炮】 第 4 格后暂未见空蓝格：等待 550ms 避开呼吸暗谷并二次确认，防止手机端提前开战",
+    "action": "DoNothing",
+    "post_delay": 550,
+    "next": [
+      "WC4_InvasionArtillerySuperFill5",
+      "WC4_InvasionArtillerySuperStartBattle"
+    ]
+  },
+  "WC4_InvasionArtillerySuperFill5": {
+    "doc": "火炮超级补满【火箭炮】 第 5 格部署（repeat=3，仅点未占位空蓝格）",
+    "recognition": "ColorMatch",
+    "roi": [
+      0,
+      36,
+      0,
+      529
+    ],
+    "method": 40,
+    "lower": [
+      [
+        85,
+        40,
+        130
+      ]
+    ],
+    "upper": [
+      [
+        114,
+        145,
+        240
+      ]
+    ],
+    "count": 4200,
+    "connected": true,
+    "order_by": "Area",
+    "index": -1,
+    "action": "Click",
+    "target_offset": [
+      42,
+      36,
+      -84,
+      -72
+    ],
+    "repeat": 3,
+    "post_delay": 650,
+    "next": [
+      "WC4_InvasionArtillerySuperFillCheckMore",
+      "WC4_InvasionArtillerySuperFillWait5"
+    ],
+    "repeat_delay": 420
+  },
+  "WC4_InvasionArtillerySuperFillWait5": {
+    "doc": "火炮超级补满【火箭炮】 第 5 格后暂未见空蓝格：等待 550ms 避开呼吸暗谷并二次确认，防止手机端提前开战",
+    "action": "DoNothing",
+    "post_delay": 550,
+    "next": [
+      "WC4_InvasionArtillerySuperFillCheckMore",
+      "WC4_InvasionArtillerySuperStartBattle"
+    ]
+  },
+  "WC4_InvasionArtillerySuperFillCheckMore": {
+    "doc": "若【火箭炮】库存耗尽且仍有空蓝格，切次高级兵种继续填满空蓝格",
+    "recognition": "ColorMatch",
+    "roi": [
+      0,
+      36,
+      0,
+      529
+    ],
+    "method": 40,
+    "lower": [
+      [
+        85,
+        40,
+        130
+      ]
+    ],
+    "upper": [
+      [
+        114,
+        145,
+        240
+      ]
+    ],
+    "count": 4200,
+    "connected": true,
+    "order_by": "Area",
+    "index": -1,
+    "action": "DoNothing",
+    "next": [
+      "WC4_InvasionSelectArtillerySuperTier2",
+      "WC4_InvasionArtillerySuperStartBattle"
+    ]
+  },
+  "WC4_InvasionSelectArtillerySuperTier2": {
+    "doc": "选中火炮倒数第 2 个可叠放亮色兵种补满最后剩余空蓝格",
+    "recognition": "ColorMatch",
+    "roi": "WC4_InvasionAnchorPanel",
+    "roi_offset": [
+      -696,
+      -4,
+      172,
+      16
+    ],
+    "method": 40,
+    "lower": [
+      [
+        0,
+        120,
+        110
+      ]
+    ],
+    "upper": [
+      [
+        180,
+        255,
+        255
+      ]
+    ],
+    "count": 800,
+    "connected": true,
+    "order_by": "Horizontal",
+    "index": -2,
+    "action": "Click",
+    "post_delay": 550,
+    "next": [
+      "WC4_InvasionArtillerySuperTier2Deploy1"
+    ]
+  },
+  "WC4_InvasionArtillerySuperTier2Deploy1": {
+    "doc": "火炮次级补满 第 1 格部署（repeat=3，仅点未占位空蓝格）",
+    "recognition": "ColorMatch",
+    "roi": [
+      0,
+      36,
+      0,
+      529
+    ],
+    "method": 40,
+    "lower": [
+      [
+        85,
+        40,
+        130
+      ]
+    ],
+    "upper": [
+      [
+        114,
+        145,
+        240
+      ]
+    ],
+    "count": 4200,
+    "connected": true,
+    "order_by": "Area",
+    "index": -1,
+    "action": "Click",
+    "target_offset": [
+      42,
+      36,
+      -84,
+      -72
+    ],
+    "repeat": 3,
+    "post_delay": 650,
+    "next": [
+      "WC4_InvasionArtillerySuperTier2Deploy2",
+      "WC4_InvasionArtillerySuperTier2DeployWait1"
+    ],
+    "repeat_delay": 420
+  },
+  "WC4_InvasionArtillerySuperTier2DeployWait1": {
+    "doc": "火炮次级补满 第 1 格后暂未见空蓝格：等待 550ms 避开呼吸暗谷并二次确认，防止手机端提前开战",
+    "action": "DoNothing",
+    "post_delay": 550,
+    "next": [
+      "WC4_InvasionArtillerySuperTier2Deploy2",
+      "WC4_InvasionArtillerySuperStartBattle"
+    ]
+  },
+  "WC4_InvasionArtillerySuperTier2Deploy2": {
+    "doc": "火炮次级补满 第 2 格部署（repeat=3，仅点未占位空蓝格）",
+    "recognition": "ColorMatch",
+    "roi": [
+      0,
+      36,
+      0,
+      529
+    ],
+    "method": 40,
+    "lower": [
+      [
+        85,
+        40,
+        130
+      ]
+    ],
+    "upper": [
+      [
+        114,
+        145,
+        240
+      ]
+    ],
+    "count": 4200,
+    "connected": true,
+    "order_by": "Area",
+    "index": -1,
+    "action": "Click",
+    "target_offset": [
+      42,
+      36,
+      -84,
+      -72
+    ],
+    "repeat": 3,
+    "post_delay": 650,
+    "next": [
+      "WC4_InvasionArtillerySuperTier2Deploy3",
+      "WC4_InvasionArtillerySuperTier2DeployWait2"
+    ],
+    "repeat_delay": 420
+  },
+  "WC4_InvasionArtillerySuperTier2DeployWait2": {
+    "doc": "火炮次级补满 第 2 格后暂未见空蓝格：等待 550ms 避开呼吸暗谷并二次确认，防止手机端提前开战",
+    "action": "DoNothing",
+    "post_delay": 550,
+    "next": [
+      "WC4_InvasionArtillerySuperTier2Deploy3",
+      "WC4_InvasionArtillerySuperStartBattle"
+    ]
+  },
+  "WC4_InvasionArtillerySuperTier2Deploy3": {
+    "doc": "火炮次级补满 第 3 格部署（repeat=3，仅点未占位空蓝格）",
+    "recognition": "ColorMatch",
+    "roi": [
+      0,
+      36,
+      0,
+      529
+    ],
+    "method": 40,
+    "lower": [
+      [
+        85,
+        40,
+        130
+      ]
+    ],
+    "upper": [
+      [
+        114,
+        145,
+        240
+      ]
+    ],
+    "count": 4200,
+    "connected": true,
+    "order_by": "Area",
+    "index": -1,
+    "action": "Click",
+    "target_offset": [
+      42,
+      36,
+      -84,
+      -72
+    ],
+    "repeat": 3,
+    "post_delay": 650,
+    "next": [
+      "WC4_InvasionArtillerySuperTier2Deploy4",
+      "WC4_InvasionArtillerySuperTier2DeployWait3"
+    ],
+    "repeat_delay": 420
+  },
+  "WC4_InvasionArtillerySuperTier2DeployWait3": {
+    "doc": "火炮次级补满 第 3 格后暂未见空蓝格：等待 550ms 避开呼吸暗谷并二次确认，防止手机端提前开战",
+    "action": "DoNothing",
+    "post_delay": 550,
+    "next": [
+      "WC4_InvasionArtillerySuperTier2Deploy4",
+      "WC4_InvasionArtillerySuperStartBattle"
+    ]
+  },
+  "WC4_InvasionArtillerySuperTier2Deploy4": {
+    "doc": "火炮次级补满 第 4 格部署（repeat=3，仅点未占位空蓝格）",
+    "recognition": "ColorMatch",
+    "roi": [
+      0,
+      36,
+      0,
+      529
+    ],
+    "method": 40,
+    "lower": [
+      [
+        85,
+        40,
+        130
+      ]
+    ],
+    "upper": [
+      [
+        114,
+        145,
+        240
+      ]
+    ],
+    "count": 4200,
+    "connected": true,
+    "order_by": "Area",
+    "index": -1,
+    "action": "Click",
+    "target_offset": [
+      42,
+      36,
+      -84,
+      -72
+    ],
+    "repeat": 3,
+    "post_delay": 650,
+    "next": [
+      "WC4_InvasionArtillerySuperTier2Deploy5",
+      "WC4_InvasionArtillerySuperTier2DeployWait4"
+    ],
+    "repeat_delay": 420
+  },
+  "WC4_InvasionArtillerySuperTier2DeployWait4": {
+    "doc": "火炮次级补满 第 4 格后暂未见空蓝格：等待 550ms 避开呼吸暗谷并二次确认，防止手机端提前开战",
+    "action": "DoNothing",
+    "post_delay": 550,
+    "next": [
+      "WC4_InvasionArtillerySuperTier2Deploy5",
+      "WC4_InvasionArtillerySuperStartBattle"
+    ]
+  },
+  "WC4_InvasionArtillerySuperTier2Deploy5": {
+    "doc": "火炮次级补满 第 5 格部署（repeat=3，仅点未占位空蓝格）",
+    "recognition": "ColorMatch",
+    "roi": [
+      0,
+      36,
+      0,
+      529
+    ],
+    "method": 40,
+    "lower": [
+      [
+        85,
+        40,
+        130
+      ]
+    ],
+    "upper": [
+      [
+        114,
+        145,
+        240
+      ]
+    ],
+    "count": 4200,
+    "connected": true,
+    "order_by": "Area",
+    "index": -1,
+    "action": "Click",
+    "target_offset": [
+      42,
+      36,
+      -84,
+      -72
+    ],
+    "repeat": 3,
+    "post_delay": 650,
+    "next": [
+      "WC4_InvasionArtillerySuperStartBattle",
+      "WC4_InvasionArtillerySuperTier2DeployWait5"
+    ],
+    "repeat_delay": 420
+  },
+  "WC4_InvasionArtillerySuperTier2DeployWait5": {
+    "doc": "火炮次级补满 第 5 格后暂未见空蓝格：等待 550ms 避开呼吸暗谷并二次确认，防止手机端提前开战",
+    "action": "DoNothing",
+    "post_delay": 550,
     "next": [
       "WC4_InvasionArtillerySuperStartBattle",
       "WC4_InvasionArtillerySuperStartBattle"
@@ -1959,9 +3274,9 @@
     "action": "Click",
     "target": "WC4_InvasionArtillerySuperDeploy1",
     "target_offset": [
-      45,
+      42,
       36,
-      -90,
+      -84,
       -72
     ],
     "post_delay": 700,
@@ -2022,7 +3337,7 @@
     "order_by": "Horizontal",
     "index": -1,
     "action": "Click",
-    "post_delay": 500,
+    "post_delay": 550,
     "next": [
       "WC4_InvasionArtilleryDeploy1"
     ]
@@ -2057,31 +3372,31 @@
     "order_by": "Horizontal",
     "index": -1,
     "action": "Click",
-    "post_delay": 500,
+    "post_delay": 550,
     "next": [
       "WC4_InvasionArtilleryDeploy1"
     ]
   },
   "WC4_InvasionArtilleryDeploy1": {
-    "doc": "火炮主力兵种第 1 格部署（靶心连点 3 次叠满 3 编）",
+    "doc": "火炮主力【火箭炮】 第 1 格部署（repeat=3，仅点未占位空蓝格）",
     "recognition": "ColorMatch",
     "roi": [
       0,
-      65,
+      36,
       0,
-      495
+      529
     ],
     "method": 40,
     "lower": [
       [
-        95,
-        45,
-        135
+        85,
+        40,
+        130
       ]
     ],
     "upper": [
       [
-        112,
+        114,
         145,
         240
       ]
@@ -2089,42 +3404,51 @@
     "count": 4200,
     "connected": true,
     "order_by": "Area",
-    "index": 0,
+    "index": -1,
     "action": "Click",
     "target_offset": [
-      45,
+      42,
       36,
-      -90,
+      -84,
       -72
     ],
     "repeat": 3,
-    "repeat_delay": 420,
-    "post_delay": 600,
+    "post_delay": 650,
+    "next": [
+      "WC4_InvasionArtilleryDeploy2",
+      "WC4_InvasionArtilleryDeployWait1"
+    ],
+    "repeat_delay": 420
+  },
+  "WC4_InvasionArtilleryDeployWait1": {
+    "doc": "火炮主力【火箭炮】 第 1 格后暂未见空蓝格：等待 550ms 避开呼吸暗谷并二次确认，防止手机端提前开战",
+    "action": "DoNothing",
+    "post_delay": 550,
     "next": [
       "WC4_InvasionArtilleryDeploy2",
       "WC4_InvasionArtilleryStartBattle"
     ]
   },
   "WC4_InvasionArtilleryDeploy2": {
-    "doc": "火炮主力兵种第 2 格部署（靶心连点 3 次叠满 3 编）",
+    "doc": "火炮主力【火箭炮】 第 2 格部署（repeat=3，仅点未占位空蓝格）",
     "recognition": "ColorMatch",
     "roi": [
       0,
-      65,
+      36,
       0,
-      495
+      529
     ],
     "method": 40,
     "lower": [
       [
-        95,
-        45,
-        135
+        85,
+        40,
+        130
       ]
     ],
     "upper": [
       [
-        112,
+        114,
         145,
         240
       ]
@@ -2132,42 +3456,51 @@
     "count": 4200,
     "connected": true,
     "order_by": "Area",
-    "index": 0,
+    "index": -1,
     "action": "Click",
     "target_offset": [
-      45,
+      42,
       36,
-      -90,
+      -84,
       -72
     ],
     "repeat": 3,
-    "repeat_delay": 420,
-    "post_delay": 600,
+    "post_delay": 650,
+    "next": [
+      "WC4_InvasionArtilleryDeploy3",
+      "WC4_InvasionArtilleryDeployWait2"
+    ],
+    "repeat_delay": 420
+  },
+  "WC4_InvasionArtilleryDeployWait2": {
+    "doc": "火炮主力【火箭炮】 第 2 格后暂未见空蓝格：等待 550ms 避开呼吸暗谷并二次确认，防止手机端提前开战",
+    "action": "DoNothing",
+    "post_delay": 550,
     "next": [
       "WC4_InvasionArtilleryDeploy3",
       "WC4_InvasionArtilleryStartBattle"
     ]
   },
   "WC4_InvasionArtilleryDeploy3": {
-    "doc": "火炮主力兵种第 3 格部署（靶心连点 3 次叠满 3 编）",
+    "doc": "火炮主力【火箭炮】 第 3 格部署（repeat=3，仅点未占位空蓝格）",
     "recognition": "ColorMatch",
     "roi": [
       0,
-      65,
+      36,
       0,
-      495
+      529
     ],
     "method": 40,
     "lower": [
       [
-        95,
-        45,
-        135
+        85,
+        40,
+        130
       ]
     ],
     "upper": [
       [
-        112,
+        114,
         145,
         240
       ]
@@ -2175,42 +3508,51 @@
     "count": 4200,
     "connected": true,
     "order_by": "Area",
-    "index": 0,
+    "index": -1,
     "action": "Click",
     "target_offset": [
-      45,
+      42,
       36,
-      -90,
+      -84,
       -72
     ],
     "repeat": 3,
-    "repeat_delay": 420,
-    "post_delay": 600,
+    "post_delay": 650,
+    "next": [
+      "WC4_InvasionArtilleryDeploy4",
+      "WC4_InvasionArtilleryDeployWait3"
+    ],
+    "repeat_delay": 420
+  },
+  "WC4_InvasionArtilleryDeployWait3": {
+    "doc": "火炮主力【火箭炮】 第 3 格后暂未见空蓝格：等待 550ms 避开呼吸暗谷并二次确认，防止手机端提前开战",
+    "action": "DoNothing",
+    "post_delay": 550,
     "next": [
       "WC4_InvasionArtilleryDeploy4",
       "WC4_InvasionArtilleryStartBattle"
     ]
   },
   "WC4_InvasionArtilleryDeploy4": {
-    "doc": "火炮主力兵种第 4 格部署（靶心连点 3 次叠满 3 编）",
+    "doc": "火炮主力【火箭炮】 第 4 格部署（repeat=3，仅点未占位空蓝格）",
     "recognition": "ColorMatch",
     "roi": [
       0,
-      65,
+      36,
       0,
-      495
+      529
     ],
     "method": 40,
     "lower": [
       [
-        95,
-        45,
-        135
+        85,
+        40,
+        130
       ]
     ],
     "upper": [
       [
-        112,
+        114,
         145,
         240
       ]
@@ -2218,42 +3560,51 @@
     "count": 4200,
     "connected": true,
     "order_by": "Area",
-    "index": 0,
+    "index": -1,
     "action": "Click",
     "target_offset": [
-      45,
+      42,
       36,
-      -90,
+      -84,
       -72
     ],
     "repeat": 3,
-    "repeat_delay": 420,
-    "post_delay": 600,
+    "post_delay": 650,
+    "next": [
+      "WC4_InvasionArtilleryDeploy5",
+      "WC4_InvasionArtilleryDeployWait4"
+    ],
+    "repeat_delay": 420
+  },
+  "WC4_InvasionArtilleryDeployWait4": {
+    "doc": "火炮主力【火箭炮】 第 4 格后暂未见空蓝格：等待 550ms 避开呼吸暗谷并二次确认，防止手机端提前开战",
+    "action": "DoNothing",
+    "post_delay": 550,
     "next": [
       "WC4_InvasionArtilleryDeploy5",
       "WC4_InvasionArtilleryStartBattle"
     ]
   },
   "WC4_InvasionArtilleryDeploy5": {
-    "doc": "火炮主力兵种第 5 格部署（靶心连点 3 次叠满 3 编）",
+    "doc": "火炮主力【火箭炮】 第 5 格部署（repeat=3，仅点未占位空蓝格）",
     "recognition": "ColorMatch",
     "roi": [
       0,
-      65,
+      36,
       0,
-      495
+      529
     ],
     "method": 40,
     "lower": [
       [
-        95,
-        45,
-        135
+        85,
+        40,
+        130
       ]
     ],
     "upper": [
       [
-        112,
+        114,
         145,
         240
       ]
@@ -2261,42 +3612,51 @@
     "count": 4200,
     "connected": true,
     "order_by": "Area",
-    "index": 0,
+    "index": -1,
     "action": "Click",
     "target_offset": [
-      45,
+      42,
       36,
-      -90,
+      -84,
       -72
     ],
     "repeat": 3,
-    "repeat_delay": 420,
-    "post_delay": 600,
+    "post_delay": 650,
+    "next": [
+      "WC4_InvasionArtilleryCheckMoreHex",
+      "WC4_InvasionArtilleryDeployWait5"
+    ],
+    "repeat_delay": 420
+  },
+  "WC4_InvasionArtilleryDeployWait5": {
+    "doc": "火炮主力【火箭炮】 第 5 格后暂未见空蓝格：等待 550ms 避开呼吸暗谷并二次确认，防止手机端提前开战",
+    "action": "DoNothing",
+    "post_delay": 550,
     "next": [
       "WC4_InvasionArtilleryCheckMoreHex",
       "WC4_InvasionArtilleryStartBattle"
     ]
   },
   "WC4_InvasionArtilleryCheckMoreHex": {
-    "doc": "检查火炮主力叠满后是否仍有空蓝色部署格，若有则切次高级兵种补满",
+    "doc": "检查火炮主力库存耗尽后是否仍有未占位空蓝格，若有则切次高级兵种补满（绝不覆盖已部署格）",
     "recognition": "ColorMatch",
     "roi": [
       0,
-      65,
+      36,
       0,
-      495
+      529
     ],
     "method": 40,
     "lower": [
       [
-        95,
-        45,
-        135
+        85,
+        40,
+        130
       ]
     ],
     "upper": [
       [
-        112,
+        114,
         145,
         240
       ]
@@ -2304,7 +3664,7 @@
     "count": 4200,
     "connected": true,
     "order_by": "Area",
-    "index": 0,
+    "index": -1,
     "action": "DoNothing",
     "next": [
       "WC4_InvasionSelectArtilleryTier2",
@@ -2341,31 +3701,31 @@
     "order_by": "Horizontal",
     "index": -2,
     "action": "Click",
-    "post_delay": 500,
+    "post_delay": 550,
     "next": [
-      "WC4_InvasionArtilleryDeploy6"
+      "WC4_InvasionArtilleryTier2Deploy1"
     ]
   },
-  "WC4_InvasionArtilleryDeploy6": {
-    "doc": "火炮次高级兵种补满第 1 个剩余空蓝格（靶心连点 3 次叠放）",
+  "WC4_InvasionArtilleryTier2Deploy1": {
+    "doc": "火炮次高级补满 第 1 格部署（repeat=3，仅点未占位空蓝格）",
     "recognition": "ColorMatch",
     "roi": [
       0,
-      65,
+      36,
       0,
-      495
+      529
     ],
     "method": 40,
     "lower": [
       [
-        95,
-        45,
-        135
+        85,
+        40,
+        130
       ]
     ],
     "upper": [
       [
-        112,
+        114,
         145,
         240
       ]
@@ -2373,42 +3733,51 @@
     "count": 4200,
     "connected": true,
     "order_by": "Area",
-    "index": 0,
+    "index": -1,
     "action": "Click",
     "target_offset": [
-      45,
+      42,
       36,
-      -90,
+      -84,
       -72
     ],
     "repeat": 3,
-    "repeat_delay": 420,
-    "post_delay": 600,
+    "post_delay": 650,
     "next": [
-      "WC4_InvasionArtilleryDeploy7",
+      "WC4_InvasionArtilleryTier2Deploy2",
+      "WC4_InvasionArtilleryTier2DeployWait1"
+    ],
+    "repeat_delay": 420
+  },
+  "WC4_InvasionArtilleryTier2DeployWait1": {
+    "doc": "火炮次高级补满 第 1 格后暂未见空蓝格：等待 550ms 避开呼吸暗谷并二次确认，防止手机端提前开战",
+    "action": "DoNothing",
+    "post_delay": 550,
+    "next": [
+      "WC4_InvasionArtilleryTier2Deploy2",
       "WC4_InvasionArtilleryStartBattle"
     ]
   },
-  "WC4_InvasionArtilleryDeploy7": {
-    "doc": "火炮次高级兵种补满第 2 个剩余空蓝格（靶心连点 3 次叠放）",
+  "WC4_InvasionArtilleryTier2Deploy2": {
+    "doc": "火炮次高级补满 第 2 格部署（repeat=3，仅点未占位空蓝格）",
     "recognition": "ColorMatch",
     "roi": [
       0,
-      65,
+      36,
       0,
-      495
+      529
     ],
     "method": 40,
     "lower": [
       [
-        95,
-        45,
-        135
+        85,
+        40,
+        130
       ]
     ],
     "upper": [
       [
-        112,
+        114,
         145,
         240
       ]
@@ -2416,17 +3785,182 @@
     "count": 4200,
     "connected": true,
     "order_by": "Area",
-    "index": 0,
+    "index": -1,
     "action": "Click",
     "target_offset": [
-      45,
+      42,
       36,
-      -90,
+      -84,
       -72
     ],
     "repeat": 3,
-    "repeat_delay": 420,
-    "post_delay": 600,
+    "post_delay": 650,
+    "next": [
+      "WC4_InvasionArtilleryTier2Deploy3",
+      "WC4_InvasionArtilleryTier2DeployWait2"
+    ],
+    "repeat_delay": 420
+  },
+  "WC4_InvasionArtilleryTier2DeployWait2": {
+    "doc": "火炮次高级补满 第 2 格后暂未见空蓝格：等待 550ms 避开呼吸暗谷并二次确认，防止手机端提前开战",
+    "action": "DoNothing",
+    "post_delay": 550,
+    "next": [
+      "WC4_InvasionArtilleryTier2Deploy3",
+      "WC4_InvasionArtilleryStartBattle"
+    ]
+  },
+  "WC4_InvasionArtilleryTier2Deploy3": {
+    "doc": "火炮次高级补满 第 3 格部署（repeat=3，仅点未占位空蓝格）",
+    "recognition": "ColorMatch",
+    "roi": [
+      0,
+      36,
+      0,
+      529
+    ],
+    "method": 40,
+    "lower": [
+      [
+        85,
+        40,
+        130
+      ]
+    ],
+    "upper": [
+      [
+        114,
+        145,
+        240
+      ]
+    ],
+    "count": 4200,
+    "connected": true,
+    "order_by": "Area",
+    "index": -1,
+    "action": "Click",
+    "target_offset": [
+      42,
+      36,
+      -84,
+      -72
+    ],
+    "repeat": 3,
+    "post_delay": 650,
+    "next": [
+      "WC4_InvasionArtilleryTier2Deploy4",
+      "WC4_InvasionArtilleryTier2DeployWait3"
+    ],
+    "repeat_delay": 420
+  },
+  "WC4_InvasionArtilleryTier2DeployWait3": {
+    "doc": "火炮次高级补满 第 3 格后暂未见空蓝格：等待 550ms 避开呼吸暗谷并二次确认，防止手机端提前开战",
+    "action": "DoNothing",
+    "post_delay": 550,
+    "next": [
+      "WC4_InvasionArtilleryTier2Deploy4",
+      "WC4_InvasionArtilleryStartBattle"
+    ]
+  },
+  "WC4_InvasionArtilleryTier2Deploy4": {
+    "doc": "火炮次高级补满 第 4 格部署（repeat=3，仅点未占位空蓝格）",
+    "recognition": "ColorMatch",
+    "roi": [
+      0,
+      36,
+      0,
+      529
+    ],
+    "method": 40,
+    "lower": [
+      [
+        85,
+        40,
+        130
+      ]
+    ],
+    "upper": [
+      [
+        114,
+        145,
+        240
+      ]
+    ],
+    "count": 4200,
+    "connected": true,
+    "order_by": "Area",
+    "index": -1,
+    "action": "Click",
+    "target_offset": [
+      42,
+      36,
+      -84,
+      -72
+    ],
+    "repeat": 3,
+    "post_delay": 650,
+    "next": [
+      "WC4_InvasionArtilleryTier2Deploy5",
+      "WC4_InvasionArtilleryTier2DeployWait4"
+    ],
+    "repeat_delay": 420
+  },
+  "WC4_InvasionArtilleryTier2DeployWait4": {
+    "doc": "火炮次高级补满 第 4 格后暂未见空蓝格：等待 550ms 避开呼吸暗谷并二次确认，防止手机端提前开战",
+    "action": "DoNothing",
+    "post_delay": 550,
+    "next": [
+      "WC4_InvasionArtilleryTier2Deploy5",
+      "WC4_InvasionArtilleryStartBattle"
+    ]
+  },
+  "WC4_InvasionArtilleryTier2Deploy5": {
+    "doc": "火炮次高级补满 第 5 格部署（repeat=3，仅点未占位空蓝格）",
+    "recognition": "ColorMatch",
+    "roi": [
+      0,
+      36,
+      0,
+      529
+    ],
+    "method": 40,
+    "lower": [
+      [
+        85,
+        40,
+        130
+      ]
+    ],
+    "upper": [
+      [
+        114,
+        145,
+        240
+      ]
+    ],
+    "count": 4200,
+    "connected": true,
+    "order_by": "Area",
+    "index": -1,
+    "action": "Click",
+    "target_offset": [
+      42,
+      36,
+      -84,
+      -72
+    ],
+    "repeat": 3,
+    "post_delay": 650,
+    "next": [
+      "WC4_InvasionArtilleryStartBattle",
+      "WC4_InvasionArtilleryTier2DeployWait5"
+    ],
+    "repeat_delay": 420
+  },
+  "WC4_InvasionArtilleryTier2DeployWait5": {
+    "doc": "火炮次高级补满 第 5 格后暂未见空蓝格：等待 550ms 避开呼吸暗谷并二次确认，防止手机端提前开战",
+    "action": "DoNothing",
+    "post_delay": 550,
     "next": [
       "WC4_InvasionArtilleryStartBattle",
       "WC4_InvasionArtilleryStartBattle"
@@ -2476,9 +4010,9 @@
     "action": "Click",
     "target": "WC4_InvasionArtilleryDeploy1",
     "target_offset": [
-      45,
+      42,
       36,
-      -90,
+      -84,
       -72
     ],
     "post_delay": 700,
@@ -2541,7 +4075,7 @@
       0,
       560
     ],
-    "threshold": 0.85,
+    "threshold": 0.88,
     "action": "Click",
     "post_delay": 600,
     "next": [
@@ -2560,7 +4094,7 @@
       0,
       560
     ],
-    "threshold": 0.85,
+    "threshold": 0.88,
     "action": "Click",
     "post_delay": 600,
     "next": [
@@ -2638,7 +4172,7 @@
       0,
       560
     ],
-    "threshold": 0.85,
+    "threshold": 0.88,
     "action": "Click",
     "post_delay": 600,
     "next": [
@@ -2665,7 +4199,7 @@
     ]
   },
   "WC4_InvasionSelectInfantrySuper": {
-    "doc": "优先检测步兵单编超级兵种【超级步兵】是否亮色可用，可用则优先部署单编超级步兵，再用4编机械化步兵补满剩余蓝格",
+    "doc": "优先检测步兵单编超级兵种【超级步兵】是否亮色可用，可用则优先部署单编超级步兵，再用4编机械化步兵补满剩余空蓝格",
     "recognition": "ColorMatch",
     "roi": "WC4_InvasionAnchorPanel",
     "roi_offset": [
@@ -2694,31 +4228,31 @@
     "order_by": "Horizontal",
     "index": -1,
     "action": "Click",
-    "post_delay": 500,
+    "post_delay": 550,
     "next": [
       "WC4_InvasionInfantrySuperDeploy1"
     ]
   },
   "WC4_InvasionInfantrySuperDeploy1": {
-    "doc": "步兵第 1 格部署单编【超级步兵】（repeat=1，六边形靶心居中）",
+    "doc": "步兵单编【超级步兵】 第 1 格部署（repeat=1，仅点未占位空蓝格）",
     "recognition": "ColorMatch",
     "roi": [
       0,
-      65,
+      36,
       0,
-      495
+      529
     ],
     "method": 40,
     "lower": [
       [
-        95,
-        45,
-        135
+        85,
+        40,
+        130
       ]
     ],
     "upper": [
       [
-        112,
+        114,
         145,
         240
       ]
@@ -2726,41 +4260,50 @@
     "count": 4200,
     "connected": true,
     "order_by": "Area",
-    "index": 0,
+    "index": -1,
     "action": "Click",
     "target_offset": [
-      45,
+      42,
       36,
-      -90,
+      -84,
       -72
     ],
     "repeat": 1,
-    "post_delay": 600,
+    "post_delay": 650,
+    "next": [
+      "WC4_InvasionInfantrySuperDeploy2",
+      "WC4_InvasionInfantrySuperDeployWait1"
+    ]
+  },
+  "WC4_InvasionInfantrySuperDeployWait1": {
+    "doc": "步兵单编【超级步兵】 第 1 格后暂未见空蓝格：等待 550ms 避开呼吸暗谷并二次确认，防止手机端提前开战",
+    "action": "DoNothing",
+    "post_delay": 550,
     "next": [
       "WC4_InvasionInfantrySuperDeploy2",
       "WC4_InvasionInfantrySuperStartBattle"
     ]
   },
   "WC4_InvasionInfantrySuperDeploy2": {
-    "doc": "步兵第 2 格部署单编【超级步兵】（repeat=1，六边形靶心居中）",
+    "doc": "步兵单编【超级步兵】 第 2 格部署（repeat=1，仅点未占位空蓝格）",
     "recognition": "ColorMatch",
     "roi": [
       0,
-      65,
+      36,
       0,
-      495
+      529
     ],
     "method": 40,
     "lower": [
       [
-        95,
-        45,
-        135
+        85,
+        40,
+        130
       ]
     ],
     "upper": [
       [
-        112,
+        114,
         145,
         240
       ]
@@ -2768,41 +4311,50 @@
     "count": 4200,
     "connected": true,
     "order_by": "Area",
-    "index": 0,
+    "index": -1,
     "action": "Click",
     "target_offset": [
-      45,
+      42,
       36,
-      -90,
+      -84,
       -72
     ],
     "repeat": 1,
-    "post_delay": 600,
+    "post_delay": 650,
+    "next": [
+      "WC4_InvasionInfantrySuperDeploy3",
+      "WC4_InvasionInfantrySuperDeployWait2"
+    ]
+  },
+  "WC4_InvasionInfantrySuperDeployWait2": {
+    "doc": "步兵单编【超级步兵】 第 2 格后暂未见空蓝格：等待 550ms 避开呼吸暗谷并二次确认，防止手机端提前开战",
+    "action": "DoNothing",
+    "post_delay": 550,
     "next": [
       "WC4_InvasionInfantrySuperDeploy3",
       "WC4_InvasionInfantrySuperStartBattle"
     ]
   },
   "WC4_InvasionInfantrySuperDeploy3": {
-    "doc": "步兵第 3 格部署单编【超级步兵】（repeat=1，六边形靶心居中）",
+    "doc": "步兵单编【超级步兵】 第 3 格部署（repeat=1，仅点未占位空蓝格）",
     "recognition": "ColorMatch",
     "roi": [
       0,
-      65,
+      36,
       0,
-      495
+      529
     ],
     "method": 40,
     "lower": [
       [
-        95,
-        45,
-        135
+        85,
+        40,
+        130
       ]
     ],
     "upper": [
       [
-        112,
+        114,
         145,
         240
       ]
@@ -2810,41 +4362,50 @@
     "count": 4200,
     "connected": true,
     "order_by": "Area",
-    "index": 0,
+    "index": -1,
     "action": "Click",
     "target_offset": [
-      45,
+      42,
       36,
-      -90,
+      -84,
       -72
     ],
     "repeat": 1,
-    "post_delay": 600,
+    "post_delay": 650,
+    "next": [
+      "WC4_InvasionInfantrySuperDeploy4",
+      "WC4_InvasionInfantrySuperDeployWait3"
+    ]
+  },
+  "WC4_InvasionInfantrySuperDeployWait3": {
+    "doc": "步兵单编【超级步兵】 第 3 格后暂未见空蓝格：等待 550ms 避开呼吸暗谷并二次确认，防止手机端提前开战",
+    "action": "DoNothing",
+    "post_delay": 550,
     "next": [
       "WC4_InvasionInfantrySuperDeploy4",
       "WC4_InvasionInfantrySuperStartBattle"
     ]
   },
   "WC4_InvasionInfantrySuperDeploy4": {
-    "doc": "步兵第 4 格部署单编【超级步兵】（repeat=1，六边形靶心居中）",
+    "doc": "步兵单编【超级步兵】 第 4 格部署（repeat=1，仅点未占位空蓝格）",
     "recognition": "ColorMatch",
     "roi": [
       0,
-      65,
+      36,
       0,
-      495
+      529
     ],
     "method": 40,
     "lower": [
       [
-        95,
-        45,
-        135
+        85,
+        40,
+        130
       ]
     ],
     "upper": [
       [
-        112,
+        114,
         145,
         240
       ]
@@ -2852,41 +4413,50 @@
     "count": 4200,
     "connected": true,
     "order_by": "Area",
-    "index": 0,
+    "index": -1,
     "action": "Click",
     "target_offset": [
-      45,
+      42,
       36,
-      -90,
+      -84,
       -72
     ],
     "repeat": 1,
-    "post_delay": 600,
+    "post_delay": 650,
+    "next": [
+      "WC4_InvasionInfantrySuperDeploy5",
+      "WC4_InvasionInfantrySuperDeployWait4"
+    ]
+  },
+  "WC4_InvasionInfantrySuperDeployWait4": {
+    "doc": "步兵单编【超级步兵】 第 4 格后暂未见空蓝格：等待 550ms 避开呼吸暗谷并二次确认，防止手机端提前开战",
+    "action": "DoNothing",
+    "post_delay": 550,
     "next": [
       "WC4_InvasionInfantrySuperDeploy5",
       "WC4_InvasionInfantrySuperStartBattle"
     ]
   },
   "WC4_InvasionInfantrySuperDeploy5": {
-    "doc": "步兵第 5 格部署单编【超级步兵】（repeat=1，六边形靶心居中）",
+    "doc": "步兵单编【超级步兵】 第 5 格部署（repeat=1，仅点未占位空蓝格）",
     "recognition": "ColorMatch",
     "roi": [
       0,
-      65,
+      36,
       0,
-      495
+      529
     ],
     "method": 40,
     "lower": [
       [
-        95,
-        45,
-        135
+        85,
+        40,
+        130
       ]
     ],
     "upper": [
       [
-        112,
+        114,
         145,
         240
       ]
@@ -2894,41 +4464,50 @@
     "count": 4200,
     "connected": true,
     "order_by": "Area",
-    "index": 0,
+    "index": -1,
     "action": "Click",
     "target_offset": [
-      45,
+      42,
       36,
-      -90,
+      -84,
       -72
     ],
     "repeat": 1,
-    "post_delay": 600,
+    "post_delay": 650,
+    "next": [
+      "WC4_InvasionInfantrySuperCheckMore",
+      "WC4_InvasionInfantrySuperDeployWait5"
+    ]
+  },
+  "WC4_InvasionInfantrySuperDeployWait5": {
+    "doc": "步兵单编【超级步兵】 第 5 格后暂未见空蓝格：等待 550ms 避开呼吸暗谷并二次确认，防止手机端提前开战",
+    "action": "DoNothing",
+    "post_delay": 550,
     "next": [
       "WC4_InvasionInfantrySuperCheckMore",
       "WC4_InvasionInfantrySuperStartBattle"
     ]
   },
   "WC4_InvasionInfantrySuperCheckMore": {
-    "doc": "单编【超级步兵】放完后若仍有空蓝格，自动切下一级【机械化步兵】以 4 编补满",
+    "doc": "单编【超级步兵】放完后若仍有空蓝格，自动切下一级【机械化步兵】以 4 编补满（绝不覆盖已占位格）",
     "recognition": "ColorMatch",
     "roi": [
       0,
-      65,
+      36,
       0,
-      495
+      529
     ],
     "method": 40,
     "lower": [
       [
-        95,
-        45,
-        135
+        85,
+        40,
+        130
       ]
     ],
     "upper": [
       [
-        112,
+        114,
         145,
         240
       ]
@@ -2936,7 +4515,7 @@
     "count": 4200,
     "connected": true,
     "order_by": "Area",
-    "index": 0,
+    "index": -1,
     "action": "DoNothing",
     "next": [
       "WC4_InvasionSelectInfantrySuperFill",
@@ -2973,31 +4552,31 @@
     "order_by": "Horizontal",
     "index": -1,
     "action": "Click",
-    "post_delay": 500,
+    "post_delay": 550,
     "next": [
       "WC4_InvasionInfantrySuperFill1"
     ]
   },
   "WC4_InvasionInfantrySuperFill1": {
-    "doc": "用 4 编【机械化步兵】补满第 1 个剩余空蓝格",
+    "doc": "步兵超级补满【机械化步兵】 第 1 格部署（repeat=4，仅点未占位空蓝格）",
     "recognition": "ColorMatch",
     "roi": [
       0,
-      65,
+      36,
       0,
-      495
+      529
     ],
     "method": 40,
     "lower": [
       [
-        95,
-        45,
-        135
+        85,
+        40,
+        130
       ]
     ],
     "upper": [
       [
-        112,
+        114,
         145,
         240
       ]
@@ -3005,42 +4584,51 @@
     "count": 4200,
     "connected": true,
     "order_by": "Area",
-    "index": 0,
+    "index": -1,
     "action": "Click",
     "target_offset": [
-      45,
+      42,
       36,
-      -90,
+      -84,
       -72
     ],
     "repeat": 4,
-    "repeat_delay": 420,
-    "post_delay": 600,
+    "post_delay": 650,
+    "next": [
+      "WC4_InvasionInfantrySuperFill2",
+      "WC4_InvasionInfantrySuperFillWait1"
+    ],
+    "repeat_delay": 420
+  },
+  "WC4_InvasionInfantrySuperFillWait1": {
+    "doc": "步兵超级补满【机械化步兵】 第 1 格后暂未见空蓝格：等待 550ms 避开呼吸暗谷并二次确认，防止手机端提前开战",
+    "action": "DoNothing",
+    "post_delay": 550,
     "next": [
       "WC4_InvasionInfantrySuperFill2",
       "WC4_InvasionInfantrySuperStartBattle"
     ]
   },
   "WC4_InvasionInfantrySuperFill2": {
-    "doc": "用 4 编【机械化步兵】补满第 2 个剩余空蓝格",
+    "doc": "步兵超级补满【机械化步兵】 第 2 格部署（repeat=4，仅点未占位空蓝格）",
     "recognition": "ColorMatch",
     "roi": [
       0,
-      65,
+      36,
       0,
-      495
+      529
     ],
     "method": 40,
     "lower": [
       [
-        95,
-        45,
-        135
+        85,
+        40,
+        130
       ]
     ],
     "upper": [
       [
-        112,
+        114,
         145,
         240
       ]
@@ -3048,17 +4636,511 @@
     "count": 4200,
     "connected": true,
     "order_by": "Area",
-    "index": 0,
+    "index": -1,
     "action": "Click",
     "target_offset": [
-      45,
+      42,
       36,
-      -90,
+      -84,
       -72
     ],
     "repeat": 4,
-    "repeat_delay": 420,
-    "post_delay": 600,
+    "post_delay": 650,
+    "next": [
+      "WC4_InvasionInfantrySuperFill3",
+      "WC4_InvasionInfantrySuperFillWait2"
+    ],
+    "repeat_delay": 420
+  },
+  "WC4_InvasionInfantrySuperFillWait2": {
+    "doc": "步兵超级补满【机械化步兵】 第 2 格后暂未见空蓝格：等待 550ms 避开呼吸暗谷并二次确认，防止手机端提前开战",
+    "action": "DoNothing",
+    "post_delay": 550,
+    "next": [
+      "WC4_InvasionInfantrySuperFill3",
+      "WC4_InvasionInfantrySuperStartBattle"
+    ]
+  },
+  "WC4_InvasionInfantrySuperFill3": {
+    "doc": "步兵超级补满【机械化步兵】 第 3 格部署（repeat=4，仅点未占位空蓝格）",
+    "recognition": "ColorMatch",
+    "roi": [
+      0,
+      36,
+      0,
+      529
+    ],
+    "method": 40,
+    "lower": [
+      [
+        85,
+        40,
+        130
+      ]
+    ],
+    "upper": [
+      [
+        114,
+        145,
+        240
+      ]
+    ],
+    "count": 4200,
+    "connected": true,
+    "order_by": "Area",
+    "index": -1,
+    "action": "Click",
+    "target_offset": [
+      42,
+      36,
+      -84,
+      -72
+    ],
+    "repeat": 4,
+    "post_delay": 650,
+    "next": [
+      "WC4_InvasionInfantrySuperFill4",
+      "WC4_InvasionInfantrySuperFillWait3"
+    ],
+    "repeat_delay": 420
+  },
+  "WC4_InvasionInfantrySuperFillWait3": {
+    "doc": "步兵超级补满【机械化步兵】 第 3 格后暂未见空蓝格：等待 550ms 避开呼吸暗谷并二次确认，防止手机端提前开战",
+    "action": "DoNothing",
+    "post_delay": 550,
+    "next": [
+      "WC4_InvasionInfantrySuperFill4",
+      "WC4_InvasionInfantrySuperStartBattle"
+    ]
+  },
+  "WC4_InvasionInfantrySuperFill4": {
+    "doc": "步兵超级补满【机械化步兵】 第 4 格部署（repeat=4，仅点未占位空蓝格）",
+    "recognition": "ColorMatch",
+    "roi": [
+      0,
+      36,
+      0,
+      529
+    ],
+    "method": 40,
+    "lower": [
+      [
+        85,
+        40,
+        130
+      ]
+    ],
+    "upper": [
+      [
+        114,
+        145,
+        240
+      ]
+    ],
+    "count": 4200,
+    "connected": true,
+    "order_by": "Area",
+    "index": -1,
+    "action": "Click",
+    "target_offset": [
+      42,
+      36,
+      -84,
+      -72
+    ],
+    "repeat": 4,
+    "post_delay": 650,
+    "next": [
+      "WC4_InvasionInfantrySuperFill5",
+      "WC4_InvasionInfantrySuperFillWait4"
+    ],
+    "repeat_delay": 420
+  },
+  "WC4_InvasionInfantrySuperFillWait4": {
+    "doc": "步兵超级补满【机械化步兵】 第 4 格后暂未见空蓝格：等待 550ms 避开呼吸暗谷并二次确认，防止手机端提前开战",
+    "action": "DoNothing",
+    "post_delay": 550,
+    "next": [
+      "WC4_InvasionInfantrySuperFill5",
+      "WC4_InvasionInfantrySuperStartBattle"
+    ]
+  },
+  "WC4_InvasionInfantrySuperFill5": {
+    "doc": "步兵超级补满【机械化步兵】 第 5 格部署（repeat=4，仅点未占位空蓝格）",
+    "recognition": "ColorMatch",
+    "roi": [
+      0,
+      36,
+      0,
+      529
+    ],
+    "method": 40,
+    "lower": [
+      [
+        85,
+        40,
+        130
+      ]
+    ],
+    "upper": [
+      [
+        114,
+        145,
+        240
+      ]
+    ],
+    "count": 4200,
+    "connected": true,
+    "order_by": "Area",
+    "index": -1,
+    "action": "Click",
+    "target_offset": [
+      42,
+      36,
+      -84,
+      -72
+    ],
+    "repeat": 4,
+    "post_delay": 650,
+    "next": [
+      "WC4_InvasionInfantrySuperFillCheckMore",
+      "WC4_InvasionInfantrySuperFillWait5"
+    ],
+    "repeat_delay": 420
+  },
+  "WC4_InvasionInfantrySuperFillWait5": {
+    "doc": "步兵超级补满【机械化步兵】 第 5 格后暂未见空蓝格：等待 550ms 避开呼吸暗谷并二次确认，防止手机端提前开战",
+    "action": "DoNothing",
+    "post_delay": 550,
+    "next": [
+      "WC4_InvasionInfantrySuperFillCheckMore",
+      "WC4_InvasionInfantrySuperStartBattle"
+    ]
+  },
+  "WC4_InvasionInfantrySuperFillCheckMore": {
+    "doc": "若【机械化步兵】库存耗尽且仍有空蓝格，切次高级兵种继续填满空蓝格",
+    "recognition": "ColorMatch",
+    "roi": [
+      0,
+      36,
+      0,
+      529
+    ],
+    "method": 40,
+    "lower": [
+      [
+        85,
+        40,
+        130
+      ]
+    ],
+    "upper": [
+      [
+        114,
+        145,
+        240
+      ]
+    ],
+    "count": 4200,
+    "connected": true,
+    "order_by": "Area",
+    "index": -1,
+    "action": "DoNothing",
+    "next": [
+      "WC4_InvasionSelectInfantrySuperTier2",
+      "WC4_InvasionInfantrySuperStartBattle"
+    ]
+  },
+  "WC4_InvasionSelectInfantrySuperTier2": {
+    "doc": "选中步兵倒数第 2 个可叠放亮色兵种补满最后剩余空蓝格",
+    "recognition": "ColorMatch",
+    "roi": "WC4_InvasionAnchorPanel",
+    "roi_offset": [
+      -696,
+      -80,
+      248,
+      16
+    ],
+    "method": 40,
+    "lower": [
+      [
+        0,
+        120,
+        110
+      ]
+    ],
+    "upper": [
+      [
+        180,
+        255,
+        255
+      ]
+    ],
+    "count": 800,
+    "connected": true,
+    "order_by": "Horizontal",
+    "index": -2,
+    "action": "Click",
+    "post_delay": 550,
+    "next": [
+      "WC4_InvasionInfantrySuperTier2Deploy1"
+    ]
+  },
+  "WC4_InvasionInfantrySuperTier2Deploy1": {
+    "doc": "步兵次级补满 第 1 格部署（repeat=4，仅点未占位空蓝格）",
+    "recognition": "ColorMatch",
+    "roi": [
+      0,
+      36,
+      0,
+      529
+    ],
+    "method": 40,
+    "lower": [
+      [
+        85,
+        40,
+        130
+      ]
+    ],
+    "upper": [
+      [
+        114,
+        145,
+        240
+      ]
+    ],
+    "count": 4200,
+    "connected": true,
+    "order_by": "Area",
+    "index": -1,
+    "action": "Click",
+    "target_offset": [
+      42,
+      36,
+      -84,
+      -72
+    ],
+    "repeat": 4,
+    "post_delay": 650,
+    "next": [
+      "WC4_InvasionInfantrySuperTier2Deploy2",
+      "WC4_InvasionInfantrySuperTier2DeployWait1"
+    ],
+    "repeat_delay": 420
+  },
+  "WC4_InvasionInfantrySuperTier2DeployWait1": {
+    "doc": "步兵次级补满 第 1 格后暂未见空蓝格：等待 550ms 避开呼吸暗谷并二次确认，防止手机端提前开战",
+    "action": "DoNothing",
+    "post_delay": 550,
+    "next": [
+      "WC4_InvasionInfantrySuperTier2Deploy2",
+      "WC4_InvasionInfantrySuperStartBattle"
+    ]
+  },
+  "WC4_InvasionInfantrySuperTier2Deploy2": {
+    "doc": "步兵次级补满 第 2 格部署（repeat=4，仅点未占位空蓝格）",
+    "recognition": "ColorMatch",
+    "roi": [
+      0,
+      36,
+      0,
+      529
+    ],
+    "method": 40,
+    "lower": [
+      [
+        85,
+        40,
+        130
+      ]
+    ],
+    "upper": [
+      [
+        114,
+        145,
+        240
+      ]
+    ],
+    "count": 4200,
+    "connected": true,
+    "order_by": "Area",
+    "index": -1,
+    "action": "Click",
+    "target_offset": [
+      42,
+      36,
+      -84,
+      -72
+    ],
+    "repeat": 4,
+    "post_delay": 650,
+    "next": [
+      "WC4_InvasionInfantrySuperTier2Deploy3",
+      "WC4_InvasionInfantrySuperTier2DeployWait2"
+    ],
+    "repeat_delay": 420
+  },
+  "WC4_InvasionInfantrySuperTier2DeployWait2": {
+    "doc": "步兵次级补满 第 2 格后暂未见空蓝格：等待 550ms 避开呼吸暗谷并二次确认，防止手机端提前开战",
+    "action": "DoNothing",
+    "post_delay": 550,
+    "next": [
+      "WC4_InvasionInfantrySuperTier2Deploy3",
+      "WC4_InvasionInfantrySuperStartBattle"
+    ]
+  },
+  "WC4_InvasionInfantrySuperTier2Deploy3": {
+    "doc": "步兵次级补满 第 3 格部署（repeat=4，仅点未占位空蓝格）",
+    "recognition": "ColorMatch",
+    "roi": [
+      0,
+      36,
+      0,
+      529
+    ],
+    "method": 40,
+    "lower": [
+      [
+        85,
+        40,
+        130
+      ]
+    ],
+    "upper": [
+      [
+        114,
+        145,
+        240
+      ]
+    ],
+    "count": 4200,
+    "connected": true,
+    "order_by": "Area",
+    "index": -1,
+    "action": "Click",
+    "target_offset": [
+      42,
+      36,
+      -84,
+      -72
+    ],
+    "repeat": 4,
+    "post_delay": 650,
+    "next": [
+      "WC4_InvasionInfantrySuperTier2Deploy4",
+      "WC4_InvasionInfantrySuperTier2DeployWait3"
+    ],
+    "repeat_delay": 420
+  },
+  "WC4_InvasionInfantrySuperTier2DeployWait3": {
+    "doc": "步兵次级补满 第 3 格后暂未见空蓝格：等待 550ms 避开呼吸暗谷并二次确认，防止手机端提前开战",
+    "action": "DoNothing",
+    "post_delay": 550,
+    "next": [
+      "WC4_InvasionInfantrySuperTier2Deploy4",
+      "WC4_InvasionInfantrySuperStartBattle"
+    ]
+  },
+  "WC4_InvasionInfantrySuperTier2Deploy4": {
+    "doc": "步兵次级补满 第 4 格部署（repeat=4，仅点未占位空蓝格）",
+    "recognition": "ColorMatch",
+    "roi": [
+      0,
+      36,
+      0,
+      529
+    ],
+    "method": 40,
+    "lower": [
+      [
+        85,
+        40,
+        130
+      ]
+    ],
+    "upper": [
+      [
+        114,
+        145,
+        240
+      ]
+    ],
+    "count": 4200,
+    "connected": true,
+    "order_by": "Area",
+    "index": -1,
+    "action": "Click",
+    "target_offset": [
+      42,
+      36,
+      -84,
+      -72
+    ],
+    "repeat": 4,
+    "post_delay": 650,
+    "next": [
+      "WC4_InvasionInfantrySuperTier2Deploy5",
+      "WC4_InvasionInfantrySuperTier2DeployWait4"
+    ],
+    "repeat_delay": 420
+  },
+  "WC4_InvasionInfantrySuperTier2DeployWait4": {
+    "doc": "步兵次级补满 第 4 格后暂未见空蓝格：等待 550ms 避开呼吸暗谷并二次确认，防止手机端提前开战",
+    "action": "DoNothing",
+    "post_delay": 550,
+    "next": [
+      "WC4_InvasionInfantrySuperTier2Deploy5",
+      "WC4_InvasionInfantrySuperStartBattle"
+    ]
+  },
+  "WC4_InvasionInfantrySuperTier2Deploy5": {
+    "doc": "步兵次级补满 第 5 格部署（repeat=4，仅点未占位空蓝格）",
+    "recognition": "ColorMatch",
+    "roi": [
+      0,
+      36,
+      0,
+      529
+    ],
+    "method": 40,
+    "lower": [
+      [
+        85,
+        40,
+        130
+      ]
+    ],
+    "upper": [
+      [
+        114,
+        145,
+        240
+      ]
+    ],
+    "count": 4200,
+    "connected": true,
+    "order_by": "Area",
+    "index": -1,
+    "action": "Click",
+    "target_offset": [
+      42,
+      36,
+      -84,
+      -72
+    ],
+    "repeat": 4,
+    "post_delay": 650,
+    "next": [
+      "WC4_InvasionInfantrySuperStartBattle",
+      "WC4_InvasionInfantrySuperTier2DeployWait5"
+    ],
+    "repeat_delay": 420
+  },
+  "WC4_InvasionInfantrySuperTier2DeployWait5": {
+    "doc": "步兵次级补满 第 5 格后暂未见空蓝格：等待 550ms 避开呼吸暗谷并二次确认，防止手机端提前开战",
+    "action": "DoNothing",
+    "post_delay": 550,
     "next": [
       "WC4_InvasionInfantrySuperStartBattle",
       "WC4_InvasionInfantrySuperStartBattle"
@@ -3108,9 +5190,9 @@
     "action": "Click",
     "target": "WC4_InvasionInfantrySuperDeploy1",
     "target_offset": [
-      45,
+      42,
       36,
-      -90,
+      -84,
       -72
     ],
     "post_delay": 700,
@@ -3171,7 +5253,7 @@
     "order_by": "Horizontal",
     "index": -1,
     "action": "Click",
-    "post_delay": 500,
+    "post_delay": 550,
     "next": [
       "WC4_InvasionInfantryDeploy1"
     ]
@@ -3206,31 +5288,31 @@
     "order_by": "Horizontal",
     "index": -1,
     "action": "Click",
-    "post_delay": 500,
+    "post_delay": 550,
     "next": [
       "WC4_InvasionInfantryDeploy1"
     ]
   },
   "WC4_InvasionInfantryDeploy1": {
-    "doc": "步兵主力兵种第 1 格部署（靶心连点 4 次叠满 4 编）",
+    "doc": "步兵主力【机械化步兵】 第 1 格部署（repeat=4，仅点未占位空蓝格）",
     "recognition": "ColorMatch",
     "roi": [
       0,
-      65,
+      36,
       0,
-      495
+      529
     ],
     "method": 40,
     "lower": [
       [
-        95,
-        45,
-        135
+        85,
+        40,
+        130
       ]
     ],
     "upper": [
       [
-        112,
+        114,
         145,
         240
       ]
@@ -3238,42 +5320,51 @@
     "count": 4200,
     "connected": true,
     "order_by": "Area",
-    "index": 0,
+    "index": -1,
     "action": "Click",
     "target_offset": [
-      45,
+      42,
       36,
-      -90,
+      -84,
       -72
     ],
     "repeat": 4,
-    "repeat_delay": 420,
-    "post_delay": 600,
+    "post_delay": 650,
+    "next": [
+      "WC4_InvasionInfantryDeploy2",
+      "WC4_InvasionInfantryDeployWait1"
+    ],
+    "repeat_delay": 420
+  },
+  "WC4_InvasionInfantryDeployWait1": {
+    "doc": "步兵主力【机械化步兵】 第 1 格后暂未见空蓝格：等待 550ms 避开呼吸暗谷并二次确认，防止手机端提前开战",
+    "action": "DoNothing",
+    "post_delay": 550,
     "next": [
       "WC4_InvasionInfantryDeploy2",
       "WC4_InvasionInfantryStartBattle"
     ]
   },
   "WC4_InvasionInfantryDeploy2": {
-    "doc": "步兵主力兵种第 2 格部署（靶心连点 4 次叠满 4 编）",
+    "doc": "步兵主力【机械化步兵】 第 2 格部署（repeat=4，仅点未占位空蓝格）",
     "recognition": "ColorMatch",
     "roi": [
       0,
-      65,
+      36,
       0,
-      495
+      529
     ],
     "method": 40,
     "lower": [
       [
-        95,
-        45,
-        135
+        85,
+        40,
+        130
       ]
     ],
     "upper": [
       [
-        112,
+        114,
         145,
         240
       ]
@@ -3281,42 +5372,51 @@
     "count": 4200,
     "connected": true,
     "order_by": "Area",
-    "index": 0,
+    "index": -1,
     "action": "Click",
     "target_offset": [
-      45,
+      42,
       36,
-      -90,
+      -84,
       -72
     ],
     "repeat": 4,
-    "repeat_delay": 420,
-    "post_delay": 600,
+    "post_delay": 650,
+    "next": [
+      "WC4_InvasionInfantryDeploy3",
+      "WC4_InvasionInfantryDeployWait2"
+    ],
+    "repeat_delay": 420
+  },
+  "WC4_InvasionInfantryDeployWait2": {
+    "doc": "步兵主力【机械化步兵】 第 2 格后暂未见空蓝格：等待 550ms 避开呼吸暗谷并二次确认，防止手机端提前开战",
+    "action": "DoNothing",
+    "post_delay": 550,
     "next": [
       "WC4_InvasionInfantryDeploy3",
       "WC4_InvasionInfantryStartBattle"
     ]
   },
   "WC4_InvasionInfantryDeploy3": {
-    "doc": "步兵主力兵种第 3 格部署（靶心连点 4 次叠满 4 编）",
+    "doc": "步兵主力【机械化步兵】 第 3 格部署（repeat=4，仅点未占位空蓝格）",
     "recognition": "ColorMatch",
     "roi": [
       0,
-      65,
+      36,
       0,
-      495
+      529
     ],
     "method": 40,
     "lower": [
       [
-        95,
-        45,
-        135
+        85,
+        40,
+        130
       ]
     ],
     "upper": [
       [
-        112,
+        114,
         145,
         240
       ]
@@ -3324,42 +5424,51 @@
     "count": 4200,
     "connected": true,
     "order_by": "Area",
-    "index": 0,
+    "index": -1,
     "action": "Click",
     "target_offset": [
-      45,
+      42,
       36,
-      -90,
+      -84,
       -72
     ],
     "repeat": 4,
-    "repeat_delay": 420,
-    "post_delay": 600,
+    "post_delay": 650,
+    "next": [
+      "WC4_InvasionInfantryDeploy4",
+      "WC4_InvasionInfantryDeployWait3"
+    ],
+    "repeat_delay": 420
+  },
+  "WC4_InvasionInfantryDeployWait3": {
+    "doc": "步兵主力【机械化步兵】 第 3 格后暂未见空蓝格：等待 550ms 避开呼吸暗谷并二次确认，防止手机端提前开战",
+    "action": "DoNothing",
+    "post_delay": 550,
     "next": [
       "WC4_InvasionInfantryDeploy4",
       "WC4_InvasionInfantryStartBattle"
     ]
   },
   "WC4_InvasionInfantryDeploy4": {
-    "doc": "步兵主力兵种第 4 格部署（靶心连点 4 次叠满 4 编）",
+    "doc": "步兵主力【机械化步兵】 第 4 格部署（repeat=4，仅点未占位空蓝格）",
     "recognition": "ColorMatch",
     "roi": [
       0,
-      65,
+      36,
       0,
-      495
+      529
     ],
     "method": 40,
     "lower": [
       [
-        95,
-        45,
-        135
+        85,
+        40,
+        130
       ]
     ],
     "upper": [
       [
-        112,
+        114,
         145,
         240
       ]
@@ -3367,42 +5476,51 @@
     "count": 4200,
     "connected": true,
     "order_by": "Area",
-    "index": 0,
+    "index": -1,
     "action": "Click",
     "target_offset": [
-      45,
+      42,
       36,
-      -90,
+      -84,
       -72
     ],
     "repeat": 4,
-    "repeat_delay": 420,
-    "post_delay": 600,
+    "post_delay": 650,
+    "next": [
+      "WC4_InvasionInfantryDeploy5",
+      "WC4_InvasionInfantryDeployWait4"
+    ],
+    "repeat_delay": 420
+  },
+  "WC4_InvasionInfantryDeployWait4": {
+    "doc": "步兵主力【机械化步兵】 第 4 格后暂未见空蓝格：等待 550ms 避开呼吸暗谷并二次确认，防止手机端提前开战",
+    "action": "DoNothing",
+    "post_delay": 550,
     "next": [
       "WC4_InvasionInfantryDeploy5",
       "WC4_InvasionInfantryStartBattle"
     ]
   },
   "WC4_InvasionInfantryDeploy5": {
-    "doc": "步兵主力兵种第 5 格部署（靶心连点 4 次叠满 4 编）",
+    "doc": "步兵主力【机械化步兵】 第 5 格部署（repeat=4，仅点未占位空蓝格）",
     "recognition": "ColorMatch",
     "roi": [
       0,
-      65,
+      36,
       0,
-      495
+      529
     ],
     "method": 40,
     "lower": [
       [
-        95,
-        45,
-        135
+        85,
+        40,
+        130
       ]
     ],
     "upper": [
       [
-        112,
+        114,
         145,
         240
       ]
@@ -3410,42 +5528,51 @@
     "count": 4200,
     "connected": true,
     "order_by": "Area",
-    "index": 0,
+    "index": -1,
     "action": "Click",
     "target_offset": [
-      45,
+      42,
       36,
-      -90,
+      -84,
       -72
     ],
     "repeat": 4,
-    "repeat_delay": 420,
-    "post_delay": 600,
+    "post_delay": 650,
+    "next": [
+      "WC4_InvasionInfantryCheckMoreHex",
+      "WC4_InvasionInfantryDeployWait5"
+    ],
+    "repeat_delay": 420
+  },
+  "WC4_InvasionInfantryDeployWait5": {
+    "doc": "步兵主力【机械化步兵】 第 5 格后暂未见空蓝格：等待 550ms 避开呼吸暗谷并二次确认，防止手机端提前开战",
+    "action": "DoNothing",
+    "post_delay": 550,
     "next": [
       "WC4_InvasionInfantryCheckMoreHex",
       "WC4_InvasionInfantryStartBattle"
     ]
   },
   "WC4_InvasionInfantryCheckMoreHex": {
-    "doc": "检查步兵主力叠满后是否仍有空蓝色部署格，若有则切次高级兵种补满",
+    "doc": "检查步兵主力库存耗尽后是否仍有未占位空蓝格，若有则切次高级兵种补满（绝不覆盖已部署格）",
     "recognition": "ColorMatch",
     "roi": [
       0,
-      65,
+      36,
       0,
-      495
+      529
     ],
     "method": 40,
     "lower": [
       [
-        95,
-        45,
-        135
+        85,
+        40,
+        130
       ]
     ],
     "upper": [
       [
-        112,
+        114,
         145,
         240
       ]
@@ -3453,7 +5580,7 @@
     "count": 4200,
     "connected": true,
     "order_by": "Area",
-    "index": 0,
+    "index": -1,
     "action": "DoNothing",
     "next": [
       "WC4_InvasionSelectInfantryTier2",
@@ -3490,31 +5617,31 @@
     "order_by": "Horizontal",
     "index": -2,
     "action": "Click",
-    "post_delay": 500,
+    "post_delay": 550,
     "next": [
-      "WC4_InvasionInfantryDeploy6"
+      "WC4_InvasionInfantryTier2Deploy1"
     ]
   },
-  "WC4_InvasionInfantryDeploy6": {
-    "doc": "步兵次高级兵种补满第 1 个剩余空蓝格（靶心连点 4 次叠放）",
+  "WC4_InvasionInfantryTier2Deploy1": {
+    "doc": "步兵次高级补满 第 1 格部署（repeat=4，仅点未占位空蓝格）",
     "recognition": "ColorMatch",
     "roi": [
       0,
-      65,
+      36,
       0,
-      495
+      529
     ],
     "method": 40,
     "lower": [
       [
-        95,
-        45,
-        135
+        85,
+        40,
+        130
       ]
     ],
     "upper": [
       [
-        112,
+        114,
         145,
         240
       ]
@@ -3522,42 +5649,51 @@
     "count": 4200,
     "connected": true,
     "order_by": "Area",
-    "index": 0,
+    "index": -1,
     "action": "Click",
     "target_offset": [
-      45,
+      42,
       36,
-      -90,
+      -84,
       -72
     ],
     "repeat": 4,
-    "repeat_delay": 420,
-    "post_delay": 600,
+    "post_delay": 650,
     "next": [
-      "WC4_InvasionInfantryDeploy7",
+      "WC4_InvasionInfantryTier2Deploy2",
+      "WC4_InvasionInfantryTier2DeployWait1"
+    ],
+    "repeat_delay": 420
+  },
+  "WC4_InvasionInfantryTier2DeployWait1": {
+    "doc": "步兵次高级补满 第 1 格后暂未见空蓝格：等待 550ms 避开呼吸暗谷并二次确认，防止手机端提前开战",
+    "action": "DoNothing",
+    "post_delay": 550,
+    "next": [
+      "WC4_InvasionInfantryTier2Deploy2",
       "WC4_InvasionInfantryStartBattle"
     ]
   },
-  "WC4_InvasionInfantryDeploy7": {
-    "doc": "步兵次高级兵种补满第 2 个剩余空蓝格（靶心连点 4 次叠放）",
+  "WC4_InvasionInfantryTier2Deploy2": {
+    "doc": "步兵次高级补满 第 2 格部署（repeat=4，仅点未占位空蓝格）",
     "recognition": "ColorMatch",
     "roi": [
       0,
-      65,
+      36,
       0,
-      495
+      529
     ],
     "method": 40,
     "lower": [
       [
-        95,
-        45,
-        135
+        85,
+        40,
+        130
       ]
     ],
     "upper": [
       [
-        112,
+        114,
         145,
         240
       ]
@@ -3565,17 +5701,182 @@
     "count": 4200,
     "connected": true,
     "order_by": "Area",
-    "index": 0,
+    "index": -1,
     "action": "Click",
     "target_offset": [
-      45,
+      42,
       36,
-      -90,
+      -84,
       -72
     ],
     "repeat": 4,
-    "repeat_delay": 420,
-    "post_delay": 600,
+    "post_delay": 650,
+    "next": [
+      "WC4_InvasionInfantryTier2Deploy3",
+      "WC4_InvasionInfantryTier2DeployWait2"
+    ],
+    "repeat_delay": 420
+  },
+  "WC4_InvasionInfantryTier2DeployWait2": {
+    "doc": "步兵次高级补满 第 2 格后暂未见空蓝格：等待 550ms 避开呼吸暗谷并二次确认，防止手机端提前开战",
+    "action": "DoNothing",
+    "post_delay": 550,
+    "next": [
+      "WC4_InvasionInfantryTier2Deploy3",
+      "WC4_InvasionInfantryStartBattle"
+    ]
+  },
+  "WC4_InvasionInfantryTier2Deploy3": {
+    "doc": "步兵次高级补满 第 3 格部署（repeat=4，仅点未占位空蓝格）",
+    "recognition": "ColorMatch",
+    "roi": [
+      0,
+      36,
+      0,
+      529
+    ],
+    "method": 40,
+    "lower": [
+      [
+        85,
+        40,
+        130
+      ]
+    ],
+    "upper": [
+      [
+        114,
+        145,
+        240
+      ]
+    ],
+    "count": 4200,
+    "connected": true,
+    "order_by": "Area",
+    "index": -1,
+    "action": "Click",
+    "target_offset": [
+      42,
+      36,
+      -84,
+      -72
+    ],
+    "repeat": 4,
+    "post_delay": 650,
+    "next": [
+      "WC4_InvasionInfantryTier2Deploy4",
+      "WC4_InvasionInfantryTier2DeployWait3"
+    ],
+    "repeat_delay": 420
+  },
+  "WC4_InvasionInfantryTier2DeployWait3": {
+    "doc": "步兵次高级补满 第 3 格后暂未见空蓝格：等待 550ms 避开呼吸暗谷并二次确认，防止手机端提前开战",
+    "action": "DoNothing",
+    "post_delay": 550,
+    "next": [
+      "WC4_InvasionInfantryTier2Deploy4",
+      "WC4_InvasionInfantryStartBattle"
+    ]
+  },
+  "WC4_InvasionInfantryTier2Deploy4": {
+    "doc": "步兵次高级补满 第 4 格部署（repeat=4，仅点未占位空蓝格）",
+    "recognition": "ColorMatch",
+    "roi": [
+      0,
+      36,
+      0,
+      529
+    ],
+    "method": 40,
+    "lower": [
+      [
+        85,
+        40,
+        130
+      ]
+    ],
+    "upper": [
+      [
+        114,
+        145,
+        240
+      ]
+    ],
+    "count": 4200,
+    "connected": true,
+    "order_by": "Area",
+    "index": -1,
+    "action": "Click",
+    "target_offset": [
+      42,
+      36,
+      -84,
+      -72
+    ],
+    "repeat": 4,
+    "post_delay": 650,
+    "next": [
+      "WC4_InvasionInfantryTier2Deploy5",
+      "WC4_InvasionInfantryTier2DeployWait4"
+    ],
+    "repeat_delay": 420
+  },
+  "WC4_InvasionInfantryTier2DeployWait4": {
+    "doc": "步兵次高级补满 第 4 格后暂未见空蓝格：等待 550ms 避开呼吸暗谷并二次确认，防止手机端提前开战",
+    "action": "DoNothing",
+    "post_delay": 550,
+    "next": [
+      "WC4_InvasionInfantryTier2Deploy5",
+      "WC4_InvasionInfantryStartBattle"
+    ]
+  },
+  "WC4_InvasionInfantryTier2Deploy5": {
+    "doc": "步兵次高级补满 第 5 格部署（repeat=4，仅点未占位空蓝格）",
+    "recognition": "ColorMatch",
+    "roi": [
+      0,
+      36,
+      0,
+      529
+    ],
+    "method": 40,
+    "lower": [
+      [
+        85,
+        40,
+        130
+      ]
+    ],
+    "upper": [
+      [
+        114,
+        145,
+        240
+      ]
+    ],
+    "count": 4200,
+    "connected": true,
+    "order_by": "Area",
+    "index": -1,
+    "action": "Click",
+    "target_offset": [
+      42,
+      36,
+      -84,
+      -72
+    ],
+    "repeat": 4,
+    "post_delay": 650,
+    "next": [
+      "WC4_InvasionInfantryStartBattle",
+      "WC4_InvasionInfantryTier2DeployWait5"
+    ],
+    "repeat_delay": 420
+  },
+  "WC4_InvasionInfantryTier2DeployWait5": {
+    "doc": "步兵次高级补满 第 5 格后暂未见空蓝格：等待 550ms 避开呼吸暗谷并二次确认，防止手机端提前开战",
+    "action": "DoNothing",
+    "post_delay": 550,
     "next": [
       "WC4_InvasionInfantryStartBattle",
       "WC4_InvasionInfantryStartBattle"
@@ -3625,9 +5926,9 @@
     "action": "Click",
     "target": "WC4_InvasionInfantryDeploy1",
     "target_offset": [
-      45,
+      42,
       36,
-      -90,
+      -84,
       -72
     ],
     "post_delay": 700,
@@ -3690,7 +5991,7 @@
       0,
       560
     ],
-    "threshold": 0.85,
+    "threshold": 0.88,
     "action": "Click",
     "post_delay": 600,
     "next": [
@@ -3709,7 +6010,7 @@
       0,
       560
     ],
-    "threshold": 0.85,
+    "threshold": 0.88,
     "action": "Click",
     "post_delay": 600,
     "next": [
@@ -3787,7 +6088,7 @@
       0,
       560
     ],
-    "threshold": 0.85,
+    "threshold": 0.88,
     "action": "Click",
     "post_delay": 600,
     "next": [
@@ -3814,7 +6115,7 @@
     ]
   },
   "WC4_InvasionSelectNavySuper": {
-    "doc": "优先检测海军单编超级兵种【超级舰船】是否亮色可用，可用则优先部署单编超级舰船，再用2编双编巡洋舰补满剩余蓝格",
+    "doc": "优先检测海军单编超级兵种【超级舰船】是否亮色可用，可用则优先部署单编超级舰船，再用2编双编巡洋舰补满剩余空蓝格",
     "recognition": "ColorMatch",
     "roi": "WC4_InvasionAnchorPanel",
     "roi_offset": [
@@ -3843,165 +6144,476 @@
     "order_by": "Horizontal",
     "index": -1,
     "action": "Click",
-    "post_delay": 500,
+    "post_delay": 550,
     "next": [
-      "WC4_InvasionNavySuperDeploy1"
+      "WC4_InvasionNavySuperDeploy1",
+      "WC4_InvasionNavySuperDeploy1Color"
     ]
   },
   "WC4_InvasionNavySuperDeploy1": {
-    "doc": "海军第 1 格部署单编【超级舰船】（repeat=1，六边形靶心居中）",
+    "doc": "海军单编【超级舰船】 第 1 格部署（repeat=1，仅点未占位空蓝格）",
+    "recognition": "TemplateMatch",
+    "template": [
+      "invasion/hex_navy_empty.png"
+    ],
+    "roi": [
+      0,
+      30,
+      0,
+      535
+    ],
+    "threshold": 0.56,
+    "order_by": "Score",
+    "index": 0,
+    "action": "Click",
+    "target_offset": [
+      55,
+      14,
+      -110,
+      -68
+    ],
+    "repeat": 1,
+    "post_delay": 650,
+    "next": [
+      "WC4_InvasionNavySuperDeploy2",
+      "WC4_InvasionNavySuperDeploy2Color",
+      "WC4_InvasionNavySuperDeployWait1"
+    ]
+  },
+  "WC4_InvasionNavySuperDeploy1Color": {
+    "doc": "海军单编【超级舰船】 第 1 格（海军色块兜底，count=5600 严防覆盖已部署舰船）",
     "recognition": "ColorMatch",
     "roi": [
       0,
-      65,
+      36,
       0,
-      495
+      529
     ],
     "method": 40,
     "lower": [
       [
-        95,
-        45,
-        135
+        85,
+        40,
+        130
       ]
     ],
     "upper": [
       [
-        112,
+        114,
         145,
         240
       ]
     ],
-    "count": 4200,
+    "count": 5600,
     "connected": true,
     "order_by": "Area",
-    "index": 0,
+    "index": -1,
     "action": "Click",
     "target_offset": [
-      45,
+      42,
       36,
-      -90,
+      -84,
       -72
     ],
     "repeat": 1,
-    "post_delay": 600,
+    "post_delay": 650,
     "next": [
       "WC4_InvasionNavySuperDeploy2",
+      "WC4_InvasionNavySuperDeploy2Color",
+      "WC4_InvasionNavySuperDeployWait1"
+    ]
+  },
+  "WC4_InvasionNavySuperDeployWait1": {
+    "doc": "海军单编【超级舰船】 第 1 格后暂未见空蓝格：等待 550ms 避开呼吸暗谷并二次确认，防止手机端提前开战",
+    "action": "DoNothing",
+    "post_delay": 550,
+    "next": [
+      "WC4_InvasionNavySuperDeploy2",
+      "WC4_InvasionNavySuperDeploy2Color",
       "WC4_InvasionNavySuperStartBattle"
     ]
   },
   "WC4_InvasionNavySuperDeploy2": {
-    "doc": "海军第 2 格部署单编【超级舰船】（repeat=1，六边形靶心居中）",
+    "doc": "海军单编【超级舰船】 第 2 格部署（repeat=1，仅点未占位空蓝格）",
+    "recognition": "TemplateMatch",
+    "template": [
+      "invasion/hex_navy_empty.png"
+    ],
+    "roi": [
+      0,
+      30,
+      0,
+      535
+    ],
+    "threshold": 0.56,
+    "order_by": "Score",
+    "index": 0,
+    "action": "Click",
+    "target_offset": [
+      55,
+      14,
+      -110,
+      -68
+    ],
+    "repeat": 1,
+    "post_delay": 650,
+    "next": [
+      "WC4_InvasionNavySuperDeploy3",
+      "WC4_InvasionNavySuperDeploy3Color",
+      "WC4_InvasionNavySuperDeployWait2"
+    ]
+  },
+  "WC4_InvasionNavySuperDeploy2Color": {
+    "doc": "海军单编【超级舰船】 第 2 格（海军色块兜底，count=5600 严防覆盖已部署舰船）",
     "recognition": "ColorMatch",
     "roi": [
       0,
-      65,
+      36,
       0,
-      495
+      529
     ],
     "method": 40,
     "lower": [
       [
-        95,
-        45,
-        135
+        85,
+        40,
+        130
       ]
     ],
     "upper": [
       [
-        112,
+        114,
         145,
         240
       ]
     ],
-    "count": 4200,
+    "count": 5600,
     "connected": true,
     "order_by": "Area",
-    "index": 0,
+    "index": -1,
     "action": "Click",
     "target_offset": [
-      45,
+      42,
       36,
-      -90,
+      -84,
       -72
     ],
     "repeat": 1,
-    "post_delay": 600,
+    "post_delay": 650,
     "next": [
       "WC4_InvasionNavySuperDeploy3",
+      "WC4_InvasionNavySuperDeploy3Color",
+      "WC4_InvasionNavySuperDeployWait2"
+    ]
+  },
+  "WC4_InvasionNavySuperDeployWait2": {
+    "doc": "海军单编【超级舰船】 第 2 格后暂未见空蓝格：等待 550ms 避开呼吸暗谷并二次确认，防止手机端提前开战",
+    "action": "DoNothing",
+    "post_delay": 550,
+    "next": [
+      "WC4_InvasionNavySuperDeploy3",
+      "WC4_InvasionNavySuperDeploy3Color",
       "WC4_InvasionNavySuperStartBattle"
     ]
   },
   "WC4_InvasionNavySuperDeploy3": {
-    "doc": "海军第 3 格部署单编【超级舰船】（repeat=1，六边形靶心居中）",
+    "doc": "海军单编【超级舰船】 第 3 格部署（repeat=1，仅点未占位空蓝格）",
+    "recognition": "TemplateMatch",
+    "template": [
+      "invasion/hex_navy_empty.png"
+    ],
+    "roi": [
+      0,
+      30,
+      0,
+      535
+    ],
+    "threshold": 0.56,
+    "order_by": "Score",
+    "index": 0,
+    "action": "Click",
+    "target_offset": [
+      55,
+      14,
+      -110,
+      -68
+    ],
+    "repeat": 1,
+    "post_delay": 650,
+    "next": [
+      "WC4_InvasionNavySuperDeploy4",
+      "WC4_InvasionNavySuperDeploy4Color",
+      "WC4_InvasionNavySuperDeployWait3"
+    ]
+  },
+  "WC4_InvasionNavySuperDeploy3Color": {
+    "doc": "海军单编【超级舰船】 第 3 格（海军色块兜底，count=5600 严防覆盖已部署舰船）",
     "recognition": "ColorMatch",
     "roi": [
       0,
-      65,
+      36,
       0,
-      495
+      529
     ],
     "method": 40,
     "lower": [
       [
-        95,
-        45,
-        135
+        85,
+        40,
+        130
       ]
     ],
     "upper": [
       [
-        112,
+        114,
         145,
         240
       ]
     ],
-    "count": 4200,
+    "count": 5600,
     "connected": true,
     "order_by": "Area",
-    "index": 0,
+    "index": -1,
     "action": "Click",
     "target_offset": [
-      45,
+      42,
       36,
-      -90,
+      -84,
       -72
     ],
     "repeat": 1,
-    "post_delay": 600,
+    "post_delay": 650,
+    "next": [
+      "WC4_InvasionNavySuperDeploy4",
+      "WC4_InvasionNavySuperDeploy4Color",
+      "WC4_InvasionNavySuperDeployWait3"
+    ]
+  },
+  "WC4_InvasionNavySuperDeployWait3": {
+    "doc": "海军单编【超级舰船】 第 3 格后暂未见空蓝格：等待 550ms 避开呼吸暗谷并二次确认，防止手机端提前开战",
+    "action": "DoNothing",
+    "post_delay": 550,
+    "next": [
+      "WC4_InvasionNavySuperDeploy4",
+      "WC4_InvasionNavySuperDeploy4Color",
+      "WC4_InvasionNavySuperStartBattle"
+    ]
+  },
+  "WC4_InvasionNavySuperDeploy4": {
+    "doc": "海军单编【超级舰船】 第 4 格部署（repeat=1，仅点未占位空蓝格）",
+    "recognition": "TemplateMatch",
+    "template": [
+      "invasion/hex_navy_empty.png"
+    ],
+    "roi": [
+      0,
+      30,
+      0,
+      535
+    ],
+    "threshold": 0.56,
+    "order_by": "Score",
+    "index": 0,
+    "action": "Click",
+    "target_offset": [
+      55,
+      14,
+      -110,
+      -68
+    ],
+    "repeat": 1,
+    "post_delay": 650,
+    "next": [
+      "WC4_InvasionNavySuperDeploy5",
+      "WC4_InvasionNavySuperDeploy5Color",
+      "WC4_InvasionNavySuperDeployWait4"
+    ]
+  },
+  "WC4_InvasionNavySuperDeploy4Color": {
+    "doc": "海军单编【超级舰船】 第 4 格（海军色块兜底，count=5600 严防覆盖已部署舰船）",
+    "recognition": "ColorMatch",
+    "roi": [
+      0,
+      36,
+      0,
+      529
+    ],
+    "method": 40,
+    "lower": [
+      [
+        85,
+        40,
+        130
+      ]
+    ],
+    "upper": [
+      [
+        114,
+        145,
+        240
+      ]
+    ],
+    "count": 5600,
+    "connected": true,
+    "order_by": "Area",
+    "index": -1,
+    "action": "Click",
+    "target_offset": [
+      42,
+      36,
+      -84,
+      -72
+    ],
+    "repeat": 1,
+    "post_delay": 650,
+    "next": [
+      "WC4_InvasionNavySuperDeploy5",
+      "WC4_InvasionNavySuperDeploy5Color",
+      "WC4_InvasionNavySuperDeployWait4"
+    ]
+  },
+  "WC4_InvasionNavySuperDeployWait4": {
+    "doc": "海军单编【超级舰船】 第 4 格后暂未见空蓝格：等待 550ms 避开呼吸暗谷并二次确认，防止手机端提前开战",
+    "action": "DoNothing",
+    "post_delay": 550,
+    "next": [
+      "WC4_InvasionNavySuperDeploy5",
+      "WC4_InvasionNavySuperDeploy5Color",
+      "WC4_InvasionNavySuperStartBattle"
+    ]
+  },
+  "WC4_InvasionNavySuperDeploy5": {
+    "doc": "海军单编【超级舰船】 第 5 格部署（repeat=1，仅点未占位空蓝格）",
+    "recognition": "TemplateMatch",
+    "template": [
+      "invasion/hex_navy_empty.png"
+    ],
+    "roi": [
+      0,
+      30,
+      0,
+      535
+    ],
+    "threshold": 0.56,
+    "order_by": "Score",
+    "index": 0,
+    "action": "Click",
+    "target_offset": [
+      55,
+      14,
+      -110,
+      -68
+    ],
+    "repeat": 1,
+    "post_delay": 650,
     "next": [
       "WC4_InvasionNavySuperCheckMore",
+      "WC4_InvasionNavySuperCheckMoreColor",
+      "WC4_InvasionNavySuperDeployWait5"
+    ]
+  },
+  "WC4_InvasionNavySuperDeploy5Color": {
+    "doc": "海军单编【超级舰船】 第 5 格（海军色块兜底，count=5600 严防覆盖已部署舰船）",
+    "recognition": "ColorMatch",
+    "roi": [
+      0,
+      36,
+      0,
+      529
+    ],
+    "method": 40,
+    "lower": [
+      [
+        85,
+        40,
+        130
+      ]
+    ],
+    "upper": [
+      [
+        114,
+        145,
+        240
+      ]
+    ],
+    "count": 5600,
+    "connected": true,
+    "order_by": "Area",
+    "index": -1,
+    "action": "Click",
+    "target_offset": [
+      42,
+      36,
+      -84,
+      -72
+    ],
+    "repeat": 1,
+    "post_delay": 650,
+    "next": [
+      "WC4_InvasionNavySuperCheckMore",
+      "WC4_InvasionNavySuperCheckMoreColor",
+      "WC4_InvasionNavySuperDeployWait5"
+    ]
+  },
+  "WC4_InvasionNavySuperDeployWait5": {
+    "doc": "海军单编【超级舰船】 第 5 格后暂未见空蓝格：等待 550ms 避开呼吸暗谷并二次确认，防止手机端提前开战",
+    "action": "DoNothing",
+    "post_delay": 550,
+    "next": [
+      "WC4_InvasionNavySuperCheckMore",
+      "WC4_InvasionNavySuperCheckMoreColor",
       "WC4_InvasionNavySuperStartBattle"
     ]
   },
   "WC4_InvasionNavySuperCheckMore": {
-    "doc": "单编【超级舰船】放完后若仍有空蓝格，自动切下一级【双编巡洋舰】以 2 编补满",
+    "doc": "单编【超级舰船】放完后若仍有空蓝格，自动切下一级【双编巡洋舰】以 2 编补满（绝不覆盖已占位格）",
+    "recognition": "TemplateMatch",
+    "template": [
+      "invasion/hex_navy_empty.png"
+    ],
+    "roi": [
+      0,
+      30,
+      0,
+      535
+    ],
+    "threshold": 0.56,
+    "order_by": "Score",
+    "index": 0,
+    "action": "DoNothing",
+    "next": [
+      "WC4_InvasionSelectNavySuperFill",
+      "WC4_InvasionNavySuperStartBattle"
+    ]
+  },
+  "WC4_InvasionNavySuperCheckMoreColor": {
+    "doc": "单编【超级舰船】放完后色块兜底检查空蓝格",
     "recognition": "ColorMatch",
     "roi": [
       0,
-      65,
+      36,
       0,
-      495
+      529
     ],
     "method": 40,
     "lower": [
       [
-        95,
-        45,
-        135
+        85,
+        40,
+        130
       ]
     ],
     "upper": [
       [
-        112,
+        114,
         145,
         240
       ]
     ],
-    "count": 4200,
+    "count": 5600,
     "connected": true,
     "order_by": "Area",
-    "index": 0,
+    "index": -1,
     "action": "DoNothing",
     "next": [
       "WC4_InvasionSelectNavySuperFill",
@@ -4038,92 +6650,945 @@
     "order_by": "Horizontal",
     "index": -1,
     "action": "Click",
-    "post_delay": 500,
+    "post_delay": 550,
     "next": [
-      "WC4_InvasionNavySuperFill1"
+      "WC4_InvasionNavySuperFill1",
+      "WC4_InvasionNavySuperFill1Color"
     ]
   },
   "WC4_InvasionNavySuperFill1": {
-    "doc": "用 2 编【双编巡洋舰】补满第 1 个剩余空蓝格",
+    "doc": "海军超级补满【双编巡洋舰】 第 1 格部署（repeat=2，仅点未占位空蓝格）",
+    "recognition": "TemplateMatch",
+    "template": [
+      "invasion/hex_navy_empty.png"
+    ],
+    "roi": [
+      0,
+      30,
+      0,
+      535
+    ],
+    "threshold": 0.56,
+    "order_by": "Score",
+    "index": 0,
+    "action": "Click",
+    "target_offset": [
+      55,
+      14,
+      -110,
+      -68
+    ],
+    "repeat": 2,
+    "post_delay": 650,
+    "next": [
+      "WC4_InvasionNavySuperFill2",
+      "WC4_InvasionNavySuperFill2Color",
+      "WC4_InvasionNavySuperFillWait1"
+    ],
+    "repeat_delay": 420
+  },
+  "WC4_InvasionNavySuperFill1Color": {
+    "doc": "海军超级补满【双编巡洋舰】 第 1 格（海军色块兜底，count=5600 严防覆盖已部署舰船）",
     "recognition": "ColorMatch",
     "roi": [
       0,
-      65,
+      36,
       0,
-      495
+      529
     ],
     "method": 40,
     "lower": [
       [
-        95,
-        45,
-        135
+        85,
+        40,
+        130
       ]
     ],
     "upper": [
       [
-        112,
+        114,
         145,
         240
       ]
     ],
-    "count": 4200,
+    "count": 5600,
     "connected": true,
     "order_by": "Area",
-    "index": 0,
+    "index": -1,
     "action": "Click",
     "target_offset": [
-      45,
+      42,
       36,
-      -90,
+      -84,
       -72
     ],
     "repeat": 2,
-    "repeat_delay": 420,
-    "post_delay": 600,
+    "post_delay": 650,
     "next": [
       "WC4_InvasionNavySuperFill2",
+      "WC4_InvasionNavySuperFill2Color",
+      "WC4_InvasionNavySuperFillWait1"
+    ],
+    "repeat_delay": 420
+  },
+  "WC4_InvasionNavySuperFillWait1": {
+    "doc": "海军超级补满【双编巡洋舰】 第 1 格后暂未见空蓝格：等待 550ms 避开呼吸暗谷并二次确认，防止手机端提前开战",
+    "action": "DoNothing",
+    "post_delay": 550,
+    "next": [
+      "WC4_InvasionNavySuperFill2",
+      "WC4_InvasionNavySuperFill2Color",
       "WC4_InvasionNavySuperStartBattle"
     ]
   },
   "WC4_InvasionNavySuperFill2": {
-    "doc": "用 2 编【双编巡洋舰】补满第 2 个剩余空蓝格",
+    "doc": "海军超级补满【双编巡洋舰】 第 2 格部署（repeat=2，仅点未占位空蓝格）",
+    "recognition": "TemplateMatch",
+    "template": [
+      "invasion/hex_navy_empty.png"
+    ],
+    "roi": [
+      0,
+      30,
+      0,
+      535
+    ],
+    "threshold": 0.56,
+    "order_by": "Score",
+    "index": 0,
+    "action": "Click",
+    "target_offset": [
+      55,
+      14,
+      -110,
+      -68
+    ],
+    "repeat": 2,
+    "post_delay": 650,
+    "next": [
+      "WC4_InvasionNavySuperFill3",
+      "WC4_InvasionNavySuperFill3Color",
+      "WC4_InvasionNavySuperFillWait2"
+    ],
+    "repeat_delay": 420
+  },
+  "WC4_InvasionNavySuperFill2Color": {
+    "doc": "海军超级补满【双编巡洋舰】 第 2 格（海军色块兜底，count=5600 严防覆盖已部署舰船）",
     "recognition": "ColorMatch",
     "roi": [
       0,
-      65,
+      36,
       0,
-      495
+      529
     ],
     "method": 40,
     "lower": [
       [
-        95,
-        45,
-        135
+        85,
+        40,
+        130
       ]
     ],
     "upper": [
       [
-        112,
+        114,
         145,
         240
       ]
     ],
-    "count": 4200,
+    "count": 5600,
     "connected": true,
     "order_by": "Area",
-    "index": 0,
+    "index": -1,
     "action": "Click",
     "target_offset": [
-      45,
+      42,
       36,
-      -90,
+      -84,
       -72
     ],
     "repeat": 2,
-    "repeat_delay": 420,
-    "post_delay": 600,
+    "post_delay": 650,
+    "next": [
+      "WC4_InvasionNavySuperFill3",
+      "WC4_InvasionNavySuperFill3Color",
+      "WC4_InvasionNavySuperFillWait2"
+    ],
+    "repeat_delay": 420
+  },
+  "WC4_InvasionNavySuperFillWait2": {
+    "doc": "海军超级补满【双编巡洋舰】 第 2 格后暂未见空蓝格：等待 550ms 避开呼吸暗谷并二次确认，防止手机端提前开战",
+    "action": "DoNothing",
+    "post_delay": 550,
+    "next": [
+      "WC4_InvasionNavySuperFill3",
+      "WC4_InvasionNavySuperFill3Color",
+      "WC4_InvasionNavySuperStartBattle"
+    ]
+  },
+  "WC4_InvasionNavySuperFill3": {
+    "doc": "海军超级补满【双编巡洋舰】 第 3 格部署（repeat=2，仅点未占位空蓝格）",
+    "recognition": "TemplateMatch",
+    "template": [
+      "invasion/hex_navy_empty.png"
+    ],
+    "roi": [
+      0,
+      30,
+      0,
+      535
+    ],
+    "threshold": 0.56,
+    "order_by": "Score",
+    "index": 0,
+    "action": "Click",
+    "target_offset": [
+      55,
+      14,
+      -110,
+      -68
+    ],
+    "repeat": 2,
+    "post_delay": 650,
+    "next": [
+      "WC4_InvasionNavySuperFill4",
+      "WC4_InvasionNavySuperFill4Color",
+      "WC4_InvasionNavySuperFillWait3"
+    ],
+    "repeat_delay": 420
+  },
+  "WC4_InvasionNavySuperFill3Color": {
+    "doc": "海军超级补满【双编巡洋舰】 第 3 格（海军色块兜底，count=5600 严防覆盖已部署舰船）",
+    "recognition": "ColorMatch",
+    "roi": [
+      0,
+      36,
+      0,
+      529
+    ],
+    "method": 40,
+    "lower": [
+      [
+        85,
+        40,
+        130
+      ]
+    ],
+    "upper": [
+      [
+        114,
+        145,
+        240
+      ]
+    ],
+    "count": 5600,
+    "connected": true,
+    "order_by": "Area",
+    "index": -1,
+    "action": "Click",
+    "target_offset": [
+      42,
+      36,
+      -84,
+      -72
+    ],
+    "repeat": 2,
+    "post_delay": 650,
+    "next": [
+      "WC4_InvasionNavySuperFill4",
+      "WC4_InvasionNavySuperFill4Color",
+      "WC4_InvasionNavySuperFillWait3"
+    ],
+    "repeat_delay": 420
+  },
+  "WC4_InvasionNavySuperFillWait3": {
+    "doc": "海军超级补满【双编巡洋舰】 第 3 格后暂未见空蓝格：等待 550ms 避开呼吸暗谷并二次确认，防止手机端提前开战",
+    "action": "DoNothing",
+    "post_delay": 550,
+    "next": [
+      "WC4_InvasionNavySuperFill4",
+      "WC4_InvasionNavySuperFill4Color",
+      "WC4_InvasionNavySuperStartBattle"
+    ]
+  },
+  "WC4_InvasionNavySuperFill4": {
+    "doc": "海军超级补满【双编巡洋舰】 第 4 格部署（repeat=2，仅点未占位空蓝格）",
+    "recognition": "TemplateMatch",
+    "template": [
+      "invasion/hex_navy_empty.png"
+    ],
+    "roi": [
+      0,
+      30,
+      0,
+      535
+    ],
+    "threshold": 0.56,
+    "order_by": "Score",
+    "index": 0,
+    "action": "Click",
+    "target_offset": [
+      55,
+      14,
+      -110,
+      -68
+    ],
+    "repeat": 2,
+    "post_delay": 650,
+    "next": [
+      "WC4_InvasionNavySuperFill5",
+      "WC4_InvasionNavySuperFill5Color",
+      "WC4_InvasionNavySuperFillWait4"
+    ],
+    "repeat_delay": 420
+  },
+  "WC4_InvasionNavySuperFill4Color": {
+    "doc": "海军超级补满【双编巡洋舰】 第 4 格（海军色块兜底，count=5600 严防覆盖已部署舰船）",
+    "recognition": "ColorMatch",
+    "roi": [
+      0,
+      36,
+      0,
+      529
+    ],
+    "method": 40,
+    "lower": [
+      [
+        85,
+        40,
+        130
+      ]
+    ],
+    "upper": [
+      [
+        114,
+        145,
+        240
+      ]
+    ],
+    "count": 5600,
+    "connected": true,
+    "order_by": "Area",
+    "index": -1,
+    "action": "Click",
+    "target_offset": [
+      42,
+      36,
+      -84,
+      -72
+    ],
+    "repeat": 2,
+    "post_delay": 650,
+    "next": [
+      "WC4_InvasionNavySuperFill5",
+      "WC4_InvasionNavySuperFill5Color",
+      "WC4_InvasionNavySuperFillWait4"
+    ],
+    "repeat_delay": 420
+  },
+  "WC4_InvasionNavySuperFillWait4": {
+    "doc": "海军超级补满【双编巡洋舰】 第 4 格后暂未见空蓝格：等待 550ms 避开呼吸暗谷并二次确认，防止手机端提前开战",
+    "action": "DoNothing",
+    "post_delay": 550,
+    "next": [
+      "WC4_InvasionNavySuperFill5",
+      "WC4_InvasionNavySuperFill5Color",
+      "WC4_InvasionNavySuperStartBattle"
+    ]
+  },
+  "WC4_InvasionNavySuperFill5": {
+    "doc": "海军超级补满【双编巡洋舰】 第 5 格部署（repeat=2，仅点未占位空蓝格）",
+    "recognition": "TemplateMatch",
+    "template": [
+      "invasion/hex_navy_empty.png"
+    ],
+    "roi": [
+      0,
+      30,
+      0,
+      535
+    ],
+    "threshold": 0.56,
+    "order_by": "Score",
+    "index": 0,
+    "action": "Click",
+    "target_offset": [
+      55,
+      14,
+      -110,
+      -68
+    ],
+    "repeat": 2,
+    "post_delay": 650,
+    "next": [
+      "WC4_InvasionNavySuperFillCheckMore",
+      "WC4_InvasionNavySuperFillCheckMoreColor",
+      "WC4_InvasionNavySuperFillWait5"
+    ],
+    "repeat_delay": 420
+  },
+  "WC4_InvasionNavySuperFill5Color": {
+    "doc": "海军超级补满【双编巡洋舰】 第 5 格（海军色块兜底，count=5600 严防覆盖已部署舰船）",
+    "recognition": "ColorMatch",
+    "roi": [
+      0,
+      36,
+      0,
+      529
+    ],
+    "method": 40,
+    "lower": [
+      [
+        85,
+        40,
+        130
+      ]
+    ],
+    "upper": [
+      [
+        114,
+        145,
+        240
+      ]
+    ],
+    "count": 5600,
+    "connected": true,
+    "order_by": "Area",
+    "index": -1,
+    "action": "Click",
+    "target_offset": [
+      42,
+      36,
+      -84,
+      -72
+    ],
+    "repeat": 2,
+    "post_delay": 650,
+    "next": [
+      "WC4_InvasionNavySuperFillCheckMore",
+      "WC4_InvasionNavySuperFillCheckMoreColor",
+      "WC4_InvasionNavySuperFillWait5"
+    ],
+    "repeat_delay": 420
+  },
+  "WC4_InvasionNavySuperFillWait5": {
+    "doc": "海军超级补满【双编巡洋舰】 第 5 格后暂未见空蓝格：等待 550ms 避开呼吸暗谷并二次确认，防止手机端提前开战",
+    "action": "DoNothing",
+    "post_delay": 550,
+    "next": [
+      "WC4_InvasionNavySuperFillCheckMore",
+      "WC4_InvasionNavySuperFillCheckMoreColor",
+      "WC4_InvasionNavySuperStartBattle"
+    ]
+  },
+  "WC4_InvasionNavySuperFillCheckMore": {
+    "doc": "若【双编巡洋舰】库存耗尽且仍有空蓝格，切次高级兵种继续填满空蓝格",
+    "recognition": "TemplateMatch",
+    "template": [
+      "invasion/hex_navy_empty.png"
+    ],
+    "roi": [
+      0,
+      30,
+      0,
+      535
+    ],
+    "threshold": 0.56,
+    "order_by": "Score",
+    "index": 0,
+    "action": "DoNothing",
+    "next": [
+      "WC4_InvasionSelectNavySuperTier2",
+      "WC4_InvasionNavySuperStartBattle"
+    ]
+  },
+  "WC4_InvasionNavySuperFillCheckMoreColor": {
+    "doc": "若【双编巡洋舰】库存耗尽色块兜底检查空蓝格",
+    "recognition": "ColorMatch",
+    "roi": [
+      0,
+      36,
+      0,
+      529
+    ],
+    "method": 40,
+    "lower": [
+      [
+        85,
+        40,
+        130
+      ]
+    ],
+    "upper": [
+      [
+        114,
+        145,
+        240
+      ]
+    ],
+    "count": 5600,
+    "connected": true,
+    "order_by": "Area",
+    "index": -1,
+    "action": "DoNothing",
+    "next": [
+      "WC4_InvasionSelectNavySuperTier2",
+      "WC4_InvasionNavySuperStartBattle"
+    ]
+  },
+  "WC4_InvasionSelectNavySuperTier2": {
+    "doc": "选中海军倒数第 2 个可叠放亮色兵种补满最后剩余空蓝格",
+    "recognition": "ColorMatch",
+    "roi": "WC4_InvasionAnchorPanel",
+    "roi_offset": [
+      -390,
+      -4,
+      172,
+      16
+    ],
+    "method": 40,
+    "lower": [
+      [
+        0,
+        120,
+        110
+      ]
+    ],
+    "upper": [
+      [
+        180,
+        255,
+        255
+      ]
+    ],
+    "count": 800,
+    "connected": true,
+    "order_by": "Horizontal",
+    "index": -2,
+    "action": "Click",
+    "post_delay": 550,
+    "next": [
+      "WC4_InvasionNavySuperTier2Deploy1",
+      "WC4_InvasionNavySuperTier2Deploy1Color"
+    ]
+  },
+  "WC4_InvasionNavySuperTier2Deploy1": {
+    "doc": "海军次级补满 第 1 格部署（repeat=2，仅点未占位空蓝格）",
+    "recognition": "TemplateMatch",
+    "template": [
+      "invasion/hex_navy_empty.png"
+    ],
+    "roi": [
+      0,
+      30,
+      0,
+      535
+    ],
+    "threshold": 0.56,
+    "order_by": "Score",
+    "index": 0,
+    "action": "Click",
+    "target_offset": [
+      55,
+      14,
+      -110,
+      -68
+    ],
+    "repeat": 2,
+    "post_delay": 650,
+    "next": [
+      "WC4_InvasionNavySuperTier2Deploy2",
+      "WC4_InvasionNavySuperTier2Deploy2Color",
+      "WC4_InvasionNavySuperTier2DeployWait1"
+    ],
+    "repeat_delay": 420
+  },
+  "WC4_InvasionNavySuperTier2Deploy1Color": {
+    "doc": "海军次级补满 第 1 格（海军色块兜底，count=5600 严防覆盖已部署舰船）",
+    "recognition": "ColorMatch",
+    "roi": [
+      0,
+      36,
+      0,
+      529
+    ],
+    "method": 40,
+    "lower": [
+      [
+        85,
+        40,
+        130
+      ]
+    ],
+    "upper": [
+      [
+        114,
+        145,
+        240
+      ]
+    ],
+    "count": 5600,
+    "connected": true,
+    "order_by": "Area",
+    "index": -1,
+    "action": "Click",
+    "target_offset": [
+      42,
+      36,
+      -84,
+      -72
+    ],
+    "repeat": 2,
+    "post_delay": 650,
+    "next": [
+      "WC4_InvasionNavySuperTier2Deploy2",
+      "WC4_InvasionNavySuperTier2Deploy2Color",
+      "WC4_InvasionNavySuperTier2DeployWait1"
+    ],
+    "repeat_delay": 420
+  },
+  "WC4_InvasionNavySuperTier2DeployWait1": {
+    "doc": "海军次级补满 第 1 格后暂未见空蓝格：等待 550ms 避开呼吸暗谷并二次确认，防止手机端提前开战",
+    "action": "DoNothing",
+    "post_delay": 550,
+    "next": [
+      "WC4_InvasionNavySuperTier2Deploy2",
+      "WC4_InvasionNavySuperTier2Deploy2Color",
+      "WC4_InvasionNavySuperStartBattle"
+    ]
+  },
+  "WC4_InvasionNavySuperTier2Deploy2": {
+    "doc": "海军次级补满 第 2 格部署（repeat=2，仅点未占位空蓝格）",
+    "recognition": "TemplateMatch",
+    "template": [
+      "invasion/hex_navy_empty.png"
+    ],
+    "roi": [
+      0,
+      30,
+      0,
+      535
+    ],
+    "threshold": 0.56,
+    "order_by": "Score",
+    "index": 0,
+    "action": "Click",
+    "target_offset": [
+      55,
+      14,
+      -110,
+      -68
+    ],
+    "repeat": 2,
+    "post_delay": 650,
+    "next": [
+      "WC4_InvasionNavySuperTier2Deploy3",
+      "WC4_InvasionNavySuperTier2Deploy3Color",
+      "WC4_InvasionNavySuperTier2DeployWait2"
+    ],
+    "repeat_delay": 420
+  },
+  "WC4_InvasionNavySuperTier2Deploy2Color": {
+    "doc": "海军次级补满 第 2 格（海军色块兜底，count=5600 严防覆盖已部署舰船）",
+    "recognition": "ColorMatch",
+    "roi": [
+      0,
+      36,
+      0,
+      529
+    ],
+    "method": 40,
+    "lower": [
+      [
+        85,
+        40,
+        130
+      ]
+    ],
+    "upper": [
+      [
+        114,
+        145,
+        240
+      ]
+    ],
+    "count": 5600,
+    "connected": true,
+    "order_by": "Area",
+    "index": -1,
+    "action": "Click",
+    "target_offset": [
+      42,
+      36,
+      -84,
+      -72
+    ],
+    "repeat": 2,
+    "post_delay": 650,
+    "next": [
+      "WC4_InvasionNavySuperTier2Deploy3",
+      "WC4_InvasionNavySuperTier2Deploy3Color",
+      "WC4_InvasionNavySuperTier2DeployWait2"
+    ],
+    "repeat_delay": 420
+  },
+  "WC4_InvasionNavySuperTier2DeployWait2": {
+    "doc": "海军次级补满 第 2 格后暂未见空蓝格：等待 550ms 避开呼吸暗谷并二次确认，防止手机端提前开战",
+    "action": "DoNothing",
+    "post_delay": 550,
+    "next": [
+      "WC4_InvasionNavySuperTier2Deploy3",
+      "WC4_InvasionNavySuperTier2Deploy3Color",
+      "WC4_InvasionNavySuperStartBattle"
+    ]
+  },
+  "WC4_InvasionNavySuperTier2Deploy3": {
+    "doc": "海军次级补满 第 3 格部署（repeat=2，仅点未占位空蓝格）",
+    "recognition": "TemplateMatch",
+    "template": [
+      "invasion/hex_navy_empty.png"
+    ],
+    "roi": [
+      0,
+      30,
+      0,
+      535
+    ],
+    "threshold": 0.56,
+    "order_by": "Score",
+    "index": 0,
+    "action": "Click",
+    "target_offset": [
+      55,
+      14,
+      -110,
+      -68
+    ],
+    "repeat": 2,
+    "post_delay": 650,
+    "next": [
+      "WC4_InvasionNavySuperTier2Deploy4",
+      "WC4_InvasionNavySuperTier2Deploy4Color",
+      "WC4_InvasionNavySuperTier2DeployWait3"
+    ],
+    "repeat_delay": 420
+  },
+  "WC4_InvasionNavySuperTier2Deploy3Color": {
+    "doc": "海军次级补满 第 3 格（海军色块兜底，count=5600 严防覆盖已部署舰船）",
+    "recognition": "ColorMatch",
+    "roi": [
+      0,
+      36,
+      0,
+      529
+    ],
+    "method": 40,
+    "lower": [
+      [
+        85,
+        40,
+        130
+      ]
+    ],
+    "upper": [
+      [
+        114,
+        145,
+        240
+      ]
+    ],
+    "count": 5600,
+    "connected": true,
+    "order_by": "Area",
+    "index": -1,
+    "action": "Click",
+    "target_offset": [
+      42,
+      36,
+      -84,
+      -72
+    ],
+    "repeat": 2,
+    "post_delay": 650,
+    "next": [
+      "WC4_InvasionNavySuperTier2Deploy4",
+      "WC4_InvasionNavySuperTier2Deploy4Color",
+      "WC4_InvasionNavySuperTier2DeployWait3"
+    ],
+    "repeat_delay": 420
+  },
+  "WC4_InvasionNavySuperTier2DeployWait3": {
+    "doc": "海军次级补满 第 3 格后暂未见空蓝格：等待 550ms 避开呼吸暗谷并二次确认，防止手机端提前开战",
+    "action": "DoNothing",
+    "post_delay": 550,
+    "next": [
+      "WC4_InvasionNavySuperTier2Deploy4",
+      "WC4_InvasionNavySuperTier2Deploy4Color",
+      "WC4_InvasionNavySuperStartBattle"
+    ]
+  },
+  "WC4_InvasionNavySuperTier2Deploy4": {
+    "doc": "海军次级补满 第 4 格部署（repeat=2，仅点未占位空蓝格）",
+    "recognition": "TemplateMatch",
+    "template": [
+      "invasion/hex_navy_empty.png"
+    ],
+    "roi": [
+      0,
+      30,
+      0,
+      535
+    ],
+    "threshold": 0.56,
+    "order_by": "Score",
+    "index": 0,
+    "action": "Click",
+    "target_offset": [
+      55,
+      14,
+      -110,
+      -68
+    ],
+    "repeat": 2,
+    "post_delay": 650,
+    "next": [
+      "WC4_InvasionNavySuperTier2Deploy5",
+      "WC4_InvasionNavySuperTier2Deploy5Color",
+      "WC4_InvasionNavySuperTier2DeployWait4"
+    ],
+    "repeat_delay": 420
+  },
+  "WC4_InvasionNavySuperTier2Deploy4Color": {
+    "doc": "海军次级补满 第 4 格（海军色块兜底，count=5600 严防覆盖已部署舰船）",
+    "recognition": "ColorMatch",
+    "roi": [
+      0,
+      36,
+      0,
+      529
+    ],
+    "method": 40,
+    "lower": [
+      [
+        85,
+        40,
+        130
+      ]
+    ],
+    "upper": [
+      [
+        114,
+        145,
+        240
+      ]
+    ],
+    "count": 5600,
+    "connected": true,
+    "order_by": "Area",
+    "index": -1,
+    "action": "Click",
+    "target_offset": [
+      42,
+      36,
+      -84,
+      -72
+    ],
+    "repeat": 2,
+    "post_delay": 650,
+    "next": [
+      "WC4_InvasionNavySuperTier2Deploy5",
+      "WC4_InvasionNavySuperTier2Deploy5Color",
+      "WC4_InvasionNavySuperTier2DeployWait4"
+    ],
+    "repeat_delay": 420
+  },
+  "WC4_InvasionNavySuperTier2DeployWait4": {
+    "doc": "海军次级补满 第 4 格后暂未见空蓝格：等待 550ms 避开呼吸暗谷并二次确认，防止手机端提前开战",
+    "action": "DoNothing",
+    "post_delay": 550,
+    "next": [
+      "WC4_InvasionNavySuperTier2Deploy5",
+      "WC4_InvasionNavySuperTier2Deploy5Color",
+      "WC4_InvasionNavySuperStartBattle"
+    ]
+  },
+  "WC4_InvasionNavySuperTier2Deploy5": {
+    "doc": "海军次级补满 第 5 格部署（repeat=2，仅点未占位空蓝格）",
+    "recognition": "TemplateMatch",
+    "template": [
+      "invasion/hex_navy_empty.png"
+    ],
+    "roi": [
+      0,
+      30,
+      0,
+      535
+    ],
+    "threshold": 0.56,
+    "order_by": "Score",
+    "index": 0,
+    "action": "Click",
+    "target_offset": [
+      55,
+      14,
+      -110,
+      -68
+    ],
+    "repeat": 2,
+    "post_delay": 650,
+    "next": [
+      "WC4_InvasionNavySuperStartBattle",
+      "WC4_InvasionNavySuperTier2DeployWait5"
+    ],
+    "repeat_delay": 420
+  },
+  "WC4_InvasionNavySuperTier2Deploy5Color": {
+    "doc": "海军次级补满 第 5 格（海军色块兜底，count=5600 严防覆盖已部署舰船）",
+    "recognition": "ColorMatch",
+    "roi": [
+      0,
+      36,
+      0,
+      529
+    ],
+    "method": 40,
+    "lower": [
+      [
+        85,
+        40,
+        130
+      ]
+    ],
+    "upper": [
+      [
+        114,
+        145,
+        240
+      ]
+    ],
+    "count": 5600,
+    "connected": true,
+    "order_by": "Area",
+    "index": -1,
+    "action": "Click",
+    "target_offset": [
+      42,
+      36,
+      -84,
+      -72
+    ],
+    "repeat": 2,
+    "post_delay": 650,
+    "next": [
+      "WC4_InvasionNavySuperStartBattle",
+      "WC4_InvasionNavySuperTier2DeployWait5"
+    ],
+    "repeat_delay": 420
+  },
+  "WC4_InvasionNavySuperTier2DeployWait5": {
+    "doc": "海军次级补满 第 5 格后暂未见空蓝格：等待 550ms 避开呼吸暗谷并二次确认，防止手机端提前开战",
+    "action": "DoNothing",
+    "post_delay": 550,
     "next": [
       "WC4_InvasionNavySuperStartBattle",
       "WC4_InvasionNavySuperStartBattle"
@@ -4173,10 +7638,10 @@
     "action": "Click",
     "target": "WC4_InvasionNavySuperDeploy1",
     "target_offset": [
-      45,
-      36,
-      -90,
-      -72
+      55,
+      14,
+      -110,
+      -68
     ],
     "post_delay": 700,
     "next": [
@@ -4236,9 +7701,10 @@
     "order_by": "Horizontal",
     "index": -1,
     "action": "Click",
-    "post_delay": 500,
+    "post_delay": 550,
     "next": [
-      "WC4_InvasionNavyDeploy1"
+      "WC4_InvasionNavyDeploy1",
+      "WC4_InvasionNavyDeploy1Color"
     ]
   },
   "WC4_InvasionSelectNavyFallback": {
@@ -4271,254 +7737,486 @@
     "order_by": "Horizontal",
     "index": -1,
     "action": "Click",
-    "post_delay": 500,
+    "post_delay": 550,
     "next": [
-      "WC4_InvasionNavyDeploy1"
+      "WC4_InvasionNavyDeploy1",
+      "WC4_InvasionNavyDeploy1Color"
     ]
   },
   "WC4_InvasionNavyDeploy1": {
-    "doc": "海军主力兵种第 1 格部署（靶心连点 2 次叠满 2 编）",
+    "doc": "海军主力【双编巡洋舰】 第 1 格部署（repeat=2，仅点未占位空蓝格）",
+    "recognition": "TemplateMatch",
+    "template": [
+      "invasion/hex_navy_empty.png"
+    ],
+    "roi": [
+      0,
+      30,
+      0,
+      535
+    ],
+    "threshold": 0.56,
+    "order_by": "Score",
+    "index": 0,
+    "action": "Click",
+    "target_offset": [
+      55,
+      14,
+      -110,
+      -68
+    ],
+    "repeat": 2,
+    "post_delay": 650,
+    "next": [
+      "WC4_InvasionNavyDeploy2",
+      "WC4_InvasionNavyDeploy2Color",
+      "WC4_InvasionNavyDeployWait1"
+    ],
+    "repeat_delay": 420
+  },
+  "WC4_InvasionNavyDeploy1Color": {
+    "doc": "海军主力【双编巡洋舰】 第 1 格（海军色块兜底，count=5600 严防覆盖已部署舰船）",
     "recognition": "ColorMatch",
     "roi": [
       0,
-      65,
+      36,
       0,
-      495
+      529
     ],
     "method": 40,
     "lower": [
       [
-        95,
-        45,
-        135
+        85,
+        40,
+        130
       ]
     ],
     "upper": [
       [
-        112,
+        114,
         145,
         240
       ]
     ],
-    "count": 4200,
+    "count": 5600,
     "connected": true,
     "order_by": "Area",
-    "index": 0,
+    "index": -1,
     "action": "Click",
     "target_offset": [
-      45,
+      42,
       36,
-      -90,
+      -84,
       -72
     ],
     "repeat": 2,
-    "repeat_delay": 420,
-    "post_delay": 600,
+    "post_delay": 650,
     "next": [
       "WC4_InvasionNavyDeploy2",
+      "WC4_InvasionNavyDeploy2Color",
+      "WC4_InvasionNavyDeployWait1"
+    ],
+    "repeat_delay": 420
+  },
+  "WC4_InvasionNavyDeployWait1": {
+    "doc": "海军主力【双编巡洋舰】 第 1 格后暂未见空蓝格：等待 550ms 避开呼吸暗谷并二次确认，防止手机端提前开战",
+    "action": "DoNothing",
+    "post_delay": 550,
+    "next": [
+      "WC4_InvasionNavyDeploy2",
+      "WC4_InvasionNavyDeploy2Color",
       "WC4_InvasionNavyStartBattle"
     ]
   },
   "WC4_InvasionNavyDeploy2": {
-    "doc": "海军主力兵种第 2 格部署（靶心连点 2 次叠满 2 编）",
+    "doc": "海军主力【双编巡洋舰】 第 2 格部署（repeat=2，仅点未占位空蓝格）",
+    "recognition": "TemplateMatch",
+    "template": [
+      "invasion/hex_navy_empty.png"
+    ],
+    "roi": [
+      0,
+      30,
+      0,
+      535
+    ],
+    "threshold": 0.56,
+    "order_by": "Score",
+    "index": 0,
+    "action": "Click",
+    "target_offset": [
+      55,
+      14,
+      -110,
+      -68
+    ],
+    "repeat": 2,
+    "post_delay": 650,
+    "next": [
+      "WC4_InvasionNavyDeploy3",
+      "WC4_InvasionNavyDeploy3Color",
+      "WC4_InvasionNavyDeployWait2"
+    ],
+    "repeat_delay": 420
+  },
+  "WC4_InvasionNavyDeploy2Color": {
+    "doc": "海军主力【双编巡洋舰】 第 2 格（海军色块兜底，count=5600 严防覆盖已部署舰船）",
     "recognition": "ColorMatch",
     "roi": [
       0,
-      65,
+      36,
       0,
-      495
+      529
     ],
     "method": 40,
     "lower": [
       [
-        95,
-        45,
-        135
+        85,
+        40,
+        130
       ]
     ],
     "upper": [
       [
-        112,
+        114,
         145,
         240
       ]
     ],
-    "count": 4200,
+    "count": 5600,
     "connected": true,
     "order_by": "Area",
-    "index": 0,
+    "index": -1,
     "action": "Click",
     "target_offset": [
-      45,
+      42,
       36,
-      -90,
+      -84,
       -72
     ],
     "repeat": 2,
-    "repeat_delay": 420,
-    "post_delay": 600,
+    "post_delay": 650,
     "next": [
       "WC4_InvasionNavyDeploy3",
+      "WC4_InvasionNavyDeploy3Color",
+      "WC4_InvasionNavyDeployWait2"
+    ],
+    "repeat_delay": 420
+  },
+  "WC4_InvasionNavyDeployWait2": {
+    "doc": "海军主力【双编巡洋舰】 第 2 格后暂未见空蓝格：等待 550ms 避开呼吸暗谷并二次确认，防止手机端提前开战",
+    "action": "DoNothing",
+    "post_delay": 550,
+    "next": [
+      "WC4_InvasionNavyDeploy3",
+      "WC4_InvasionNavyDeploy3Color",
       "WC4_InvasionNavyStartBattle"
     ]
   },
   "WC4_InvasionNavyDeploy3": {
-    "doc": "海军主力兵种第 3 格部署（靶心连点 2 次叠满 2 编）",
+    "doc": "海军主力【双编巡洋舰】 第 3 格部署（repeat=2，仅点未占位空蓝格）",
+    "recognition": "TemplateMatch",
+    "template": [
+      "invasion/hex_navy_empty.png"
+    ],
+    "roi": [
+      0,
+      30,
+      0,
+      535
+    ],
+    "threshold": 0.56,
+    "order_by": "Score",
+    "index": 0,
+    "action": "Click",
+    "target_offset": [
+      55,
+      14,
+      -110,
+      -68
+    ],
+    "repeat": 2,
+    "post_delay": 650,
+    "next": [
+      "WC4_InvasionNavyDeploy4",
+      "WC4_InvasionNavyDeploy4Color",
+      "WC4_InvasionNavyDeployWait3"
+    ],
+    "repeat_delay": 420
+  },
+  "WC4_InvasionNavyDeploy3Color": {
+    "doc": "海军主力【双编巡洋舰】 第 3 格（海军色块兜底，count=5600 严防覆盖已部署舰船）",
     "recognition": "ColorMatch",
     "roi": [
       0,
-      65,
+      36,
       0,
-      495
+      529
     ],
     "method": 40,
     "lower": [
       [
-        95,
-        45,
-        135
+        85,
+        40,
+        130
       ]
     ],
     "upper": [
       [
-        112,
+        114,
         145,
         240
       ]
     ],
-    "count": 4200,
+    "count": 5600,
     "connected": true,
     "order_by": "Area",
-    "index": 0,
+    "index": -1,
     "action": "Click",
     "target_offset": [
-      45,
+      42,
       36,
-      -90,
+      -84,
       -72
     ],
     "repeat": 2,
-    "repeat_delay": 420,
-    "post_delay": 600,
+    "post_delay": 650,
     "next": [
       "WC4_InvasionNavyDeploy4",
+      "WC4_InvasionNavyDeploy4Color",
+      "WC4_InvasionNavyDeployWait3"
+    ],
+    "repeat_delay": 420
+  },
+  "WC4_InvasionNavyDeployWait3": {
+    "doc": "海军主力【双编巡洋舰】 第 3 格后暂未见空蓝格：等待 550ms 避开呼吸暗谷并二次确认，防止手机端提前开战",
+    "action": "DoNothing",
+    "post_delay": 550,
+    "next": [
+      "WC4_InvasionNavyDeploy4",
+      "WC4_InvasionNavyDeploy4Color",
       "WC4_InvasionNavyStartBattle"
     ]
   },
   "WC4_InvasionNavyDeploy4": {
-    "doc": "海军主力兵种第 4 格部署（靶心连点 2 次叠满 2 编）",
+    "doc": "海军主力【双编巡洋舰】 第 4 格部署（repeat=2，仅点未占位空蓝格）",
+    "recognition": "TemplateMatch",
+    "template": [
+      "invasion/hex_navy_empty.png"
+    ],
+    "roi": [
+      0,
+      30,
+      0,
+      535
+    ],
+    "threshold": 0.56,
+    "order_by": "Score",
+    "index": 0,
+    "action": "Click",
+    "target_offset": [
+      55,
+      14,
+      -110,
+      -68
+    ],
+    "repeat": 2,
+    "post_delay": 650,
+    "next": [
+      "WC4_InvasionNavyDeploy5",
+      "WC4_InvasionNavyDeploy5Color",
+      "WC4_InvasionNavyDeployWait4"
+    ],
+    "repeat_delay": 420
+  },
+  "WC4_InvasionNavyDeploy4Color": {
+    "doc": "海军主力【双编巡洋舰】 第 4 格（海军色块兜底，count=5600 严防覆盖已部署舰船）",
     "recognition": "ColorMatch",
     "roi": [
       0,
-      65,
+      36,
       0,
-      495
+      529
     ],
     "method": 40,
     "lower": [
       [
-        95,
-        45,
-        135
+        85,
+        40,
+        130
       ]
     ],
     "upper": [
       [
-        112,
+        114,
         145,
         240
       ]
     ],
-    "count": 4200,
+    "count": 5600,
     "connected": true,
     "order_by": "Area",
-    "index": 0,
+    "index": -1,
     "action": "Click",
     "target_offset": [
-      45,
+      42,
       36,
-      -90,
+      -84,
       -72
     ],
     "repeat": 2,
-    "repeat_delay": 420,
-    "post_delay": 600,
+    "post_delay": 650,
     "next": [
       "WC4_InvasionNavyDeploy5",
+      "WC4_InvasionNavyDeploy5Color",
+      "WC4_InvasionNavyDeployWait4"
+    ],
+    "repeat_delay": 420
+  },
+  "WC4_InvasionNavyDeployWait4": {
+    "doc": "海军主力【双编巡洋舰】 第 4 格后暂未见空蓝格：等待 550ms 避开呼吸暗谷并二次确认，防止手机端提前开战",
+    "action": "DoNothing",
+    "post_delay": 550,
+    "next": [
+      "WC4_InvasionNavyDeploy5",
+      "WC4_InvasionNavyDeploy5Color",
       "WC4_InvasionNavyStartBattle"
     ]
   },
   "WC4_InvasionNavyDeploy5": {
-    "doc": "海军主力兵种第 5 格部署（靶心连点 2 次叠满 2 编）",
+    "doc": "海军主力【双编巡洋舰】 第 5 格部署（repeat=2，仅点未占位空蓝格）",
+    "recognition": "TemplateMatch",
+    "template": [
+      "invasion/hex_navy_empty.png"
+    ],
+    "roi": [
+      0,
+      30,
+      0,
+      535
+    ],
+    "threshold": 0.56,
+    "order_by": "Score",
+    "index": 0,
+    "action": "Click",
+    "target_offset": [
+      55,
+      14,
+      -110,
+      -68
+    ],
+    "repeat": 2,
+    "post_delay": 650,
+    "next": [
+      "WC4_InvasionNavyCheckMoreHex",
+      "WC4_InvasionNavyCheckMoreHexColor",
+      "WC4_InvasionNavyDeployWait5"
+    ],
+    "repeat_delay": 420
+  },
+  "WC4_InvasionNavyDeploy5Color": {
+    "doc": "海军主力【双编巡洋舰】 第 5 格（海军色块兜底，count=5600 严防覆盖已部署舰船）",
     "recognition": "ColorMatch",
     "roi": [
       0,
-      65,
+      36,
       0,
-      495
+      529
     ],
     "method": 40,
     "lower": [
       [
-        95,
-        45,
-        135
+        85,
+        40,
+        130
       ]
     ],
     "upper": [
       [
-        112,
+        114,
         145,
         240
       ]
     ],
-    "count": 4200,
+    "count": 5600,
     "connected": true,
     "order_by": "Area",
-    "index": 0,
+    "index": -1,
     "action": "Click",
     "target_offset": [
-      45,
+      42,
       36,
-      -90,
+      -84,
       -72
     ],
     "repeat": 2,
-    "repeat_delay": 420,
-    "post_delay": 600,
+    "post_delay": 650,
     "next": [
       "WC4_InvasionNavyCheckMoreHex",
+      "WC4_InvasionNavyCheckMoreHexColor",
+      "WC4_InvasionNavyDeployWait5"
+    ],
+    "repeat_delay": 420
+  },
+  "WC4_InvasionNavyDeployWait5": {
+    "doc": "海军主力【双编巡洋舰】 第 5 格后暂未见空蓝格：等待 550ms 避开呼吸暗谷并二次确认，防止手机端提前开战",
+    "action": "DoNothing",
+    "post_delay": 550,
+    "next": [
+      "WC4_InvasionNavyCheckMoreHex",
+      "WC4_InvasionNavyCheckMoreHexColor",
       "WC4_InvasionNavyStartBattle"
     ]
   },
   "WC4_InvasionNavyCheckMoreHex": {
-    "doc": "检查海军主力叠满后是否仍有空蓝色部署格，若有则切次高级兵种补满",
+    "doc": "检查海军主力库存耗尽后是否仍有未占位空蓝格，若有则切次高级兵种补满（绝不覆盖已部署格）",
+    "recognition": "TemplateMatch",
+    "template": [
+      "invasion/hex_navy_empty.png"
+    ],
+    "roi": [
+      0,
+      30,
+      0,
+      535
+    ],
+    "threshold": 0.56,
+    "order_by": "Score",
+    "index": 0,
+    "action": "DoNothing",
+    "next": [
+      "WC4_InvasionSelectNavyTier2",
+      "WC4_InvasionNavyStartBattle"
+    ]
+  },
+  "WC4_InvasionNavyCheckMoreHexColor": {
+    "doc": "检查海军主力库存耗尽后色块兜底检查空蓝格",
     "recognition": "ColorMatch",
     "roi": [
       0,
-      65,
+      36,
       0,
-      495
+      529
     ],
     "method": 40,
     "lower": [
       [
-        95,
-        45,
-        135
+        85,
+        40,
+        130
       ]
     ],
     "upper": [
       [
-        112,
+        114,
         145,
         240
       ]
     ],
-    "count": 4200,
+    "count": 5600,
     "connected": true,
     "order_by": "Area",
-    "index": 0,
+    "index": -1,
     "action": "DoNothing",
     "next": [
       "WC4_InvasionSelectNavyTier2",
@@ -4555,92 +8253,429 @@
     "order_by": "Horizontal",
     "index": -2,
     "action": "Click",
-    "post_delay": 500,
+    "post_delay": 550,
     "next": [
-      "WC4_InvasionNavyDeploy6"
+      "WC4_InvasionNavyTier2Deploy1",
+      "WC4_InvasionNavyTier2Deploy1Color"
     ]
   },
-  "WC4_InvasionNavyDeploy6": {
-    "doc": "海军次高级兵种补满第 1 个剩余空蓝格（靶心连点 2 次叠放）",
+  "WC4_InvasionNavyTier2Deploy1": {
+    "doc": "海军次高级补满 第 1 格部署（repeat=2，仅点未占位空蓝格）",
+    "recognition": "TemplateMatch",
+    "template": [
+      "invasion/hex_navy_empty.png"
+    ],
+    "roi": [
+      0,
+      30,
+      0,
+      535
+    ],
+    "threshold": 0.56,
+    "order_by": "Score",
+    "index": 0,
+    "action": "Click",
+    "target_offset": [
+      55,
+      14,
+      -110,
+      -68
+    ],
+    "repeat": 2,
+    "post_delay": 650,
+    "next": [
+      "WC4_InvasionNavyTier2Deploy2",
+      "WC4_InvasionNavyTier2Deploy2Color",
+      "WC4_InvasionNavyTier2DeployWait1"
+    ],
+    "repeat_delay": 420
+  },
+  "WC4_InvasionNavyTier2Deploy1Color": {
+    "doc": "海军次高级补满 第 1 格（海军色块兜底，count=5600 严防覆盖已部署舰船）",
     "recognition": "ColorMatch",
     "roi": [
       0,
-      65,
+      36,
       0,
-      495
+      529
     ],
     "method": 40,
     "lower": [
       [
-        95,
-        45,
-        135
+        85,
+        40,
+        130
       ]
     ],
     "upper": [
       [
-        112,
+        114,
         145,
         240
       ]
     ],
-    "count": 4200,
+    "count": 5600,
     "connected": true,
     "order_by": "Area",
-    "index": 0,
+    "index": -1,
     "action": "Click",
     "target_offset": [
-      45,
+      42,
       36,
-      -90,
+      -84,
       -72
     ],
     "repeat": 2,
-    "repeat_delay": 420,
-    "post_delay": 600,
+    "post_delay": 650,
     "next": [
-      "WC4_InvasionNavyDeploy7",
+      "WC4_InvasionNavyTier2Deploy2",
+      "WC4_InvasionNavyTier2Deploy2Color",
+      "WC4_InvasionNavyTier2DeployWait1"
+    ],
+    "repeat_delay": 420
+  },
+  "WC4_InvasionNavyTier2DeployWait1": {
+    "doc": "海军次高级补满 第 1 格后暂未见空蓝格：等待 550ms 避开呼吸暗谷并二次确认，防止手机端提前开战",
+    "action": "DoNothing",
+    "post_delay": 550,
+    "next": [
+      "WC4_InvasionNavyTier2Deploy2",
+      "WC4_InvasionNavyTier2Deploy2Color",
       "WC4_InvasionNavyStartBattle"
     ]
   },
-  "WC4_InvasionNavyDeploy7": {
-    "doc": "海军次高级兵种补满第 2 个剩余空蓝格（靶心连点 2 次叠放）",
+  "WC4_InvasionNavyTier2Deploy2": {
+    "doc": "海军次高级补满 第 2 格部署（repeat=2，仅点未占位空蓝格）",
+    "recognition": "TemplateMatch",
+    "template": [
+      "invasion/hex_navy_empty.png"
+    ],
+    "roi": [
+      0,
+      30,
+      0,
+      535
+    ],
+    "threshold": 0.56,
+    "order_by": "Score",
+    "index": 0,
+    "action": "Click",
+    "target_offset": [
+      55,
+      14,
+      -110,
+      -68
+    ],
+    "repeat": 2,
+    "post_delay": 650,
+    "next": [
+      "WC4_InvasionNavyTier2Deploy3",
+      "WC4_InvasionNavyTier2Deploy3Color",
+      "WC4_InvasionNavyTier2DeployWait2"
+    ],
+    "repeat_delay": 420
+  },
+  "WC4_InvasionNavyTier2Deploy2Color": {
+    "doc": "海军次高级补满 第 2 格（海军色块兜底，count=5600 严防覆盖已部署舰船）",
     "recognition": "ColorMatch",
     "roi": [
       0,
-      65,
+      36,
       0,
-      495
+      529
     ],
     "method": 40,
     "lower": [
       [
-        95,
-        45,
-        135
+        85,
+        40,
+        130
       ]
     ],
     "upper": [
       [
-        112,
+        114,
         145,
         240
       ]
     ],
-    "count": 4200,
+    "count": 5600,
     "connected": true,
     "order_by": "Area",
-    "index": 0,
+    "index": -1,
     "action": "Click",
     "target_offset": [
-      45,
+      42,
       36,
-      -90,
+      -84,
       -72
     ],
     "repeat": 2,
-    "repeat_delay": 420,
-    "post_delay": 600,
+    "post_delay": 650,
+    "next": [
+      "WC4_InvasionNavyTier2Deploy3",
+      "WC4_InvasionNavyTier2Deploy3Color",
+      "WC4_InvasionNavyTier2DeployWait2"
+    ],
+    "repeat_delay": 420
+  },
+  "WC4_InvasionNavyTier2DeployWait2": {
+    "doc": "海军次高级补满 第 2 格后暂未见空蓝格：等待 550ms 避开呼吸暗谷并二次确认，防止手机端提前开战",
+    "action": "DoNothing",
+    "post_delay": 550,
+    "next": [
+      "WC4_InvasionNavyTier2Deploy3",
+      "WC4_InvasionNavyTier2Deploy3Color",
+      "WC4_InvasionNavyStartBattle"
+    ]
+  },
+  "WC4_InvasionNavyTier2Deploy3": {
+    "doc": "海军次高级补满 第 3 格部署（repeat=2，仅点未占位空蓝格）",
+    "recognition": "TemplateMatch",
+    "template": [
+      "invasion/hex_navy_empty.png"
+    ],
+    "roi": [
+      0,
+      30,
+      0,
+      535
+    ],
+    "threshold": 0.56,
+    "order_by": "Score",
+    "index": 0,
+    "action": "Click",
+    "target_offset": [
+      55,
+      14,
+      -110,
+      -68
+    ],
+    "repeat": 2,
+    "post_delay": 650,
+    "next": [
+      "WC4_InvasionNavyTier2Deploy4",
+      "WC4_InvasionNavyTier2Deploy4Color",
+      "WC4_InvasionNavyTier2DeployWait3"
+    ],
+    "repeat_delay": 420
+  },
+  "WC4_InvasionNavyTier2Deploy3Color": {
+    "doc": "海军次高级补满 第 3 格（海军色块兜底，count=5600 严防覆盖已部署舰船）",
+    "recognition": "ColorMatch",
+    "roi": [
+      0,
+      36,
+      0,
+      529
+    ],
+    "method": 40,
+    "lower": [
+      [
+        85,
+        40,
+        130
+      ]
+    ],
+    "upper": [
+      [
+        114,
+        145,
+        240
+      ]
+    ],
+    "count": 5600,
+    "connected": true,
+    "order_by": "Area",
+    "index": -1,
+    "action": "Click",
+    "target_offset": [
+      42,
+      36,
+      -84,
+      -72
+    ],
+    "repeat": 2,
+    "post_delay": 650,
+    "next": [
+      "WC4_InvasionNavyTier2Deploy4",
+      "WC4_InvasionNavyTier2Deploy4Color",
+      "WC4_InvasionNavyTier2DeployWait3"
+    ],
+    "repeat_delay": 420
+  },
+  "WC4_InvasionNavyTier2DeployWait3": {
+    "doc": "海军次高级补满 第 3 格后暂未见空蓝格：等待 550ms 避开呼吸暗谷并二次确认，防止手机端提前开战",
+    "action": "DoNothing",
+    "post_delay": 550,
+    "next": [
+      "WC4_InvasionNavyTier2Deploy4",
+      "WC4_InvasionNavyTier2Deploy4Color",
+      "WC4_InvasionNavyStartBattle"
+    ]
+  },
+  "WC4_InvasionNavyTier2Deploy4": {
+    "doc": "海军次高级补满 第 4 格部署（repeat=2，仅点未占位空蓝格）",
+    "recognition": "TemplateMatch",
+    "template": [
+      "invasion/hex_navy_empty.png"
+    ],
+    "roi": [
+      0,
+      30,
+      0,
+      535
+    ],
+    "threshold": 0.56,
+    "order_by": "Score",
+    "index": 0,
+    "action": "Click",
+    "target_offset": [
+      55,
+      14,
+      -110,
+      -68
+    ],
+    "repeat": 2,
+    "post_delay": 650,
+    "next": [
+      "WC4_InvasionNavyTier2Deploy5",
+      "WC4_InvasionNavyTier2Deploy5Color",
+      "WC4_InvasionNavyTier2DeployWait4"
+    ],
+    "repeat_delay": 420
+  },
+  "WC4_InvasionNavyTier2Deploy4Color": {
+    "doc": "海军次高级补满 第 4 格（海军色块兜底，count=5600 严防覆盖已部署舰船）",
+    "recognition": "ColorMatch",
+    "roi": [
+      0,
+      36,
+      0,
+      529
+    ],
+    "method": 40,
+    "lower": [
+      [
+        85,
+        40,
+        130
+      ]
+    ],
+    "upper": [
+      [
+        114,
+        145,
+        240
+      ]
+    ],
+    "count": 5600,
+    "connected": true,
+    "order_by": "Area",
+    "index": -1,
+    "action": "Click",
+    "target_offset": [
+      42,
+      36,
+      -84,
+      -72
+    ],
+    "repeat": 2,
+    "post_delay": 650,
+    "next": [
+      "WC4_InvasionNavyTier2Deploy5",
+      "WC4_InvasionNavyTier2Deploy5Color",
+      "WC4_InvasionNavyTier2DeployWait4"
+    ],
+    "repeat_delay": 420
+  },
+  "WC4_InvasionNavyTier2DeployWait4": {
+    "doc": "海军次高级补满 第 4 格后暂未见空蓝格：等待 550ms 避开呼吸暗谷并二次确认，防止手机端提前开战",
+    "action": "DoNothing",
+    "post_delay": 550,
+    "next": [
+      "WC4_InvasionNavyTier2Deploy5",
+      "WC4_InvasionNavyTier2Deploy5Color",
+      "WC4_InvasionNavyStartBattle"
+    ]
+  },
+  "WC4_InvasionNavyTier2Deploy5": {
+    "doc": "海军次高级补满 第 5 格部署（repeat=2，仅点未占位空蓝格）",
+    "recognition": "TemplateMatch",
+    "template": [
+      "invasion/hex_navy_empty.png"
+    ],
+    "roi": [
+      0,
+      30,
+      0,
+      535
+    ],
+    "threshold": 0.56,
+    "order_by": "Score",
+    "index": 0,
+    "action": "Click",
+    "target_offset": [
+      55,
+      14,
+      -110,
+      -68
+    ],
+    "repeat": 2,
+    "post_delay": 650,
+    "next": [
+      "WC4_InvasionNavyStartBattle",
+      "WC4_InvasionNavyTier2DeployWait5"
+    ],
+    "repeat_delay": 420
+  },
+  "WC4_InvasionNavyTier2Deploy5Color": {
+    "doc": "海军次高级补满 第 5 格（海军色块兜底，count=5600 严防覆盖已部署舰船）",
+    "recognition": "ColorMatch",
+    "roi": [
+      0,
+      36,
+      0,
+      529
+    ],
+    "method": 40,
+    "lower": [
+      [
+        85,
+        40,
+        130
+      ]
+    ],
+    "upper": [
+      [
+        114,
+        145,
+        240
+      ]
+    ],
+    "count": 5600,
+    "connected": true,
+    "order_by": "Area",
+    "index": -1,
+    "action": "Click",
+    "target_offset": [
+      42,
+      36,
+      -84,
+      -72
+    ],
+    "repeat": 2,
+    "post_delay": 650,
+    "next": [
+      "WC4_InvasionNavyStartBattle",
+      "WC4_InvasionNavyTier2DeployWait5"
+    ],
+    "repeat_delay": 420
+  },
+  "WC4_InvasionNavyTier2DeployWait5": {
+    "doc": "海军次高级补满 第 5 格后暂未见空蓝格：等待 550ms 避开呼吸暗谷并二次确认，防止手机端提前开战",
+    "action": "DoNothing",
+    "post_delay": 550,
     "next": [
       "WC4_InvasionNavyStartBattle",
       "WC4_InvasionNavyStartBattle"
@@ -4690,10 +8725,10 @@
     "action": "Click",
     "target": "WC4_InvasionNavyDeploy1",
     "target_offset": [
-      45,
-      36,
-      -90,
-      -72
+      55,
+      14,
+      -110,
+      -68
     ],
     "post_delay": 700,
     "next": [
@@ -4755,7 +8790,7 @@
       0,
       560
     ],
-    "threshold": 0.85,
+    "threshold": 0.88,
     "action": "Click",
     "post_delay": 600,
     "next": [
@@ -4774,7 +8809,7 @@
       0,
       560
     ],
-    "threshold": 0.85,
+    "threshold": 0.88,
     "action": "Click",
     "post_delay": 600,
     "next": [
@@ -4852,7 +8887,7 @@
       0,
       560
     ],
-    "threshold": 0.85,
+    "threshold": 0.88,
     "action": "Click",
     "post_delay": 600,
     "next": [

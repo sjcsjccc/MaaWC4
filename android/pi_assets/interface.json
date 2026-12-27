@@ -2,7 +2,7 @@
   "interface_version": 2,
   "name": "MaaWC4",
   "label": "MaaWC4 - 世界征服者4助手",
-  "version": "0.2.2",
+  "version": "0.2.3",
   "github": "https://github.com/sjcsjccc/MaaWC4",
   "description": "基于 MaaFramework 的《世界征服者4》(World Conqueror 4) 谷歌国际服安卓端自动化助手，支持 1943 挑战征服古巴全自动加速跳过至结算。",
   "welcome": "使用说明（红米/澎湃 OS）：\n1. 先安装并激活 Shizuku（开发者选项开启 USB 调试、无线调试、USB 调试安全设置）。\n2. 推荐使用【后台模式 720P 虚拟屏】，并同时勾选「启动游戏」与「1943挑战征服-古巴挂机跳过」。\n3. 前台模式也已兼容 20:9 全面屏，可直接从大厅/征服页/战场内任意位置启动。",
@@ -256,6 +256,216 @@
               ]
             }
           }
+        },
+        {
+          "name": "隆美尔",
+          "pipeline_override": {
+            "WC4_InvasionTankPickGen1": {
+              "template": [
+                "generals/rommel.png"
+              ]
+            }
+          }
+        },
+        {
+          "name": "罗科索夫斯基",
+          "pipeline_override": {
+            "WC4_InvasionTankPickGen1": {
+              "template": [
+                "generals/rokossovsky.png"
+              ]
+            }
+          }
+        },
+        {
+          "name": "巴顿",
+          "pipeline_override": {
+            "WC4_InvasionTankPickGen1": {
+              "template": [
+                "generals/patton.png"
+              ]
+            }
+          }
+        },
+        {
+          "name": "蒙哥马利",
+          "pipeline_override": {
+            "WC4_InvasionTankPickGen1": {
+              "template": [
+                "generals/montgomery.png"
+              ]
+            }
+          }
+        },
+        {
+          "name": "魏刚",
+          "pipeline_override": {
+            "WC4_InvasionTankPickGen1": {
+              "template": [
+                "generals/weygand.png"
+              ]
+            }
+          }
+        },
+        {
+          "name": "巴尔克",
+          "pipeline_override": {
+            "WC4_InvasionTankPickGen1": {
+              "template": [
+                "generals/balck.png"
+              ]
+            }
+          }
+        },
+        {
+          "name": "格拉齐亚尼",
+          "pipeline_override": {
+            "WC4_InvasionTankPickGen1": {
+              "template": [
+                "generals/graziani.png"
+              ]
+            }
+          }
+        },
+        {
+          "name": "瓦图京",
+          "pipeline_override": {
+            "WC4_InvasionTankPickGen1": {
+              "template": [
+                "generals/vatutin.png"
+              ]
+            }
+          }
+        },
+        {
+          "name": "霍特",
+          "pipeline_override": {
+            "WC4_InvasionTankPickGen1": {
+              "template": [
+                "generals/hoth.png"
+              ]
+            }
+          }
+        },
+        {
+          "name": "莫德尔",
+          "pipeline_override": {
+            "WC4_InvasionTankPickGen1": {
+              "template": [
+                "generals/model.png"
+              ]
+            }
+          }
+        },
+        {
+          "name": "巴斯蒂科",
+          "pipeline_override": {
+            "WC4_InvasionTankPickGen1": {
+              "template": [
+                "generals/bastico.png"
+              ]
+            }
+          }
+        },
+        {
+          "name": "李斯特",
+          "pipeline_override": {
+            "WC4_InvasionTankPickGen1": {
+              "template": [
+                "generals/list.png"
+              ]
+            }
+          }
+        },
+        {
+          "name": "铁木辛哥",
+          "pipeline_override": {
+            "WC4_InvasionTankPickGen1": {
+              "template": [
+                "generals/timoshenko.png"
+              ]
+            }
+          }
+        },
+        {
+          "name": "比特里希",
+          "pipeline_override": {
+            "WC4_InvasionTankPickGen1": {
+              "template": [
+                "generals/bittrich.png"
+              ]
+            }
+          }
+        },
+        {
+          "name": "勒克莱尔",
+          "pipeline_override": {
+            "WC4_InvasionTankPickGen1": {
+              "template": [
+                "generals/leclerc.png"
+              ]
+            }
+          }
+        },
+        {
+          "name": "加里波第",
+          "pipeline_override": {
+            "WC4_InvasionTankPickGen1": {
+              "template": [
+                "generals/gariboldi.png"
+              ]
+            }
+          }
+        },
+        {
+          "name": "博克",
+          "pipeline_override": {
+            "WC4_InvasionTankPickGen1": {
+              "template": [
+                "generals/bock.png"
+              ]
+            }
+          }
+        },
+        {
+          "name": "梅塞",
+          "pipeline_override": {
+            "WC4_InvasionTankPickGen1": {
+              "template": [
+                "generals/messe.png"
+              ]
+            }
+          }
+        },
+        {
+          "name": "奥金莱克",
+          "pipeline_override": {
+            "WC4_InvasionTankPickGen1": {
+              "template": [
+                "generals/auchinleck.png"
+              ]
+            }
+          }
+        },
+        {
+          "name": "巴格拉米扬",
+          "pipeline_override": {
+            "WC4_InvasionTankPickGen1": {
+              "template": [
+                "generals/bagramyan.png"
+              ]
+            }
+          }
+        },
+        {
+          "name": "巴列维",
+          "pipeline_override": {
+            "WC4_InvasionTankPickGen1": {
+              "template": [
+                "generals/pahlavi.png"
+              ]
+            }
+          }
         }
       ]
     },
@@ -278,6 +488,146 @@
             "WC4_InvasionArtilleryPickGen1": {
               "template": [
                 "generals/terauchi.png"
+              ]
+            }
+          }
+        },
+        {
+          "name": "朱可夫",
+          "pipeline_override": {
+            "WC4_InvasionArtilleryPickGen1": {
+              "template": [
+                "generals/zhukov.png"
+              ]
+            }
+          }
+        },
+        {
+          "name": "布鲁克",
+          "pipeline_override": {
+            "WC4_InvasionArtilleryPickGen1": {
+              "template": [
+                "generals/brooke.png"
+              ]
+            }
+          }
+        },
+        {
+          "name": "保卢斯",
+          "pipeline_override": {
+            "WC4_InvasionArtilleryPickGen1": {
+              "template": [
+                "generals/paulus.png"
+              ]
+            }
+          }
+        },
+        {
+          "name": "里布",
+          "pipeline_override": {
+            "WC4_InvasionArtilleryPickGen1": {
+              "template": [
+                "generals/leeb.png"
+              ]
+            }
+          }
+        },
+        {
+          "name": "戈沃罗夫",
+          "pipeline_override": {
+            "WC4_InvasionArtilleryPickGen1": {
+              "template": [
+                "generals/govorov.png"
+              ]
+            }
+          }
+        },
+        {
+          "name": "魏德林",
+          "pipeline_override": {
+            "WC4_InvasionArtilleryPickGen1": {
+              "template": [
+                "generals/weidling.png"
+              ]
+            }
+          }
+        },
+        {
+          "name": "布劳希奇",
+          "pipeline_override": {
+            "WC4_InvasionArtilleryPickGen1": {
+              "template": [
+                "generals/brauchitsch.png"
+              ]
+            }
+          }
+        },
+        {
+          "name": "涅诺宁",
+          "pipeline_override": {
+            "WC4_InvasionArtilleryPickGen1": {
+              "template": [
+                "generals/nenonen.png"
+              ]
+            }
+          }
+        },
+        {
+          "name": "西科尔斯基",
+          "pipeline_override": {
+            "WC4_InvasionArtilleryPickGen1": {
+              "template": [
+                "generals/sikorski.png"
+              ]
+            }
+          }
+        },
+        {
+          "name": "布拉德利",
+          "pipeline_override": {
+            "WC4_InvasionArtilleryPickGen1": {
+              "template": [
+                "generals/bradley.png"
+              ]
+            }
+          }
+        },
+        {
+          "name": "张自忠",
+          "pipeline_override": {
+            "WC4_InvasionArtilleryPickGen1": {
+              "template": [
+                "generals/zhang_zizhong.png"
+              ]
+            }
+          }
+        },
+        {
+          "name": "戴高乐",
+          "pipeline_override": {
+            "WC4_InvasionArtilleryPickGen1": {
+              "template": [
+                "generals/de_gaulle.png"
+              ]
+            }
+          }
+        },
+        {
+          "name": "朱德",
+          "pipeline_override": {
+            "WC4_InvasionArtilleryPickGen1": {
+              "template": [
+                "generals/zhu_de.png"
+              ]
+            }
+          }
+        },
+        {
+          "name": "巴多格里奥",
+          "pipeline_override": {
+            "WC4_InvasionArtilleryPickGen1": {
+              "template": [
+                "generals/badoglio.png"
               ]
             }
           }
@@ -323,6 +673,346 @@
             "WC4_InvasionInfantryPickGen1": {
               "template": [
                 "generals/wainwright.png"
+              ]
+            }
+          }
+        },
+        {
+          "name": "马利诺夫斯基",
+          "pipeline_override": {
+            "WC4_InvasionInfantryPickGen1": {
+              "template": [
+                "generals/malinovsky.png"
+              ]
+            }
+          }
+        },
+        {
+          "name": "山下奉文",
+          "pipeline_override": {
+            "WC4_InvasionInfantryPickGen1": {
+              "template": [
+                "generals/yamashita.png"
+              ]
+            }
+          }
+        },
+        {
+          "name": "麦克阿瑟",
+          "pipeline_override": {
+            "WC4_InvasionInfantryPickGen1": {
+              "template": [
+                "generals/macarthur.png"
+              ]
+            }
+          }
+        },
+        {
+          "name": "龙德施泰特",
+          "pipeline_override": {
+            "WC4_InvasionInfantryPickGen1": {
+              "template": [
+                "generals/rundstedt.png"
+              ]
+            }
+          }
+        },
+        {
+          "name": "马歇尔",
+          "pipeline_override": {
+            "WC4_InvasionInfantryPickGen1": {
+              "template": [
+                "generals/marshall.png"
+              ]
+            }
+          }
+        },
+        {
+          "name": "华西列夫斯基",
+          "pipeline_override": {
+            "WC4_InvasionInfantryPickGen1": {
+              "template": [
+                "generals/vasilevsky.png"
+              ]
+            }
+          }
+        },
+        {
+          "name": "曼纳海姆",
+          "pipeline_override": {
+            "WC4_InvasionInfantryPickGen1": {
+              "template": [
+                "generals/mannerheim.png"
+              ]
+            }
+          }
+        },
+        {
+          "name": "彭德怀",
+          "pipeline_override": {
+            "WC4_InvasionInfantryPickGen1": {
+              "template": [
+                "generals/peng_dehuai.png"
+              ]
+            }
+          }
+        },
+        {
+          "name": "孙立人",
+          "pipeline_override": {
+            "WC4_InvasionInfantryPickGen1": {
+              "template": [
+                "generals/sun_liren.png"
+              ]
+            }
+          }
+        },
+        {
+          "name": "樋口季一郎",
+          "pipeline_override": {
+            "WC4_InvasionInfantryPickGen1": {
+              "template": [
+                "generals/higuchi.png"
+              ]
+            }
+          }
+        },
+        {
+          "name": "亚历山大",
+          "pipeline_override": {
+            "WC4_InvasionInfantryPickGen1": {
+              "template": [
+                "generals/alexander.png"
+              ]
+            }
+          }
+        },
+        {
+          "name": "崔可夫",
+          "pipeline_override": {
+            "WC4_InvasionInfantryPickGen1": {
+              "template": [
+                "generals/chuikov.png"
+              ]
+            }
+          }
+        },
+        {
+          "name": "克拉克",
+          "pipeline_override": {
+            "WC4_InvasionInfantryPickGen1": {
+              "template": [
+                "generals/clark.png"
+              ]
+            }
+          }
+        },
+        {
+          "name": "法尔肯霍斯特",
+          "pipeline_override": {
+            "WC4_InvasionInfantryPickGen1": {
+              "template": [
+                "generals/falkenhorst.png"
+              ]
+            }
+          }
+        },
+        {
+          "name": "西蒙德斯",
+          "pipeline_override": {
+            "WC4_InvasionInfantryPickGen1": {
+              "template": [
+                "generals/simonds.png"
+              ]
+            }
+          }
+        },
+        {
+          "name": "柯尼希",
+          "pipeline_override": {
+            "WC4_InvasionInfantryPickGen1": {
+              "template": [
+                "generals/koenig.png"
+              ]
+            }
+          }
+        },
+        {
+          "name": "瓦西里",
+          "pipeline_override": {
+            "WC4_InvasionInfantryPickGen1": {
+              "template": [
+                "generals/vasily.png"
+              ]
+            }
+          }
+        },
+        {
+          "name": "安德斯",
+          "pipeline_override": {
+            "WC4_InvasionInfantryPickGen1": {
+              "template": [
+                "generals/anders.png"
+              ]
+            }
+          }
+        },
+        {
+          "name": "伊诺努",
+          "pipeline_override": {
+            "WC4_InvasionInfantryPickGen1": {
+              "template": [
+                "generals/inonu.png"
+              ]
+            }
+          }
+        },
+        {
+          "name": "尤里乌什",
+          "pipeline_override": {
+            "WC4_InvasionInfantryPickGen1": {
+              "template": [
+                "generals/juliusz.png"
+              ]
+            }
+          }
+        },
+        {
+          "name": "阿尔贝托",
+          "pipeline_override": {
+            "WC4_InvasionInfantryPickGen1": {
+              "template": [
+                "generals/alberto.png"
+              ]
+            }
+          }
+        },
+        {
+          "name": "勒哈格瓦苏伦",
+          "pipeline_override": {
+            "WC4_InvasionInfantryPickGen1": {
+              "template": [
+                "generals/lkhagvasuren.png"
+              ]
+            }
+          }
+        },
+        {
+          "name": "希米格维",
+          "pipeline_override": {
+            "WC4_InvasionInfantryPickGen1": {
+              "template": [
+                "generals/smigly.png"
+              ]
+            }
+          }
+        },
+        {
+          "name": "莱斯利",
+          "pipeline_override": {
+            "WC4_InvasionInfantryPickGen1": {
+              "template": [
+                "generals/leslie.png"
+              ]
+            }
+          }
+        },
+        {
+          "name": "铁托",
+          "pipeline_override": {
+            "WC4_InvasionInfantryPickGen1": {
+              "template": [
+                "generals/tito.png"
+              ]
+            }
+          }
+        },
+        {
+          "name": "栗林忠道",
+          "pipeline_override": {
+            "WC4_InvasionInfantryPickGen1": {
+              "template": [
+                "generals/kuribayashi.png"
+              ]
+            }
+          }
+        },
+        {
+          "name": "克里勒",
+          "pipeline_override": {
+            "WC4_InvasionInfantryPickGen1": {
+              "template": [
+                "generals/crerar.png"
+              ]
+            }
+          }
+        },
+        {
+          "name": "卡塞姆",
+          "pipeline_override": {
+            "WC4_InvasionInfantryPickGen1": {
+              "template": [
+                "generals/kassem.png"
+              ]
+            }
+          }
+        },
+        {
+          "name": "白思华",
+          "pipeline_override": {
+            "WC4_InvasionInfantryPickGen1": {
+              "template": [
+                "generals/percival.png"
+              ]
+            }
+          }
+        },
+        {
+          "name": "布莱梅",
+          "pipeline_override": {
+            "WC4_InvasionInfantryPickGen1": {
+              "template": [
+                "generals/blamey.png"
+              ]
+            }
+          }
+        },
+        {
+          "name": "海因里希",
+          "pipeline_override": {
+            "WC4_InvasionInfantryPickGen1": {
+              "template": [
+                "generals/heinrici.png"
+              ]
+            }
+          }
+        },
+        {
+          "name": "纳赛尔",
+          "pipeline_override": {
+            "WC4_InvasionInfantryPickGen1": {
+              "template": [
+                "generals/nasser.png"
+              ]
+            }
+          }
+        },
+        {
+          "name": "斯利姆",
+          "pipeline_override": {
+            "WC4_InvasionInfantryPickGen1": {
+              "template": [
+                "generals/slim.png"
+              ]
+            }
+          }
+        },
+        {
+          "name": "塔西尼",
+          "pipeline_override": {
+            "WC4_InvasionInfantryPickGen1": {
+              "template": [
+                "generals/tassigny.png"
               ]
             }
           }
@@ -388,6 +1078,146 @@
             "WC4_InvasionNavyPickGen1": {
               "template": [
                 "generals/helfrich.png"
+              ]
+            }
+          }
+        },
+        {
+          "name": "邓尼茨",
+          "pipeline_override": {
+            "WC4_InvasionNavyPickGen1": {
+              "template": [
+                "generals/donitz.png"
+              ]
+            }
+          }
+        },
+        {
+          "name": "雷德尔",
+          "pipeline_override": {
+            "WC4_InvasionNavyPickGen1": {
+              "template": [
+                "generals/raeder.png"
+              ]
+            }
+          }
+        },
+        {
+          "name": "尼米兹",
+          "pipeline_override": {
+            "WC4_InvasionNavyPickGen1": {
+              "template": [
+                "generals/nimitz.png"
+              ]
+            }
+          }
+        },
+        {
+          "name": "艾森豪威尔",
+          "pipeline_override": {
+            "WC4_InvasionNavyPickGen1": {
+              "template": [
+                "generals/eisenhower.png"
+              ]
+            }
+          }
+        },
+        {
+          "name": "山本五十六",
+          "pipeline_override": {
+            "WC4_InvasionNavyPickGen1": {
+              "template": [
+                "generals/yamamoto.png"
+              ]
+            }
+          }
+        },
+        {
+          "name": "哈尔西",
+          "pipeline_override": {
+            "WC4_InvasionNavyPickGen1": {
+              "template": [
+                "generals/halsey.png"
+              ]
+            }
+          }
+        },
+        {
+          "name": "小泽治三郎",
+          "pipeline_override": {
+            "WC4_InvasionNavyPickGen1": {
+              "template": [
+                "generals/ozawa.png"
+              ]
+            }
+          }
+        },
+        {
+          "name": "南云忠一",
+          "pipeline_override": {
+            "WC4_InvasionNavyPickGen1": {
+              "template": [
+                "generals/nagumo.png"
+              ]
+            }
+          }
+        },
+        {
+          "name": "三川军一",
+          "pipeline_override": {
+            "WC4_InvasionNavyPickGen1": {
+              "template": [
+                "generals/mikawa.png"
+              ]
+            }
+          }
+        },
+        {
+          "name": "蒙巴顿",
+          "pipeline_override": {
+            "WC4_InvasionNavyPickGen1": {
+              "template": [
+                "generals/mountbatten.png"
+              ]
+            }
+          }
+        },
+        {
+          "name": "路易吉",
+          "pipeline_override": {
+            "WC4_InvasionNavyPickGen1": {
+              "template": [
+                "generals/luigi.png"
+              ]
+            }
+          }
+        },
+        {
+          "name": "库兹涅佐夫",
+          "pipeline_override": {
+            "WC4_InvasionNavyPickGen1": {
+              "template": [
+                "generals/kuznetsov.png"
+              ]
+            }
+          }
+        },
+        {
+          "name": "弗莱彻",
+          "pipeline_override": {
+            "WC4_InvasionNavyPickGen1": {
+              "template": [
+                "generals/fletcher.png"
+              ]
+            }
+          }
+        },
+        {
+          "name": "金梅尔",
+          "pipeline_override": {
+            "WC4_InvasionNavyPickGen1": {
+              "template": [
+                "generals/kimmel.png"
               ]
             }
           }

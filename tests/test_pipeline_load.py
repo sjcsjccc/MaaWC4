@@ -98,6 +98,7 @@ def test_invasion_and_generals_templates_exist() -> None:
         "invasion/btn_next_unit.png",
         "invasion/btn_assign_general.png",
         "invasion/btn_general_confirm.png",
+        "invasion/hex_navy_empty.png",
         "battle/btn_auto_off.png",
         "battle/btn_ai_speedup.png",
         "generals/roster.json",
@@ -106,9 +107,11 @@ def test_invasion_and_generals_templates_exist() -> None:
         assert (img_root / rel).exists(), f"Missing invasion template: {rel}"
 
     roster = json.loads((img_root / "generals" / "roster.json").read_text(encoding="utf-8"))
-    assert len(roster) == 17
+    assert len(roster) == 103
     for entry in roster:
-        assert (img_root / entry["template"]).exists(), f"Missing general portrait: {entry['template']}"
+        tpl_path = img_root / entry["template"]
+        assert tpl_path.exists(), f"Missing general portrait: {entry['template']}"
+        assert tpl_path.stat().st_size > 1000, f"Empty general portrait: {entry['template']}"
 
 
 def test_en_us_overlay_loads() -> None:

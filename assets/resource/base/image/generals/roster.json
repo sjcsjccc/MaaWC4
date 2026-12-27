@@ -6,7 +6,9 @@
     "id": "schmidhuber",
     "name": "施米德胡贝尔",
     "default_role": "tank",
-    "template": "generals/schmidhuber.png"
+    "template": "generals/schmidhuber.png",
+    "tier": "bronze",
+    "source": "battle_list"
   },
   {
     "index": 2,
@@ -15,7 +17,9 @@
     "id": "wainwright",
     "name": "温莱特",
     "default_role": "infantry",
-    "template": "generals/wainwright.png"
+    "template": "generals/wainwright.png",
+    "tier": "bronze",
+    "source": "battle_list"
   },
   {
     "index": 3,
@@ -24,7 +28,9 @@
     "id": "helfrich",
     "name": "赫尔弗里希",
     "default_role": "navy",
-    "template": "generals/helfrich.png"
+    "template": "generals/helfrich.png",
+    "tier": "bronze",
+    "source": "battle_list"
   },
   {
     "index": 4,
@@ -33,7 +39,9 @@
     "id": "terauchi",
     "name": "寺内寿一",
     "default_role": "artillery",
-    "template": "generals/terauchi.png"
+    "template": "generals/terauchi.png",
+    "tier": "bronze",
+    "source": "battle_list"
   },
   {
     "index": 5,
@@ -42,7 +50,9 @@
     "id": "katukov",
     "name": "卡图科夫",
     "default_role": "tank",
-    "template": "generals/katukov.png"
+    "template": "generals/katukov.png",
+    "tier": "gold",
+    "source": "battle_list"
   },
   {
     "index": 6,
@@ -51,7 +61,9 @@
     "id": "meretskov",
     "name": "梅列茨科夫",
     "default_role": "infantry",
-    "template": "generals/meretskov.png"
+    "template": "generals/meretskov.png",
+    "tier": "silver",
+    "source": "battle_list"
   },
   {
     "index": 7,
@@ -60,7 +72,9 @@
     "id": "pavlov",
     "name": "巴普洛夫",
     "default_role": "tank",
-    "template": "generals/pavlov.png"
+    "template": "generals/pavlov.png",
+    "tier": "silver",
+    "source": "battle_list"
   },
   {
     "index": 8,
@@ -69,7 +83,9 @@
     "id": "arnim",
     "name": "阿尼姆",
     "default_role": "tank",
-    "template": "generals/arnim.png"
+    "template": "generals/arnim.png",
+    "tier": "silver",
+    "source": "battle_list"
   },
   {
     "index": 9,
@@ -78,7 +94,9 @@
     "id": "horton",
     "name": "霍顿",
     "default_role": "navy",
-    "template": "generals/horton.png"
+    "template": "generals/horton.png",
+    "tier": "silver",
+    "source": "battle_list"
   },
   {
     "index": 10,
@@ -87,7 +105,9 @@
     "id": "manstein",
     "name": "曼施坦因",
     "default_role": "tank",
-    "template": "generals/manstein.png"
+    "template": "generals/manstein.png",
+    "tier": "gold",
+    "source": "battle_list"
   },
   {
     "index": 11,
@@ -96,7 +116,9 @@
     "id": "konev",
     "name": "科涅夫",
     "default_role": "artillery",
-    "template": "generals/konev.png"
+    "template": "generals/konev.png",
+    "tier": "gold",
+    "source": "battle_list"
   },
   {
     "index": 12,
@@ -105,7 +127,9 @@
     "id": "yamaguchi",
     "name": "山口多闻",
     "default_role": "navy",
-    "template": "generals/yamaguchi.png"
+    "template": "generals/yamaguchi.png",
+    "tier": "gold",
+    "source": "battle_list"
   },
   {
     "index": 13,
@@ -114,7 +138,9 @@
     "id": "darlan",
     "name": "达尔朗",
     "default_role": "navy",
-    "template": "generals/darlan.png"
+    "template": "generals/darlan.png",
+    "tier": "silver",
+    "source": "battle_list"
   },
   {
     "index": 14,
@@ -123,7 +149,9 @@
     "id": "arnold",
     "name": "阿诺德",
     "default_role": "air",
-    "template": "generals/arnold.png"
+    "template": "generals/arnold.png",
+    "tier": "silver",
+    "source": "battle_list"
   },
   {
     "index": 15,
@@ -132,7 +160,9 @@
     "id": "guderian",
     "name": "古德里安",
     "default_role": "tank",
-    "template": "generals/guderian.png"
+    "template": "generals/guderian.png",
+    "tier": "gold",
+    "source": "battle_list"
   },
   {
     "index": 16,
@@ -141,7 +171,9 @@
     "id": "dowding",
     "name": "道丁",
     "default_role": "air",
-    "template": "generals/dowding.png"
+    "template": "generals/dowding.png",
+    "tier": "silver",
+    "source": "battle_list"
   },
   {
     "index": 17,
@@ -150,6 +182,782 @@
     "id": "chennault",
     "name": "陈纳德",
     "default_role": "air",
-    "template": "generals/chennault.png"
+    "template": "generals/chennault.png",
+    "tier": "gold",
+    "source": "battle_list"
+  },
+  {
+    "index": 18,
+    "id": "graziani",
+    "name": "格拉齐亚尼",
+    "tier": "gold",
+    "default_role": "tank",
+    "source": "hq_recruit",
+    "template": "generals/graziani.png"
+  },
+  {
+    "index": 19,
+    "id": "yamashita",
+    "name": "山下奉文",
+    "tier": "gold",
+    "default_role": "infantry",
+    "source": "hq_recruit",
+    "template": "generals/yamashita.png"
+  },
+  {
+    "index": 20,
+    "id": "patton",
+    "name": "巴顿",
+    "tier": "gold",
+    "default_role": "tank",
+    "source": "hq_recruit",
+    "template": "generals/patton.png"
+  },
+  {
+    "index": 21,
+    "id": "paulus",
+    "name": "保卢斯",
+    "tier": "gold",
+    "default_role": "artillery",
+    "source": "hq_recruit",
+    "template": "generals/paulus.png"
+  },
+  {
+    "index": 22,
+    "id": "balck",
+    "name": "巴尔克",
+    "tier": "gold",
+    "default_role": "tank",
+    "source": "hq_recruit",
+    "template": "generals/balck.png"
+  },
+  {
+    "index": 23,
+    "id": "montgomery",
+    "name": "蒙哥马利",
+    "tier": "gold",
+    "default_role": "tank",
+    "source": "hq_recruit",
+    "template": "generals/montgomery.png"
+  },
+  {
+    "index": 24,
+    "id": "weygand",
+    "name": "魏刚",
+    "tier": "gold",
+    "default_role": "tank",
+    "source": "hq_recruit",
+    "template": "generals/weygand.png"
+  },
+  {
+    "index": 25,
+    "id": "yamamoto",
+    "name": "山本五十六",
+    "tier": "gold",
+    "default_role": "air",
+    "source": "hq_recruit",
+    "template": "generals/yamamoto.png"
+  },
+  {
+    "index": 26,
+    "id": "raeder",
+    "name": "雷德尔",
+    "tier": "gold",
+    "default_role": "navy",
+    "source": "hq_recruit",
+    "template": "generals/raeder.png"
+  },
+  {
+    "index": 27,
+    "id": "brooke",
+    "name": "布鲁克",
+    "tier": "gold",
+    "default_role": "artillery",
+    "source": "hq_recruit",
+    "template": "generals/brooke.png"
+  },
+  {
+    "index": 28,
+    "id": "macarthur",
+    "name": "麦克阿瑟",
+    "tier": "gold",
+    "default_role": "infantry",
+    "source": "hq_recruit",
+    "template": "generals/macarthur.png"
+  },
+  {
+    "index": 29,
+    "id": "rokossovsky",
+    "name": "罗科索夫斯基",
+    "tier": "gold",
+    "default_role": "tank",
+    "source": "hq_recruit",
+    "template": "generals/rokossovsky.png"
+  },
+  {
+    "index": 30,
+    "id": "donitz",
+    "name": "邓尼茨",
+    "tier": "gold",
+    "default_role": "navy",
+    "source": "hq_recruit",
+    "template": "generals/donitz.png"
+  },
+  {
+    "index": 31,
+    "id": "rundstedt",
+    "name": "龙德施泰特",
+    "tier": "gold",
+    "default_role": "infantry",
+    "source": "hq_recruit",
+    "template": "generals/rundstedt.png"
+  },
+  {
+    "index": 32,
+    "id": "rommel",
+    "name": "隆美尔",
+    "tier": "gold",
+    "default_role": "tank",
+    "source": "hq_recruit",
+    "template": "generals/rommel.png"
+  },
+  {
+    "index": 33,
+    "id": "nimitz",
+    "name": "尼米兹",
+    "tier": "gold",
+    "default_role": "navy",
+    "source": "hq_recruit",
+    "template": "generals/nimitz.png"
+  },
+  {
+    "index": 34,
+    "id": "eisenhower",
+    "name": "艾森豪威尔",
+    "tier": "gold",
+    "default_role": "navy",
+    "source": "hq_recruit",
+    "template": "generals/eisenhower.png"
+  },
+  {
+    "index": 35,
+    "id": "zhukov",
+    "name": "朱可夫",
+    "tier": "gold",
+    "default_role": "artillery",
+    "source": "hq_recruit",
+    "template": "generals/zhukov.png"
+  },
+  {
+    "index": 36,
+    "id": "marshall",
+    "name": "马歇尔",
+    "tier": "gold",
+    "default_role": "infantry",
+    "source": "hq_recruit",
+    "template": "generals/marshall.png"
+  },
+  {
+    "index": 37,
+    "id": "malinovsky",
+    "name": "马利诺夫斯基",
+    "tier": "gold",
+    "default_role": "infantry",
+    "source": "hq_recruit",
+    "template": "generals/malinovsky.png"
+  },
+  {
+    "index": 38,
+    "id": "novikov",
+    "name": "诺维科夫",
+    "tier": "gold",
+    "default_role": "air",
+    "source": "hq_recruit",
+    "template": "generals/novikov.png"
+  },
+  {
+    "index": 39,
+    "id": "leeb",
+    "name": "里布",
+    "tier": "silver",
+    "default_role": "artillery",
+    "source": "hq_recruit",
+    "template": "generals/leeb.png"
+  },
+  {
+    "index": 40,
+    "id": "chuikov",
+    "name": "崔可夫",
+    "tier": "silver",
+    "default_role": "infantry",
+    "source": "hq_recruit",
+    "template": "generals/chuikov.png"
+  },
+  {
+    "index": 41,
+    "id": "sikorski",
+    "name": "西科尔斯基",
+    "tier": "silver",
+    "default_role": "artillery",
+    "source": "hq_recruit",
+    "template": "generals/sikorski.png"
+  },
+  {
+    "index": 42,
+    "id": "inonu",
+    "name": "伊诺努",
+    "tier": "silver",
+    "default_role": "infantry",
+    "source": "hq_recruit",
+    "template": "generals/inonu.png"
+  },
+  {
+    "index": 43,
+    "id": "halsey",
+    "name": "哈尔西",
+    "tier": "silver",
+    "default_role": "air",
+    "source": "hq_recruit",
+    "template": "generals/halsey.png"
+  },
+  {
+    "index": 44,
+    "id": "vatutin",
+    "name": "瓦图京",
+    "tier": "silver",
+    "default_role": "tank",
+    "source": "hq_recruit",
+    "template": "generals/vatutin.png"
+  },
+  {
+    "index": 45,
+    "id": "sun_liren",
+    "name": "孙立人",
+    "tier": "silver",
+    "default_role": "infantry",
+    "source": "hq_recruit",
+    "template": "generals/sun_liren.png"
+  },
+  {
+    "index": 46,
+    "id": "alexander",
+    "name": "亚历山大",
+    "tier": "silver",
+    "default_role": "infantry",
+    "source": "hq_recruit",
+    "template": "generals/alexander.png"
+  },
+  {
+    "index": 47,
+    "id": "nenonen",
+    "name": "涅诺宁",
+    "tier": "silver",
+    "default_role": "artillery",
+    "source": "hq_recruit",
+    "template": "generals/nenonen.png"
+  },
+  {
+    "index": 48,
+    "id": "leclerc",
+    "name": "勒克莱尔",
+    "tier": "silver",
+    "default_role": "tank",
+    "source": "hq_recruit",
+    "template": "generals/leclerc.png"
+  },
+  {
+    "index": 49,
+    "id": "anders",
+    "name": "安德斯",
+    "tier": "silver",
+    "default_role": "infantry",
+    "source": "hq_recruit",
+    "template": "generals/anders.png"
+  },
+  {
+    "index": 50,
+    "id": "gariboldi",
+    "name": "加里波第",
+    "tier": "silver",
+    "default_role": "tank",
+    "source": "hq_recruit",
+    "template": "generals/gariboldi.png"
+  },
+  {
+    "index": 51,
+    "id": "luigi",
+    "name": "路易吉",
+    "tier": "silver",
+    "default_role": "navy",
+    "source": "hq_recruit",
+    "template": "generals/luigi.png"
+  },
+  {
+    "index": 52,
+    "id": "govorov",
+    "name": "戈沃罗夫",
+    "tier": "silver",
+    "default_role": "artillery",
+    "source": "hq_recruit",
+    "template": "generals/govorov.png"
+  },
+  {
+    "index": 53,
+    "id": "juliusz",
+    "name": "尤里乌什",
+    "tier": "silver",
+    "default_role": "infantry",
+    "source": "hq_recruit",
+    "template": "generals/juliusz.png"
+  },
+  {
+    "index": 54,
+    "id": "ozawa",
+    "name": "小泽治三郎",
+    "tier": "silver",
+    "default_role": "navy",
+    "source": "hq_recruit",
+    "template": "generals/ozawa.png"
+  },
+  {
+    "index": 55,
+    "id": "bittrich",
+    "name": "比特里希",
+    "tier": "silver",
+    "default_role": "tank",
+    "source": "hq_recruit",
+    "template": "generals/bittrich.png"
+  },
+  {
+    "index": 56,
+    "id": "nagumo",
+    "name": "南云忠一",
+    "tier": "silver",
+    "default_role": "air",
+    "source": "hq_recruit",
+    "template": "generals/nagumo.png"
+  },
+  {
+    "index": 57,
+    "id": "doolittle",
+    "name": "杜立特",
+    "tier": "silver",
+    "default_role": "air",
+    "source": "hq_recruit",
+    "template": "generals/doolittle.png"
+  },
+  {
+    "index": 58,
+    "id": "hoth",
+    "name": "霍特",
+    "tier": "silver",
+    "default_role": "tank",
+    "source": "hq_recruit",
+    "template": "generals/hoth.png"
+  },
+  {
+    "index": 59,
+    "id": "bastico",
+    "name": "巴斯蒂科",
+    "tier": "silver",
+    "default_role": "tank",
+    "source": "hq_recruit",
+    "template": "generals/bastico.png"
+  },
+  {
+    "index": 60,
+    "id": "clark",
+    "name": "克拉克",
+    "tier": "silver",
+    "default_role": "infantry",
+    "source": "hq_recruit",
+    "template": "generals/clark.png"
+  },
+  {
+    "index": 61,
+    "id": "list",
+    "name": "李斯特",
+    "tier": "silver",
+    "default_role": "tank",
+    "source": "hq_recruit",
+    "template": "generals/list.png"
+  },
+  {
+    "index": 62,
+    "id": "timoshenko",
+    "name": "铁木辛哥",
+    "tier": "silver",
+    "default_role": "tank",
+    "source": "hq_recruit",
+    "template": "generals/timoshenko.png"
+  },
+  {
+    "index": 63,
+    "id": "falkenhorst",
+    "name": "法尔肯霍斯特",
+    "tier": "silver",
+    "default_role": "infantry",
+    "source": "hq_recruit",
+    "template": "generals/falkenhorst.png"
+  },
+  {
+    "index": 64,
+    "id": "model",
+    "name": "莫德尔",
+    "tier": "silver",
+    "default_role": "tank",
+    "source": "hq_recruit",
+    "template": "generals/model.png"
+  },
+  {
+    "index": 65,
+    "id": "simonds",
+    "name": "西蒙德斯",
+    "tier": "silver",
+    "default_role": "infantry",
+    "source": "hq_recruit",
+    "template": "generals/simonds.png"
+  },
+  {
+    "index": 66,
+    "id": "weidling",
+    "name": "魏德林",
+    "tier": "silver",
+    "default_role": "artillery",
+    "source": "hq_recruit",
+    "template": "generals/weidling.png"
+  },
+  {
+    "index": 67,
+    "id": "brauchitsch",
+    "name": "布劳希奇",
+    "tier": "silver",
+    "default_role": "artillery",
+    "source": "hq_recruit",
+    "template": "generals/brauchitsch.png"
+  },
+  {
+    "index": 68,
+    "id": "mikawa",
+    "name": "三川军一",
+    "tier": "silver",
+    "default_role": "navy",
+    "source": "hq_recruit",
+    "template": "generals/mikawa.png"
+  },
+  {
+    "index": 69,
+    "id": "koenig",
+    "name": "柯尼希",
+    "tier": "silver",
+    "default_role": "infantry",
+    "source": "hq_recruit",
+    "template": "generals/koenig.png"
+  },
+  {
+    "index": 70,
+    "id": "mountbatten",
+    "name": "蒙巴顿",
+    "tier": "silver",
+    "default_role": "navy",
+    "source": "hq_recruit",
+    "template": "generals/mountbatten.png"
+  },
+  {
+    "index": 71,
+    "id": "vasily",
+    "name": "瓦西里",
+    "tier": "silver",
+    "default_role": "infantry",
+    "source": "hq_recruit",
+    "template": "generals/vasily.png"
+  },
+  {
+    "index": 72,
+    "id": "alberto",
+    "name": "阿尔贝托",
+    "tier": "silver",
+    "default_role": "infantry",
+    "source": "hq_recruit",
+    "template": "generals/alberto.png"
+  },
+  {
+    "index": 73,
+    "id": "lkhagvasuren",
+    "name": "勒哈格瓦苏伦",
+    "tier": "silver",
+    "default_role": "infantry",
+    "source": "hq_recruit",
+    "template": "generals/lkhagvasuren.png"
+  },
+  {
+    "index": 74,
+    "id": "smigly",
+    "name": "希米格维",
+    "tier": "silver",
+    "default_role": "infantry",
+    "source": "hq_recruit",
+    "template": "generals/smigly.png"
+  },
+  {
+    "index": 75,
+    "id": "leslie",
+    "name": "莱斯利",
+    "tier": "silver",
+    "default_role": "infantry",
+    "source": "hq_recruit",
+    "template": "generals/leslie.png"
+  },
+  {
+    "index": 76,
+    "id": "kesselring",
+    "name": "凯塞林",
+    "tier": "silver",
+    "default_role": "air",
+    "source": "hq_recruit",
+    "template": "generals/kesselring.png"
+  },
+  {
+    "index": 77,
+    "id": "higuchi",
+    "name": "樋口季一郎",
+    "tier": "silver",
+    "default_role": "infantry",
+    "source": "hq_recruit",
+    "template": "generals/higuchi.png"
+  },
+  {
+    "index": 78,
+    "id": "zhang_zizhong",
+    "name": "张自忠",
+    "tier": "silver",
+    "default_role": "artillery",
+    "source": "hq_recruit",
+    "template": "generals/zhang_zizhong.png"
+  },
+  {
+    "index": 79,
+    "id": "vasilevsky",
+    "name": "华西列夫斯基",
+    "tier": "silver",
+    "default_role": "infantry",
+    "source": "hq_recruit",
+    "template": "generals/vasilevsky.png"
+  },
+  {
+    "index": 80,
+    "id": "peng_dehuai",
+    "name": "彭德怀",
+    "tier": "silver",
+    "default_role": "infantry",
+    "source": "hq_recruit",
+    "template": "generals/peng_dehuai.png"
+  },
+  {
+    "index": 81,
+    "id": "mannerheim",
+    "name": "曼纳海姆",
+    "tier": "silver",
+    "default_role": "infantry",
+    "source": "hq_recruit",
+    "template": "generals/mannerheim.png"
+  },
+  {
+    "index": 82,
+    "id": "bradley",
+    "name": "布拉德利",
+    "tier": "silver",
+    "default_role": "artillery",
+    "source": "hq_recruit",
+    "template": "generals/bradley.png"
+  },
+  {
+    "index": 83,
+    "id": "tito",
+    "name": "铁托",
+    "tier": "bronze",
+    "default_role": "infantry",
+    "source": "hq_recruit",
+    "template": "generals/tito.png"
+  },
+  {
+    "index": 84,
+    "id": "kuribayashi",
+    "name": "栗林忠道",
+    "tier": "bronze",
+    "default_role": "infantry",
+    "source": "hq_recruit",
+    "template": "generals/kuribayashi.png"
+  },
+  {
+    "index": 85,
+    "id": "crerar",
+    "name": "克里勒",
+    "tier": "bronze",
+    "default_role": "infantry",
+    "source": "hq_recruit",
+    "template": "generals/crerar.png"
+  },
+  {
+    "index": 86,
+    "id": "bagramyan",
+    "name": "巴格拉米扬",
+    "tier": "bronze",
+    "default_role": "tank",
+    "source": "hq_recruit",
+    "template": "generals/bagramyan.png"
+  },
+  {
+    "index": 87,
+    "id": "messe",
+    "name": "梅塞",
+    "tier": "bronze",
+    "default_role": "tank",
+    "source": "hq_recruit",
+    "template": "generals/messe.png"
+  },
+  {
+    "index": 88,
+    "id": "badoglio",
+    "name": "巴多格里奥",
+    "tier": "bronze",
+    "default_role": "artillery",
+    "source": "hq_recruit",
+    "template": "generals/badoglio.png"
+  },
+  {
+    "index": 89,
+    "id": "kassem",
+    "name": "卡塞姆",
+    "tier": "bronze",
+    "default_role": "infantry",
+    "source": "hq_recruit",
+    "template": "generals/kassem.png"
+  },
+  {
+    "index": 90,
+    "id": "pahlavi",
+    "name": "巴列维",
+    "tier": "bronze",
+    "default_role": "tank",
+    "source": "hq_recruit",
+    "template": "generals/pahlavi.png"
+  },
+  {
+    "index": 91,
+    "id": "kimmel",
+    "name": "金梅尔",
+    "tier": "bronze",
+    "default_role": "navy",
+    "source": "hq_recruit",
+    "template": "generals/kimmel.png"
+  },
+  {
+    "index": 92,
+    "id": "percival",
+    "name": "白思华",
+    "tier": "bronze",
+    "default_role": "infantry",
+    "source": "hq_recruit",
+    "template": "generals/percival.png"
+  },
+  {
+    "index": 93,
+    "id": "auchinleck",
+    "name": "奥金莱克",
+    "tier": "bronze",
+    "default_role": "tank",
+    "source": "hq_recruit",
+    "template": "generals/auchinleck.png"
+  },
+  {
+    "index": 94,
+    "id": "kuznetsov",
+    "name": "库兹涅佐夫",
+    "tier": "bronze",
+    "default_role": "navy",
+    "source": "hq_recruit",
+    "template": "generals/kuznetsov.png"
+  },
+  {
+    "index": 95,
+    "id": "blamey",
+    "name": "布莱梅",
+    "tier": "bronze",
+    "default_role": "infantry",
+    "source": "hq_recruit",
+    "template": "generals/blamey.png"
+  },
+  {
+    "index": 96,
+    "id": "heinrici",
+    "name": "海因里希",
+    "tier": "bronze",
+    "default_role": "infantry",
+    "source": "hq_recruit",
+    "template": "generals/heinrici.png"
+  },
+  {
+    "index": 97,
+    "id": "bock",
+    "name": "博克",
+    "tier": "bronze",
+    "default_role": "tank",
+    "source": "hq_recruit",
+    "template": "generals/bock.png"
+  },
+  {
+    "index": 98,
+    "id": "fletcher",
+    "name": "弗莱彻",
+    "tier": "bronze",
+    "default_role": "navy",
+    "source": "hq_recruit",
+    "template": "generals/fletcher.png"
+  },
+  {
+    "index": 99,
+    "id": "nasser",
+    "name": "纳赛尔",
+    "tier": "bronze",
+    "default_role": "infantry",
+    "source": "hq_recruit",
+    "template": "generals/nasser.png"
+  },
+  {
+    "index": 100,
+    "id": "slim",
+    "name": "斯利姆",
+    "tier": "bronze",
+    "default_role": "infantry",
+    "source": "hq_recruit",
+    "template": "generals/slim.png"
+  },
+  {
+    "index": 101,
+    "id": "tassigny",
+    "name": "塔西尼",
+    "tier": "bronze",
+    "default_role": "infantry",
+    "source": "hq_recruit",
+    "template": "generals/tassigny.png"
+  },
+  {
+    "index": 102,
+    "id": "de_gaulle",
+    "name": "戴高乐",
+    "tier": "bronze",
+    "default_role": "artillery",
+    "source": "hq_recruit",
+    "template": "generals/de_gaulle.png"
+  },
+  {
+    "index": 103,
+    "id": "zhu_de",
+    "name": "朱德",
+    "tier": "bronze",
+    "default_role": "artillery",
+    "source": "hq_recruit",
+    "template": "generals/zhu_de.png"
   }
 ]
