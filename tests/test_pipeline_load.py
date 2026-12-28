@@ -578,7 +578,7 @@ def test_account_box_templates_pipeline_and_export(tmp_path: Path) -> None:
     assert "豹2主战坦克 Lv.3" in md
 
     # Verify PC release interface builder stays synchronized with assets/interface.json
-    pc_iface = build_pc_interface("0.2.10")
+    pc_iface = build_pc_interface("0.2.11")
     pc_task_entries = {t["entry"] for t in pc_iface["task"]}
     assert "WC4_ScanAccountBox" in pc_task_entries
     assert "入侵失败处理" in pc_iface["option"]
