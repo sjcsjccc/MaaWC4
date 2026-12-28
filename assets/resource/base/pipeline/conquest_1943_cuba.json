@@ -71,11 +71,12 @@
     "post_delay": 0
   },
   "WC4_CubaRoundBody": {
-    "doc": "单局 1943 挑战征服古巴主入口分发节点（支持从开屏/大厅/征服/战场或任意弹窗与子界面自动清障碍并归位）",
+    "doc": "单局 1943 挑战征服古巴主入口分发节点（支持从开屏/大厅/征服/战场或任意弹窗与子界面自动清障碍并归位，胜负结算均可无缝续跑）",
     "recognition": "DirectHit",
     "action": "DoNothing",
     "next": [
       "WC4_CubaVictoryBanner",
+      "WC4_CubaFailureBanner",
       "WC4_CubaAlreadyInBattle",
       "WC4_ConfirmOverwriteSave",
       "WC4_ConfirmStartCuba",
@@ -560,18 +561,21 @@
     ]
   },
   "WC4_CubaSkipLoop": {
-    "doc": "1943 古巴挂机主循环：优先检测胜利结算/退回菜单，其次清弹窗、AI 回合自动点左下角加速，否则点沙漏跳过回合",
+    "doc": "1943 古巴挂机主循环：优先检测胜利/战败结算或退回菜单，其次清弹窗、AI 回合自动点左下角加速、点沙漏跳过回合；若所有战斗按钮与右上角暂停键均消失则经 3.5s 复核自动点过战败结算继续循环",
     "action": "DoNothing",
     "timeout": 300000,
     "rate_limit": 500,
     "next": [
       "WC4_CubaVictoryBanner",
+      "WC4_CubaFailureBanner",
       "WC4_CubaFinishedBackToConquest",
       "WC4_CubaFinishedBackToLobby",
       "WC4_CubaConfirmPopup",
       "WC4_CubaClosePopup",
       "WC4_CubaSpeedupAi",
-      "WC4_CubaSkipTurn"
+      "WC4_CubaSkipTurn",
+      "WC4_CubaStillInBattle",
+      "WC4_CubaBattleEndedSuspect"
     ]
   },
   "WC4_CubaVictoryBanner": {
@@ -595,8 +599,94 @@
       40
     ],
     "post_delay": 3500,
+    "focus": {
+      "Node.Action.Succeeded": "本把 1943 挑战征服胜利 (VICTORY)，正在结算..."
+    },
     "next": [
       "WC4_CubaPostVictoryLoop"
+    ]
+  },
+  "WC4_CubaFailureBanner": {
+    "doc": "识别战败银白色大字 FAILURE 横幅（兼容 16:9 与 20:9 及任意战场背景），点击屏幕推进战败结算并自动继续下一把循环",
+    "recognition": "TemplateMatch",
+    "template": [
+      "battle/banner_failure.png"
+    ],
+    "roi": [
+      0,
+      200,
+      0,
+      320
+    ],
+    "threshold": 0.62,
+    "action": "Click",
+    "target": [
+      640,
+      360,
+      40,
+      40
+    ],
+    "post_delay": 2500,
+    "focus": {
+      "Node.Action.Succeeded": "本把 1943 挑战征服失败 (FAILURE)，正在自动结算并继续循环..."
+    },
+    "next": [
+      "WC4_CubaPostFailureLoop"
+    ]
+  },
+  "WC4_CubaStillInBattle": {
+    "doc": "右上角暂停按钮仍可见，说明仍处于正常战斗或 AI 回合动画中，继续等待主循环",
+    "recognition": "TemplateMatch",
+    "template": [
+      "battle/btn_pause.png"
+    ],
+    "roi": [
+      -140,
+      0,
+      0,
+      110
+    ],
+    "threshold": 0.72,
+    "action": "DoNothing",
+    "pre_delay": 0,
+    "post_delay": 500,
+    "next": [
+      "WC4_CubaSkipLoop"
+    ]
+  },
+  "WC4_CubaBattleEndedSuspect": {
+    "doc": "防误判二次复核：右上角暂停按钮与所有战斗控件均消失时等待 3.5 秒再次确认，兼容不同分辨率/背景下的战败或无按钮结算画面",
+    "recognition": "DirectHit",
+    "action": "DoNothing",
+    "pre_delay": 0,
+    "post_delay": 3500,
+    "next": [
+      "WC4_CubaVictoryBanner",
+      "WC4_CubaFailureBanner",
+      "WC4_CubaFinishedBackToConquest",
+      "WC4_CubaFinishedBackToLobby",
+      "WC4_CubaStillInBattle",
+      "WC4_CubaConfirmPopup",
+      "WC4_CubaClosePopup",
+      "WC4_CubaFallbackTapSettlement"
+    ]
+  },
+  "WC4_CubaFallbackTapSettlement": {
+    "doc": "3.5 秒复核后仍无战场暂停按钮且未退回征服地图（例如战败 FAILURE 或过渡结算画面），点击屏幕中央推进结算并继续循环",
+    "recognition": "DirectHit",
+    "action": "Click",
+    "target": [
+      640,
+      360,
+      40,
+      40
+    ],
+    "post_delay": 2500,
+    "focus": {
+      "Node.Action.Succeeded": "检测到本把战局已结束（疑似战败结算界面），正在点击推进结算并继续循环..."
+    },
+    "next": [
+      "WC4_CubaPostFailureLoop"
     ]
   },
   "WC4_CubaPostVictoryLoop": {
@@ -608,8 +698,98 @@
       "WC4_CubaFinishedBackToConquest",
       "WC4_CubaFinishedBackToLobby",
       "WC4_CubaVictoryBanner",
+      "WC4_CubaFailureBanner",
       "WC4_CubaConfirmPopup",
       "WC4_CubaClosePopup"
+    ]
+  },
+  "WC4_CubaPostFailureLoop": {
+    "doc": "点击 FAILURE 或战败画面后的收尾推进：优先检测回到征服地图/主大厅或确认按钮，否则按有限步点击中央继续（不依赖 max_hit，适配无限循环）",
+    "action": "DoNothing",
+    "timeout": 45000,
+    "rate_limit": 500,
+    "next": [
+      "WC4_CubaFinishedBackToConquest",
+      "WC4_CubaFinishedBackToLobby",
+      "WC4_CubaFailureBanner",
+      "WC4_CubaVictoryBanner",
+      "WC4_CubaConfirmPopup",
+      "WC4_CubaClosePopup",
+      "WC4_CubaPostFailureTap1"
+    ]
+  },
+  "WC4_CubaPostFailureTap1": {
+    "doc": "战败结算推进第 1 次点击屏幕中央",
+    "recognition": "DirectHit",
+    "action": "Click",
+    "target": [
+      640,
+      360,
+      40,
+      40
+    ],
+    "post_delay": 1800,
+    "next": [
+      "WC4_CubaFinishedBackToConquest",
+      "WC4_CubaFinishedBackToLobby",
+      "WC4_CubaConfirmPopup",
+      "WC4_CubaClosePopup",
+      "WC4_CubaPostFailureTap2"
+    ]
+  },
+  "WC4_CubaPostFailureTap2": {
+    "doc": "战败结算推进第 2 次点击屏幕中央",
+    "recognition": "DirectHit",
+    "action": "Click",
+    "target": [
+      640,
+      360,
+      40,
+      40
+    ],
+    "post_delay": 1800,
+    "next": [
+      "WC4_CubaFinishedBackToConquest",
+      "WC4_CubaFinishedBackToLobby",
+      "WC4_CubaConfirmPopup",
+      "WC4_CubaClosePopup",
+      "WC4_CubaPostFailureTap3"
+    ]
+  },
+  "WC4_CubaPostFailureTap3": {
+    "doc": "战败结算推进第 3 次点击屏幕中央",
+    "recognition": "DirectHit",
+    "action": "Click",
+    "target": [
+      640,
+      360,
+      40,
+      40
+    ],
+    "post_delay": 1800,
+    "next": [
+      "WC4_CubaFinishedBackToConquest",
+      "WC4_CubaFinishedBackToLobby",
+      "WC4_CubaConfirmPopup",
+      "WC4_CubaClosePopup",
+      "WC4_CubaPostFailureTap4"
+    ]
+  },
+  "WC4_CubaPostFailureTap4": {
+    "doc": "战败结算推进第 4 次点击屏幕中央后返回主循环复核",
+    "recognition": "DirectHit",
+    "action": "Click",
+    "target": [
+      640,
+      360,
+      40,
+      40
+    ],
+    "post_delay": 2000,
+    "next": [
+      "WC4_CubaFinishedBackToConquest",
+      "WC4_CubaFinishedBackToLobby",
+      "WC4_CubaSkipLoop"
     ]
   },
   "WC4_CubaConfirmPopup": {

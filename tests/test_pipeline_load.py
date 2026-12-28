@@ -99,6 +99,7 @@ def test_cuba_1943_templates_exist() -> None:
         "battle/btn_ai_speedup.png",
         "battle/banner_victory.png",
         "battle/banner_victory_crown.png",
+        "battle/banner_failure.png",
     ]
     for rel in required_templates:
         assert (img_root / rel).exists(), f"Missing captured template: {rel}"
@@ -678,7 +679,7 @@ def test_account_box_templates_pipeline_and_export(tmp_path: Path) -> None:
     assert "豹2主战坦克 Lv.3" in md
 
     # Verify PC release interface builder stays synchronized with assets/interface.json
-    pc_iface = build_pc_interface("0.2.14")
+    pc_iface = build_pc_interface("0.2.15")
     pc_task_entries = {t["entry"] for t in pc_iface["task"]}
     assert "WC4_ScanAccountBox" in pc_task_entries
     assert "入侵失败处理" in pc_iface["option"]
@@ -936,4 +937,125 @@ def test_universal_any_screen_navigation_recovery() -> None:
         nb = [n.name for n in jb.get().nodes]
         assert nb[-1] == "WC4_NavAbortInBattle", f"{entry} did not safely abort in battle: {nb}"
         assert ctrl_b.clicks == [], f"{entry} clicked inside battle: {ctrl_b.clicks}"
+
+
+def test_cuba_conquest_failure_continues_loop() -> None:
+    """Verify 1943 Cuba Conquest handles FAILURE banner & no-HUD defeat fallback and keeps looping."""
+    import cv2
+    import numpy as np
+    from maa.controller import CustomController
+    from maa.tasker import Tasker
+
+    img_root = PROJECT_ROOT / "assets" / "resource" / "base" / "image"
+
+    def _imread(rel: str) -> np.ndarray:
+        return cv2.imdecode(np.fromfile(str(img_root / rel), dtype=np.uint8), cv2.IMREAD_COLOR)
+
+    def _canvas(*placements: tuple[str, int, int]) -> np.ndarray:
+        canvas = np.zeros((720, 1280, 3), dtype=np.uint8)
+        for rel, x, y in placements:
+            tpl = _imread(rel)
+            th, tw = tpl.shape[:2]
+            canvas[y : y + th, x : x + tw] = tpl
+        return canvas
+
+    frame_in_battle_ai = _canvas(("battle/btn_pause.png", 1202, 10))
+    frame_failure_banner = _canvas(("battle/banner_failure.png", 314, 320))
+    frame_defeat_stats_blank = np.full((720, 1280, 3), 24, dtype=np.uint8)
+    frame_victory = _canvas(("battle/banner_victory.png", 360, 80))
+    frame_conquest_exit = _canvas(("common/btn_exit_red.png", 1148, 656))
+
+    # 3-round scripted sequence:
+    #   Round 1: AI turn (btn_pause visible, 2 ticks) -> FAILURE banner -> blank stats card -> Conquest EXIT
+    #   Round 2: No-HUD fallback defeat screen (no btn_pause) -> Conquest EXIT
+    #   Round 3: VICTORY banner -> Conquest EXIT
+    class _MultiRoundCubaCtrl(CustomController):
+        def __init__(self) -> None:
+            super().__init__()
+            self.round_idx = 0
+            self.stage = "ai_wait"
+            self.ai_ticks = 2
+
+        def connect(self) -> bool:
+            return True
+
+        def request_uuid(self) -> str:
+            return "sim-cuba-multi-round"
+
+        def screencap(self) -> np.ndarray:
+            if self.stage == "ai_wait":
+                self.ai_ticks -= 1
+                if self.ai_ticks <= 0:
+                    self.stage = "failure_banner"
+                return frame_in_battle_ai
+            if self.stage == "failure_banner":
+                return frame_failure_banner
+            if self.stage == "failure_stats":
+                return frame_defeat_stats_blank
+            if self.stage == "fallback_defeat":
+                return frame_defeat_stats_blank
+            if self.stage == "victory":
+                return frame_victory
+            return frame_conquest_exit
+
+        def click(self, x: int, y: int) -> bool:
+            if self.stage == "failure_banner":
+                self.stage = "failure_stats"
+            elif self.stage == "failure_stats":
+                self.stage = "conquest_exit"
+            elif self.stage == "fallback_defeat":
+                self.stage = "conquest_exit"
+            elif self.stage == "victory":
+                self.stage = "conquest_exit"
+            elif self.stage == "conquest_exit":
+                # Clicking "Start next round" transitions to next scripted round's battle state
+                self.round_idx += 1
+                if self.round_idx == 1:
+                    self.stage = "fallback_defeat"
+                elif self.round_idx == 2:
+                    self.stage = "victory"
+            return True
+
+        def touch_down(self, contact: int, x: int, y: int, pressure: int) -> bool:
+            self._dx, self._dy = x, y
+            return True
+
+        def touch_up(self, contact: int) -> bool:
+            return self.click(getattr(self, "_dx", 0), getattr(self, "_dy", 0))
+
+    resource = load_wc4_resource(locale="zh_cn")
+    ctrl2 = _MultiRoundCubaCtrl()
+    assert ctrl2.post_connection().wait().succeeded
+    tasker2 = Tasker()
+    assert tasker2.bind(resource, ctrl2)
+
+    override = {
+        "WC4_CubaEnterRound": {"max_hit": 3},
+        # RoundBody simulates entering battle (clicking conquest map starts next round)
+        "WC4_CubaRoundBody": {
+            "action": "Click",
+            "target": [100, 100, 10, 10],
+            "post_delay": 0,
+            "next": ["WC4_CubaSkipLoop"],
+        },
+        "WC4_CubaStillInBattle": {"post_delay": 0},
+        "WC4_CubaBattleEndedSuspect": {"post_delay": 0},
+        "WC4_CubaFailureBanner": {"post_delay": 0},
+        "WC4_CubaFallbackTapSettlement": {"post_delay": 0},
+        "WC4_CubaPostFailureTap1": {"post_delay": 0},
+        "WC4_CubaVictoryBanner": {"post_delay": 0},
+        "WC4_CubaRoundComplete": {"post_delay": 0},
+    }
+    job = tasker2.post_task("WC4_Conquest1943Cuba", override).wait()
+    assert job.succeeded
+    names = [n.name for n in job.get().nodes]
+    assert "WC4_CubaStillInBattle" in names
+    assert "WC4_CubaFailureBanner" in names
+    assert "WC4_CubaPostFailureTap1" in names
+    assert "WC4_CubaFallbackTapSettlement" in names
+    assert "WC4_CubaVictoryBanner" in names
+    assert names.count("WC4_CubaRoundComplete") == 3
+    assert "WC4_CubaLogStart3" in names
+    assert "WC4_CubaLogDone3" in names
+    assert names[-1] == "WC4_CubaLoopDone"
 
