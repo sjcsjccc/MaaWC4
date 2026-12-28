@@ -145,6 +145,14 @@ def test_enrich_account_box_is_non_destructive() -> None:
     t90m = next(u for u in enriched["elite_forces"]["units"] if u["id"] == "t90m")
     assert t90m["stats_available"] is False
 
+    # Unlocked list must carry the same stats/skills fields as units[]
+    leopard_unlocked = next(u for u in enriched["elite_forces"]["unlocked_units"] if u["id"] == "leopard2")
+    assert leopard_unlocked["stats_available"] is True
+    assert leopard_unlocked["stats"] == leopard["stats"]
+    assert leopard_unlocked["skills"] == leopard["skills"]
+    t90m_unlocked = next(u for u in enriched["elite_forces"]["unlocked_units"] if u["id"] == "t90m")
+    assert t90m_unlocked["stats_available"] is False
+
 
 def test_account_box_markdown_includes_stats_tables() -> None:
     roster = load_roster()

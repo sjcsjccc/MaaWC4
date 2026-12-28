@@ -85,6 +85,10 @@ def _load_roster_faces() -> dict[str, list[np.ndarray]]:
             cv2.resize(face, (int(round(face.shape[1] * sc)), int(round(face.shape[0] * sc))))
             for sc in (1.20, 1.38)
         ]
+        # Optional high-accuracy modal-face override (e.g. for Recruit portraits framed tightly like terauchi).
+        override = _imread_unicode(root / "hq" / "detail_faces" / f"{gid}.png", cv2.IMREAD_COLOR)
+        if override is not None:
+            variants.insert(0, override)
         out[gid] = variants
     return out
 
@@ -147,7 +151,7 @@ def identify_general_in_detail_modal(
 def assign_unique_generals(
     captured_scores: list[dict[str, float]],
     *,
-    min_score: float = 0.55,
+    min_score: float = 0.76,
 ) -> dict[int, tuple[str, float]]:
     """Globally assign captured detail modals to unique general IDs by descending score."""
     pairs: list[tuple[float, int, str]] = []
@@ -272,7 +276,7 @@ def _position_on_first_owned(controller: Any, img: np.ndarray, scale: float) -> 
     mid_x = iw // 2
 
     # Step 1: If center already has a portrait, scroll left only while left neighbor still has a portrait.
-    for _ in range(8):
+    for _ in range(20):
         if not _slot_has_portrait(img, mid_x):
             break
         if not _slot_has_portrait(img, mid_x - 195):
@@ -415,12 +419,13 @@ class ScanOwnedGeneralDetailsAction(CustomAction):
         captured_scores: list[dict[str, float]] = []
         seen_plates: list[np.ndarray] = []
         dup_streak = 0
-        max_steps = min(40, max(target_count + 4, 18))
+        last_cx = mid_x
+        max_steps = min(120, max(target_count + 10, 18))
 
         for step in range(max_steps):
             if step > 0:
-                # Close modal first and inspect HQ carousel BEFORE tapping right neighbor (never tap empty `+`!).
-                _click_720(controller, mid_x - 437, 130, scale, 0.45)
+                # Close previous modal using its dynamic anchor `last_cx` and check right neighbor BEFORE tapping `+`!
+                _click_720(controller, last_cx - 437, 130, scale, 0.45)
                 hq_snap = _grab_720(controller)
                 if hq_snap is None:
                     break
@@ -445,6 +450,7 @@ class ScanOwnedGeneralDetailsAction(CustomAction):
                 break
 
             cx = info["modal_center_x"]
+            last_cx = cx
             plate = _nameplate_crop(img, cx)
             if any(_same_plate(plate, sp) for sp in seen_plates):
                 dup_streak += 1
@@ -458,10 +464,8 @@ class ScanOwnedGeneralDetailsAction(CustomAction):
             scores = _score_general_candidates(img, cx, candidate_ids=owned_ids or None)
             captured_records.append(info)
             captured_scores.append(scores)
-
-            if owned_ids and len(captured_records) >= len(owned_ids):
-                _click_720(controller, cx - 437, 130, scale, 0.35)
-                break
+            # Do NOT break early at len(owned_ids): accounts with unlisted purple generals have
+            # more HQ slots than Recruit tabs; let `_slot_has_portrait` stop cleanly at list end.
         else:
             snap = _grab_720(controller)
             if snap is not None:

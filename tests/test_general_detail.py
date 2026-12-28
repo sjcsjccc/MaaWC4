@@ -10,6 +10,7 @@ import numpy as np
 from agent.custom.box_export import build_account_box_payload, render_account_box_markdown
 from agent.custom.elite_export import load_elite_catalog
 from agent.custom.general_details_scan import (
+    assign_unique_generals,
     identify_general_in_detail_modal,
     merge_general_details_into_payload,
 )
@@ -20,6 +21,7 @@ from agent.custom.recognizers.general_detail import (
     EMBLEM_Y1,
     REF_CENTER_X,
     SLOT_OFFSETS_X,
+    GeneralDetailRecognizer,
     analyze_general_detail,
     load_lv_templates,
     load_skill_templates,
@@ -196,3 +198,25 @@ def test_scan_owned_general_details_registered_and_merge() -> None:
     assert "3/6/1/0/3/5" in md
     assert "装甲突袭 Lv.5(满级)" in md
     assert "振奋 Lv.4(红)" in md
+
+
+def test_assign_unique_generals_rejects_unlisted_low_scores() -> None:
+    scores = [
+        {"yamaguchi": 0.74, "terauchi": 0.70},  # simulates unlisted purple general
+        {"yamaguchi": 0.95, "terauchi": 0.40},  # real yamaguchi
+        {"terauchi": 0.99, "yamaguchi": 0.45},   # real terauchi with detail_faces override
+    ]
+    assigned = assign_unique_generals(scores)
+    assert 0 not in assigned
+    assert assigned[1][0] == "yamaguchi"
+    assert assigned[2][0] == "terauchi"
+
+
+def test_general_detail_recognizer_returns_dict_detail() -> None:
+    from types import SimpleNamespace
+
+    blank = np.zeros((720, 1280, 3), dtype=np.uint8)
+    reco = GeneralDetailRecognizer()
+    res = reco.analyze(None, SimpleNamespace(image=blank))  # type: ignore[arg-type]
+    assert isinstance(res.detail, dict)
+    assert res.detail["in_detail_modal"] is False

@@ -140,19 +140,20 @@ def enrich_account_box(payload: dict[str, Any]) -> dict[str, Any]:
                 "skills": summary["skills"],
             }
 
-    elite_units = enriched.get("elite_forces", {}).get("units", [])
-    for unit in elite_units:
-        uid = unit.get("id", "")
-        lvl = unit.get("level", 0)
-        lookup_lvl = lvl if isinstance(lvl, int) and lvl > 0 else None
-        ef_info = get_elite_force_stats(uid, level=lookup_lvl)
-        if ef_info is None:
-            continue
-        unit["stats_available"] = ef_info["stats_available"]
-        if lookup_lvl is not None and ef_info.get("level_stats") is not None:
-            unit["stats"] = ef_info["level_stats"]["stats"]
-            unit["skills"] = ef_info["level_stats"]["skills"]
-        elif ef_info["stats_available"] and "levels" in ef_info and "1" in ef_info["levels"]:
-            unit["unlock_cost_pieces"] = ef_info["levels"]["1"]["cost_pieces"]
+    elite_section = enriched.get("elite_forces", {})
+    for list_key in ("units", "unlocked_units"):
+        for unit in elite_section.get(list_key, []):
+            uid = unit.get("id", "")
+            lvl = unit.get("level", 0)
+            lookup_lvl = lvl if isinstance(lvl, int) and lvl > 0 else None
+            ef_info = get_elite_force_stats(uid, level=lookup_lvl)
+            if ef_info is None:
+                continue
+            unit["stats_available"] = ef_info["stats_available"]
+            if lookup_lvl is not None and ef_info.get("level_stats") is not None:
+                unit["stats"] = ef_info["level_stats"]["stats"]
+                unit["skills"] = ef_info["level_stats"]["skills"]
+            elif ef_info["stats_available"] and "levels" in ef_info and "1" in ef_info["levels"]:
+                unit["unlock_cost_pieces"] = ef_info["levels"]["1"]["cost_pieces"]
 
     return enriched

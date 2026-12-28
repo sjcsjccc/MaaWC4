@@ -1135,5 +1135,8 @@ def test_single_source_interface_configs_match() -> None:
     assert pc["option"] == android["option"]
     assert "WC4_BattleProbe" not in {t["entry"] for t in pc["task"]}
     assert "WC4_BattleProbe" not in {t["entry"] for t in android["task"]}
+    assert "扫描将领实际技能与星级" in src["option"]
+    assert "扫描将领实际技能与星级" not in pc["option"]
+    assert "扫描将领实际技能与星级" not in android["option"]
     assert pc["option"]["跳过回合节奏"]["cases"][0]["pipeline_override"]["WC4_CubaConfirmPopup"]["post_delay"] == 550
 

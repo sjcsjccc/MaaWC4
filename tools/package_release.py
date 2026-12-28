@@ -15,6 +15,9 @@ DEFAULT_VERSION = "0.2.19"
 # Debug/internal tasks present in assets/interface.json that should not ship in end-user releases.
 DEV_ONLY_ENTRIES = {"WC4_BattleProbe"}
 
+# Options requiring Python Agent that should be hidden in standalone no-Python PC & Android releases.
+PYTHON_ONLY_OPTIONS = {"扫描将领实际技能与星级"}
+
 # Per-platform task ordering & small metadata overrides (all task definitions & options come from assets/interface.json).
 PC_TASK_OVERRIDES: dict[str, dict] = {
     "WC4_Conquest1943Cuba": {
@@ -105,6 +108,7 @@ def _derive_tasks(
     *,
     overrides: dict[str, dict],
     order: list[str] | None = None,
+    exclude_options: set[str] | None = None,
 ) -> list[dict]:
     by_entry: dict[str, dict] = {}
     default_order: list[str] = []
@@ -114,6 +118,8 @@ def _derive_tasks(
             continue
         item = dict(raw)
         item.setdefault("check", False)
+        if exclude_options and "option" in item:
+            item["option"] = [opt for opt in item["option"] if opt not in exclude_options]
         if entry in overrides:
             item.update(overrides[entry])
         by_entry[entry] = item
@@ -144,7 +150,11 @@ def _collect_referenced_options(tasks: list[dict], src_options: dict) -> dict:
 
 def build_pc_interface(version: str) -> dict:
     src_iface = _load_source_interface()
-    tasks = _derive_tasks(src_iface, overrides=PC_TASK_OVERRIDES)
+    tasks = _derive_tasks(
+        src_iface,
+        overrides=PC_TASK_OVERRIDES,
+        exclude_options=PYTHON_ONLY_OPTIONS,
+    )
     options = _collect_referenced_options(tasks, src_iface.get("option", {}))
     return {
         "interface_version": 2,
@@ -184,6 +194,7 @@ def build_android_interface(version: str) -> dict:
         src_iface,
         overrides=ANDROID_TASK_OVERRIDES,
         order=ANDROID_TASK_ORDER,
+        exclude_options=PYTHON_ONLY_OPTIONS,
     )
     options = _collect_referenced_options(tasks, src_iface.get("option", {}))
     return {

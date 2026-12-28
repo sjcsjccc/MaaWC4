@@ -355,7 +355,7 @@ class GeneralDetailRecognizer(CustomRecognition):
     ) -> CustomRecognition.AnalyzeResult:
         result = analyze_general_detail(argv.image)
         if not result.get("in_detail_modal"):
-            return CustomRecognition.AnalyzeResult(box=None, detail=json.dumps(result, ensure_ascii=False))
+            return CustomRecognition.AnalyzeResult(box=None, detail=result)
         cx = result["modal_center_x"]
         box = (max(0, cx - 460), 110, 920, 480)
-        return CustomRecognition.AnalyzeResult(box=box, detail=json.dumps(result, ensure_ascii=False))
+        return CustomRecognition.AnalyzeResult(box=box, detail=result)
