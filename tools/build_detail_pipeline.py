@@ -84,6 +84,9 @@ def build_pipeline() -> dict[str, Any]:
             "WC4_GD_SkipIfRecruitOpen",
             "WC4_GD_Start",
             "WC4_GD_HqAnchor",
+        ],
+        "timeout": 3000,
+        "on_error": [
             "WC4_GD_Done",
         ],
     }
@@ -110,7 +113,6 @@ def build_pipeline() -> dict[str, Any]:
             "[JumpBack]WC4_GD_PosRightSwipe",
             "[JumpBack]WC4_GD_PosFineLeft",
             "WC4_GD_OpenFirst",
-            "WC4_GD_Done",
         ],
     }
 
@@ -191,10 +193,12 @@ def build_pipeline() -> dict[str, Any]:
         "target": "WC4_GD_HqAnchor",
         "target_offset": rel_hq(575, 400, 40, 40),
         "post_delay": 750,
+        "timeout": 2500,
         "next": [
             "WC4_GD_Start",
+        ],
+        "on_error": [
             "WC4_GD_OpenFirstFallback",
-            "WC4_GD_Done",
         ],
     }
 
@@ -205,8 +209,11 @@ def build_pipeline() -> dict[str, Any]:
         "target": "WC4_GD_HqAnchor",
         "target_offset": rel_hq(620, 400, 40, 40),
         "post_delay": 750,
+        "timeout": 2500,
         "next": [
             "WC4_GD_Start",
+        ],
+        "on_error": [
             "WC4_GD_Done",
         ],
     }
@@ -272,17 +279,17 @@ def build_pipeline() -> dict[str, Any]:
 
     # 6 branches x 6 star cells (sequential 6 -> 1: first lit cell == exact star count!)
     for b_idx, (branch, xs, y) in enumerate(BRANCHES):
-        next_branch_start = (
-            f"WC4_GD_Star_{BRANCHES[b_idx + 1][0]}_6"
+        next_branch_targets = (
+            [f"WC4_GD_Star_{BRANCHES[b_idx + 1][0]}_6"]
             if b_idx + 1 < len(BRANCHES)
-            else "WC4_GD_S1_Present"
+            else ["WC4_GD_S1_Present", "WC4_GD_Close"]
         )
         for star_num in range(6, 0, -1):
             cx = xs[star_num - 1]
             next_targets = (
-                [f"WC4_GD_Star_{branch}_{star_num - 1}", next_branch_start]
+                [f"WC4_GD_Star_{branch}_{star_num - 1}"] + next_branch_targets
                 if star_num > 1
-                else [next_branch_start]
+                else next_branch_targets
             )
             # Check copper/gold/silver lit pixels inside tight 20x20 box
             # Use OR across the 3 HSV sub-ranges via MaaFramework `Or`!
@@ -304,7 +311,7 @@ def build_pipeline() -> dict[str, Any]:
                 "action": "DoNothing",
                 "pre_delay": 0,
                 "post_delay": 0,
-                "next": [next_branch_start],
+                "next": list(next_branch_targets),
             }
             # Fallback to next lower star if this star is NOT lit
             if star_num > 1:
@@ -328,7 +335,7 @@ def build_pipeline() -> dict[str, Any]:
                     "action": "DoNothing",
                     "pre_delay": 0,
                     "post_delay": 0,
-                    "next": [next_branch_start],
+                    "next": list(next_branch_targets),
                 }
                 prev = nodes[f"WC4_GD_Star_{branch}_2_Miss"]
                 prev["next"] = [f"WC4_GD_Star_{branch}_1", f"WC4_GD_Star_{branch}_1_Miss"]
@@ -541,8 +548,11 @@ def build_pipeline() -> dict[str, Any]:
         "target": "WC4_GD_Anchor",
         "target_offset": rel_title(190, 118, 26, 26),
         "post_delay": 450,
+        "timeout": 3000,
         "next": [
             "WC4_GD_AfterCloseHq",
+        ],
+        "on_error": [
             "WC4_GD_Done",
         ],
     }
@@ -556,8 +566,11 @@ def build_pipeline() -> dict[str, Any]:
         "action": "DoNothing",
         "pre_delay": 0,
         "post_delay": 0,
+        "timeout": 1500,
         "next": [
             "WC4_GD_StepRight",
+        ],
+        "on_error": [
             "WC4_GD_Done",
         ],
     }
@@ -585,8 +598,11 @@ def build_pipeline() -> dict[str, Any]:
         "target": "WC4_GD_AfterCloseHq",
         "target_offset": rel_hq(620, 400, 40, 40),
         "post_delay": 650,
+        "timeout": 2500,
         "next": [
             "WC4_GD_Start",
+        ],
+        "on_error": [
             "WC4_GD_Done",
         ],
     }
@@ -604,7 +620,7 @@ def build_pipeline() -> dict[str, Any]:
     }
 
     nodes["WC4_GD_ExportJson"] = {
-        "doc": "将扫描日志中的实机星级与技能结果合并导出（Android 走 Toybox sh，Windows 走 PowerShell，免 Python）",
+        "doc": "将扫描日志中的实机星级与技能结果导出（Android 导出原始记录 .txt，Windows 通过 PowerShell 合并至 owned_generals.json，免 Python）",
         "recognition": "DirectHit",
         "action": "DoNothing",
         "next": [
@@ -613,7 +629,7 @@ def build_pipeline() -> dict[str, Any]:
     }
 
     nodes["WC4_GD_ExportAndroidJson"] = {
-        "doc": "手机端纯 Toybox sh 解析 maafw.log 中的 WC4_GD_* 记录并导出 MaaWC4_owned_general_details.json",
+        "doc": "手机端纯 Toybox sh 解析 maafw.log 中的 WC4_GD_* 记录并导出原始节点记录 /sdcard/Download/MaaWC4_owned_general_details.txt（未合并进 JSON）",
         "action": "Command",
         "exec": "/system/bin/sh",
         "args": [

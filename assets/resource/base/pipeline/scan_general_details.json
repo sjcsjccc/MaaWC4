@@ -11,7 +11,10 @@
     "next": [
       "WC4_GD_SkipIfRecruitOpen",
       "WC4_GD_Start",
-      "WC4_GD_HqAnchor",
+      "WC4_GD_HqAnchor"
+    ],
+    "timeout": 3000,
+    "on_error": [
       "WC4_GD_Done"
     ]
   },
@@ -49,8 +52,7 @@
       "[JumpBack]WC4_GD_PosLeftSwipe",
       "[JumpBack]WC4_GD_PosRightSwipe",
       "[JumpBack]WC4_GD_PosFineLeft",
-      "WC4_GD_OpenFirst",
-      "WC4_GD_Done"
+      "WC4_GD_OpenFirst"
     ]
   },
   "WC4_GD_PosLeftSwipe": {
@@ -201,10 +203,12 @@
       14
     ],
     "post_delay": 750,
+    "timeout": 2500,
     "next": [
-      "WC4_GD_Start",
-      "WC4_GD_OpenFirstFallback",
-      "WC4_GD_Done"
+      "WC4_GD_Start"
+    ],
+    "on_error": [
+      "WC4_GD_OpenFirstFallback"
     ]
   },
   "WC4_GD_OpenFirstFallback": {
@@ -219,8 +223,11 @@
       14
     ],
     "post_delay": 750,
+    "timeout": 2500,
     "next": [
-      "WC4_GD_Start",
+      "WC4_GD_Start"
+    ],
+    "on_error": [
       "WC4_GD_Done"
     ]
   },
@@ -10165,7 +10172,8 @@
     "pre_delay": 0,
     "post_delay": 0,
     "next": [
-      "WC4_GD_S1_Present"
+      "WC4_GD_S1_Present",
+      "WC4_GD_Close"
     ]
   },
   "WC4_GD_Star_marching_6_Miss": {
@@ -10254,7 +10262,8 @@
     "pre_delay": 0,
     "post_delay": 0,
     "next": [
-      "WC4_GD_S1_Present"
+      "WC4_GD_S1_Present",
+      "WC4_GD_Close"
     ]
   },
   "WC4_GD_Star_marching_5_Miss": {
@@ -10343,7 +10352,8 @@
     "pre_delay": 0,
     "post_delay": 0,
     "next": [
-      "WC4_GD_S1_Present"
+      "WC4_GD_S1_Present",
+      "WC4_GD_Close"
     ]
   },
   "WC4_GD_Star_marching_4_Miss": {
@@ -10432,7 +10442,8 @@
     "pre_delay": 0,
     "post_delay": 0,
     "next": [
-      "WC4_GD_S1_Present"
+      "WC4_GD_S1_Present",
+      "WC4_GD_Close"
     ]
   },
   "WC4_GD_Star_marching_3_Miss": {
@@ -10521,7 +10532,8 @@
     "pre_delay": 0,
     "post_delay": 0,
     "next": [
-      "WC4_GD_S1_Present"
+      "WC4_GD_S1_Present",
+      "WC4_GD_Close"
     ]
   },
   "WC4_GD_Star_marching_2_Miss": {
@@ -10610,7 +10622,8 @@
     "pre_delay": 0,
     "post_delay": 0,
     "next": [
-      "WC4_GD_S1_Present"
+      "WC4_GD_S1_Present",
+      "WC4_GD_Close"
     ]
   },
   "WC4_GD_Star_marching_1_Miss": {
@@ -10620,7 +10633,8 @@
     "pre_delay": 0,
     "post_delay": 0,
     "next": [
-      "WC4_GD_S1_Present"
+      "WC4_GD_S1_Present",
+      "WC4_GD_Close"
     ]
   },
   "WC4_GD_S1_Present": {
@@ -22074,8 +22088,11 @@
       -10
     ],
     "post_delay": 450,
+    "timeout": 3000,
     "next": [
-      "WC4_GD_AfterCloseHq",
+      "WC4_GD_AfterCloseHq"
+    ],
+    "on_error": [
       "WC4_GD_Done"
     ]
   },
@@ -22095,8 +22112,11 @@
     "action": "DoNothing",
     "pre_delay": 0,
     "post_delay": 0,
+    "timeout": 1500,
     "next": [
-      "WC4_GD_StepRight",
+      "WC4_GD_StepRight"
+    ],
+    "on_error": [
       "WC4_GD_Done"
     ]
   },
@@ -22140,8 +22160,11 @@
       14
     ],
     "post_delay": 650,
+    "timeout": 2500,
     "next": [
-      "WC4_GD_Start",
+      "WC4_GD_Start"
+    ],
+    "on_error": [
       "WC4_GD_Done"
     ]
   },
@@ -22157,7 +22180,7 @@
     ]
   },
   "WC4_GD_ExportJson": {
-    "doc": "将扫描日志中的实机星级与技能结果合并导出（Android 走 Toybox sh，Windows 走 PowerShell，免 Python）",
+    "doc": "将扫描日志中的实机星级与技能结果导出（Android 导出原始记录 .txt，Windows 通过 PowerShell 合并至 owned_generals.json，免 Python）",
     "recognition": "DirectHit",
     "action": "DoNothing",
     "next": [
@@ -22165,7 +22188,7 @@
     ]
   },
   "WC4_GD_ExportAndroidJson": {
-    "doc": "手机端纯 Toybox sh 解析 maafw.log 中的 WC4_GD_* 记录并导出 MaaWC4_owned_general_details.json",
+    "doc": "手机端纯 Toybox sh 解析 maafw.log 中的 WC4_GD_* 记录并导出原始节点记录 /sdcard/Download/MaaWC4_owned_general_details.txt（未合并进 JSON）",
     "action": "Command",
     "exec": "/system/bin/sh",
     "args": [

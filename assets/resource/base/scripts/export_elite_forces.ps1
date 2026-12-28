@@ -39,11 +39,17 @@ function Find-MaafwLog {
     param([string]$OutDir)
     $candidates = @(
         (Join-Path $OutDir 'debug\maafw.log'),
+        (Join-Path $OutDir 'debug\debug\maafw.log'),
         (Join-Path $OutDir 'gui\debug\maafw.log'),
         'debug\maafw.log',
+        'debug\debug\maafw.log',
         '..\debug\maafw.log'
     )
-    return $candidates | Where-Object { $_ -and (Test-Path -LiteralPath $_) } | Select-Object -First 1
+    return $candidates |
+        Where-Object { $_ -and (Test-Path -LiteralPath $_) } |
+        ForEach-Object { Get-Item -LiteralPath $_ } |
+        Sort-Object LastWriteTime -Descending |
+        Select-Object -First 1 -ExpandProperty FullName
 }
 
 function Write-Utf8NoBom {
