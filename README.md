@@ -77,6 +77,10 @@ python -m venv .venv
 
 ---
 
+## 项目开发者
+
+MaaWC4 由 [@sjcsjccc](https://github.com/sjcsjccc) 和 [@MORTEN-Gaming](https://github.com/MORTEN-Gaming) 共同开发。
+
 ## 开源协议与致谢
 
 本项目采用 **[GNU Affero General Public License v3.0 (AGPL-3.0)](LICENSE)** 开源发布。
