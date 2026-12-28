@@ -71,7 +71,7 @@
     "post_delay": 0
   },
   "WC4_CubaRoundBody": {
-    "doc": "单局 1943 挑战征服古巴主入口分发节点（兼容大厅/征服/战场及 HQ/统治/精英部队等任意子界面衔接启动）",
+    "doc": "单局 1943 挑战征服古巴主入口分发节点（支持从开屏/大厅/征服/战场或任意弹窗与子界面自动清障碍并归位）",
     "recognition": "DirectHit",
     "action": "DoNothing",
     "next": [
@@ -79,18 +79,24 @@
       "WC4_CubaAlreadyInBattle",
       "WC4_ConfirmOverwriteSave",
       "WC4_ConfirmStartCuba",
+      "[JumpBack]WC4_NavTapTitleStart",
+      "[JumpBack]WC4_NavDismissRewardPopup",
+      "[JumpBack]WC4_NavCloseRecruitModal",
+      "[JumpBack]WC4_NavCancelConfirmDialog",
+      "[JumpBack]WC4_NavCloseGenericModal",
+      "[JumpBack]WC4_NavExitDeployScreen",
       "WC4_ClickCubaFlag",
       "WC4_NudgeCubaUpFromBottom",
       "WC4_AlreadyInChallengeMode",
       "WC4_SwitchToChallenge",
       "WC4_EnterConquest",
-      "WC4_CubaExitOtherScreen"
+      "[JumpBack]WC4_NavClickExitRed"
     ],
     "pre_delay": 0,
     "post_delay": 0
   },
   "WC4_CubaExitOtherScreen": {
-    "doc": "若当前停留在 HQ/精英部队/统治等非征服子界面（排在征服页签与大厅节点之后），点击 EXIT 退回大厅以便顺畅串联多任务",
+    "doc": "保留兼容节点：若当前停留在非征服子界面，点击 EXIT 退回大厅以便顺畅串联多任务",
     "recognition": "TemplateMatch",
     "template": [
       "common/btn_exit_red.png"
@@ -110,30 +116,51 @@
     ]
   },
   "WC4_AlreadyInChallengeMode": {
-    "doc": "通过底部【挑战】页签蓝色高亮背景确认当前已在挑战征服界面（兼容 16:9 与 20:9 居中布局）",
-    "recognition": "ColorMatch",
-    "roi": [
-      620,
-      -55,
-      460,
-      42
+    "doc": "联合校验底部【挑战】页签模板与蓝色高亮背景，确认当前真正位于挑战征服界面（兼容 16:9 与 20:9，绝不在 HQ/部署/战令等界面误判）",
+    "recognition": "And",
+    "all_of": [
+      {
+        "sub_name": "tab",
+        "recognition": "TemplateMatch",
+        "template": [
+          "conquest/tab_challenge_selected.png"
+        ],
+        "roi": [
+          0,
+          -85,
+          0,
+          0
+        ],
+        "threshold": 0.82
+      },
+      {
+        "recognition": "ColorMatch",
+        "roi": "tab",
+        "roi_offset": [
+          -80,
+          -5,
+          160,
+          5
+        ],
+        "method": 4,
+        "lower": [
+          [
+            28,
+            58,
+            82
+          ]
+        ],
+        "upper": [
+          [
+            75,
+            108,
+            150
+          ]
+        ],
+        "count": 800
+      }
     ],
-    "method": 4,
-    "lower": [
-      [
-        28,
-        58,
-        82
-      ]
-    ],
-    "upper": [
-      [
-        75,
-        108,
-        150
-      ]
-    ],
-    "count": 800,
+    "box_index": 0,
     "action": "DoNothing",
     "next": [
       "WC4_SelectYear1943"

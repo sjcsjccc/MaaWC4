@@ -1,12 +1,18 @@
 {
   "WC4_DailyRoutine": {
-    "doc": "日常收菜入口：支持从主大厅/统治/商店/征服界面启动，自动领取奇观奖励、已完成派遣奖励、商店每日免费精英礼包、一键自动派遣空闲绿色任务，并按开关自动领取每日任务/精英战令、成就、战争与挑战征服通行证奖励（兼容 16:9 与 20:9）",
+    "doc": "日常收菜入口：支持从开屏/大厅/统治/商店/征服/HQ/精英部队/各类弹窗等任意非战场界面启动，自动清弹窗并归位至统治，依次领取奇观奖励、已完成派遣奖励、商店每日免费精英礼包、一键自动派遣空闲绿色任务，并按开关自动领取每日任务/精英战令、成就、战争与挑战征服通行证奖励（兼容 16:9 与 20:9）",
     "next": [
+      "WC4_NavAbortInBattle",
       "WC4_DailyDismissWonderReward",
       "WC4_DailyDismissTaskReward",
+      "[JumpBack]WC4_NavTapTitleStart",
+      "[JumpBack]WC4_NavCloseRecruitModal",
+      "[JumpBack]WC4_NavCancelConfirmDialog",
+      "[JumpBack]WC4_NavCloseGenericModal",
+      "[JumpBack]WC4_NavExitDeployScreen",
       "WC4_DailyAlreadyInDomination",
       "WC4_EnterDomination",
-      "WC4_DailyExitOtherScreen"
+      "[JumpBack]WC4_NavClickExitRed"
     ]
   },
   "WC4_DailyAlreadyInDomination": {

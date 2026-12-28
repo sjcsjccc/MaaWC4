@@ -1,16 +1,23 @@
 {
   "WC4_ScanAccountBox": {
-    "doc": "账号 Box 完整导出总入口：支持从大厅/统治/征服/剧本/HQ/招募/精英部队任意界面启动，自动采集指挥官等级（及资源）、遍历全部 103 位将领与 47 种精英部队等级，合并导出 JSON 与可读清单（兼容 16:9 与 20:9）",
+    "doc": "账号 Box 完整导出总入口：支持从开屏/大厅/统治/征服/剧本/HQ/招募/精英部队/商店/各类弹窗等任意非战场界面启动，自动清弹窗归位至 HQ 采集指挥官等级（及资源）、遍历全部 103 位将领与 47 种精英部队等级，合并导出 JSON 与可读清单（兼容 16:9 与 20:9）",
     "action": "DoNothing",
     "pre_delay": 0,
     "post_delay": 0,
     "next": [
+      "WC4_NavAbortInBattle",
       "WC4_ScanBoxCloseEliteDetail",
-      "WC4_ScanBoxExitEliteToHQ",
       "WC4_ScanBoxCloseRecruitToHQ",
+      "[JumpBack]WC4_NavTapTitleStart",
+      "[JumpBack]WC4_NavDismissRewardPopup",
+      "[JumpBack]WC4_NavCancelConfirmDialog",
+      "[JumpBack]WC4_NavCloseGenericModal",
+      "[JumpBack]WC4_NavExitDeployScreen",
+      "WC4_ScanBoxExitEliteToHQ",
       "WC4_ScanBoxOnHQMain",
       "WC4_ScanBoxEnterHQFromLobby",
-      "WC4_ScanBoxEnterHQFromMap"
+      "WC4_ScanBoxEnterHQFromMap",
+      "[JumpBack]WC4_NavClickExitRed"
     ]
   },
   "WC4_ScanBoxCloseEliteDetail": {

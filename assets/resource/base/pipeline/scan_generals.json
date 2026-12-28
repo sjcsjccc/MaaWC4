@@ -1,11 +1,18 @@
 {
   "WC4_ScanOwnedGenerals": {
-    "doc": "识别已有将领总入口：支持从主大厅/统治/HQ/招募任意界面启动，自动进入 HQ 招募页依次遍历金、银、铜全部 103 位将领并输出已拥有将领名单（兼容 16:9 与 20:9）",
+    "doc": "识别已有将领总入口：支持从开屏/主大厅/统治/征服/剧本/HQ/精英部队/商店/各类弹窗等任意非战场界面启动，自动归位并进入 HQ 招募页依次遍历金、银、铜全部 103 位将领并导出 JSON（兼容 16:9 与 20:9）",
     "next": [
+      "WC4_NavAbortInBattle",
       "WC4_ScanGenAnchorRecruit",
+      "[JumpBack]WC4_NavTapTitleStart",
+      "[JumpBack]WC4_NavDismissRewardPopup",
+      "[JumpBack]WC4_NavCancelConfirmDialog",
+      "[JumpBack]WC4_NavCloseGenericModal",
+      "[JumpBack]WC4_NavExitDeployScreen",
       "WC4_ScanGenOpenRecruitFromHQ",
       "WC4_ScanGenEnterHQFromLobby",
-      "WC4_ScanGenEnterHQFromDomination"
+      "WC4_ScanGenEnterHQFromDomination",
+      "[JumpBack]WC4_NavClickExitRed"
     ]
   },
   "WC4_ScanGenEnterHQFromLobby": {

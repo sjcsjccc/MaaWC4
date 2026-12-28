@@ -35,6 +35,14 @@ def test_resource_bundle_and_custom_handlers_load() -> None:
         "WC4_ResetCamera",
         "WC4_Conquest1943Cuba",
         "WC4_CubaSkipLoop",
+        "WC4_NavAbortInBattle",
+        "WC4_NavTapTitleStart",
+        "WC4_NavDismissRewardPopup",
+        "WC4_NavCloseRecruitModal",
+        "WC4_NavCancelConfirmDialog",
+        "WC4_NavCloseGenericModal",
+        "WC4_NavExitDeployScreen",
+        "WC4_NavClickExitRed",
     }
     assert expected_entries.issubset(nodes)
 
@@ -83,6 +91,8 @@ def test_cuba_1943_templates_exist() -> None:
         "common/btn_confirm.png",
         "common/btn_confirm_wide.png",
         "common/btn_close.png",
+        "common/btn_cancel_blue.png",
+        "common/btn_deploy_close.png",
         "common/btn_exit_red.png",
         "battle/btn_next_turn.png",
         "battle/btn_pause.png",
@@ -668,8 +678,262 @@ def test_account_box_templates_pipeline_and_export(tmp_path: Path) -> None:
     assert "豹2主战坦克 Lv.3" in md
 
     # Verify PC release interface builder stays synchronized with assets/interface.json
-    pc_iface = build_pc_interface("0.2.13")
+    pc_iface = build_pc_interface("0.2.14")
     pc_task_entries = {t["entry"] for t in pc_iface["task"]}
     assert "WC4_ScanAccountBox" in pc_task_entries
     assert "入侵失败处理" in pc_iface["option"]
     assert "Box扫描后返回主界面" in pc_iface["option"]
+
+
+def test_universal_any_screen_navigation_recovery() -> None:
+    """Verify common_nav.json multi-screen recovery & safety guards across all tasks via C++ Tasker."""
+    import cv2
+    import numpy as np
+    from maa.controller import CustomController
+    from maa.tasker import Tasker
+
+    img_root = PROJECT_ROOT / "assets" / "resource" / "base" / "image"
+
+    def _imread(rel: str) -> np.ndarray:
+        return cv2.imdecode(np.fromfile(str(img_root / rel), dtype=np.uint8), cv2.IMREAD_COLOR)
+
+    def _canvas(*placements: tuple[str, int, int], fill_rect: tuple[int, int, int, int, tuple[int, int, int]] | None = None) -> np.ndarray:
+        canvas = np.zeros((720, 1280, 3), dtype=np.uint8)
+        if fill_rect is not None:
+            x, y, w, h, bgr = fill_rect
+            canvas[y : y + h, x : x + w] = bgr
+        for rel, x, y in placements:
+            tpl = _imread(rel)
+            th, tw = tpl.shape[:2]
+            canvas[y : y + th, x : x + tw] = tpl
+        return canvas
+
+    # Synthetic frames mirroring real WC4 screens (including modal mask bleed-through!)
+    frame_title = _canvas(("startup/title_start.png", 530, 345))
+    frame_lobby = _canvas(
+        ("lobby/btn_conquest.png", 670, 224),
+        ("lobby/btn_domination.png", 214, 464),
+        ("lobby/btn_hq.png", 559, 464),
+    )
+    frame_dom = _canvas(
+        ("domination/icon_troops.png", 956, 10),
+        ("domination/btn_hq_bottom.png", 8, 635),
+        ("common/btn_exit_red.png", 1148, 656),
+    )
+    # HQ with bottom blue-gray pixels that previously fooled old ColorMatch WC4_AlreadyInChallengeMode!
+    frame_hq = _canvas(
+        ("hq/btn_recruit_generals.png", 6, 102),
+        ("elite/tab_elite_bottom.png", 12, 628),
+        ("common/btn_exit_red.png", 1148, 656),
+        fill_rect=(620, 665, 460, 42, (110, 82, 50)),  # BGR for RGB(50,82,110)
+    )
+    # Recruit modal open OVER HQ (bleeds btn_recruit_generals + tab_elite_bottom + EXIT!)
+    frame_recruit_modal = _canvas(
+        ("hq/title_recruit.png", 600, 34),
+        ("hq/btn_recruit_generals.png", 6, 102),
+        ("elite/tab_elite_bottom.png", 12, 628),
+        ("common/btn_exit_red.png", 1148, 656),
+    )
+    # Elite Forces overview & Elite Detail modal (bleeds tab_infantry + tab_air + EXIT!)
+    frame_elite = _canvas(
+        ("elite/tab_infantry_selected.png", 32, 132),
+        ("elite/tab_air.png", 32, 520),
+        ("common/btn_exit_red.png", 1148, 656),
+    )
+    frame_elite_detail = _canvas(
+        ("elite/btn_close_detail.png", 204, 122),
+        ("elite/tab_infantry.png", 32, 132),
+        ("elite/tab_air.png", 32, 520),
+        ("common/btn_exit_red.png", 1148, 656),
+    )
+    # Pre-battle deploy screen (no EXIT, top-right white X + bottom reset icon)
+    frame_deploy = _canvas(
+        ("invasion/btn_deploy_reset.png", 954, 650),
+        ("common/btn_deploy_close.png", 1212, 22),
+    )
+    # Generic confirmation dialog with blue cancel X over Conquest screen
+    frame_confirm_blue = _canvas(
+        ("common/btn_cancel_blue.png", 712, 494),
+        ("common/btn_exit_red.png", 1148, 656),
+    )
+    # Conquest Challenge tab selected (highlighted blue) + 1943 card visible
+    frame_conquest_challenge = _canvas(
+        ("conquest/tab_challenge_selected.png", 690, 666),
+        ("conquest/year_1943.png", 1040, 110),
+        ("common/btn_exit_red.png", 1148, 656),
+        fill_rect=(620, 665, 460, 42, (110, 82, 50)),
+    )
+    # Pause menu inside active battle (has BOTH btn_pause and btn_close!)
+    frame_battle_pause = _canvas(
+        ("battle/btn_pause.png", 1202, 10),
+        ("common/btn_close.png", 164, 81),
+    )
+
+    class _SeqController(CustomController):
+        def __init__(self, frames: list[np.ndarray]) -> None:
+            super().__init__()
+            self.frames = list(frames)
+            self.idx = 0
+            self.clicks: list[tuple[int, int]] = []
+
+        def connect(self) -> bool:
+            return True
+
+        def request_uuid(self) -> str:
+            return "sim-common-nav"
+
+        def screencap(self) -> np.ndarray:
+            return self.frames[min(self.idx, len(self.frames) - 1)]
+
+        def click(self, x: int, y: int) -> bool:
+            self.clicks.append((x, y))
+            if self.idx < len(self.frames) - 1:
+                self.idx += 1
+            return True
+
+        def touch_down(self, contact: int, x: int, y: int, pressure: int) -> bool:
+            self._dx, self._dy = x, y
+            self._moved = False
+            return True
+
+        def touch_move(self, contact: int, x: int, y: int, pressure: int) -> bool:
+            if abs(y - getattr(self, "_dy", y)) > 40 or abs(x - getattr(self, "_dx", x)) > 40:
+                self._moved = True
+            return True
+
+        def touch_up(self, contact: int) -> bool:
+            if getattr(self, "_moved", False):
+                return True
+            return self.click(getattr(self, "_dx", 0), getattr(self, "_dy", 0))
+
+    resource = load_wc4_resource(locale="zh_cn")
+    fast_nav = {
+        "WC4_NavTapTitleStart": {"post_delay": 0},
+        "WC4_NavDismissRewardPopup": {"post_delay": 0},
+        "WC4_NavCloseRecruitModal": {"post_delay": 0},
+        "WC4_NavCancelConfirmDialog": {"post_delay": 0},
+        "WC4_NavCloseGenericModal": {"post_delay": 0},
+        "WC4_NavExitDeployScreen": {"post_delay": 0},
+        "WC4_NavClickExitRed": {"post_delay": 0},
+    }
+
+    # 1. DailyRoutine starting from Title -> EliteDetail -> Elite -> HQ -> Lobby -> Domination
+    ctrl1 = _SeqController([frame_title, frame_elite_detail, frame_elite, frame_hq, frame_lobby, frame_dom])
+    assert ctrl1.post_connection().wait().succeeded
+    t1 = Tasker()
+    assert t1.bind(resource, ctrl1)
+    j1 = t1.post_task(
+        "WC4_DailyRoutine",
+        {
+            **fast_nav,
+            "WC4_EnterDomination": {"post_delay": 0},
+            "WC4_DailyDominationStart": {"post_delay": 0, "next": []},
+        },
+    ).wait()
+    assert j1.succeeded
+    n1 = [n.name for n in j1.get().nodes]
+    assert "WC4_NavTapTitleStart" in n1
+    assert "WC4_NavCloseGenericModal" in n1
+    assert n1.count("WC4_NavClickExitRed") == 2
+    assert "WC4_EnterDomination" in n1
+    assert n1[-1] == "WC4_DailyDominationStart"
+
+    # 2. ScanEliteForces starting from Recruit Modal over HQ (must close Recruit FIRST, not bleed-through click!)
+    ctrl2 = _SeqController([frame_recruit_modal, frame_hq, frame_elite])
+    assert ctrl2.post_connection().wait().succeeded
+    t2 = Tasker()
+    assert t2.bind(resource, ctrl2)
+    j2 = t2.post_task(
+        "WC4_ScanEliteForces",
+        {
+            **fast_nav,
+            "WC4_ScanEliteOpenFromHQ": {"post_delay": 0},
+            "WC4_ScanEliteAnchor": {"post_delay": 0, "next": []},
+        },
+    ).wait()
+    assert j2.succeeded
+    n2 = [n.name for n in j2.get().nodes]
+    assert n2.index("WC4_NavCloseRecruitModal") < n2.index("WC4_ScanEliteOpenFromHQ")
+    assert n2[-1] == "WC4_ScanEliteAnchor"
+
+    # 3. ScanOwnedGenerals starting from Deploy screen -> Domination -> HQ -> Recruit
+    ctrl3 = _SeqController([frame_deploy, frame_dom, frame_hq, frame_recruit_modal])
+    assert ctrl3.post_connection().wait().succeeded
+    t3 = Tasker()
+    assert t3.bind(resource, ctrl3)
+    j3 = t3.post_task(
+        "WC4_ScanOwnedGenerals",
+        {
+            **fast_nav,
+            "WC4_ScanGenEnterHQFromDomination": {"post_delay": 0},
+            "WC4_ScanGenOpenRecruitFromHQ": {"post_delay": 0},
+            "WC4_ScanGenAnchorRecruit": {"post_delay": 0, "next": []},
+        },
+    ).wait()
+    assert j3.succeeded
+    n3 = [n.name for n in j3.get().nodes]
+    assert "WC4_NavExitDeployScreen" in n3
+    assert "WC4_ScanGenEnterHQFromDomination" in n3
+    assert "WC4_ScanGenOpenRecruitFromHQ" in n3
+    assert n3[-1] == "WC4_ScanGenAnchorRecruit"
+
+    # 4. Cuba 1943 starting from blue-gray HQ + generic blue cancel dialog -> must NOT false-hit AlreadyInChallengeMode!
+    ctrl4 = _SeqController([frame_confirm_blue, frame_hq, frame_lobby, frame_conquest_challenge])
+    assert ctrl4.post_connection().wait().succeeded
+    t4 = Tasker()
+    assert t4.bind(resource, ctrl4)
+    j4 = t4.post_task(
+        "WC4_Conquest1943Cuba",
+        {
+            **fast_nav,
+            "WC4_EnterConquest": {"post_delay": 0},
+            "WC4_SelectYear1943": {"action": "DoNothing", "post_delay": 0, "next": []},
+        },
+    ).wait()
+    assert j4.succeeded
+    n4 = [n.name for n in j4.get().nodes]
+    assert "WC4_NavCancelConfirmDialog" in n4
+    assert "WC4_NavClickExitRed" in n4
+    assert "WC4_EnterConquest" in n4
+    assert n4.index("WC4_NavClickExitRed") < n4.index("WC4_AlreadyInChallengeMode")
+    assert n4[-1] == "WC4_SelectYear1943"
+
+    # 5. Auto-Invasion starting from Recruit modal -> HQ -> Lobby -> Domination (no invasion -> AllDone)
+    ctrl5 = _SeqController([frame_recruit_modal, frame_hq, frame_lobby, frame_dom])
+    assert ctrl5.post_connection().wait().succeeded
+    t5 = Tasker()
+    assert t5.bind(resource, ctrl5)
+    j5 = t5.post_task(
+        "WC4_InvasionAuto",
+        {
+            **fast_nav,
+            "WC4_InvasionEnterDomination": {"post_delay": 0},
+            "WC4_InvasionDomScroll1_A1": {"duration": 50, "end_hold": 0, "post_delay": 0},
+            "WC4_InvasionDomScroll2_A1": {"duration": 50, "end_hold": 0, "post_delay": 0},
+            "WC4_InvasionDomScroll3_A1": {"duration": 50, "end_hold": 0, "post_delay": 0},
+        },
+    ).wait()
+    assert j5.succeeded
+    n5 = [n.name for n in j5.get().nodes]
+    assert "WC4_NavCloseRecruitModal" in n5
+    assert "WC4_NavClickExitRed" in n5
+    assert "WC4_InvasionEnterDomination" in n5
+    assert n5[-1] == "WC4_InvasionAllDone"
+
+    # 6. Non-battle tasks must safely abort (0 clicks!) when started inside active battle / pause menu
+    for entry in (
+        "WC4_DailyRoutine",
+        "WC4_ScanOwnedGenerals",
+        "WC4_ScanEliteForces",
+        "WC4_ScanAccountBox",
+    ):
+        ctrl_b = _SeqController([frame_battle_pause])
+        assert ctrl_b.post_connection().wait().succeeded
+        tb = Tasker()
+        assert tb.bind(resource, ctrl_b)
+        jb = tb.post_task(entry, fast_nav).wait()
+        assert jb.succeeded
+        nb = [n.name for n in jb.get().nodes]
+        assert nb[-1] == "WC4_NavAbortInBattle", f"{entry} did not safely abort in battle: {nb}"
+        assert ctrl_b.clicks == [], f"{entry} clicked inside battle: {ctrl_b.clicks}"
+

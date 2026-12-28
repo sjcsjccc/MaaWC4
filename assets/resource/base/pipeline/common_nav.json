@@ -1,0 +1,201 @@
+{
+  "WC4_NavAbortInBattle": {
+    "doc": "非战斗任务通用安全哨兵：检测到当前正处于战场内（右上角暂停按钮可见）时立即安全停止，避免误触战场或强退手动战局存档",
+    "recognition": "TemplateMatch",
+    "template": [
+      "battle/btn_pause.png"
+    ],
+    "roi": [
+      -140,
+      0,
+      0,
+      110
+    ],
+    "threshold": 0.78,
+    "action": "DoNothing",
+    "pre_delay": 0,
+    "post_delay": 0,
+    "focus": {
+      "Node.Action.Succeeded": "检测到当前正处于战场内，为避免影响战局进度已暂停归位，请先手动退出战斗后再运行此任务"
+    },
+    "next": []
+  },
+  "WC4_NavTapTitleStart": {
+    "doc": "通用归位（供 [JumpBack]）：若游戏停在开屏标题界面，自动点击进入主大厅（兼容 16:9 与 20:9）",
+    "recognition": "TemplateMatch",
+    "template": [
+      "startup/title_start.png",
+      "startup/title_start_text.png"
+    ],
+    "roi": [
+      0,
+      260,
+      0,
+      420
+    ],
+    "threshold": 0.78,
+    "action": "Click",
+    "post_delay": 2500,
+    "max_hit": 5,
+    "focus": {
+      "Node.Action.Succeeded": "通用归位：检测到开屏标题界面，自动点击进入主大厅..."
+    },
+    "next": []
+  },
+  "WC4_NavDismissRewardPopup": {
+    "doc": "通用归位（供 [JumpBack]）：关闭无叉号的【奇观奖励】/【任务奖励】纯展示弹窗",
+    "recognition": "TemplateMatch",
+    "template": [
+      "domination/title_wonder_reward.png",
+      "domination/title_task_reward.png"
+    ],
+    "roi": [
+      0,
+      260,
+      0,
+      100
+    ],
+    "threshold": 0.8,
+    "action": "Click",
+    "target": [
+      640,
+      160,
+      40,
+      20
+    ],
+    "post_delay": 800,
+    "max_hit": 6,
+    "next": []
+  },
+  "WC4_NavCloseRecruitModal": {
+    "doc": "通用归位（供 [JumpBack]）：关闭 HQ【招募】弹窗（排在底层页面锚点之前，防止半透明遮罩穿透误判）",
+    "recognition": "TemplateMatch",
+    "template": [
+      "hq/title_recruit.png"
+    ],
+    "roi": [
+      0,
+      15,
+      0,
+      80
+    ],
+    "threshold": 0.8,
+    "action": "Click",
+    "target_offset": [
+      -405,
+      15,
+      -40,
+      -10
+    ],
+    "post_delay": 800,
+    "max_hit": 4,
+    "focus": {
+      "Node.Action.Succeeded": "通用归位：关闭【招募】弹窗..."
+    },
+    "next": []
+  },
+  "WC4_NavCancelConfirmDialog": {
+    "doc": "通用归位（供 [JumpBack]）：安全点击二次确认弹窗的蓝色取消按钮（绝不误点红色对勾覆盖存档或消耗资源）",
+    "recognition": "TemplateMatch",
+    "template": [
+      "common/btn_cancel_blue.png"
+    ],
+    "roi": [
+      0,
+      250,
+      0,
+      380
+    ],
+    "threshold": 0.82,
+    "action": "Click",
+    "post_delay": 800,
+    "max_hit": 4,
+    "focus": {
+      "Node.Action.Succeeded": "通用归位：安全取消当前确认弹窗..."
+    },
+    "next": []
+  },
+  "WC4_NavCloseGenericModal": {
+    "doc": "通用归位（供 [JumpBack]）：关闭任意带标准红叉的模态弹窗（成就/征服通行证/部队补兵/精英详情/奇观塔防/入侵详情/设置公告等）",
+    "recognition": "TemplateMatch",
+    "template": [
+      "common/btn_close.png",
+      "elite/btn_close_detail.png"
+    ],
+    "roi": [
+      0,
+      0,
+      0,
+      320
+    ],
+    "threshold": 0.82,
+    "action": "Click",
+    "post_delay": 800,
+    "max_hit": 8,
+    "focus": {
+      "Node.Action.Succeeded": "通用归位：关闭当前弹窗..."
+    },
+    "next": []
+  },
+  "WC4_NavExitDeployScreen": {
+    "doc": "通用归位（供 [JumpBack]）：安全退出尚未开战的战前部署界面（联合校验复位键与右上角关闭叉，零战损）",
+    "recognition": "And",
+    "all_of": [
+      {
+        "recognition": "TemplateMatch",
+        "template": [
+          "invasion/btn_deploy_reset.png"
+        ],
+        "roi": [
+          0,
+          -110,
+          0,
+          0
+        ],
+        "threshold": 0.8
+      },
+      {
+        "recognition": "TemplateMatch",
+        "template": [
+          "common/btn_deploy_close.png"
+        ],
+        "roi": [
+          -140,
+          0,
+          0,
+          110
+        ],
+        "threshold": 0.8
+      }
+    ],
+    "box_index": 1,
+    "action": "Click",
+    "post_delay": 1200,
+    "max_hit": 3,
+    "focus": {
+      "Node.Action.Succeeded": "通用归位：退出战前部署界面..."
+    },
+    "next": []
+  },
+  "WC4_NavClickExitRed": {
+    "doc": "通用归位（供 [JumpBack]）：在任意一级/二级子界面点击右下角红色 EXIT 逐层退回上一级或主大厅",
+    "recognition": "TemplateMatch",
+    "template": [
+      "common/btn_exit_red.png"
+    ],
+    "roi": [
+      -210,
+      -100,
+      0,
+      0
+    ],
+    "threshold": 0.8,
+    "action": "Click",
+    "post_delay": 1400,
+    "max_hit": 8,
+    "focus": {
+      "Node.Action.Succeeded": "通用归位：点击 EXIT 返回上一级界面..."
+    },
+    "next": []
+  }
+}

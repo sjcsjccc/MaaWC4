@@ -9,7 +9,7 @@
     ]
   },
   "WC4_InvasionAttempt1": {
-    "doc": "当前入侵第 1 次正常尝试调度节点：通过 [JumpBack] 执行入场/部署/战斗；若首屏未见入侵图标则自动向下滚动统治右侧任务栏最多 3 屏继续查找；胜利则结算补兵并进入下一场；若战败则补兵并转入 WC4_InvasionAttempt2 重试 1 次",
+    "doc": "当前入侵第 1 次正常尝试调度节点：通过 [JumpBack] 支持从开屏/大厅/统治/入侵弹窗/战前部署/战场或任意弹窗与子界面自动归位；若统治首屏未见入侵图标则自动向下滚动右侧任务栏最多 3 屏继续查找；胜利则结算补兵并进入下一场；若战败则补兵并转入 WC4_InvasionAttempt2 重试 1 次",
     "action": "DoNothing",
     "pre_delay": 0,
     "post_delay": 0,
@@ -20,15 +20,20 @@
       "[JumpBack]WC4_InvasionAutoConfirm",
       "[JumpBack]WC4_InvasionAlreadyInBattle",
       "[JumpBack]WC4_InvasionDismissWonderReward",
+      "[JumpBack]WC4_NavDismissRewardPopup",
+      "[JumpBack]WC4_NavTapTitleStart",
+      "[JumpBack]WC4_NavCloseRecruitModal",
+      "[JumpBack]WC4_NavCancelConfirmDialog",
+      "[JumpBack]WC4_NavCloseGenericModal",
       "[JumpBack]WC4_InvasionFindInDomination",
       "[JumpBack]WC4_InvasionEnterDomination",
       "WC4_InvasionDomAnchorA1",
-      "[JumpBack]WC4_InvasionExitOtherScreen",
+      "[JumpBack]WC4_NavClickExitRed",
       "WC4_InvasionDefeatFirst"
     ]
   },
   "WC4_InvasionAttempt2": {
-    "doc": "当前入侵战败后的第 1 次自动重试调度节点（同样支持向下滚动右侧任务栏定位被绿色派遣挤到下方的入侵）：重试胜利则恢复为下一场入侵的第 1 次尝试；若重试后仍战败则补兵并停止任务，防止死循环",
+    "doc": "当前入侵战败后的第 1 次自动重试调度节点（同样支持任意界面归位与向下滚动右侧任务栏定位被绿色派遣挤到下方的入侵）：重试胜利则恢复为下一场入侵的第 1 次尝试；若重试后仍战败则补兵并停止任务，防止死循环",
     "action": "DoNothing",
     "pre_delay": 0,
     "post_delay": 0,
@@ -42,10 +47,15 @@
       "[JumpBack]WC4_InvasionAutoConfirm",
       "[JumpBack]WC4_InvasionAlreadyInBattle",
       "[JumpBack]WC4_InvasionDismissWonderReward",
+      "[JumpBack]WC4_NavDismissRewardPopup",
+      "[JumpBack]WC4_NavTapTitleStart",
+      "[JumpBack]WC4_NavCloseRecruitModal",
+      "[JumpBack]WC4_NavCancelConfirmDialog",
+      "[JumpBack]WC4_NavCloseGenericModal",
       "[JumpBack]WC4_InvasionFindInDomination",
       "[JumpBack]WC4_InvasionEnterDomination",
       "WC4_InvasionDomAnchorA2",
-      "[JumpBack]WC4_InvasionExitOtherScreen",
+      "[JumpBack]WC4_NavClickExitRed",
       "WC4_InvasionDefeatRetryExhausted"
     ]
   },
