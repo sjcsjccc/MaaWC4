@@ -2,6 +2,14 @@
 
 本文档记录 **MaaWC4** 的版本变更，发布新版本时 GitHub Actions 会自动提取对应版本号段落作为 GitHub Release 与客户端（手机端 MaaFwApp / 电脑端 MFAAvalonia）的更新说明。
 
+## [v0.2.22] - 2026-12-28
+
+### 修复与优化
+- **修复纯 JSON 详情扫描动画卡顿时提前中断问题**：将 `WC4_GD_Done`（`DirectHit`）从 `WC4_GD_Entry`、`WC4_GD_OpenFirstFallback`、`WC4_GD_Close`、`WC4_GD_OpenNext`、`WC4_GD_AfterCloseHq` 的 `next` 移至 `on_error`，并将 `WC4_GD_OpenFirst` 中的 `WC4_GD_OpenFirstFallback` 移至 `on_error`，配合 `1500–3000ms` 短 `timeout` 正常等待弹窗开关动画；移除 `WC4_GD_HqAnchor` 不可达的 `WC4_GD_Done`。
+- **补齐 `marching → WC4_GD_Close` 兜底**：`WC4_GD_Star_marching_6..1` 与 `WC4_GD_Star_marching_1_Miss` 补全 `["WC4_GD_S1_Present", "WC4_GD_Close"]`，避免 1 号槽未识别到底色时等待 20s 超时。
+- **统一 Android 端导出节点说明**：`WC4_GD_ExportAndroidJson` 与 `WC4_GD_ExportJson` 的 `doc` 同步修正为实际输出路径 `/sdcard/Download/MaaWC4_owned_general_details.txt`（原始节点名记录）。
+- **同步 `Find-MaafwLog` 至全部 Windows PowerShell 导出脚本**：`export_owned_generals.ps1`、`export_elite_forces.ps1`、`export_account_box.ps1` 均已补齐 `debug\debug\maafw.log` 并按 `LastWriteTime` 倒序选取最新日志。
+
 ## [v0.2.21] - 2026-12-28
 
 ### 新增

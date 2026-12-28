@@ -2,7 +2,7 @@
   "interface_version": 2,
   "name": "MaaWC4",
   "label": "MaaWC4 - 世界征服者4自动化助手",
-  "version": "0.2.21",
+  "version": "0.2.22",
   "github": "https://github.com/sjcsjccc/MaaWC4",
   "description": "基于 MaaFramework 的《世界征服者4》(World Conqueror 4) 谷歌服自动化助手，适配蓝叠模拟器。",
   "controller": [
