@@ -679,7 +679,7 @@ def test_account_box_templates_pipeline_and_export(tmp_path: Path) -> None:
     assert "豹2主战坦克 Lv.3" in md
 
     # Verify PC release interface builder stays synchronized with assets/interface.json
-    pc_iface = build_pc_interface("0.2.17")
+    pc_iface = build_pc_interface("0.2.18")
     pc_task_entries = {t["entry"] for t in pc_iface["task"]}
     assert "WC4_ScanAccountBox" in pc_task_entries
     assert "入侵失败处理" in pc_iface["option"]
@@ -1089,7 +1089,7 @@ def test_export_fallback_scripts_avoid_self_match_and_relative_cwd() -> None:
         # Windows PowerShell fallback must invoke external UTF-8 BOM script via {RESOURCE_DIR}
         win_args = data[win_node]["args"]
         assert "-File" in win_args
-        assert f"{{RESOURCE_DIR}}/scripts/{ps1_name}" in win_args
+        assert f"{{RESOURCE_DIR}}/../base/scripts/{ps1_name}" in win_args
         assert "{RESOURCE_DIR}" in win_args
         ps1_path = PROJECT_ROOT / "assets" / "resource" / "base" / "scripts" / ps1_name
         assert ps1_path.exists(), f"Missing script: {ps1_path}"
@@ -1105,7 +1105,8 @@ def test_export_fallback_scripts_avoid_self_match_and_relative_cwd() -> None:
         if ps1_name in {"export_elite_forces.ps1", "export_account_box.ps1"}:
             assert "sed -En" in sh_cmd, f"{android_node} must use POSIX ERE (sed -En)"
             assert r"\|" not in sh_cmd, f"{android_node} must not use non-POSIX BRE alternation"
-            assert "awk -F:" in sh_cmd, f"{android_node} must dedup elite units by id taking max level"
+            assert "awk" not in sh_cmd, f"{android_node} must not rely on awk (absent on Toybox Android)"
+            assert 'PREV_U=' in sh_cmd and 'sort -u' in sh_cmd, f"{android_node} must dedup elite units in pure sh"
 
 
 def test_find_bluestacks_adb_prefers_env_var(tmp_path: Path, monkeypatch) -> None:
@@ -1116,4 +1117,23 @@ def test_find_bluestacks_adb_prefers_env_var(tmp_path: Path, monkeypatch) -> Non
     fake_adb.write_text("", encoding="utf-8")
     monkeypatch.setenv("MAAWC4_ADB_PATH", str(fake_adb))
     assert find_bluestacks_adb() == fake_adb
+
+
+def test_single_source_interface_configs_match() -> None:
+    """PC and Android interface configs must be derived consistently from assets/interface.json."""
+    from tools.package_release import build_android_interface
+
+    src = json.loads((PROJECT_ROOT / "assets" / "interface.json").read_text(encoding="utf-8"))
+    ver = src["version"]
+    pc = build_pc_interface(ver)
+    android = build_android_interface(ver)
+    committed_android = json.loads(
+        (PROJECT_ROOT / "android" / "pi_assets" / "interface.json").read_text(encoding="utf-8")
+    )
+
+    assert android == committed_android, "Run: python tools/package_release.py --sync-android-interface"
+    assert pc["option"] == android["option"]
+    assert "WC4_BattleProbe" not in {t["entry"] for t in pc["task"]}
+    assert "WC4_BattleProbe" not in {t["entry"] for t in android["task"]}
+    assert pc["option"]["跳过回合节奏"]["cases"][0]["pipeline_override"]["WC4_CubaConfirmPopup"]["post_delay"] == 550
 

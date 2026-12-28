@@ -6,21 +6,35 @@ echo [1/3] 同步最新资源到 Android 打包目录...
 .\.venv\Scripts\python.exe -c "import shutil; from pathlib import Path; dst=Path('android/pi_assets/resource'); shutil.rmtree(dst, ignore_errors=True); shutil.copytree('assets/resource', dst, ignore=shutil.ignore_patterns('__pycache__','*.pyc'))"
 if errorlevel 1 goto :fail
 
-echo [2/3] 编译 arm64-v8a 正式签名版 MaaWC4 APK...
+echo [2/3] 同步 Android interface.json 并编译 arm64-v8a 正式签名版 MaaWC4 APK...
+.\.venv\Scripts\python.exe tools\package_release.py --sync-android-interface
+if errorlevel 1 goto :fail
 set "BUILD_VERSION_NAME="
 for /f "delims=" %%V in ('.\.venv\Scripts\python.exe -c "import json; print(json.load(open('android/pi_assets/interface.json', encoding='utf-8'))['version'])"') do set "BUILD_VERSION_NAME=%%V"
 if not defined BUILD_VERSION_NAME goto :fail
 .\.venv\Scripts\python.exe tools\update_defaults.py android android\MaaFwApp
 if errorlevel 1 goto :fail
-subst M: /D >nul 2>&1
-subst M: "%~dp0android"
-set "ANDROID_HOME=M:\sdk"
-set "GRADLE_USER_HOME=M:\.gradle"
-pushd "M:\MaaFwApp"
+set "SUBST_DRIVE="
+for %%D in (Z Y X W V U T S R Q P O N M L K J I H G F E D) do (
+    if not defined SUBST_DRIVE (
+        if not exist "%%D:\" (
+            subst %%D: "%~dp0android" >nul 2>&1
+            if not errorlevel 1 set "SUBST_DRIVE=%%D:"
+        )
+    )
+)
+if not defined SUBST_DRIVE (
+    echo 无法找到空闲盘符用于 subst 映射，请释放一个盘符后重试。
+    goto :fail
+)
+set "ANDROID_HOME=%SUBST_DRIVE%\sdk"
+set "GRADLE_USER_HOME=%SUBST_DRIVE%\.gradle"
+pushd "%SUBST_DRIVE%\MaaFwApp"
 call .\gradlew.bat :app:assembleRelease --no-daemon
 set "BUILD_ERR=%ERRORLEVEL%"
 popd
-subst M: /D >nul 2>&1
+subst %SUBST_DRIVE% /D >nul 2>&1
+set "SUBST_DRIVE="
 if not "%BUILD_ERR%"=="0" goto :fail
 
 set "APK_NAME=MaaWC4-android-arm64-v8a-v%BUILD_VERSION_NAME%.apk"
@@ -34,6 +48,7 @@ pause
 exit /b 0
 
 :fail
+if defined SUBST_DRIVE subst %SUBST_DRIVE% /D >nul 2>&1
 echo 打包失败，请检查上方日志。
 pause
 exit /b 1

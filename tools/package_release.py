@@ -10,85 +10,70 @@ import zipfile
 from pathlib import Path
 
 PROJECT_ROOT = Path(__file__).resolve().parent.parent
-DEFAULT_VERSION = "0.2.17"
+DEFAULT_VERSION = "0.2.18"
 
-# Clean PC release interface.json (zero-Python standalone bundle for end users).
-PC_RELEASE_TASKS = [
-    {
-        "name": "1943挑战征服-古巴挂机跳过",
-        "entry": "WC4_Conquest1943Cuba",
+# Debug/internal tasks present in assets/interface.json that should not ship in end-user releases.
+DEV_ONLY_ENTRIES = {"WC4_BattleProbe"}
+
+# Per-platform task ordering & small metadata overrides (all task definitions & options come from assets/interface.json).
+PC_TASK_OVERRIDES: dict[str, dict] = {
+    "WC4_Conquest1943Cuba": {
         "check": True,
         "repeatable": True,
         "repeat_count": 1,
         "doc": "从大厅/征服界面/战场内任意位置启动，自动选 1943 挑战征服古巴开局，自动清参战与历史事件弹窗、点左下角加速并一直跳过回合直至 VICTORY 结算。",
-        "option": [
-            "古巴结算后动作",
-            "已有征服存档处理",
-            "跳过回合节奏",
-        ],
     },
-    {
-        "name": "启动游戏",
-        "entry": "WC4_StartUp",
+    "WC4_StartUp": {
         "check": False,
         "doc": "启动谷歌国际服《世界征服者4》(com.easytech.wc4.android) 并等待进入主界面。",
     },
-    {
-        "name": "日常收菜",
-        "entry": "WC4_DailyRoutine",
-        "check": False,
-        "doc": "进入统治自动领取奇观奖励、收完 00:00:00 派遣奖励、领商店每日免费精英礼包并一键自动派遣空闲绿色任务，可按开关自动领取每日任务/精英战令、成就及战争与挑战征服通行证奖励。",
-        "option": [
-            "商店免费每日礼包",
-            "领每日任务与精英战令",
-            "领成就奖励",
-            "领挑战征服通行证",
-            "领奖后返回主界面",
-        ],
-    },
-    {
-        "name": "自动入侵",
-        "entry": "WC4_InvasionAuto",
-        "check": False,
-        "doc": "自动扫描统治界面的入侵关卡，按兵种部署最高级部队、识别头像自动上对应兵种将领，并开启 AI 自动战斗与加速直至结算，支持战后自动补兵与失败自动重试 1 次。",
-        "option": [
-            "入侵执行模式",
-            "战后自动补兵",
-            "入侵失败处理",
-            "坦克入侵主将",
-            "火炮入侵主将",
-            "步兵入侵主将",
-            "海军入侵主将",
-        ],
-    },
-    {
-        "name": "识别已有将领",
-        "entry": "WC4_ScanOwnedGenerals",
+    "WC4_ScanOwnedGenerals": {
         "check": False,
         "doc": "自动进入 HQ 招募列表依次遍历金、银、铜全部 103 位将领，在日志中逐条输出名单并导出 owned_generals.json。",
-        "option": [
-            "扫描后关闭招募窗口",
-        ],
     },
-    {
-        "name": "识别精英部队",
-        "entry": "WC4_ScanEliteForces",
+    "WC4_ScanEliteForces": {
         "check": False,
         "doc": "自动进入 HQ 精英部队界面依次遍历步兵、装甲、火炮、舰船、空军全部 47 种精英部队，识别解锁状态与等级（Lv.1~Lv.12）并导出 elite_forces.json。",
-        "option": [
-            "扫描精英部队后退出",
-        ],
     },
-    {
-        "name": "账号Box完整导出",
-        "entry": "WC4_ScanAccountBox",
+    "WC4_ScanAccountBox": {
         "check": False,
         "doc": "一键完成账号全量盘点：采集指挥官等级、遍历全部 103 位将领与 47 种精英部队等级，合并导出 account_box.json 与 account_box.md 可读清单。",
-        "option": [
-            "Box扫描后返回主界面",
-        ],
     },
+}
+
+ANDROID_TASK_ORDER = [
+    "WC4_StartUp",
+    "WC4_Conquest1943Cuba",
+    "WC4_DailyRoutine",
+    "WC4_InvasionAuto",
+    "WC4_ScanOwnedGenerals",
+    "WC4_ScanEliteForces",
+    "WC4_ScanAccountBox",
 ]
+
+ANDROID_TASK_OVERRIDES: dict[str, dict] = {
+    "WC4_StartUp": {
+        "check": True,
+        "doc": "在虚拟屏或前台启动谷歌国际服《世界征服者4》(com.easytech.wc4.android) 并等待主界面就绪（后台虚拟屏模式必选）。",
+    },
+    "WC4_Conquest1943Cuba": {
+        "check": True,
+        "repeatable": True,
+        "repeat_count": 1,
+        "doc": "自动选 1943 挑战征服古巴开局，自动清参战/事件/确认弹窗、点左下角加速并一直跳过回合直至 VICTORY 结算。",
+    },
+    "WC4_ScanAccountBox": {
+        "check": False,
+        "doc": "一键完成账号全量盘点：采集指挥官等级、遍历全部 103 位将领与 47 种精英部队等级，合并导出 JSON 与可读文本清单（/sdcard/Download/MaaWC4_account_box.json 与 .txt）。",
+    },
+}
+
+ANDROID_WELCOME = (
+    "使用说明（红米/澎湃 OS）：\n"
+    "1. 先安装并激活 Shizuku（开发者选项开启 USB 调试、无线调试、USB 调试安全设置）。\n"
+    "2. 推荐使用【后台模式 720P 虚拟屏】，并同时勾选「启动游戏」与「1943挑战征服-古巴挂机跳过」。\n"
+    "3. 前台模式也已兼容 20:9 全面屏，可直接从大厅/征服页/战场内任意位置启动。"
+)
 
 # Runtime directories/files in gui/ that must NEVER be shipped in a public release zip.
 GUI_EXCLUDE_TOP = {
@@ -111,8 +96,56 @@ def sha256_file(path: Path) -> str:
     return h.hexdigest()
 
 
+def _load_source_interface() -> dict:
+    return json.loads((PROJECT_ROOT / "assets" / "interface.json").read_text(encoding="utf-8"))
+
+
+def _derive_tasks(
+    src_iface: dict,
+    *,
+    overrides: dict[str, dict],
+    order: list[str] | None = None,
+) -> list[dict]:
+    by_entry: dict[str, dict] = {}
+    default_order: list[str] = []
+    for raw in src_iface.get("task", []):
+        entry = raw.get("entry")
+        if not entry or entry in DEV_ONLY_ENTRIES:
+            continue
+        item = dict(raw)
+        item.setdefault("check", False)
+        if entry in overrides:
+            item.update(overrides[entry])
+        by_entry[entry] = item
+        default_order.append(entry)
+
+    ordered_entries = list(order) if order else default_order
+    for entry in default_order:
+        if entry not in ordered_entries:
+            ordered_entries.append(entry)
+    return [by_entry[e] for e in ordered_entries if e in by_entry]
+
+
+def _collect_referenced_options(tasks: list[dict], src_options: dict) -> dict:
+    needed: set[str] = set()
+    queue: list[str] = []
+    for task in tasks:
+        queue.extend(task.get("option", []))
+    while queue:
+        opt_name = queue.pop(0)
+        if opt_name in needed or opt_name not in src_options:
+            continue
+        needed.add(opt_name)
+        opt_def = src_options[opt_name]
+        for case in opt_def.get("cases", []):
+            queue.extend(case.get("option", []))
+    return {k: v for k, v in src_options.items() if k in needed}
+
+
 def build_pc_interface(version: str) -> dict:
-    src_iface = json.loads((PROJECT_ROOT / "assets" / "interface.json").read_text(encoding="utf-8"))
+    src_iface = _load_source_interface()
+    tasks = _derive_tasks(src_iface, overrides=PC_TASK_OVERRIDES)
+    options = _collect_referenced_options(tasks, src_iface.get("option", {}))
     return {
         "interface_version": 2,
         "name": "MaaWC4",
@@ -140,34 +173,61 @@ def build_pc_interface(version: str) -> dict:
                 ],
             },
         ],
-        "task": PC_RELEASE_TASKS,
-        "option": {
-            k: v
-            for k, v in src_iface.get("option", {}).items()
-            if k
-            in {
-                "古巴结算后动作",
-                "古巴循环次数",
-                "已有征服存档处理",
-                "跳过回合节奏",
-                "商店免费每日礼包",
-                "领每日任务与精英战令",
-                "领成就奖励",
-                "领挑战征服通行证",
-                "领奖后返回主界面",
-                "入侵执行模式",
-                "战后自动补兵",
-                "入侵失败处理",
-                "坦克入侵主将",
-                "火炮入侵主将",
-                "步兵入侵主将",
-                "海军入侵主将",
-                "扫描后关闭招募窗口",
-                "扫描精英部队后退出",
-                "Box扫描后返回主界面",
-            }
-        },
+        "task": tasks,
+        "option": options,
     }
+
+
+def build_android_interface(version: str) -> dict:
+    src_iface = _load_source_interface()
+    tasks = _derive_tasks(
+        src_iface,
+        overrides=ANDROID_TASK_OVERRIDES,
+        order=ANDROID_TASK_ORDER,
+    )
+    options = _collect_referenced_options(tasks, src_iface.get("option", {}))
+    return {
+        "interface_version": 2,
+        "name": "MaaWC4",
+        "label": "MaaWC4 - 世界征服者4助手",
+        "version": version,
+        "github": src_iface.get("github", "https://github.com/sjcsjccc/MaaWC4"),
+        "description": "基于 MaaFramework 的《世界征服者4》(World Conqueror 4) 谷歌国际服安卓端自动化助手，支持 1943 挑战征服古巴全自动加速跳过至结算。",
+        "welcome": ANDROID_WELCOME,
+        "controller": [
+            {
+                "name": "Android",
+                "type": "Adb",
+                "display_short_side": 720,
+            }
+        ],
+        "resource": [
+            {
+                "name": "谷歌国际服 (中文)",
+                "path": ["resource/base"],
+            },
+            {
+                "name": "Global (English)",
+                "path": [
+                    "resource/base",
+                    "resource/en_us",
+                ],
+            },
+        ],
+        "task": tasks,
+        "option": options,
+    }
+
+
+def sync_android_interface(version: str | None = None) -> Path:
+    src_iface = _load_source_interface()
+    ver = version or src_iface.get("version", DEFAULT_VERSION)
+    dst = PROJECT_ROOT / "android" / "pi_assets" / "interface.json"
+    dst.write_text(
+        json.dumps(build_android_interface(ver), ensure_ascii=False, indent=2) + "\n",
+        encoding="utf-8",
+    )
+    return dst
 
 
 def package_pc_zip(version: str, release_dir: Path) -> Path:
@@ -227,7 +287,17 @@ def package_pc_zip(version: str, release_dir: Path) -> Path:
 def main() -> int:
     parser = argparse.ArgumentParser(description="打包 MaaWC4 GitHub Release 双端成品")
     parser.add_argument("--version", default=DEFAULT_VERSION, help="发布版本号（不含 v 前缀）")
+    parser.add_argument(
+        "--sync-android-interface",
+        action="store_true",
+        help="仅从 assets/interface.json 重新生成 android/pi_assets/interface.json",
+    )
     args = parser.parse_args()
+
+    if args.sync_android_interface:
+        dst = sync_android_interface(args.version)
+        print(f"[Android] 已从 assets/interface.json 同步: {dst}")
+        return 0
 
     release_dir = PROJECT_ROOT / "release"
     release_dir.mkdir(parents=True, exist_ok=True)

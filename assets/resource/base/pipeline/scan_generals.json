@@ -5952,7 +5952,7 @@
       "-ExecutionPolicy",
       "Bypass",
       "-File",
-      "{RESOURCE_DIR}/scripts/export_owned_generals.ps1",
+      "{RESOURCE_DIR}/../base/scripts/export_owned_generals.ps1",
       "{RESOURCE_DIR}"
     ],
     "focus": {

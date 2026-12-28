@@ -2,6 +2,14 @@
 
 本文档记录 **MaaWC4** 的版本变更，发布新版本时 GitHub Actions 会自动提取对应版本号段落作为 GitHub Release 与客户端（手机端 MaaFwApp / 电脑端 MFAAvalonia）的更新说明。
 
+## [v0.2.18] - 2026-12-28
+
+### 修复与优化
+- **移除 Android 导出脚本对 `awk` 的依赖**：`WC4_ScanEliteExportAndroidJson` 与 `WC4_ScanBoxExportAndroidJson` 改为 100% 兼容 Toybox `/system/bin/sh` 的 `sort -u` + 纯 `sh` 去重循环，按整数比较取最高等级（`Unknown` 记为 `-1`），彻底消除零售 Android 真机因缺少 `awk` 导致导出静默变空的问题。
+- **修复 `Global (English)` 双层叠加模式下 Windows 导出脚本路径失效**：3 个 `*ExportWinJson` 节点改为 `{RESOURCE_DIR}/../base/scripts/export_*.ps1`，并在 `.ps1` 的 `Resolve-MaaDirs` 中固定回定 `resource/base`，兼容中英文及后续任意叠加语言包。
+- **统一 `interface.json` 单一数据源**：以 `assets/interface.json` 为唯一任务与选项源，由 `tools/package_release.py` 自动派生 PC 与 Android 配置（并消除 `WC4_CubaConfirmPopup.post_delay` 的 `550` / `500` 漂移，统一为 `550`），`release.yml` 与 `build_android_apk.bat` 自动调用 `--sync-android-interface`。
+- **改进 `build_android_apk.bat` 盘符映射**：动态寻找 `Z:`～`D:` 首个空闲盘符并在结束/失败时仅卸载脚本自身创建的映射，不再硬编码占用或误卸载 `M:`。
+
 ## [v0.2.17] - 2026-12-28
 
 ### 修复与优化

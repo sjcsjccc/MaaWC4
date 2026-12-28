@@ -107,7 +107,7 @@ jobs:
         run: |
           rm -rf android/pi_assets/resource
           cp -r assets/resource android/pi_assets/resource
-          python -c "import json; from pathlib import Path; p=Path('android/pi_assets/interface.json'); d=json.loads(p.read_text(encoding='utf-8')); d['version']='${{ steps.ver.outputs.version }}'; p.write_text(json.dumps(d, ensure_ascii=False, indent=2)+'\n', encoding='utf-8')"
+          python tools/package_release.py --sync-android-interface --version "${{ steps.ver.outputs.version }}"
           python tools/update_defaults.py android android/MaaFwApp
           # Remove nested .git so MaaFwApp's gitVersionCode() counts commits in MaaWC4 (monotonically increasing versionCode per release)
           rm -rf android/MaaFwApp/.git

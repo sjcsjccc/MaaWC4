@@ -15,6 +15,10 @@ function Resolve-MaaDirs {
     $outDir = $null
     if ($resolvedRes) {
         $resRoot = Split-Path -Path $resolvedRes -Parent
+        $baseRes = Join-Path $resRoot 'base'
+        if (Test-Path -LiteralPath $baseRes) {
+            $resolvedRes = $baseRes
+        }
         $parent = Split-Path -Path $resRoot -Parent
         if ((Split-Path -Path $parent -Leaf) -eq 'assets') {
             $outDir = Split-Path -Path $parent -Parent
