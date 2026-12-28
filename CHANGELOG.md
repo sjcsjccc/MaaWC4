@@ -2,6 +2,13 @@
 
 本文档记录 **MaaWC4** 的版本变更，发布新版本时 GitHub Actions 会自动提取对应版本号段落作为 GitHub Release 与客户端（手机端 MaaFwApp / 电脑端 MFAAvalonia）的更新说明。
 
+## [v0.2.24] - 2026-12-29
+
+### 修复
+- **修复 Android 端 `libwc4export.so` 启动即闪退（`SIGABRT` / `std::bad_cast`）**：
+  - 根因：`.github/workflows/release.yml` 交叉编译 `libwc4export.so` 时误加了 `-static-libstdc++`，而 `libMaaAgentServer.so` / `libMaaUtils.so` 动态链接 `libc++_shared.so`，导致 `linker64 call_constructors()` 期间 `libMaaUtils.so` 的 `ios_base::Init::Init()` 错调 `libwc4export.so` 导出的静态 `std::__ndk1::locale::use_facet` 抛出未捕获 `std::bad_cast`（`exit 134`）。
+  - 修复：改为动态链接 NDK `28.2` 的 `libc++_shared.so`，与 `MaaFwApp` APK 内置运行时保持单一 `std::__ndk1` 实例；并在 CI 增加 `llvm-readelf -d` 与 `llvm-nm -D` 断言，防止 `libc++`/`libc++abi` 符号冲突回归。
+
 ## [v0.2.23] - 2026-12-29
 
 ### 新增
