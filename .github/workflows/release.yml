@@ -30,7 +30,10 @@ jobs:
 
   build-pc:
     needs: test
-    runs-on: ubuntu-latest
+    runs-on: windows-latest
+    defaults:
+      run:
+        shell: bash
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
@@ -42,15 +45,21 @@ jobs:
           TAG="${{ github.event.inputs.tag || github.ref_name }}"
           echo "tag=${TAG}" >> "$GITHUB_OUTPUT"
           echo "version=${TAG#v}" >> "$GITHUB_OUTPUT"
-      - name: Download latest MFAAvalonia win-x64
-        env:
-          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+      - uses: actions/checkout@v4
+        with:
+          repository: MaaXYZ/MFAAvalonia
+          ref: 8646e0c34fa1fc52cd32505bc2020bae7da9d76a # v2.16.6
+          path: desktop
+          persist-credentials: false
+      - uses: actions/setup-dotnet@v5
+        with:
+          dotnet-version: 10.0.x
+      - name: Build MFAAvalonia with GitHub defaults for existing profiles
         run: |
-          mkdir -p gui
-          MFA_TAG=$(gh release view -R MaaXYZ/MFAAvalonia --json tagName -q .tagName)
-          echo "Using MFAAvalonia ${MFA_TAG}"
-          curl -fL -o mfa.zip "https://github.com/MaaXYZ/MFAAvalonia/releases/download/${MFA_TAG}/MFAAvalonia-${MFA_TAG}-win-x64.zip"
-          unzip -q mfa.zip -d gui
+          python tools/update_defaults.py windows desktop
+          cd desktop
+          dotnet publish MFAAvalonia.Desktop/MFAAvalonia.Desktop.csproj -c Release -r win-x64
+          mv bin/AnyCPU/Release/win-x64/publish ../gui
       - name: Package MaaWC4 PC zip
         run: |
           python tools/package_release.py --version "${{ steps.ver.outputs.version }}"
@@ -79,6 +88,12 @@ jobs:
           TAG="${{ github.event.inputs.tag || github.ref_name }}"
           echo "tag=${TAG}" >> "$GITHUB_OUTPUT"
           echo "version=${TAG#v}" >> "$GITHUB_OUTPUT"
+      - uses: actions/checkout@v4
+        with:
+          repository: Aliothmoon/MaaFwApp
+          ref: ef25bedca10785e446d8c2d891390f23d6019df6
+          path: android/MaaFwApp
+          persist-credentials: false
       - name: Prepare Android assets and MaaFwApp
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
@@ -86,7 +101,7 @@ jobs:
           rm -rf android/pi_assets/resource
           cp -r assets/resource android/pi_assets/resource
           python -c "import json; from pathlib import Path; p=Path('android/pi_assets/interface.json'); d=json.loads(p.read_text(encoding='utf-8')); d['version']='${{ steps.ver.outputs.version }}'; p.write_text(json.dumps(d, ensure_ascii=False, indent=2)+'\n', encoding='utf-8')"
-          git clone --depth 1 https://github.com/Aliothmoon/MaaFwApp.git android/MaaFwApp
+          python tools/update_defaults.py android android/MaaFwApp
           # Remove nested .git so MaaFwApp's gitVersionCode() counts commits in MaaWC4 (monotonically increasing versionCode per release)
           rm -rf android/MaaFwApp/.git
           python android/MaaFwApp/scripts/setup_maa_framework.py --abi arm64-v8a

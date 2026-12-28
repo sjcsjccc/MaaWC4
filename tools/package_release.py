@@ -197,7 +197,12 @@ def package_pc_zip(version: str, release_dir: Path) -> Path:
 
         # 2b. Default template disabling high-frequency LiveView polling on first launch
         # (prevents concurrent ADB screencap SEH crashes & multi-hundred-MB maafw.log growth)
-        cfg_template = json.dumps({"UI.LiveView.EnableLiveView": False}, ensure_ascii=False, indent=2) + "\n"
+        cfg_template = json.dumps({
+            "UI.LiveView.EnableLiveView": False,
+            "DownloadSourceIndex": 0,  # GitHub
+            "EnableCheckVersion": True,
+            "EnableAutoUpdateResource": False,
+        }, ensure_ascii=False, indent=2) + "\n"
         zf.writestr(f"{root_folder}/config/config.template.json", cfg_template.encode("utf-8"))
 
         # 3. MaaWC4 resource bundle (from source of truth: assets/resource)

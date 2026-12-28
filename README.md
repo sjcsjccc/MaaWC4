@@ -44,6 +44,14 @@
 
 ---
 
+## 更新与旧版迁移
+
+新版默认在启动时访问 [GitHub Releases](https://github.com/sjcsjccc/MaaWC4/releases) 检查更新。发现新版本后，Windows 点击「更新」即可更新 MaaWC4 资源并重启。Android 点击下载后还需在系统安装器确认安装。软件关闭时不会推送通知。
+
+**从 v0.2.10 及更早版本升级**时，旧客户端可能收不到首次提醒。可以在更新设置中将下载源切换为 GitHub 并手动检查更新。Windows 要启用新版客户端的默认配置逻辑，请退出程序、备份 `config` 并用新版完整 ZIP 覆盖原目录，保留原配置。Android 请使用同签名新版 APK 覆盖安装，无需卸载。
+
+新版会为没有保存更新源的旧配置使用 GitHub。已保存的更新源、自动检查和下载偏好继续生效。如果仍显示 Mirror 酱，请手动切换至 GitHub。关闭过启动检查的用户需要自行重新开启。
+
 ## 开发者本地构建与扩展
 
 ```powershell
@@ -64,6 +72,8 @@ python -m venv .venv
 
 - 打包 PC / Android 发布包：`.\.venv\Scripts\python.exe tools\package_release.py`
 - 本地重新编译 Android APK：双击 [build_android_apk.bat](build_android_apk.bat)
+
+双端发布使用 [工作流](.github/workflows/release.yml) 中固定的 GUI 源码版本。编译前运行 `python tools/update_defaults.py windows desktop` 或 `python tools/update_defaults.py android android/MaaFwApp`，会在对应上游源码目录就地调整更新源默认值。Android 本地脚本已包含此步骤，版本读取自 `android/pi_assets/interface.json`，请勿在本地 `local.properties` 中保留旧的 `build.versionName`。Windows 若直接打包未修改的上游 GUI，只有首次安装模板生效，已有配置的缺省值仍由旧 GUI 决定。
 
 ---
 
