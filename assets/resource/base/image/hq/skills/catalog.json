@@ -3,288 +3,578 @@
     "id": "street_fighting",
     "title_en": "Street Fighting",
     "name_cn": "街巷战",
-    "template": "hq/skills/street_fighting.png"
+    "template": "hq/skills/street_fighting.png",
+    "templates": [
+      "hq/skills/street_fighting.png",
+      "hq/skills_blue/street_fighting.png"
+    ],
+    "red_template": "hq/skills/street_fighting.png",
+    "blue_template": "hq/skills_blue/street_fighting.png"
   },
   {
     "id": "plain_fighting",
     "title_en": "Plain Fighting",
     "name_cn": "平原战",
-    "template": "hq/skills/plain_fighting.png"
+    "template": "hq/skills/plain_fighting.png",
+    "templates": [
+      "hq/skills/plain_fighting.png",
+      "hq/skills_blue/plain_fighting.png"
+    ],
+    "red_template": "hq/skills/plain_fighting.png",
+    "blue_template": "hq/skills_blue/plain_fighting.png"
   },
   {
     "id": "mountain_fighting",
     "title_en": "Mountain Fighting",
     "name_cn": "山地战",
-    "template": "hq/skills/mountain_fighting.png"
+    "template": "hq/skills/mountain_fighting.png",
+    "templates": [
+      "hq/skills/mountain_fighting.png",
+      "hq/skills_blue/mountain_fighting.png"
+    ],
+    "red_template": "hq/skills/mountain_fighting.png",
+    "blue_template": "hq/skills_blue/mountain_fighting.png"
   },
   {
     "id": "jungle_fighting",
     "title_en": "Jungle Fighting",
     "name_cn": "丛林战",
-    "template": "hq/skills/jungle_fighting.png"
+    "template": "hq/skills/jungle_fighting.png",
+    "templates": [
+      "hq/skills/jungle_fighting.png",
+      "hq/skills_blue/jungle_fighting.png"
+    ],
+    "red_template": "hq/skills/jungle_fighting.png",
+    "blue_template": "hq/skills_blue/jungle_fighting.png"
   },
   {
     "id": "desert_fighting",
     "title_en": "Desert Fighting",
     "name_cn": "沙漠战",
-    "template": "hq/skills/desert_fighting.png"
+    "template": "hq/skills/desert_fighting.png",
+    "templates": [
+      "hq/skills/desert_fighting.png",
+      "hq/skills_blue/desert_fighting.png"
+    ],
+    "red_template": "hq/skills/desert_fighting.png",
+    "blue_template": "hq/skills_blue/desert_fighting.png"
   },
   {
     "id": "bayonet_charge",
     "title_en": "Bayonet Charge",
     "name_cn": "刺刀冲锋",
-    "template": "hq/skills/bayonet_charge.png"
+    "template": "hq/skills/bayonet_charge.png",
+    "templates": [
+      "hq/skills/bayonet_charge.png",
+      "hq/skills_blue/bayonet_charge.png"
+    ],
+    "red_template": "hq/skills/bayonet_charge.png",
+    "blue_template": "hq/skills_blue/bayonet_charge.png"
   },
   {
     "id": "tide_of_iron",
     "title_en": "Tide of Iron",
     "name_cn": "钢铁洪流",
-    "template": "hq/skills/tide_of_iron.png"
+    "template": "hq/skills/tide_of_iron.png",
+    "templates": [
+      "hq/skills/tide_of_iron.png",
+      "hq/skills_blue/tide_of_iron.png"
+    ],
+    "red_template": "hq/skills/tide_of_iron.png",
+    "blue_template": "hq/skills_blue/tide_of_iron.png"
   },
   {
     "id": "artillery_barrage",
     "title_en": "Artillery Barrage",
     "name_cn": "火力覆盖",
-    "template": "hq/skills/artillery_barrage.png"
+    "template": "hq/skills/artillery_barrage.png",
+    "templates": [
+      "hq/skills/artillery_barrage.png",
+      "hq/skills_blue/artillery_barrage.png"
+    ],
+    "red_template": "hq/skills/artillery_barrage.png",
+    "blue_template": "hq/skills_blue/artillery_barrage.png"
   },
   {
     "id": "panzer_leader",
     "title_en": "Panzer Leader",
     "name_cn": "装甲指挥官",
-    "template": "hq/skills/panzer_leader.png"
+    "template": "hq/skills/panzer_leader.png",
+    "templates": [
+      "hq/skills/panzer_leader.png",
+      "hq/skills_blue/panzer_leader.png"
+    ],
+    "red_template": "hq/skills/panzer_leader.png",
+    "blue_template": "hq/skills_blue/panzer_leader.png"
   },
   {
     "id": "artillery_leader",
     "title_en": "Artillery Leader",
     "name_cn": "火炮指挥官",
-    "template": "hq/skills/artillery_leader.png"
+    "template": "hq/skills/artillery_leader.png",
+    "templates": [
+      "hq/skills/artillery_leader.png",
+      "hq/skills_blue/artillery_leader.png"
+    ],
+    "red_template": "hq/skills/artillery_leader.png",
+    "blue_template": "hq/skills_blue/artillery_leader.png"
   },
   {
     "id": "fleet_leader",
     "title_en": "Fleet Leader",
     "name_cn": "舰队指挥官",
-    "template": "hq/skills/fleet_leader.png"
+    "template": "hq/skills/fleet_leader.png",
+    "templates": [
+      "hq/skills/fleet_leader.png",
+      "hq/skills_blue/fleet_leader.png"
+    ],
+    "red_template": "hq/skills/fleet_leader.png",
+    "blue_template": "hq/skills_blue/fleet_leader.png"
   },
   {
     "id": "airforce_leader",
     "title_en": "Airforce Leader",
     "name_cn": "空军指挥官",
-    "template": "hq/skills/airforce_leader.png"
+    "template": "hq/skills/airforce_leader.png",
+    "templates": [
+      "hq/skills/airforce_leader.png",
+      "hq/skills_blue/airforce_leader.png"
+    ],
+    "red_template": "hq/skills/airforce_leader.png",
+    "blue_template": "hq/skills_blue/airforce_leader.png"
   },
   {
     "id": "crowd_tactics",
     "title_en": "Crowd Tactics",
     "name_cn": "人海战术",
-    "template": "hq/skills/crowd_tactics.png"
+    "template": "hq/skills/crowd_tactics.png",
+    "templates": [
+      "hq/skills/crowd_tactics.png",
+      "hq/skills_blue/crowd_tactics.png"
+    ],
+    "red_template": "hq/skills/crowd_tactics.png",
+    "blue_template": "hq/skills_blue/crowd_tactics.png"
   },
   {
     "id": "wolfpack",
     "title_en": "Wolfpack",
     "name_cn": "狼群战术",
-    "template": "hq/skills/wolfpack.png"
+    "template": "hq/skills/wolfpack.png",
+    "templates": [
+      "hq/skills/wolfpack.png",
+      "hq/skills_blue/wolfpack.png"
+    ],
+    "red_template": "hq/skills/wolfpack.png",
+    "blue_template": "hq/skills_blue/wolfpack.png"
   },
   {
     "id": "elastic_defence",
     "title_en": "Elastic Defence",
     "name_cn": "纵深防御",
-    "template": "hq/skills/elastic_defence.png"
+    "template": "hq/skills/elastic_defence.png",
+    "templates": [
+      "hq/skills/elastic_defence.png",
+      "hq/skills_blue/elastic_defence.png"
+    ],
+    "red_template": "hq/skills/elastic_defence.png",
+    "blue_template": "hq/skills_blue/elastic_defence.png"
   },
   {
     "id": "economic_expert",
     "title_en": "Economic Expert",
     "name_cn": "经济专家",
-    "template": "hq/skills/economic_expert.png"
+    "template": "hq/skills/economic_expert.png",
+    "templates": [
+      "hq/skills/economic_expert.png",
+      "hq/skills_blue/economic_expert.png"
+    ],
+    "red_template": "hq/skills/economic_expert.png",
+    "blue_template": "hq/skills_blue/economic_expert.png"
   },
   {
     "id": "industrial_expert",
     "title_en": "Industrial Expert",
     "name_cn": "工业专家",
-    "template": "hq/skills/industrial_expert.png"
+    "template": "hq/skills/industrial_expert.png",
+    "templates": [
+      "hq/skills/industrial_expert.png",
+      "hq/skills_blue/industrial_expert.png"
+    ],
+    "red_template": "hq/skills/industrial_expert.png",
+    "blue_template": "hq/skills_blue/industrial_expert.png"
   },
   {
     "id": "technology_expert",
     "title_en": "Technology Expert",
     "name_cn": "科技专家",
-    "template": "hq/skills/technology_expert.png"
+    "template": "hq/skills/technology_expert.png",
+    "templates": [
+      "hq/skills/technology_expert.png",
+      "hq/skills_blue/technology_expert.png"
+    ],
+    "red_template": "hq/skills/technology_expert.png",
+    "blue_template": "hq/skills_blue/technology_expert.png"
   },
   {
     "id": "machinist",
     "title_en": "Machinist",
     "name_cn": "机械师",
-    "template": "hq/skills/machinist.png"
+    "template": "hq/skills/machinist.png",
+    "templates": [
+      "hq/skills/machinist.png",
+      "hq/skills_blue/machinist.png"
+    ],
+    "red_template": "hq/skills/machinist.png",
+    "blue_template": "hq/skills_blue/machinist.png"
   },
   {
     "id": "depot_ship",
     "title_en": "Depot Ship",
     "name_cn": "补给舰",
-    "template": "hq/skills/depot_ship.png"
+    "template": "hq/skills/depot_ship.png",
+    "templates": [
+      "hq/skills/depot_ship.png",
+      "hq/skills_blue/depot_ship.png"
+    ],
+    "red_template": "hq/skills/depot_ship.png",
+    "blue_template": "hq/skills_blue/depot_ship.png"
   },
   {
     "id": "ace_forces",
     "title_en": "Ace Forces",
     "name_cn": "王牌部队",
-    "template": "hq/skills/ace_forces.png"
+    "template": "hq/skills/ace_forces.png",
+    "templates": [
+      "hq/skills/ace_forces.png",
+      "hq/skills_blue/ace_forces.png"
+    ],
+    "red_template": "hq/skills/ace_forces.png",
+    "blue_template": "hq/skills_blue/ace_forces.png"
   },
   {
     "id": "entrenchment",
     "title_en": "Entrenchment",
     "name_cn": "战壕",
-    "template": "hq/skills/entrenchment.png"
+    "template": "hq/skills/entrenchment.png",
+    "templates": [
+      "hq/skills/entrenchment.png",
+      "hq/skills_blue/entrenchment.png"
+    ],
+    "red_template": "hq/skills/entrenchment.png",
+    "blue_template": "hq/skills_blue/entrenchment.png"
   },
   {
     "id": "camouflage",
     "title_en": "Camouflage",
     "name_cn": "伪装",
-    "template": "hq/skills/camouflage.png"
+    "template": "hq/skills/camouflage.png",
+    "templates": [
+      "hq/skills/camouflage.png",
+      "hq/skills_blue/camouflage.png"
+    ],
+    "red_template": "hq/skills/camouflage.png",
+    "blue_template": "hq/skills_blue/camouflage.png"
   },
   {
     "id": "shelter",
     "title_en": "Shelter",
     "name_cn": "掩体",
-    "template": "hq/skills/shelter.png"
+    "template": "hq/skills/shelter.png",
+    "templates": [
+      "hq/skills/shelter.png",
+      "hq/skills_blue/shelter.png"
+    ],
+    "red_template": "hq/skills/shelter.png",
+    "blue_template": "hq/skills_blue/shelter.png"
   },
   {
     "id": "cover",
     "title_en": "Cover",
     "name_cn": "隐蔽",
-    "template": "hq/skills/cover.png"
+    "template": "hq/skills/cover.png",
+    "templates": [
+      "hq/skills/cover.png",
+      "hq/skills_blue/cover.png"
+    ],
+    "red_template": "hq/skills/cover.png",
+    "blue_template": "hq/skills_blue/cover.png"
   },
   {
     "id": "blitzkrieg",
     "title_en": "Blitzkrieg",
     "name_cn": "闪电战",
-    "template": "hq/skills/blitzkrieg.png"
+    "template": "hq/skills/blitzkrieg.png",
+    "templates": [
+      "hq/skills/blitzkrieg.png",
+      "hq/skills_blue/blitzkrieg.png"
+    ],
+    "red_template": "hq/skills/blitzkrieg.png",
+    "blue_template": "hq/skills_blue/blitzkrieg.png"
   },
   {
     "id": "rumor",
     "title_en": "Rumor",
     "name_cn": "谣言",
-    "template": "hq/skills/rumor.png"
+    "template": "hq/skills/rumor.png",
+    "templates": [
+      "hq/skills/rumor.png",
+      "hq/skills_blue/rumor.png"
+    ],
+    "red_template": "hq/skills/rumor.png",
+    "blue_template": "hq/skills_blue/rumor.png"
   },
   {
     "id": "fortification",
     "title_en": "Fortification",
     "name_cn": "工事构筑",
-    "template": "hq/skills/fortification.png"
+    "template": "hq/skills/fortification.png",
+    "templates": [
+      "hq/skills/fortification.png",
+      "hq/skills_blue/fortification.png"
+    ],
+    "red_template": "hq/skills/fortification.png",
+    "blue_template": "hq/skills_blue/fortification.png"
   },
   {
     "id": "night_raid",
     "title_en": "Night Raid",
     "name_cn": "夜袭",
-    "template": "hq/skills/night_raid.png"
+    "template": "hq/skills/night_raid.png",
+    "templates": [
+      "hq/skills/night_raid.png",
+      "hq/skills_blue/night_raid.png"
+    ],
+    "red_template": "hq/skills/night_raid.png",
+    "blue_template": "hq/skills_blue/night_raid.png"
   },
   {
     "id": "raider",
     "title_en": "Raider",
     "name_cn": "奇袭",
-    "template": "hq/skills/raider.png"
+    "template": "hq/skills/raider.png",
+    "templates": [
+      "hq/skills/raider.png",
+      "hq/skills_blue/raider.png"
+    ],
+    "red_template": "hq/skills/raider.png",
+    "blue_template": "hq/skills_blue/raider.png"
   },
   {
     "id": "armored_assault",
     "title_en": "Armored Assault",
     "name_cn": "装甲突袭",
-    "template": "hq/skills/armored_assault.png"
+    "template": "hq/skills/armored_assault.png",
+    "templates": [
+      "hq/skills/armored_assault.png",
+      "hq/skills_blue/armored_assault.png"
+    ],
+    "red_template": "hq/skills/armored_assault.png",
+    "blue_template": "hq/skills_blue/armored_assault.png"
   },
   {
     "id": "accuracy",
     "title_en": "Accuracy",
     "name_cn": "精准",
-    "template": "hq/skills/accuracy.png"
+    "template": "hq/skills/accuracy.png",
+    "templates": [
+      "hq/skills/accuracy.png",
+      "hq/skills_blue/accuracy.png"
+    ],
+    "red_template": "hq/skills/accuracy.png",
+    "blue_template": "hq/skills_blue/accuracy.png"
   },
   {
     "id": "explosives",
     "title_en": "Explosives",
     "name_cn": "爆破",
-    "template": "hq/skills/explosives.png"
+    "template": "hq/skills/explosives.png",
+    "templates": [
+      "hq/skills/explosives.png",
+      "hq/skills_blue/explosives.png"
+    ],
+    "red_template": "hq/skills/explosives.png",
+    "blue_template": "hq/skills_blue/explosives.png"
   },
   {
     "id": "crossfire",
     "title_en": "Crossfire",
     "name_cn": "交叉火力",
-    "template": "hq/skills/crossfire.png"
+    "template": "hq/skills/crossfire.png",
+    "templates": [
+      "hq/skills/crossfire.png",
+      "hq/skills_blue/crossfire.png"
+    ],
+    "red_template": "hq/skills/crossfire.png",
+    "blue_template": "hq/skills_blue/crossfire.png"
   },
   {
     "id": "sailor",
     "title_en": "Sailor",
     "name_cn": "水手",
-    "template": "hq/skills/sailor.png"
+    "template": "hq/skills/sailor.png",
+    "templates": [
+      "hq/skills/sailor.png",
+      "hq/skills_blue/sailor.png"
+    ],
+    "red_template": "hq/skills/sailor.png",
+    "blue_template": "hq/skills_blue/sailor.png"
   },
   {
     "id": "carpet_bombing",
     "title_en": "Carpet Bombing",
     "name_cn": "地毯式轰炸",
-    "template": "hq/skills/carpet_bombing.png"
+    "template": "hq/skills/carpet_bombing.png",
+    "templates": [
+      "hq/skills/carpet_bombing.png",
+      "hq/skills_blue/carpet_bombing.png"
+    ],
+    "red_template": "hq/skills/carpet_bombing.png",
+    "blue_template": "hq/skills_blue/carpet_bombing.png"
   },
   {
     "id": "inspiration",
     "title_en": "Inspiration",
     "name_cn": "振奋",
-    "template": "hq/skills/inspiration.png"
+    "template": "hq/skills/inspiration.png",
+    "templates": [
+      "hq/skills/inspiration.png",
+      "hq/skills_blue/inspiration.png"
+    ],
+    "red_template": "hq/skills/inspiration.png",
+    "blue_template": "hq/skills_blue/inspiration.png"
   },
   {
     "id": "inspection",
     "title_en": "Inspection",
     "name_cn": "巡视",
-    "template": "hq/skills/inspection.png"
+    "template": "hq/skills/inspection.png",
+    "templates": [
+      "hq/skills/inspection.png"
+    ],
+    "red_template": null,
+    "blue_template": "hq/skills/inspection.png"
   },
   {
     "id": "naval_assault",
     "title_en": "Naval Assault",
     "name_cn": "海上奔袭",
-    "template": "hq/skills/naval_assault.png"
+    "template": "hq/skills/naval_assault.png",
+    "templates": [
+      "hq/skills/naval_assault.png"
+    ],
+    "red_template": null,
+    "blue_template": "hq/skills/naval_assault.png"
   },
   {
     "id": "early_warning",
     "title_en": "Early Warning",
     "name_cn": "预警",
-    "template": "hq/skills/early_warning.png"
+    "template": "hq/skills/early_warning.png",
+    "templates": [
+      "hq/skills/early_warning.png"
+    ],
+    "red_template": null,
+    "blue_template": "hq/skills/early_warning.png"
   },
   {
     "id": "leadership",
     "title_en": "Leadership",
     "name_cn": "领导力",
-    "template": "hq/skills/leadership.png"
+    "template": "hq/skills/leadership.png",
+    "templates": [
+      "hq/skills/leadership.png"
+    ],
+    "red_template": null,
+    "blue_template": "hq/skills/leadership.png"
   },
   {
     "id": "veteran_general",
     "title_en": "Veteran General",
     "name_cn": "老将",
-    "template": "hq/skills/veteran_general.png"
+    "template": "hq/skills/veteran_general.png",
+    "templates": [
+      "hq/skills/veteran_general.png"
+    ],
+    "red_template": null,
+    "blue_template": "hq/skills/veteran_general.png"
   },
   {
     "id": "organisation",
     "title_en": "Organisation",
     "name_cn": "组织力",
-    "template": "hq/skills/organisation.png"
+    "template": "hq/skills/organisation.png",
+    "templates": [
+      "hq/skills/organisation.png"
+    ],
+    "red_template": null,
+    "blue_template": "hq/skills/organisation.png"
   },
   {
     "id": "strategic_attack",
     "title_en": "Strategic Attack",
     "name_cn": "战略进攻",
-    "template": "hq/skills/strategic_attack.png"
+    "template": "hq/skills/strategic_attack.png",
+    "templates": [
+      "hq/skills/strategic_attack.png"
+    ],
+    "red_template": null,
+    "blue_template": "hq/skills/strategic_attack.png"
   },
   {
     "id": "infantry_leader",
     "title_en": "Infantry Leader",
     "name_cn": "步兵指挥官",
-    "template": "hq/skills/infantry_leader.png"
+    "template": "hq/skills/infantry_leader.png",
+    "templates": [
+      "hq/skills/infantry_leader.png",
+      "hq/skills_blue/infantry_leader.png"
+    ],
+    "red_template": "hq/skills/infantry_leader.png",
+    "blue_template": "hq/skills_blue/infantry_leader.png"
   },
   {
     "id": "guerrilla",
     "title_en": "Guerrilla",
     "name_cn": "游击战",
-    "template": "hq/skills/guerrilla.png"
+    "template": "hq/skills/guerrilla.png",
+    "templates": [
+      "hq/skills/guerrilla.png",
+      "hq/skills_blue/guerrilla.png"
+    ],
+    "red_template": "hq/skills/guerrilla.png",
+    "blue_template": "hq/skills_blue/guerrilla.png"
   },
   {
     "id": "steel_maneuver",
     "title_en": "Steel Maneuver",
     "name_cn": "钢铁回旋",
-    "template": "hq/skills/steel_maneuver.png"
+    "template": "hq/skills/steel_maneuver.png",
+    "templates": [
+      "hq/skills/steel_maneuver.png"
+    ],
+    "red_template": null,
+    "blue_template": "hq/skills/steel_maneuver.png"
   },
   {
     "id": "sickle_cut",
     "title_en": "Sickle Cut",
     "name_cn": "镰刀攻势",
-    "template": "hq/skills/sickle_cut.png"
+    "template": "hq/skills/sickle_cut.png",
+    "templates": [
+      "hq/skills/sickle_cut.png"
+    ],
+    "red_template": null,
+    "blue_template": "hq/skills/sickle_cut.png"
+  },
+  {
+    "id": "armored_tactic_expert",
+    "title_en": "Armored Tactic Expert",
+    "name_cn": "装甲战术专家",
+    "template": "hq/skills/armored_tactic_expert.png",
+    "red_template": null,
+    "blue_template": "hq/skills/armored_tactic_expert.png",
+    "templates": [
+      "hq/skills/armored_tactic_expert.png"
+    ]
   }
 ]

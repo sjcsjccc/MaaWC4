@@ -81,7 +81,8 @@
       "entry": "WC4_ScanOwnedGenerals",
       "doc": "自动进入 HQ 招募列表依次遍历金、银、铜全部 103 位将领，在日志中逐条输出名单并自动导出 JSON 文件（电脑端 owned_generals.json / 手机端 /sdcard/Download/MaaWC4_owned_generals.json）。",
       "option": [
-        "扫描后关闭招募窗口"
+        "扫描后关闭招募窗口",
+        "扫描将领实际技能与星级"
       ],
       "check": false
     },
@@ -1478,6 +1479,23 @@
           "pipeline_override": {
             "WC4_ScanGenCloseRecruit": {
               "action": "DoNothing"
+            }
+          }
+        }
+      ]
+    },
+    "扫描将领实际技能与星级": {
+      "default_case": "扫描",
+      "cases": [
+        {
+          "name": "扫描",
+          "pipeline_override": {}
+        },
+        {
+          "name": "跳过",
+          "pipeline_override": {
+            "WC4_ScanGenCloseRecruit": {
+              "next": []
             }
           }
         }

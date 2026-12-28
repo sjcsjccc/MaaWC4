@@ -65,7 +65,7 @@ def _make_synthetic_detail_frame(
         banner_bgr = (30, 35, 195) if is_custom else (195, 110, 35)
         frame[432:492, cx - 42 : cx + 42] = banner_bgr
 
-        # Paste inner 38x38 emblem template
+        # Paste inner 40x40 full-emblem template
         emblem = stpls[sid]
         frame[EMBLEM_Y0:EMBLEM_Y1, cx - EMBLEM_HALF_W : cx + EMBLEM_HALF_W] = emblem
 
@@ -89,7 +89,7 @@ def test_templates_and_registry_ready() -> None:
     assert "WC4_GeneralDetailRecognizer" in CUSTOM_RECOGNITIONS
     assert load_title_anchor() is not None
     assert sorted(load_lv_templates().keys()) == [1, 2, 3, 4, 5]
-    assert len(load_skill_templates()) == 48
+    assert len(load_skill_templates()) == 49
 
 
 def test_synthetic_detail_modal_16_9_and_20_9() -> None:

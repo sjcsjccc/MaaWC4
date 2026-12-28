@@ -1486,10 +1486,10 @@
       ]
     },
     "扫描将领实际技能与星级": {
-      "default_case": "扫描（仅 Python 版）",
+      "default_case": "扫描",
       "cases": [
         {
-          "name": "扫描（仅 Python 版）",
+          "name": "扫描",
           "pipeline_override": {}
         },
         {

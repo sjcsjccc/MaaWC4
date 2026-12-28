@@ -5,7 +5,7 @@ for both 16:9 and 20:9 screens) using pure OpenCV + TemplateMatch:
 - Counts actual current lit stars (copper/silver/gold) and visible empty star slots
   for all 6 branches (`infantry`, `artillery`, `armor`, `navy`, `air`, `marching`).
 - Inspects up to 5 skill slots at fixed 115px intervals:
-  - Skill identity via 38x38 pure-BGR inner-emblem matching against `hq/skills/*.png`
+  - Skill identity via 40x40 pure-BGR full-emblem matching against `hq/skills/*.png`
     (gracefully returns `None` for uncaptured icons so templates can grow incrementally).
   - Skill level (`1..5`) via bright V-channel glyph matching (works identically for
     both white normal and green medal-boosted `Lv` labels).
@@ -39,8 +39,8 @@ HQ_IMG_CANDIDATES = [
 # Reference geometry for 1280x720 (modal center X = 640).
 REF_CENTER_X = 640
 SLOT_OFFSETS_X = (-65, 50, 165, 280, 395)  # 575, 690, 805, 920, 1035 at 1280px width
-EMBLEM_Y0, EMBLEM_Y1 = 446, 484
-EMBLEM_HALF_W = 19
+EMBLEM_Y0, EMBLEM_Y1 = 462, 502
+EMBLEM_HALF_W = 20
 
 STAR_CELL_OFFSETS: list[tuple[str, tuple[int, int, int, int]]] = [
     ("infantry", (-70, 180, 170, 240)),

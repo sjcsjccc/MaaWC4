@@ -16,7 +16,8 @@ DEFAULT_VERSION = "0.2.20"
 DEV_ONLY_ENTRIES = {"WC4_BattleProbe"}
 
 # Options requiring Python Agent that should be hidden in standalone no-Python PC & Android releases.
-PYTHON_ONLY_OPTIONS = {"扫描将领实际技能与星级"}
+# (General skill/star scanning now runs as pure JSON Pipeline on both PC and Android!)
+PYTHON_ONLY_OPTIONS: set[str] = set()
 
 # Per-platform task ordering & small metadata overrides (all task definitions & options come from assets/interface.json).
 PC_TASK_OVERRIDES: dict[str, dict] = {
