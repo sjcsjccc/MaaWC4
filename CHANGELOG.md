@@ -2,6 +2,15 @@
 
 本文档记录 **MaaWC4** 的版本变更，发布新版本时 GitHub Actions 会自动提取对应版本号段落作为 GitHub Release 与客户端（手机端 MaaFwApp / 电脑端 MFAAvalonia）的更新说明。
 
+## [v0.2.20] - 2026-12-28
+
+### 修复与优化
+- **修复账号含紫将（未收录氪金将）时的截断与误匹配**：`WC4_ScanOwnedGeneralDetails` 移除按 `len(owned_ids)` 提前终止循环的逻辑，改为统一依据右侧立绘检测自然结束；`assign_unique_generals()` 阈值提升至 `0.76`（拦截未收录将领误配），并新增 `hq/detail_faces/terauchi.png` 覆盖模板以修复招募页裁剪偏紧的寺内寿一识别分（`0.635 → 1.000`）。
+- **放宽大号将领扫描上限**：`max_steps` 上限由 `40` 放宽至 `120`，左侧回滑安全上限由 `8` 放宽至 `20`，避免超过 40 将领的账号漏扫。
+- **循环关闭弹窗改用动态锚点**：记录上一轮弹窗的实际 `last_cx`，下一轮关闭改点 `last_cx - 437`，兼容非对称挖孔屏/刘海屏。
+- **隐藏免 Python 独立版与 Android 端的无效选项**：`tools/package_release.py` 派生 PC 独立绿色版与 Android 配置时自动过滤 `扫描将领实际技能与星级`（源码 `assets/interface.json` 仍保留给 Python Agent 模式）。
+- **统一接口与数据结构**：`enrich_account_box()` 同步向 `elite_forces.unlocked_units` 挂载 `stats` / `skills` / `stats_available`；`GeneralDetailRecognizer.analyze()` 改为直接返回 `dict`（与 `BattleHudRecognizer` / `UnitMarkerRecognizer` 一致）。
+
 ## [v0.2.19] - 2026-12-28
 
 ### 新增
