@@ -679,7 +679,7 @@ def test_account_box_templates_pipeline_and_export(tmp_path: Path) -> None:
     assert "豹2主战坦克 Lv.3" in md
 
     # Verify PC release interface builder stays synchronized with assets/interface.json
-    pc_iface = build_pc_interface("0.2.16")
+    pc_iface = build_pc_interface("0.2.17")
     pc_task_entries = {t["entry"] for t in pc_iface["task"]}
     assert "WC4_ScanAccountBox" in pc_task_entries
     assert "入侵失败处理" in pc_iface["option"]
@@ -1098,4 +1098,22 @@ def test_export_fallback_scripts_avoid_self_match_and_relative_cwd() -> None:
         text = raw.decode("utf-8-sig")
         assert marker in text
         assert "CommandAction" in text
+        assert "exit 1" in text
+
+        # Missing log must fail loudly rather than writing empty output
+        assert 'maafw.log not found' in sh_cmd and 'exit 1' in sh_cmd
+        if ps1_name in {"export_elite_forces.ps1", "export_account_box.ps1"}:
+            assert "sed -En" in sh_cmd, f"{android_node} must use POSIX ERE (sed -En)"
+            assert r"\|" not in sh_cmd, f"{android_node} must not use non-POSIX BRE alternation"
+            assert "awk -F:" in sh_cmd, f"{android_node} must dedup elite units by id taking max level"
+
+
+def test_find_bluestacks_adb_prefers_env_var(tmp_path: Path, monkeypatch) -> None:
+    """MAAWC4_ADB_PATH must take precedence over hard-coded default BlueStacks paths."""
+    from tools.bluestacks import find_bluestacks_adb
+
+    fake_adb = tmp_path / "custom-adb.exe"
+    fake_adb.write_text("", encoding="utf-8")
+    monkeypatch.setenv("MAAWC4_ADB_PATH", str(fake_adb))
+    assert find_bluestacks_adb() == fake_adb
 

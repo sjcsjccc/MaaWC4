@@ -2,6 +2,15 @@
 
 本文档记录 **MaaWC4** 的版本变更，发布新版本时 GitHub Actions 会自动提取对应版本号段落作为 GitHub Release 与客户端（手机端 MaaFwApp / 电脑端 MFAAvalonia）的更新说明。
 
+## [v0.2.17] - 2026-12-28
+
+### 修复与优化
+- **修复 Android 端精英部队与账号 Box 导出正则及去重隐患**：将不兼容 Toybox 的 `sed -n ...\|...` 改为 POSIX ERE `sed -En ... ([0-9]+|Unknown)`，并叠加 `awk` 按兵种 `id` 去重取最高等级，避免真机导出为空或重复计数导致 `locked_count` 算错。
+- **双端导出缺失日志改为显式失败**：Android Shell 与 3 个 Windows PowerShell 导出脚本在找不到 `maafw.log` 时向 `stderr` 输出错误并 `exit 1`，避免静默写出 `0 / 103`、`0 / 47` 的空报告。
+- **修复 `CaptureTopBarResourcesAction` 截屏时序与快照清理**：读取顶部资源前主动调用 `post_screencap().wait()`，并在 `ExportAccountBoxAction` 导出后清理 `_LAST_TOPBAR_SNAPSHOT`。
+- **修复 `MAAWC4_ADB_PATH` 环境变量优先级**：`tools/bluestacks.py` 改为在硬编码默认路径之前优先读取 `MAAWC4_ADB_PATH`。
+- **同步与 CI/文档改进**：`tools/sync_gui.py` 默认同步独立免 Python 版 `interface.json`（可选 `--with-agent`）；GitHub Actions 增加 `main` 分支 `push` 与 `pull_request` 自动运行 `pytest`；修正 `README.md` 中的 APK 文件名并补充本地打包前置说明；清理不可达节点（`*ExitOtherScreen`）及未使用代码/参数。
+
 ## [v0.2.16] - 2026-12-28
 
 ### 修复

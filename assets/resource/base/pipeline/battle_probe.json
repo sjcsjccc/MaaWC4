@@ -3,9 +3,6 @@
     "doc": "调试入口：依次检测战场 HUD 与敌我单位圆环标记，不执行危险点击",
     "recognition": "Custom",
     "custom_recognition": "WC4_BattleHudRecognizer",
-    "custom_recognition_param": {
-      "verbose": true
-    },
     "action": "DoNothing",
     "next": [
       "WC4_ProbeFriendlyUnits",

@@ -52,25 +52,6 @@
       "WC4_DailyDominationStart"
     ]
   },
-  "WC4_DailyExitOtherScreen": {
-    "doc": "若当前停在商店/征服等二级界面，先点右下角红色 EXIT 退回大厅/统治",
-    "recognition": "TemplateMatch",
-    "template": [
-      "common/btn_exit_red.png"
-    ],
-    "roi": [
-      -210,
-      -100,
-      0,
-      0
-    ],
-    "threshold": 0.8,
-    "action": "Click",
-    "post_delay": 1500,
-    "next": [
-      "WC4_DailyRoutine"
-    ]
-  },
   "WC4_DailyDominationStart": {
     "doc": "统治界面清弹窗与领取所有 00:00:00 已完成任务",
     "action": "DoNothing",

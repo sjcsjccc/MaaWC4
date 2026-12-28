@@ -45,13 +45,13 @@ def find_bluestacks_adb(explicit_adb: Optional[str] = None) -> Optional[Path]:
         p = Path(explicit_adb)
         return p if p.exists() else None
 
-    for candidate in DEFAULT_BLUESTACKS_ADB_CANDIDATES:
-        if candidate.exists():
-            return candidate
-
     env_adb = os.environ.get("MAAWC4_ADB_PATH")
     if env_adb and Path(env_adb).exists():
         return Path(env_adb)
+
+    for candidate in DEFAULT_BLUESTACKS_ADB_CANDIDATES:
+        if candidate.exists():
+            return candidate
 
     sys_adb = shutil.which("adb")
     return Path(sys_adb) if sys_adb else None

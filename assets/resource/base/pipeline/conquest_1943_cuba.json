@@ -96,26 +96,6 @@
     "pre_delay": 0,
     "post_delay": 0
   },
-  "WC4_CubaExitOtherScreen": {
-    "doc": "保留兼容节点：若当前停留在非征服子界面，点击 EXIT 退回大厅以便顺畅串联多任务",
-    "recognition": "TemplateMatch",
-    "template": [
-      "common/btn_exit_red.png"
-    ],
-    "roi": [
-      -210,
-      -100,
-      0,
-      0
-    ],
-    "threshold": 0.8,
-    "action": "Click",
-    "post_delay": 1400,
-    "max_hit": 4,
-    "next": [
-      "WC4_CubaRoundBody"
-    ]
-  },
   "WC4_AlreadyInChallengeMode": {
     "doc": "联合校验底部【挑战】页签模板与蓝色高亮背景，确认当前真正位于挑战征服界面（兼容 16:9 与 20:9，绝不在 HQ/部署/战令等界面误判）",
     "recognition": "And",

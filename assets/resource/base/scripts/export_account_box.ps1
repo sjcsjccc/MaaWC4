@@ -80,38 +80,40 @@ $eLevels = @{}
 $d1 = $null
 $d2 = $null
 
-if ($logPath) {
-    $lines = Get-Content -LiteralPath $logPath -Encoding UTF8
-    $start = 0
-    for ($i = $lines.Count - 1; $i -ge 0; $i--) {
-        $ln = $lines[$i]
-        if ($ln -like '*PipelineTask node done*' -and $ln -notlike '*CommandAction*' -and $ln -like '*"name":"WC4_ScanBoxStartMarker"*') {
-            $start = $i
-            break
+if (-not $logPath) {
+    [Console]::Error.WriteLine('maafw.log not found')
+    exit 1
+}
+$lines = Get-Content -LiteralPath $logPath -Encoding UTF8
+$start = 0
+for ($i = $lines.Count - 1; $i -ge 0; $i--) {
+    $ln = $lines[$i]
+    if ($ln -like '*PipelineTask node done*' -and $ln -notlike '*CommandAction*' -and $ln -like '*"name":"WC4_ScanBoxStartMarker"*') {
+        $start = $i
+        break
+    }
+}
+for ($i = $start; $i -lt $lines.Count; $i++) {
+    $ln = $lines[$i]
+    if ($ln -notlike '*PipelineTask node done*') { continue }
+    if ($null -eq $d1 -and $ln -match '"name":"WC4_ScanBoxHqD1_([1-9])"') {
+        $d1 = [int]$Matches[1]
+    }
+    if ($null -eq $d2 -and $ln -match '"name":"WC4_ScanBoxHqD2_([0-9])"') {
+        $d2 = [int]$Matches[1]
+    }
+    if ($ln -match '"name":"WC4_ScanGen_([a-z0-9_]+)"') {
+        $gid = $Matches[1]
+        if ($validGenIds.Count -eq 0 -or $validGenIds.Contains($gid)) {
+            [void]$gIds.Add($gid)
         }
     }
-    for ($i = $start; $i -lt $lines.Count; $i++) {
-        $ln = $lines[$i]
-        if ($ln -notlike '*PipelineTask node done*') { continue }
-        if ($null -eq $d1 -and $ln -match '"name":"WC4_ScanBoxHqD1_([1-9])"') {
-            $d1 = [int]$Matches[1]
-        }
-        if ($null -eq $d2 -and $ln -match '"name":"WC4_ScanBoxHqD2_([0-9])"') {
-            $d2 = [int]$Matches[1]
-        }
-        if ($ln -match '"name":"WC4_ScanGen_([a-z0-9_]+)"') {
-            $gid = $Matches[1]
-            if ($validGenIds.Count -eq 0 -or $validGenIds.Contains($gid)) {
-                [void]$gIds.Add($gid)
-            }
-        }
-        if ($ln -match '"name":"WC4_ScanElite_([a-z0-9_]+)_Lv([0-9]+|Unknown)"') {
-            $u = $Matches[1]
-            if ($validEliteIds.Count -gt 0 -and -not $validEliteIds.Contains($u)) { continue }
-            $lv = if ($Matches[2] -eq 'Unknown') { -1 } else { [int]$Matches[2] }
-            if (-not $eLevels.ContainsKey($u) -or $lv -gt $eLevels[$u]) {
-                $eLevels[$u] = $lv
-            }
+    if ($ln -match '"name":"WC4_ScanElite_([a-z0-9_]+)_Lv([0-9]+|Unknown)"') {
+        $u = $Matches[1]
+        if ($validEliteIds.Count -gt 0 -and -not $validEliteIds.Contains($u)) { continue }
+        $lv = if ($Matches[2] -eq 'Unknown') { -1 } else { [int]$Matches[2] }
+        if (-not $eLevels.ContainsKey($u) -or $lv -gt $eLevels[$u]) {
+            $eLevels[$u] = $lv
         }
     }
 }

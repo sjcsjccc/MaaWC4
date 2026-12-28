@@ -59,24 +59,6 @@
       "WC4_InvasionDefeatRetryExhausted"
     ]
   },
-  "WC4_InvasionExitOtherScreen": {
-    "doc": "若当前停在 HQ/征服/精英部队/商店等非统治子界面（WC4_InvasionDomAnchor 已确认当前无部队图标），自动点 EXIT 退回大厅以便顺畅衔接进入统治",
-    "recognition": "TemplateMatch",
-    "template": [
-      "common/btn_exit_red.png"
-    ],
-    "roi": [
-      -210,
-      -100,
-      0,
-      0
-    ],
-    "threshold": 0.8,
-    "action": "Click",
-    "post_delay": 1400,
-    "max_hit": 4,
-    "next": []
-  },
   "WC4_InvasionEnterDomination": {
     "doc": "从主大厅点击【统治】卡片进入统治界面",
     "recognition": "TemplateMatch",

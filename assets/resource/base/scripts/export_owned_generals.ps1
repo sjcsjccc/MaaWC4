@@ -62,24 +62,26 @@ foreach ($e in $roster) {
 }
 
 $ids = [System.Collections.Generic.HashSet[string]]::new()
-if ($logPath) {
-    $lines = Get-Content -LiteralPath $logPath -Encoding UTF8
-    $start = 0
-    for ($i = $lines.Count - 1; $i -ge 0; $i--) {
-        $ln = $lines[$i]
-        if ($ln -like '*PipelineTask node done*' -and $ln -notlike '*CommandAction*' -and $ln -like '*"name":"WC4_ScanGenAnchorRecruit"*') {
-            $start = $i
-            break
-        }
+if (-not $logPath) {
+    [Console]::Error.WriteLine('maafw.log not found')
+    exit 1
+}
+$lines = Get-Content -LiteralPath $logPath -Encoding UTF8
+$start = 0
+for ($i = $lines.Count - 1; $i -ge 0; $i--) {
+    $ln = $lines[$i]
+    if ($ln -like '*PipelineTask node done*' -and $ln -notlike '*CommandAction*' -and $ln -like '*"name":"WC4_ScanGenAnchorRecruit"*') {
+        $start = $i
+        break
     }
-    for ($i = $start; $i -lt $lines.Count; $i++) {
-        $ln = $lines[$i]
-        if ($ln -notlike '*PipelineTask node done*') { continue }
-        if ($ln -match '"name":"WC4_ScanGen_([a-z0-9_]+)"') {
-            $gid = $Matches[1]
-            if ($validIds.Count -eq 0 -or $validIds.Contains($gid)) {
-                [void]$ids.Add($gid)
-            }
+}
+for ($i = $start; $i -lt $lines.Count; $i++) {
+    $ln = $lines[$i]
+    if ($ln -notlike '*PipelineTask node done*') { continue }
+    if ($ln -match '"name":"WC4_ScanGen_([a-z0-9_]+)"') {
+        $gid = $Matches[1]
+        if ($validIds.Count -eq 0 -or $validIds.Contains($gid)) {
+            [void]$ids.Add($gid)
         }
     }
 }

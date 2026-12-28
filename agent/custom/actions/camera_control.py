@@ -60,32 +60,6 @@ class CameraControlAction(CustomAction):
         return CustomAction.RunResult(success=True)
 
 
-def _get_screen_size(controller: Any) -> tuple[int, int]:
-    try:
-        res = controller.resolution
-        if res and res[0] > 0 and res[1] > 0:
-            return int(res[0]), int(res[1])
-    except Exception:
-        pass
-    return (1280, 720)
-
-
-def _scale_vec(
-    vec_720p: tuple[int, int, int, int],
-    width: int,
-    height: int,
-) -> tuple[int, int, int, int]:
-    sx = width / 1280.0
-    sy = height / 720.0
-    x1, y1, x2, y2 = vec_720p
-    return (
-        int(round(x1 * sx)),
-        int(round(y1 * sy)),
-        int(round(x2 * sx)),
-        int(round(y2 * sy)),
-    )
-
-
 def _parse_param(raw: str) -> dict[str, Any]:
     if not raw:
         return {}

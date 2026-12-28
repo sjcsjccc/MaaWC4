@@ -35,7 +35,7 @@
 
 ### 二、Android 手机版（免 Root，支持后台虚拟屏挂机）
 
-1. 下载 `MaaWC4-arm64-v8a-v*.apk` 安装到 Android 9+（64 位）手机。
+1. 下载 `MaaWC4-android-arm64-v8a-v*.apk` 安装到 Android 9+（64 位）手机。
 2. 安装并激活 **[Shizuku](https://shizuku.rikka.app/)**（开发者选项开启「USB 调试」与「无线调试」，通过配对码启动；**小米 / 红米澎湃 OS 务必同时开启「USB 调试（安全设置）」**）。
 3. 在 Shizuku 中授权 **MaaWC4**。
 4. 打开 **MaaWC4**，授予通知权限与电池无限制白名单，选择 **Shizuku** 等待连接成功：
@@ -71,7 +71,7 @@ python -m venv .venv
 ```
 
 - 打包 PC / Android 发布包：`.\.venv\Scripts\python.exe tools\package_release.py`
-- 本地重新编译 Android APK：双击 [build_android_apk.bat](build_android_apk.bat)
+- 本地重新编译 Android APK：双击 [build_android_apk.bat](build_android_apk.bat)（需预先准备好 `android\sdk`、`android\MaaFwApp` 与对应版本的 MaaFramework 原生库，推荐直接通过 GitHub Actions 工作流构建）
 
 双端发布使用 [工作流](.github/workflows/release.yml) 中固定的 GUI 源码版本。编译前运行 `python tools/update_defaults.py windows desktop` 或 `python tools/update_defaults.py android android/MaaFwApp`，会在对应上游源码目录就地调整更新源默认值。Android 本地脚本已包含此步骤，版本读取自 `android/pi_assets/interface.json`，请勿在本地 `local.properties` 中保留旧的 `build.versionName`。Windows 若直接打包未修改的上游 GUI，只有首次安装模板生效，已有配置的缺省值仍由旧 GUI 决定。
 

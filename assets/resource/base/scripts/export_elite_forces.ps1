@@ -62,26 +62,28 @@ foreach ($e in $cat) {
 }
 
 $levels = @{}
-if ($logPath) {
-    $lines = Get-Content -LiteralPath $logPath -Encoding UTF8
-    $start = 0
-    for ($i = $lines.Count - 1; $i -ge 0; $i--) {
-        $ln = $lines[$i]
-        if ($ln -like '*PipelineTask node done*' -and $ln -notlike '*CommandAction*' -and $ln -like '*"name":"WC4_ScanEliteAnchor"*') {
-            $start = $i
-            break
-        }
+if (-not $logPath) {
+    [Console]::Error.WriteLine('maafw.log not found')
+    exit 1
+}
+$lines = Get-Content -LiteralPath $logPath -Encoding UTF8
+$start = 0
+for ($i = $lines.Count - 1; $i -ge 0; $i--) {
+    $ln = $lines[$i]
+    if ($ln -like '*PipelineTask node done*' -and $ln -notlike '*CommandAction*' -and $ln -like '*"name":"WC4_ScanEliteAnchor"*') {
+        $start = $i
+        break
     }
-    for ($i = $start; $i -lt $lines.Count; $i++) {
-        $ln = $lines[$i]
-        if ($ln -notlike '*PipelineTask node done*') { continue }
-        if ($ln -match '"name":"WC4_ScanElite_([a-z0-9_]+)_Lv([0-9]+|Unknown)"') {
-            $u = $Matches[1]
-            if ($validIds.Count -gt 0 -and -not $validIds.Contains($u)) { continue }
-            $lv = if ($Matches[2] -eq 'Unknown') { -1 } else { [int]$Matches[2] }
-            if (-not $levels.ContainsKey($u) -or $lv -gt $levels[$u]) {
-                $levels[$u] = $lv
-            }
+}
+for ($i = $start; $i -lt $lines.Count; $i++) {
+    $ln = $lines[$i]
+    if ($ln -notlike '*PipelineTask node done*') { continue }
+    if ($ln -match '"name":"WC4_ScanElite_([a-z0-9_]+)_Lv([0-9]+|Unknown)"') {
+        $u = $Matches[1]
+        if ($validIds.Count -gt 0 -and -not $validIds.Contains($u)) { continue }
+        $lv = if ($Matches[2] -eq 'Unknown') { -1 } else { [int]$Matches[2] }
+        if (-not $levels.ContainsKey($u) -or $lv -gt $levels[$u]) {
+            $levels[$u] = $lv
         }
     }
 }

@@ -313,7 +313,14 @@ class CaptureTopBarResourcesAction(CustomAction):
     def run(self, context: Context, argv: CustomAction.RunArg) -> CustomAction.RunResult:
         _LAST_TOPBAR_SNAPSHOT.clear()
         try:
-            image = context.tasker.controller.cached_image
+            controller = context.tasker.controller
+            image = None
+            try:
+                job = controller.post_screencap()
+                job.wait()
+                image = controller.cached_image
+            except Exception:
+                image = getattr(controller, "cached_image", None)
             if image is not None:
                 parsed = parse_topbar_from_image(image)
                 _LAST_TOPBAR_SNAPSHOT.update(parsed)
@@ -406,4 +413,5 @@ class ExportAccountBoxAction(CustomAction):
             md_path = out_path.with_suffix(".md")
             md_path.write_text(raw_md, encoding="utf-8")
 
+        _LAST_TOPBAR_SNAPSHOT.clear()
         return CustomAction.RunResult(success=True)
