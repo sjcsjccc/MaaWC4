@@ -2,6 +2,18 @@
 
 本文档记录 **MaaWC4** 的版本变更，发布新版本时 GitHub Actions 会自动提取对应版本号段落作为 GitHub Release 与客户端（手机端 MaaFwApp / 电脑端 MFAAvalonia）的更新说明。
 
+## [v0.2.23] - 2026-12-29
+
+### 新增
+- **Android 端内置超轻量原生导出组件（`libwc4export.so`）**：利用 `MaaFwApp` 官方 `agent.runtimes[].location: nativeLibs` 机制，新增零外部依赖 C++17 导出 Agent（`android/native_agent/wc4_export_agent.cpp`），由 CI 使用 NDK `28.2` 交叉编译为 `arm64-v8a` 单文件二进制（`-static-libstdc++`、16KB 页对齐），绕过 Android 版 MaaFramework 未启用 `Boost.Process` 的限制，在手机上直接写出：
+  - `/sdcard/Download/MaaWC4_owned_generals.json`（含实机星级与技能）
+  - `/sdcard/Download/MaaWC4_elite_forces.json`
+  - `/sdcard/Download/MaaWC4_account_box.json` 与 `MaaWC4_account_box.md`（若 `/sdcard/Download` 不可写自动回落 `../export/`）
+- **新增手机日志一键解析脚本 `tools/parse_android_log.py`**：支持直接读取 `maafw_logs_*.zip` 或 `maafw.log` 生成挂载静态属性表的 `account_box.json` 与 `account_box.md`。
+
+### 修复
+- **修复 Android 端 `账号Box完整导出` 在将领详情扫描完成后中断的问题**：`WC4_GD_ExportJson` 改为优先调用 `WC4_ExportGeneralDetails`，并补齐 `WC4_GD_ExportWinJson.on_error: ["WC4_GD_ExportSkipped"]` 安全兜底链，确保即使命令行导出不可用也能顺利进入后续精英部队扫描。
+
 ## [v0.2.22] - 2026-12-28
 
 ### 修复与优化
