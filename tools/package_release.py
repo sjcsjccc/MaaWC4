@@ -68,7 +68,7 @@ ANDROID_TASK_OVERRIDES: dict[str, dict] = {
     },
     "WC4_ScanAccountBox": {
         "check": False,
-        "doc": "一键完成账号全量盘点：采集指挥官等级、遍历全部 103 位将领与 47 种精英部队等级，合并导出 JSON 与可读文本清单（/sdcard/Download/MaaWC4_account_box.json 与 .txt）。",
+        "doc": "一键完成账号全量盘点：采集指挥官等级、遍历全部 103 位将领（含实机星级与技能）与 47 种精英部队等级，通过内置轻量原生导出组件直接生成 /sdcard/Download/MaaWC4_account_box.json 与 .md。",
     },
 }
 
@@ -213,6 +213,10 @@ def build_android_interface(version: str) -> dict:
                 "display_short_side": 720,
             }
         ],
+        "agent": {
+            "child_exec": "libwc4export.so",
+            "child_args": [],
+        },
         "resource": [
             {
                 "name": "谷歌国际服 (中文)",

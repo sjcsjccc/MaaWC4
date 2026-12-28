@@ -369,6 +369,7 @@ class ScanOwnedGeneralDetailsAction(CustomAction):
         snap = _grab_720(controller)
         if snap is None:
             return CustomAction.RunResult(success=True)
+
         img, scale = snap
         iw = img.shape[1]
         mid_x = iw // 2
@@ -377,6 +378,7 @@ class ScanOwnedGeneralDetailsAction(CustomAction):
         recruit_open, _ = _is_recruit_modal_open(img)
         if recruit_open:
             return CustomAction.RunResult(success=True)
+
 
         targets = _resolve_owned_json_targets(params)
         payload: dict[str, Any] = {}
@@ -398,12 +400,14 @@ class ScanOwnedGeneralDetailsAction(CustomAction):
             img, scale, ok_pos = _position_on_first_owned(controller, img, scale)
             if not ok_pos:
                 return CustomAction.RunResult(success=True)
+
             # Tap slightly left of center (mid_x - 45) so when leftmost portrait stops slightly left of mid_x
             # (e.g. Schmidhuber at x≈600 on 1280p), we open slot #1 instead of slot #2.
             _click_720(controller, mid_x - 45, 420, scale, 0.7)
             snap = _grab_720(controller)
             if snap is None:
                 return CustomAction.RunResult(success=True)
+
             img, scale = snap
             if not find_modal_center_x(img):
                 # Fallback: if first tap only centered the portrait, tap once more to open its detail modal.
@@ -411,9 +415,11 @@ class ScanOwnedGeneralDetailsAction(CustomAction):
                 snap = _grab_720(controller)
                 if snap is None:
                     return CustomAction.RunResult(success=True)
+
                 img, scale = snap
                 if not find_modal_center_x(img):
                     return CustomAction.RunResult(success=True)
+
 
         captured_records: list[dict[str, Any]] = []
         captured_scores: list[dict[str, float]] = []
@@ -501,3 +507,15 @@ class ScanOwnedGeneralDetailsAction(CustomAction):
                         t.write_text(raw_json, encoding="utf-8")
 
         return CustomAction.RunResult(success=True)
+
+class ExportGeneralDetailsAction(CustomAction):
+    """Hook for `WC4_GD_ExportJson`: Android native agent (`libwc4export.so`) exports & merges
+    `MaaWC4_owned_generals.json` directly on-device; on PC Python mode, returns False when no
+    pure-JSON cache is present so `export_general_details.ps1` merges from `maafw.log`."""
+
+    def run(
+        self,
+        context: Context,
+        argv: CustomAction.RunArg,
+    ) -> CustomAction.RunResult:
+        return CustomAction.RunResult(success=False)

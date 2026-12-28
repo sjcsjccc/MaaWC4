@@ -8,6 +8,7 @@ gui/
 release/
 android/sdk/
 android/MaaFwApp/
+android/agent-dist/
 android/.gradle/
 android/*.jks
 android/pi_assets/resource/

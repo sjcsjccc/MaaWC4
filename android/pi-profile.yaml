@@ -11,6 +11,16 @@ exclude:
 
 inference: onnx
 
+agent:
+  sourceDir: ./agent-dist
+  abi: [arm64-v8a]
+  runtimes:
+    - location: nativeLibs
+      executable: libwc4export.so
+      name: wc4-export
+      env:
+        LD_LIBRARY_PATH: "{nativeLibs}"
+
 display:
   foreground: true
   presets:

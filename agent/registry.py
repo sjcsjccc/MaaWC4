@@ -16,7 +16,10 @@ from maa.custom_recognition import CustomRecognition
 from agent.custom.actions import CameraControlAction, TacticalStepAction
 from agent.custom.box_export import CaptureTopBarResourcesAction, ExportAccountBoxAction
 from agent.custom.elite_export import ExportEliteForcesAction
-from agent.custom.general_details_scan import ScanOwnedGeneralDetailsAction
+from agent.custom.general_details_scan import (
+    ExportGeneralDetailsAction,
+    ScanOwnedGeneralDetailsAction,
+)
 from agent.custom.generals_export import ExportOwnedGeneralsAction
 from agent.custom.recognizers import (
     BattleHudRecognizer,
@@ -37,6 +40,7 @@ CUSTOM_ACTIONS: dict[str, type[CustomAction]] = {
     "WC4_CameraControlAction": CameraControlAction,
     "WC4_TacticalStepAction": TacticalStepAction,
     "WC4_ExportOwnedGenerals": ExportOwnedGeneralsAction,
+    "WC4_ExportGeneralDetails": ExportGeneralDetailsAction,
     "WC4_ScanOwnedGeneralDetails": ScanOwnedGeneralDetailsAction,
     "WC4_ExportEliteForces": ExportEliteForcesAction,
     "WC4_CaptureTopBarResources": CaptureTopBarResourcesAction,

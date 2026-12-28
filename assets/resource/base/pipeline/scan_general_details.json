@@ -22180,10 +22180,15 @@
     ]
   },
   "WC4_GD_ExportJson": {
-    "doc": "将扫描日志中的实机星级与技能结果导出（Android 导出原始记录 .txt，Windows 通过 PowerShell 合并至 owned_generals.json，免 Python）",
+    "doc": "优先通过 Android 内置原生导出组件（libwc4export.so）直接合并写出 MaaWC4_owned_generals.json；PC 端自动回退至 PowerShell 导出脚本",
     "recognition": "DirectHit",
-    "action": "DoNothing",
-    "next": [
+    "action": "Custom",
+    "custom_action": "WC4_ExportGeneralDetails",
+    "focus": {
+      "Node.Action.Succeeded": "已合并将领实际星级与技能至 /sdcard/Download/MaaWC4_owned_generals.json"
+    },
+    "next": [],
+    "on_error": [
       "WC4_GD_ExportAndroidJson"
     ]
   },
@@ -22204,7 +22209,7 @@
     ]
   },
   "WC4_GD_ExportWinJson": {
-    "doc": "Windows 独立绿色版（免 Python）通过 PowerShell 解析日志合并实际星级与技能至 owned_generals.json",
+    "doc": "Windows 独立绿色版（免 Python）通过 PowerShell 解析日志合并实际星级与技能至 owned_generals.json；手机端（无 Boost.Process）自动跳过并继续后续步骤",
     "action": "Command",
     "exec": "powershell.exe",
     "args": [
@@ -22219,6 +22224,17 @@
       "Node.Action.Succeeded": "已将实际星级与技能合并写入 owned_generals.json"
     },
     "next": [],
-    "on_error": []
+    "on_error": [
+      "WC4_GD_ExportSkipped"
+    ]
+  },
+  "WC4_GD_ExportSkipped": {
+    "doc": "当前运行环境不支持 Command 导出（如 Android MaaFwApp 未编译 Boost.Process）时的安全兜底节点，避免中断账号 Box 后续扫描",
+    "recognition": "DirectHit",
+    "action": "DoNothing",
+    "focus": {
+      "Node.Action.Succeeded": "当前环境不支持命令行文件导出（完整扫描数据已写入 maafw.log，可通过导出日志查看），继续后续步骤..."
+    },
+    "next": []
   }
 }
