@@ -125,18 +125,32 @@ jobs:
           NDK_BIN="${ANDROID_HOME}/ndk/28.2.13676358/toolchains/llvm/prebuilt/linux-x86_64/bin"
           CXX="${NDK_BIN}/aarch64-linux-android24-clang++"
           READELF="${NDK_BIN}/llvm-readelf"
+          NM="${NDK_BIN}/llvm-nm"
           SO_DIR="android/MaaFwApp/app/src/main/jniLibs/arm64-v8a"
           OUT_DIR="android/agent-dist/arm64-v8a/jniLibs"
           ls -la "${SO_DIR}"
           test -f "${SO_DIR}/libMaaAgentServer.so"
           mkdir -p "${OUT_DIR}"
-          "${CXX}" -std=c++17 -O2 -Wall -Wextra -fPIE -pie -static-libstdc++ \
+          # Link dynamically against NDK libc++_shared.so to match libMaaAgentServer.so / libMaaUtils.so
+          # (using -static-libstdc++ exports duplicate libc++ symbols and triggers std::bad_cast SIGABRT
+          # during linker64 call_constructors in libMaaUtils.so's ios_base::Init::Init()).
+          "${CXX}" -std=c++17 -O2 -Wall -Wextra -fPIE -pie \
             -Wl,-z,max-page-size=16384 -Wl,--build-id=sha1 \
             -o "${OUT_DIR}/libwc4export.so" \
             android/native_agent/wc4_export_agent.cpp \
             -L"${SO_DIR}" -lMaaAgentServer
           ls -lh "${OUT_DIR}/libwc4export.so"
-          "${READELF}" -d "${OUT_DIR}/libwc4export.so" | grep NEEDED || true
+          NEEDED="$("${READELF}" -d "${OUT_DIR}/libwc4export.so" | grep NEEDED || true)"
+          echo "${NEEDED}"
+          grep -q "libMaaAgentServer.so" <<< "${NEEDED}"
+          grep -q "libc++_shared.so" <<< "${NEEDED}"
+          EXPORTS="$("${NM}" -D --defined-only -C "${OUT_DIR}/libwc4export.so" || true)"
+          echo "=== Exported dynamic symbols (first 40) ==="
+          sed -n '1,40p' <<< "${EXPORTS}"
+          if grep -qE "use_facet|__cxa_throw" <<< "${EXPORTS}"; then
+            echo "ERROR: libwc4export.so unexpectedly exports libc++/libc++abi runtime symbols!"
+            exit 1
+          fi
       - name: Configure signing and local.properties
         env:
           KEYSTORE_BASE64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
