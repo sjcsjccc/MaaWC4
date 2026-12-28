@@ -286,35 +286,40 @@ def package_pc_zip(version: str, release_dir: Path) -> Path:
 
 def main() -> int:
     parser = argparse.ArgumentParser(description="打包 MaaWC4 GitHub Release 双端成品")
-    parser.add_argument("--version", default=DEFAULT_VERSION, help="发布版本号（不含 v 前缀）")
+    parser.add_argument(
+        "--version",
+        default=None,
+        help="发布版本号（不含 v 前缀；默认读取 assets/interface.json）",
+    )
     parser.add_argument(
         "--sync-android-interface",
         action="store_true",
         help="仅从 assets/interface.json 重新生成 android/pi_assets/interface.json",
     )
     args = parser.parse_args()
+    version = args.version or _load_source_interface().get("version", DEFAULT_VERSION)
 
     if args.sync_android_interface:
-        dst = sync_android_interface(args.version)
-        print(f"[Android] 已从 assets/interface.json 同步: {dst}")
+        dst = sync_android_interface(version)
+        print(f"[Android] 已从 assets/interface.json 同步 (v{version}): {dst}")
         return 0
 
     release_dir = PROJECT_ROOT / "release"
     release_dir.mkdir(parents=True, exist_ok=True)
 
     artifacts: list[Path] = []
-    pc_zip = package_pc_zip(args.version, release_dir)
+    pc_zip = package_pc_zip(version, release_dir)
     artifacts.append(pc_zip)
     print(f"[PC]      {pc_zip.name} ({pc_zip.stat().st_size / (1024 * 1024):.2f} MB)")
 
     apk_src = PROJECT_ROOT / "android" / "MaaFwApp" / "app" / "build" / "outputs" / "apk" / "release" / "app-release.apk"
-    apk_dst = release_dir / f"MaaWC4-android-arm64-v8a-v{args.version}.apk"
+    apk_dst = release_dir / f"MaaWC4-android-arm64-v8a-v{version}.apk"
     if apk_src.exists():
         shutil.copy2(apk_src, apk_dst)
         artifacts.append(apk_dst)
         print(f"[Android] {apk_dst.name} ({apk_dst.stat().st_size / (1024 * 1024):.2f} MB)")
-    elif (release_dir / f"MaaWC4-arm64-v8a-v{args.version}.apk").exists():
-        shutil.copy2(release_dir / f"MaaWC4-arm64-v8a-v{args.version}.apk", apk_dst)
+    elif (release_dir / f"MaaWC4-arm64-v8a-v{version}.apk").exists():
+        shutil.copy2(release_dir / f"MaaWC4-arm64-v8a-v{version}.apk", apk_dst)
         artifacts.append(apk_dst)
         print(f"[Android] {apk_dst.name} ({apk_dst.stat().st_size / (1024 * 1024):.2f} MB)")
 
