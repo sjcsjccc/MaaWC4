@@ -2,6 +2,14 @@
 
 本文档记录 **MaaWC4** 的版本变更，发布新版本时 GitHub Actions 会自动提取对应版本号段落作为 GitHub Release 与客户端（手机端 MaaFwApp / 电脑端 MFAAvalonia）的更新说明。
 
+## [v0.2.16] - 2026-12-28
+
+### 修复
+- **修复「识别已有将领」「识别精英部队」「账号Box完整导出」双端回退导出失败或导出为空的问题**：
+  - **Windows 独立绿色版（免 Python 环境）**：将原内联 `powershell.exe -Command` 拆分为 `resource/base/scripts/` 下 3 个独立 UTF-8 BOM PowerShell 脚本，并通过 MaaFramework 原生 `{RESOURCE_DIR}` 占位符精确解析日志、名册与输出目录，彻底修复默认工作目录落在 `System32\WindowsPowerShell\v1.0\` 导致权限拒绝未落盘，以及内联双引号丢失引发语法解析错误的问题。
+  - **Windows 与 Android 共有**：严格限定起始锚点匹配 `PipelineTask node done` 与 `"name":"<锚点节点>"` 并排除 `CommandAction` 日志行，彻底消除扫描脚本倒序查找起始标记时命中自身命令日志导致导出 `0 / 103`、`0 / 47` 的自匹配 Bug。
+- **Android 打包排除 `.ps1` 脚本**：在 `android/pi-profile.yaml` 中排除 `resource/base/scripts/*.ps1`，保持 APK 体积精简。
+
 ## [v0.2.15] - 2026-12-28
 
 ### 修复与优化

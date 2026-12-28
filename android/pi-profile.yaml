@@ -7,6 +7,7 @@ include:
 exclude:
   - resource/OCR_GUIDE.md
   - resource/**/README.md
+  - resource/base/scripts/*.ps1
 
 inference: onnx
 

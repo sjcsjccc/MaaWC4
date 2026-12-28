@@ -679,7 +679,7 @@ def test_account_box_templates_pipeline_and_export(tmp_path: Path) -> None:
     assert "豹2主战坦克 Lv.3" in md
 
     # Verify PC release interface builder stays synchronized with assets/interface.json
-    pc_iface = build_pc_interface("0.2.15")
+    pc_iface = build_pc_interface("0.2.16")
     pc_task_entries = {t["entry"] for t in pc_iface["task"]}
     assert "WC4_ScanAccountBox" in pc_task_entries
     assert "入侵失败处理" in pc_iface["option"]
@@ -1058,4 +1058,44 @@ def test_cuba_conquest_failure_continues_loop() -> None:
     assert "WC4_CubaLogStart3" in names
     assert "WC4_CubaLogDone3" in names
     assert names[-1] == "WC4_CubaLoopDone"
+
+
+def test_export_fallback_scripts_avoid_self_match_and_relative_cwd() -> None:
+    """Ensure Android & Windows export fallback scripts avoid CommandAction self-match and bad cwd."""
+    import re
+
+    pipeline_dir = PROJECT_ROOT / "assets" / "resource" / "base" / "pipeline"
+    cases = [
+        ("scan_generals.json", "WC4_ScanGenExportAndroidJson", "WC4_ScanGenExportWinJson", "WC4_ScanGenAnchorRecruit", "export_owned_generals.ps1"),
+        ("scan_elite_forces.json", "WC4_ScanEliteExportAndroidJson", "WC4_ScanEliteExportWinJson", "WC4_ScanEliteAnchor", "export_elite_forces.ps1"),
+        ("scan_account_box.json", "WC4_ScanBoxExportAndroidJson", "WC4_ScanBoxExportWinJson", "WC4_ScanBoxStartMarker", "export_account_box.ps1"),
+    ]
+    for fname, android_node, win_node, marker, ps1_name in cases:
+        data = json.loads((pipeline_dir / fname).read_text(encoding="utf-8"))
+
+        # Android shell fallback must anchor on node-done line and exclude CommandAction self-log
+        sh_cmd = data[android_node]["args"][-1]
+        expected_pat = f'PipelineTask node done.*"name":"{marker}"'
+        assert expected_pat in sh_cmd, f"{android_node} missing strict marker pattern"
+        assert "grep -v 'CommandAction'" in sh_cmd, f"{android_node} missing CommandAction exclusion"
+        poisoned = [
+            f'[INF][PipelineTask.cpp] PipelineTask node done [result={{"name":"{marker}"}}]',
+            f'[INF][CommandAction.cpp] PipelineTask node done "name":"{marker}"',
+        ]
+        rx = re.compile(expected_pat)
+        matched = [i for i, ln in enumerate(poisoned) if rx.search(ln) and "CommandAction" not in ln]
+        assert matched == [0], f"{android_node} regex self-matched poisoned log: {matched}"
+
+        # Windows PowerShell fallback must invoke external UTF-8 BOM script via {RESOURCE_DIR}
+        win_args = data[win_node]["args"]
+        assert "-File" in win_args
+        assert f"{{RESOURCE_DIR}}/scripts/{ps1_name}" in win_args
+        assert "{RESOURCE_DIR}" in win_args
+        ps1_path = PROJECT_ROOT / "assets" / "resource" / "base" / "scripts" / ps1_name
+        assert ps1_path.exists(), f"Missing script: {ps1_path}"
+        raw = ps1_path.read_bytes()
+        assert raw.startswith(b"\xef\xbb\xbf"), f"{ps1_name} must be saved as UTF-8 with BOM for PS 5.1"
+        text = raw.decode("utf-8-sig")
+        assert marker in text
+        assert "CommandAction" in text
 
