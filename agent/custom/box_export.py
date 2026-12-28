@@ -13,6 +13,16 @@ from maa.context import Context
 from maa.custom_action import CustomAction
 
 from agent.custom.elite_export import build_elite_forces_payload, load_elite_catalog
+from agent.custom.game_data import (
+    enrich_account_box,
+    get_elite_force_stats,
+    summarize_general,
+)
+from agent.custom.general_details_scan import (
+    clear_last_scanned_details,
+    get_last_scanned_details,
+    merge_general_details_into_payload,
+)
 from agent.custom.generals_export import build_owned_generals_payload, load_roster
 
 PROJECT_ROOT = Path(__file__).resolve().parent.parent.parent
@@ -304,6 +314,104 @@ def render_account_box_markdown(payload: dict[str, Any]) -> str:
         lines.append(f"- **{ELITE_CAT_CN[cat_key]} ({len(items)})**: {formatted}")
 
     lines.append("")
+
+    # Optional detail tables backed by actual scanned details (preferred) or agent/data/ defaults.
+    gen_list = gen.get("list", [])
+    gen_rows: list[str] = []
+    has_actual_details = False
+    for item in gen_list:
+        gid = item.get("id", "")
+        actual_stars = item.get("actual_stars")
+        actual_skills = item.get("actual_skills")
+        if isinstance(actual_stars, dict) and isinstance(actual_skills, list):
+            has_actual_details = True
+            star_str = (
+                f"{actual_stars.get('infantry', {}).get('current', 0)}/"
+                f"{actual_stars.get('armor', {}).get('current', 0)}/"
+                f"{actual_stars.get('artillery', {}).get('current', 0)}/"
+                f"{actual_stars.get('navy', {}).get('current', 0)}/"
+                f"{actual_stars.get('air', {}).get('current', 0)}/"
+                f"{actual_stars.get('marching', {}).get('current', 0)}"
+            )
+            skill_parts: list[str] = []
+            for sk in actual_skills:
+                label = sk.get("name_cn") or sk.get("title_en") or "未知技能"
+                lv = sk.get("level")
+                tags = []
+                if sk.get("is_customizable"):
+                    tags.append("红")
+                if sk.get("medal_boosted"):
+                    tags.append("加成")
+                if lv == 5 and not sk.get("upgradeable"):
+                    tags.append("满级")
+                tag_str = f"({'/'.join(tags)})" if tags else ""
+                lv_str = f" Lv.{lv}" if lv else ""
+                skill_parts.append(f"{label}{lv_str}{tag_str}")
+            skills_fmt = "、".join(skill_parts) or "-"
+        else:
+            st = item.get("stats") or summarize_general(gid)
+            if not st:
+                continue
+            stars = st.get("stars", {})
+            star_str = (
+                f"{stars.get('infantry', 0)}/{stars.get('armor', 0)}/{stars.get('artillery', 0)}/"
+                f"{stars.get('navy', 0)}/{stars.get('air', 0)}/{stars.get('marching', 0)}"
+            )
+            skills_fmt = "、".join(
+                f"{(sk.get('name_cn') or sk.get('title_en') or sk.get('title', ''))}"
+                + (f" Lv.{sk['level']}" if sk.get("level") else "")
+                for sk in st.get("skills", [])
+            ) or "-"
+        tier_label = TIER_CN.get(item.get("tier", ""), item.get("tier", ""))
+        role_label = ROLE_CN.get(item.get("default_role", ""), item.get("default_role", ""))
+        gen_rows.append(f"| {item.get('name', gid)} | {tier_label} | {role_label} | {star_str} | {skills_fmt} |")
+
+    if gen_rows:
+        heading = "### 将领星级与技能明细（含实机扫描）" if has_actual_details else "### 将领星级与技能明细"
+        lines.extend(
+            [
+                heading,
+                "",
+                "| 将领 | 品级 | 兵种 | 星级（步/装/炮/海/空/行） | 技能 |",
+                "| --- | --- | --- | --- | --- |",
+                *gen_rows,
+                "",
+            ]
+        )
+
+    unlocked_units = elite.get("unlocked_units", [])
+    ef_rows: list[str] = []
+    for unit in unlocked_units:
+        uid = unit.get("id", "")
+        lvl = unit.get("level", 0)
+        cat_label = ELITE_CAT_CN.get(unit.get("category", ""), unit.get("category_cn", ""))
+        lvl_str = f"Lv.{lvl}" if isinstance(lvl, int) and lvl > 0 else "Lv.?"
+        ef_stats = unit.get("stats")
+        if ef_stats is None and isinstance(lvl, int) and lvl > 0:
+            ef_info = get_elite_force_stats(uid, level=lvl)
+            if ef_info and ef_info.get("level_stats"):
+                ef_stats = ef_info["level_stats"]["stats"]
+        if isinstance(ef_stats, dict):
+            ef_rows.append(
+                f"| {unit.get('name', uid)} | {cat_label} | {lvl_str} | "
+                f"{ef_stats.get('attack', '-')} | {ef_stats.get('defense', '-')} | "
+                f"{ef_stats.get('hp', '-')} | {ef_stats.get('movement', '-')} | {ef_stats.get('range', '-')} |"
+            )
+        else:
+            ef_rows.append(f"| {unit.get('name', uid)} | {cat_label} | {lvl_str} | - | - | - | - | - |")
+
+    if ef_rows:
+        lines.extend(
+            [
+                "### 精英部队当前等级属性",
+                "",
+                "| 部队 | 兵种 | 等级 | 攻击 | 防御 | 生命 | 移动 | 射程 |",
+                "| --- | --- | --- | --- | --- | --- | --- | --- |",
+                *ef_rows,
+                "",
+            ]
+        )
+
     return "\n".join(lines)
 
 
@@ -385,6 +493,10 @@ class ExportAccountBoxAction(CustomAction):
             hq_level=hq_level,
             resources=resources,
         )
+        payload = enrich_account_box(payload)
+        details = get_last_scanned_details()
+        if details:
+            merge_general_details_into_payload(payload, details)
         raw_json = json.dumps(payload, ensure_ascii=False, indent=2) + "\n"
         raw_md = render_account_box_markdown(payload)
 
@@ -414,4 +526,5 @@ class ExportAccountBoxAction(CustomAction):
             md_path.write_text(raw_md, encoding="utf-8")
 
         _LAST_TOPBAR_SNAPSHOT.clear()
+        clear_last_scanned_details()
         return CustomAction.RunResult(success=True)

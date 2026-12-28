@@ -16,8 +16,13 @@ from maa.custom_recognition import CustomRecognition
 from agent.custom.actions import CameraControlAction, TacticalStepAction
 from agent.custom.box_export import CaptureTopBarResourcesAction, ExportAccountBoxAction
 from agent.custom.elite_export import ExportEliteForcesAction
+from agent.custom.general_details_scan import ScanOwnedGeneralDetailsAction
 from agent.custom.generals_export import ExportOwnedGeneralsAction
-from agent.custom.recognizers import BattleHudRecognizer, UnitMarkerRecognizer
+from agent.custom.recognizers import (
+    BattleHudRecognizer,
+    GeneralDetailRecognizer,
+    UnitMarkerRecognizer,
+)
 
 if TYPE_CHECKING:
     from maa.resource import Resource
@@ -25,12 +30,14 @@ if TYPE_CHECKING:
 CUSTOM_RECOGNITIONS: dict[str, type[CustomRecognition]] = {
     "WC4_BattleHudRecognizer": BattleHudRecognizer,
     "WC4_UnitMarkerRecognizer": UnitMarkerRecognizer,
+    "WC4_GeneralDetailRecognizer": GeneralDetailRecognizer,
 }
 
 CUSTOM_ACTIONS: dict[str, type[CustomAction]] = {
     "WC4_CameraControlAction": CameraControlAction,
     "WC4_TacticalStepAction": TacticalStepAction,
     "WC4_ExportOwnedGenerals": ExportOwnedGeneralsAction,
+    "WC4_ScanOwnedGeneralDetails": ScanOwnedGeneralDetailsAction,
     "WC4_ExportEliteForces": ExportEliteForcesAction,
     "WC4_CaptureTopBarResources": CaptureTopBarResourcesAction,
     "WC4_ExportAccountBox": ExportAccountBoxAction,

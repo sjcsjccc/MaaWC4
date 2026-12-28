@@ -5975,6 +5975,25 @@
       -40,
       -10
     ],
-    "post_delay": 700
+    "post_delay": 700,
+    "next": [
+      "WC4_ScanGenDetails"
+    ]
+  },
+  "WC4_ScanGenDetails": {
+    "doc": "关闭招募弹窗后在 HQ 已有将领列表中逐一打开详情页，识别实际星级与实际技能/等级（仅 Python Agent 环境生效，独立免 Python 版自动跳过）",
+    "action": "Custom",
+    "custom_action": "WC4_ScanOwnedGeneralDetails",
+    "focus": {
+      "Node.Action.Succeeded": "已补充识别已有将领的实际星级与技能"
+    },
+    "next": [],
+    "on_error": [
+      "WC4_ScanGenDetailsSkipped"
+    ]
+  },
+  "WC4_ScanGenDetailsSkipped": {
+    "doc": "未启用 Python Agent 或跳过详情扫描时的无害结束节点",
+    "action": "DoNothing"
   }
 }
