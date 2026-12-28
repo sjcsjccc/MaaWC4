@@ -369,10 +369,13 @@ def test_invasion_defeat_retry_state_machine() -> None:
     frame_defeat = np.full((720, 1280, 3), 24, dtype=np.uint8)
 
     class _SimController(CustomController):
-        def __init__(self, outcomes: list[str]) -> None:
+        def __init__(self, outcomes: list[str], *, hidden_below_scroll: bool = False) -> None:
             super().__init__()
             self.outcomes = list(outcomes)
-            self.state = "dom_inv"
+            self.hidden_below_scroll = hidden_below_scroll
+            self.state = "dom_empty" if hidden_below_scroll else "dom_inv"
+            self.swipes = 0
+            self._down_y = 0
 
         def connect(self) -> bool:
             return True
@@ -399,13 +402,27 @@ def test_invasion_defeat_retry_state_machine() -> None:
             elif self.state == "victory":
                 self.state = "dom_inv" if self.outcomes else "dom_empty"
             elif self.state == "defeat":
-                self.state = "dom_inv"
+                self.state = "dom_empty" if self.hidden_below_scroll else "dom_inv"
             return True
 
         def touch_down(self, contact: int, x: int, y: int, pressure: int) -> bool:
-            return self.click(x, y)
+            self._down_y = y
+            self._down_x = x
+            self._moved = False
+            return True
+
+        def touch_move(self, contact: int, x: int, y: int, pressure: int) -> bool:
+            if abs(y - self._down_y) > 80:
+                self._moved = True
+            return True
 
         def touch_up(self, contact: int) -> bool:
+            if getattr(self, "_moved", False):
+                self.swipes += 1
+                if self.state == "dom_empty" and self.outcomes:
+                    self.state = "dom_inv"
+            else:
+                self.click(getattr(self, "_down_x", 0), self._down_y)
             return True
 
     resource = load_wc4_resource(locale="zh_cn")
@@ -427,6 +444,12 @@ def test_invasion_defeat_retry_state_machine() -> None:
         "WC4_InvasionDefeatRetryExhausted": {"post_delay": 0},
         "WC4_InvasionDefeatStopBackToDomination": {"post_delay": 0},
         "WC4_InvasionDefeatStopReplenish": {"next": ["WC4_InvasionDefeatStop"]},
+        "WC4_InvasionDomScroll1_A1": {"duration": 50, "end_hold": 0, "post_delay": 0},
+        "WC4_InvasionDomScroll2_A1": {"duration": 50, "end_hold": 0, "post_delay": 0},
+        "WC4_InvasionDomScroll3_A1": {"duration": 50, "end_hold": 0, "post_delay": 0},
+        "WC4_InvasionDomScroll1_A2": {"duration": 50, "end_hold": 0, "post_delay": 0},
+        "WC4_InvasionDomScroll2_A2": {"duration": 50, "end_hold": 0, "post_delay": 0},
+        "WC4_InvasionDomScroll3_A2": {"duration": 50, "end_hold": 0, "post_delay": 0},
     }
 
     # Case A: Lose once -> Retry -> Win -> AllDone
@@ -473,6 +496,22 @@ def test_invasion_defeat_retry_state_machine() -> None:
     assert names_c.count("WC4_InvasionFindInDomination") == 1
     assert "WC4_InvasionAttempt2" not in names_c
     assert names_c[-1] == "WC4_InvasionDefeatStop"
+
+    # Case D: Invasion hidden below fold (not visible on Page 0) -> scrolls right sidebar,
+    # fails once -> scrolls again in Attempt2 -> retries & wins -> scrolls 3x empty -> AllDone!
+    ctrl_d = _SimController(["defeat", "victory"], hidden_below_scroll=True)
+    assert ctrl_d.post_connection().wait().succeeded
+    tasker_d = Tasker()
+    assert tasker_d.bind(resource, ctrl_d)
+    job_d = tasker_d.post_task("WC4_InvasionAuto", base_override).wait()
+    assert job_d.succeeded
+    names_d = [n.name for n in job_d.get().nodes]
+    assert "WC4_InvasionDomScroll1_A1" in names_d
+    assert "WC4_InvasionDefeatFirst" in names_d
+    assert "WC4_InvasionDomScroll1_A2" in names_d
+    assert "WC4_InvasionVictoryAfterRetry" in names_d
+    assert "WC4_InvasionDomScroll3_A1" in names_d
+    assert names_d[-1] == "WC4_InvasionAllDone"
 
 
 def test_account_box_templates_pipeline_and_export(tmp_path: Path) -> None:
@@ -578,7 +617,7 @@ def test_account_box_templates_pipeline_and_export(tmp_path: Path) -> None:
     assert "豹2主战坦克 Lv.3" in md
 
     # Verify PC release interface builder stays synchronized with assets/interface.json
-    pc_iface = build_pc_interface("0.2.11")
+    pc_iface = build_pc_interface("0.2.12")
     pc_task_entries = {t["entry"] for t in pc_iface["task"]}
     assert "WC4_ScanAccountBox" in pc_task_entries
     assert "入侵失败处理" in pc_iface["option"]

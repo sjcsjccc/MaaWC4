@@ -33,21 +33,36 @@
     ]
   },
   "WC4_ScanBoxExitEliteToHQ": {
-    "doc": "若当前位于精英部队总览界面，先点击右下角 EXIT 返回 HQ 主界面以采集顶栏等级与资源",
+    "doc": "若当前位于精英部队总览界面（左侧步兵+空军页签可见，兼容灰色/蓝色兑换商店），先点击右下角 EXIT 返回 HQ 主界面以采集顶栏等级与资源",
     "recognition": "And",
     "all_of": [
       {
         "recognition": "TemplateMatch",
         "template": [
-          "elite/btn_exchange_shop.png"
+          "elite/tab_infantry.png",
+          "elite/tab_infantry_selected.png"
         ],
         "roi": [
-          -220,
           0,
-          0,
-          100
+          80,
+          230,
+          140
         ],
-        "threshold": 0.8
+        "threshold": 0.78
+      },
+      {
+        "recognition": "TemplateMatch",
+        "template": [
+          "elite/tab_air.png",
+          "elite/tab_air_selected.png"
+        ],
+        "roi": [
+          0,
+          460,
+          230,
+          180
+        ],
+        "threshold": 0.78
       },
       {
         "recognition": "TemplateMatch",
@@ -63,7 +78,7 @@
         "threshold": 0.8
       }
     ],
-    "box_index": 1,
+    "box_index": 2,
     "action": "Click",
     "post_delay": 900,
     "next": [

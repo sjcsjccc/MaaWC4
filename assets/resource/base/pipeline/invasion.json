@@ -9,7 +9,7 @@
     ]
   },
   "WC4_InvasionAttempt1": {
-    "doc": "当前入侵第 1 次正常尝试调度节点：通过 [JumpBack] 执行入场/部署/战斗，胜利则结算补兵并进入下一场；若战败则补兵并转入 WC4_InvasionAttempt2 重试 1 次",
+    "doc": "当前入侵第 1 次正常尝试调度节点：通过 [JumpBack] 执行入场/部署/战斗；若首屏未见入侵图标则自动向下滚动统治右侧任务栏最多 3 屏继续查找；胜利则结算补兵并进入下一场；若战败则补兵并转入 WC4_InvasionAttempt2 重试 1 次",
     "action": "DoNothing",
     "pre_delay": 0,
     "post_delay": 0,
@@ -22,13 +22,13 @@
       "[JumpBack]WC4_InvasionDismissWonderReward",
       "[JumpBack]WC4_InvasionFindInDomination",
       "[JumpBack]WC4_InvasionEnterDomination",
-      "WC4_InvasionAllDone",
-      "WC4_InvasionNotOnDominationStop",
+      "WC4_InvasionDomAnchorA1",
+      "[JumpBack]WC4_InvasionExitOtherScreen",
       "WC4_InvasionDefeatFirst"
     ]
   },
   "WC4_InvasionAttempt2": {
-    "doc": "当前入侵战败后的第 1 次自动重试调度节点：重试胜利则正常结算补兵并恢复为下一场入侵的第 1 次尝试；若重试后仍战败则补兵并停止任务，防止死循环",
+    "doc": "当前入侵战败后的第 1 次自动重试调度节点（同样支持向下滚动右侧任务栏定位被绿色派遣挤到下方的入侵）：重试胜利则恢复为下一场入侵的第 1 次尝试；若重试后仍战败则补兵并停止任务，防止死循环",
     "action": "DoNothing",
     "pre_delay": 0,
     "post_delay": 0,
@@ -44,10 +44,48 @@
       "[JumpBack]WC4_InvasionDismissWonderReward",
       "[JumpBack]WC4_InvasionFindInDomination",
       "[JumpBack]WC4_InvasionEnterDomination",
-      "WC4_InvasionAllDone",
-      "WC4_InvasionNotOnDominationStop",
+      "WC4_InvasionDomAnchorA2",
+      "[JumpBack]WC4_InvasionExitOtherScreen",
       "WC4_InvasionDefeatRetryExhausted"
     ]
+  },
+  "WC4_InvasionExitOtherScreen": {
+    "doc": "若当前停在 HQ/征服/精英部队/商店等非统治子界面（可见右下角 EXIT 且无部队图标），自动点 EXIT 退回大厅以便顺畅衔接进入统治",
+    "recognition": "And",
+    "all_of": [
+      {
+        "recognition": "TemplateMatch",
+        "template": [
+          "domination/icon_troops.png"
+        ],
+        "roi": [
+          -340,
+          0,
+          120,
+          90
+        ],
+        "threshold": 0.78,
+        "inverse": true
+      },
+      {
+        "recognition": "TemplateMatch",
+        "template": [
+          "common/btn_exit_red.png"
+        ],
+        "roi": [
+          -210,
+          -100,
+          0,
+          0
+        ],
+        "threshold": 0.8
+      }
+    ],
+    "box_index": 1,
+    "action": "Click",
+    "post_delay": 1400,
+    "max_hit": 4,
+    "next": []
   },
   "WC4_InvasionEnterDomination": {
     "doc": "从主大厅点击【统治】卡片进入统治界面",
@@ -859,7 +897,7 @@
     ]
   },
   "WC4_InvasionAllDone": {
-    "doc": "统治界面已无剩余入侵关卡，自动入侵任务正常结束",
+    "doc": "统治界面已滚动至底部且无剩余入侵关卡，自动入侵任务正常结束",
     "recognition": "TemplateMatch",
     "template": [
       "domination/icon_troops.png"
@@ -873,28 +911,355 @@
     "threshold": 0.8,
     "action": "DoNothing",
     "focus": {
-      "Node.Action.Succeeded": "统治界面已无剩余入侵关卡，自动入侵全部完成"
+      "Node.Action.Succeeded": "统治界面已向下滚动到底部且无剩余入侵关卡，自动入侵全部完成"
     },
     "next": []
   },
-  "WC4_InvasionNotOnDominationStop": {
-    "doc": "若在 HQ/征服/剧本等非统治子界面误启动任务（右下角可见 EXIT），安全提示并结束而不误判为战败",
+  "WC4_InvasionDomAnchorA1": {
+    "doc": "统治界面首屏未见入侵图标时锚定右上角【部队】图标（兼容 16:9 与 20:9），开始向下滚动右侧任务栏查找被派遣任务挤到下方的入侵（A1）",
     "recognition": "TemplateMatch",
     "template": [
-      "common/btn_exit_red.png"
+      "domination/icon_troops.png"
     ],
     "roi": [
-      -210,
-      -100,
+      -340,
       0,
-      0
+      120,
+      90
     ],
     "threshold": 0.8,
     "action": "DoNothing",
+    "pre_delay": 0,
+    "post_delay": 0,
+    "next": [
+      "WC4_InvasionDomScroll1_A1"
+    ]
+  },
+  "WC4_InvasionDomScroll1_A1": {
+    "doc": "向上滑动统治右侧任务栏以向下浏览第 1 屏，查找下方入侵关卡（A1）",
+    "recognition": "TemplateMatch",
+    "template": [
+      "domination/icon_troops.png"
+    ],
+    "roi": [
+      -340,
+      0,
+      120,
+      90
+    ],
+    "threshold": 0.8,
+    "action": "Swipe",
+    "begin": "WC4_InvasionDomAnchorA1",
+    "begin_offset": [
+      185,
+      530,
+      -40,
+      -50
+    ],
+    "end": "WC4_InvasionDomAnchorA1",
+    "end_offset": [
+      185,
+      140,
+      -40,
+      -50
+    ],
+    "duration": 550,
+    "end_hold": 180,
+    "pre_delay": 0,
+    "post_delay": 500,
     "focus": {
-      "Node.Action.Succeeded": "当前不在大厅/统治/入侵界面，请先返回主界面或统治界面后再启动自动入侵"
+      "Node.Action.Succeeded": "当前屏未见入侵图标，向下滚动右侧任务栏查找（第 1/3 次）..."
     },
-    "next": []
+    "next": [
+      "WC4_InvasionDomCheck1_A1"
+    ]
+  },
+  "WC4_InvasionDomCheck1_A1": {
+    "doc": "检查第 1 次滚动后的统治右侧任务栏是否存在入侵图标（A1）",
+    "action": "DoNothing",
+    "pre_delay": 0,
+    "post_delay": 0,
+    "next": [
+      "WC4_InvasionVictory",
+      "[JumpBack]WC4_InvasionFindInDomination",
+      "WC4_InvasionDomScroll2_A1",
+      "WC4_InvasionDefeatFirst"
+    ]
+  },
+  "WC4_InvasionDomScroll2_A1": {
+    "doc": "向上滑动统治右侧任务栏以向下浏览第 2 屏，查找下方入侵关卡（A1）",
+    "recognition": "TemplateMatch",
+    "template": [
+      "domination/icon_troops.png"
+    ],
+    "roi": [
+      -340,
+      0,
+      120,
+      90
+    ],
+    "threshold": 0.8,
+    "action": "Swipe",
+    "begin": "WC4_InvasionDomAnchorA1",
+    "begin_offset": [
+      185,
+      530,
+      -40,
+      -50
+    ],
+    "end": "WC4_InvasionDomAnchorA1",
+    "end_offset": [
+      185,
+      140,
+      -40,
+      -50
+    ],
+    "duration": 550,
+    "end_hold": 180,
+    "pre_delay": 0,
+    "post_delay": 500,
+    "focus": {
+      "Node.Action.Succeeded": "当前屏未见入侵图标，向下滚动右侧任务栏查找（第 2/3 次）..."
+    },
+    "next": [
+      "WC4_InvasionDomCheck2_A1"
+    ]
+  },
+  "WC4_InvasionDomCheck2_A1": {
+    "doc": "检查第 2 次滚动后的统治右侧任务栏是否存在入侵图标（A1）",
+    "action": "DoNothing",
+    "pre_delay": 0,
+    "post_delay": 0,
+    "next": [
+      "WC4_InvasionVictory",
+      "[JumpBack]WC4_InvasionFindInDomination",
+      "WC4_InvasionDomScroll3_A1",
+      "WC4_InvasionDefeatFirst"
+    ]
+  },
+  "WC4_InvasionDomScroll3_A1": {
+    "doc": "向上滑动统治右侧任务栏以向下浏览第 3 屏，查找下方入侵关卡（A1）",
+    "recognition": "TemplateMatch",
+    "template": [
+      "domination/icon_troops.png"
+    ],
+    "roi": [
+      -340,
+      0,
+      120,
+      90
+    ],
+    "threshold": 0.8,
+    "action": "Swipe",
+    "begin": "WC4_InvasionDomAnchorA1",
+    "begin_offset": [
+      185,
+      530,
+      -40,
+      -50
+    ],
+    "end": "WC4_InvasionDomAnchorA1",
+    "end_offset": [
+      185,
+      140,
+      -40,
+      -50
+    ],
+    "duration": 550,
+    "end_hold": 180,
+    "pre_delay": 0,
+    "post_delay": 500,
+    "focus": {
+      "Node.Action.Succeeded": "当前屏未见入侵图标，向下滚动右侧任务栏查找（第 3/3 次）..."
+    },
+    "next": [
+      "WC4_InvasionDomCheck3_A1"
+    ]
+  },
+  "WC4_InvasionDomCheck3_A1": {
+    "doc": "检查第 3 次滚动后的统治右侧任务栏是否存在入侵图标（A1）",
+    "action": "DoNothing",
+    "pre_delay": 0,
+    "post_delay": 0,
+    "next": [
+      "WC4_InvasionVictory",
+      "[JumpBack]WC4_InvasionFindInDomination",
+      "WC4_InvasionAllDone",
+      "WC4_InvasionDefeatFirst"
+    ]
+  },
+  "WC4_InvasionDomAnchorA2": {
+    "doc": "统治界面首屏未见入侵图标时锚定右上角【部队】图标（兼容 16:9 与 20:9），开始向下滚动右侧任务栏查找被派遣任务挤到下方的入侵（A2）",
+    "recognition": "TemplateMatch",
+    "template": [
+      "domination/icon_troops.png"
+    ],
+    "roi": [
+      -340,
+      0,
+      120,
+      90
+    ],
+    "threshold": 0.8,
+    "action": "DoNothing",
+    "pre_delay": 0,
+    "post_delay": 0,
+    "next": [
+      "WC4_InvasionDomScroll1_A2"
+    ]
+  },
+  "WC4_InvasionDomScroll1_A2": {
+    "doc": "向上滑动统治右侧任务栏以向下浏览第 1 屏，查找下方入侵关卡（A2）",
+    "recognition": "TemplateMatch",
+    "template": [
+      "domination/icon_troops.png"
+    ],
+    "roi": [
+      -340,
+      0,
+      120,
+      90
+    ],
+    "threshold": 0.8,
+    "action": "Swipe",
+    "begin": "WC4_InvasionDomAnchorA2",
+    "begin_offset": [
+      185,
+      530,
+      -40,
+      -50
+    ],
+    "end": "WC4_InvasionDomAnchorA2",
+    "end_offset": [
+      185,
+      140,
+      -40,
+      -50
+    ],
+    "duration": 550,
+    "end_hold": 180,
+    "pre_delay": 0,
+    "post_delay": 500,
+    "focus": {
+      "Node.Action.Succeeded": "当前屏未见入侵图标，向下滚动右侧任务栏查找（第 1/3 次）..."
+    },
+    "next": [
+      "WC4_InvasionDomCheck1_A2"
+    ]
+  },
+  "WC4_InvasionDomCheck1_A2": {
+    "doc": "检查第 1 次滚动后的统治右侧任务栏是否存在入侵图标（A2）",
+    "action": "DoNothing",
+    "pre_delay": 0,
+    "post_delay": 0,
+    "next": [
+      "WC4_InvasionVictoryAfterRetry",
+      "[JumpBack]WC4_InvasionFindInDomination",
+      "WC4_InvasionDomScroll2_A2",
+      "WC4_InvasionDefeatRetryExhausted"
+    ]
+  },
+  "WC4_InvasionDomScroll2_A2": {
+    "doc": "向上滑动统治右侧任务栏以向下浏览第 2 屏，查找下方入侵关卡（A2）",
+    "recognition": "TemplateMatch",
+    "template": [
+      "domination/icon_troops.png"
+    ],
+    "roi": [
+      -340,
+      0,
+      120,
+      90
+    ],
+    "threshold": 0.8,
+    "action": "Swipe",
+    "begin": "WC4_InvasionDomAnchorA2",
+    "begin_offset": [
+      185,
+      530,
+      -40,
+      -50
+    ],
+    "end": "WC4_InvasionDomAnchorA2",
+    "end_offset": [
+      185,
+      140,
+      -40,
+      -50
+    ],
+    "duration": 550,
+    "end_hold": 180,
+    "pre_delay": 0,
+    "post_delay": 500,
+    "focus": {
+      "Node.Action.Succeeded": "当前屏未见入侵图标，向下滚动右侧任务栏查找（第 2/3 次）..."
+    },
+    "next": [
+      "WC4_InvasionDomCheck2_A2"
+    ]
+  },
+  "WC4_InvasionDomCheck2_A2": {
+    "doc": "检查第 2 次滚动后的统治右侧任务栏是否存在入侵图标（A2）",
+    "action": "DoNothing",
+    "pre_delay": 0,
+    "post_delay": 0,
+    "next": [
+      "WC4_InvasionVictoryAfterRetry",
+      "[JumpBack]WC4_InvasionFindInDomination",
+      "WC4_InvasionDomScroll3_A2",
+      "WC4_InvasionDefeatRetryExhausted"
+    ]
+  },
+  "WC4_InvasionDomScroll3_A2": {
+    "doc": "向上滑动统治右侧任务栏以向下浏览第 3 屏，查找下方入侵关卡（A2）",
+    "recognition": "TemplateMatch",
+    "template": [
+      "domination/icon_troops.png"
+    ],
+    "roi": [
+      -340,
+      0,
+      120,
+      90
+    ],
+    "threshold": 0.8,
+    "action": "Swipe",
+    "begin": "WC4_InvasionDomAnchorA2",
+    "begin_offset": [
+      185,
+      530,
+      -40,
+      -50
+    ],
+    "end": "WC4_InvasionDomAnchorA2",
+    "end_offset": [
+      185,
+      140,
+      -40,
+      -50
+    ],
+    "duration": 550,
+    "end_hold": 180,
+    "pre_delay": 0,
+    "post_delay": 500,
+    "focus": {
+      "Node.Action.Succeeded": "当前屏未见入侵图标，向下滚动右侧任务栏查找（第 3/3 次）..."
+    },
+    "next": [
+      "WC4_InvasionDomCheck3_A2"
+    ]
+  },
+  "WC4_InvasionDomCheck3_A2": {
+    "doc": "检查第 3 次滚动后的统治右侧任务栏是否存在入侵图标（A2）",
+    "action": "DoNothing",
+    "pre_delay": 0,
+    "post_delay": 0,
+    "next": [
+      "WC4_InvasionVictoryAfterRetry",
+      "[JumpBack]WC4_InvasionFindInDomination",
+      "WC4_InvasionAllDone",
+      "WC4_InvasionDefeatRetryExhausted"
+    ]
   },
   "WC4_InvasionSelectTankSuper": {
     "doc": "优先检测坦克单编超级兵种【超重坦】是否亮色可用，可用则优先部署单编超重坦，再用3编重坦补满剩余空蓝格",

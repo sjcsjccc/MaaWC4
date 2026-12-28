@@ -92,18 +92,39 @@
     ]
   },
   "WC4_ScanEliteAnchor": {
-    "doc": "锚定精英部队界面右上角【兑换商店】按钮（兼容 16:9 与 20:9），开始依次遍历 5 个兵种页签全部 47 种精英部队",
-    "recognition": "TemplateMatch",
-    "template": [
-      "elite/btn_exchange_shop.png"
+    "doc": "锚定精英部队左侧兵种页签栏（步兵+空军联合校验，无论右上角【兑换商店】是灰色未解锁还是蓝色已解锁、且兼容 16:9 与 20:9），开始依次遍历 5 个兵种页签全部 47 种精英部队",
+    "recognition": "And",
+    "all_of": [
+      {
+        "recognition": "TemplateMatch",
+        "template": [
+          "elite/tab_infantry.png",
+          "elite/tab_infantry_selected.png"
+        ],
+        "roi": [
+          0,
+          80,
+          230,
+          140
+        ],
+        "threshold": 0.78
+      },
+      {
+        "recognition": "TemplateMatch",
+        "template": [
+          "elite/tab_air.png",
+          "elite/tab_air_selected.png"
+        ],
+        "roi": [
+          0,
+          460,
+          230,
+          180
+        ],
+        "threshold": 0.78
+      }
     ],
-    "roi": [
-      -220,
-      0,
-      0,
-      100
-    ],
-    "threshold": 0.8,
+    "box_index": 0,
     "action": "DoNothing",
     "pre_delay": 0,
     "post_delay": 200,

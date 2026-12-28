@@ -71,7 +71,7 @@
     "post_delay": 0
   },
   "WC4_CubaRoundBody": {
-    "doc": "单局 1943 挑战征服古巴主入口分发节点（兼容大厅/征服/战场任意界面启动）",
+    "doc": "单局 1943 挑战征服古巴主入口分发节点（兼容大厅/征服/战场及 HQ/统治/精英部队等任意子界面衔接启动）",
     "recognition": "DirectHit",
     "action": "DoNothing",
     "next": [
@@ -83,10 +83,53 @@
       "WC4_NudgeCubaUpFromBottom",
       "WC4_AlreadyInChallengeMode",
       "WC4_SwitchToChallenge",
-      "WC4_EnterConquest"
+      "WC4_EnterConquest",
+      "WC4_CubaExitOtherScreen"
     ],
     "pre_delay": 0,
     "post_delay": 0
+  },
+  "WC4_CubaExitOtherScreen": {
+    "doc": "若当前停留在 HQ/精英部队/统治等非征服子界面（非征服页签且右下角可见 EXIT），先点击 EXIT 退回大厅以便顺畅串联多任务",
+    "recognition": "And",
+    "all_of": [
+      {
+        "recognition": "TemplateMatch",
+        "template": [
+          "conquest/tab_challenge_selected.png",
+          "conquest/tab_challenge_unselected.png",
+          "conquest/tab_normal_selected.png"
+        ],
+        "roi": [
+          0,
+          -85,
+          0,
+          0
+        ],
+        "threshold": 0.78,
+        "inverse": true
+      },
+      {
+        "recognition": "TemplateMatch",
+        "template": [
+          "common/btn_exit_red.png"
+        ],
+        "roi": [
+          -210,
+          -100,
+          0,
+          0
+        ],
+        "threshold": 0.8
+      }
+    ],
+    "box_index": 1,
+    "action": "Click",
+    "post_delay": 1400,
+    "max_hit": 4,
+    "next": [
+      "WC4_CubaRoundBody"
+    ]
   },
   "WC4_AlreadyInChallengeMode": {
     "doc": "通过底部【挑战】页签蓝色高亮背景确认当前已在挑战征服界面（兼容 16:9 与 20:9 居中布局）",

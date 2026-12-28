@@ -1,6 +1,6 @@
 [project]
 name = "maawc4"
-version = "0.2.11"
+version = "0.2.12"
 description = "World Conqueror 4 automation assistant built on MaaFramework for BlueStacks"
 requires-python = ">=3.9"
 dependencies = [
