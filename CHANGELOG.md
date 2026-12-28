@@ -2,6 +2,19 @@
 
 本文档记录 **MaaWC4** 的版本变更，发布新版本时 GitHub Actions 会自动提取对应版本号段落作为 GitHub Release 与客户端（手机端 MaaFwApp / 电脑端 MFAAvalonia）的更新说明。
 
+## [v0.2.21] - 2026-12-28
+
+### 新增
+- **将领实际技能与星级扫描全面切换为纯 JSON Pipeline（免 Python）**：新增 `assets/resource/base/pipeline/scan_general_details.json`（906 节点）与双端导出脚本（Windows `export_general_details.ps1` / Android 纯 Toybox `sh`），**PC 独立绿色版与 Android APK 均已开放「扫描将领实际技能与星级」**，无需 Python 环境。
+- **49 枚 `40×40` 完整徽章模板库与红/蓝双底分库匹配**：
+  - 修正历史 `38×38`（`y=446..484`）偏高裁切截断下半徽章的问题，升级至真实居中框 `y=462..502, hw=20`（`40×40`），蓝底相似技能误匹配上限从 `0.945` 降至 `0.885`，红底从 `0.934` 降至 `0.866`。
+  - 新增缺失技能 `armored_tactic_expert`（装甲战术专家）及 `wainwright`（刺刀冲锋 / 丛林战）等真蓝底截图（共 **36 枚真蓝底 + 13 枚边缘条纹校正合成蓝底**）；修复选技能界面残留蓝角标的 `cover` / `guerrilla` / `infantry_leader`。
+  - 详情页技能识别按 `Custom`（红底 39 模板）与蓝底（49 模板）分库匹配（阈值 `0.92`），支持白字/绿字 `Lv.1–5` BGR 模板与固定 6 格铜/银/金亮星检测。
+- **3 档量化头像匹配（防顺序首命中误配）**：`WC4_GD_FaceT1 (≥0.94)` → `T2 (≥0.88)` → `T3 (≥0.80)` 覆盖全部 103 位将领 `detail_faces/`（并新增 `horton.png` 实机头像覆盖）。
+
+### 修复
+- **修复 `export_general_details.ps1` 重复 UTF-8 BOM 与日志选择**：仅保留单个 BOM，兼容 `FaceT[1-3]_*` / `Sk[RB]_*` 节点名，`Find-MaafwLog` 增加 `debug\debug\maafw.log` 并按最新修改时间选取日志。
+
 ## [v0.2.20] - 2026-12-28
 
 ### 修复与优化
