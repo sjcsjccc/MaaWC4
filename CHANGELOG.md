@@ -2,6 +2,19 @@
 
 本文档记录 **MaaWC4** 的版本变更，发布新版本时 GitHub Actions 会自动提取对应版本号段落作为 GitHub Release 与客户端（手机端 MaaFwApp / 电脑端 MFAAvalonia）的更新说明。
 
+## [v0.2.19] - 2026-12-28
+
+### 新增
+- **接入 WC4 静态数值对照库（`agent/data/`）**：新增清洗同步脚本 `tools/sync_wc4_database.py` 与零依赖查询模块 `agent/custom/game_data.py`，整理去重自 `JVrylle/WC4-Community-Database`（MIT 协议）的 **126 位将领**（覆盖本地 103/103 招募将领及 22 位多阶/神将变体、20 位紫将）、**52 条精锐部队记录**（含 1–12 级属性与碎片花费，保留本地独有 `T-90M`/`AS-90` 占位）及 **138 个将领技能（含官方中文名）/ 143 个精锐技能**。
+- **「识别已有将领」集成实机星级与实际技能/等级扫描（路线 B，零 OCR 模型）**：
+  - 新增 `WC4_GeneralDetailRecognizer`（`agent/custom/recognizers/general_detail.py`）与 **48 枚**实采 720p 技能内圆模板（`assets/resource/base/image/hq/skills/`），采用金色前景通道 `min(G, R)` 实现蓝底固定技与红底可换技**颜色无关匹配**，并支持白字/绿字（勋章加成）`Lv 1–5` 数字识别、六维当前亮星计数（过滤满星金光合并框）与可升级箭头检测。
+  - 新增 `WC4_ScanOwnedGeneralDetails`（`agent/custom/general_details_scan.py`）：关闭招募弹窗后自动滑回最左侧遍历 HQ 已有将领列表，使用确定性立绘检测防左侧过滑与右侧误点空槽 `+` 进招募页，采用全局一对一最高分分配避免头像冲突（蓝叠实机验收 **17/17** 全过、0 未知技能、0 误判），写回 `owned_generals.json` 并与 `WC4_ScanAccountBox` 联动。
+  - 双端 `interface.json` 新增 `扫描将领实际技能与星级` 选项（默认开启，免 Python 独立版通过 `on_error` 静默跳过，不影响既有流程）。
+- **「账号Box完整导出」报告增强**：`account_box.json` 自动挂载将领与精锐静态属性，`account_box.md` 新增将领星级与技能明细表（优先展示实机扫描结果，标注 `(红)` / `(加成)` / `(满级)`）与精英部队当前等级属性表。
+
+### 修复
+- **`tools/package_release.py` 默认版本读取**：`--version` 缺省时自动读取 `assets/interface.json` 中的版本号。
+
 ## [v0.2.18] - 2026-12-28
 
 ### 修复与优化
