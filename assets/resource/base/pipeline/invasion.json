@@ -50,38 +50,18 @@
     ]
   },
   "WC4_InvasionExitOtherScreen": {
-    "doc": "若当前停在 HQ/征服/精英部队/商店等非统治子界面（可见右下角 EXIT 且无部队图标），自动点 EXIT 退回大厅以便顺畅衔接进入统治",
-    "recognition": "And",
-    "all_of": [
-      {
-        "recognition": "TemplateMatch",
-        "template": [
-          "domination/icon_troops.png"
-        ],
-        "roi": [
-          -340,
-          0,
-          120,
-          90
-        ],
-        "threshold": 0.78,
-        "inverse": true
-      },
-      {
-        "recognition": "TemplateMatch",
-        "template": [
-          "common/btn_exit_red.png"
-        ],
-        "roi": [
-          -210,
-          -100,
-          0,
-          0
-        ],
-        "threshold": 0.8
-      }
+    "doc": "若当前停在 HQ/征服/精英部队/商店等非统治子界面（WC4_InvasionDomAnchor 已确认当前无部队图标），自动点 EXIT 退回大厅以便顺畅衔接进入统治",
+    "recognition": "TemplateMatch",
+    "template": [
+      "common/btn_exit_red.png"
     ],
-    "box_index": 1,
+    "roi": [
+      -210,
+      -100,
+      0,
+      0
+    ],
+    "threshold": 0.8,
     "action": "Click",
     "post_delay": 1400,
     "max_hit": 4,
@@ -342,7 +322,7 @@
     ]
   },
   "WC4_InvasionBattleLoop": {
-    "doc": "AI 自动战斗监控循环：检测 VICTORY 胜利、退回统治、战斗内弹窗、左下角快进加速；当右上角暂停按钮消失超过 2.8s 且非胜利/非统治时判定战败并交由上层调度重试",
+    "doc": "AI 自动战斗监控循环：检测真正 VICTORY 横幅、退回统治、战斗内弹窗、左下角快进加速；当暂停/沙漏按钮均消失超过 3.5s 且非胜利/非统治时判定战败并交由上层调度重试",
     "action": "DoNothing",
     "timeout": 300000,
     "rate_limit": 500,
@@ -352,23 +332,23 @@
       "WC4_InvasionAutoConfirm",
       "WC4_InvasionSpeedupAi",
       "WC4_InvasionStillInBattle",
+      "WC4_InvasionStillInBattleTurn",
       "WC4_InvasionDefeatSuspect"
     ]
   },
   "WC4_InvasionBattleEndedVictory": {
-    "doc": "战斗循环内检测到 VICTORY 胜利横幅/皇冠，立即结束 [JumpBack] 子流程交由上层结算",
+    "doc": "战斗循环内仅匹配真正 VICTORY 金色大字横幅（移除易与回合/目标皇冠混淆的小皇冠模板），立即结束 [JumpBack] 子流程交由上层结算",
     "recognition": "TemplateMatch",
     "template": [
-      "battle/banner_victory_crown.png",
       "battle/banner_victory.png"
     ],
     "roi": [
       0,
       15,
       0,
-      380
+      360
     ],
-    "threshold": 0.75,
+    "threshold": 0.78,
     "action": "DoNothing",
     "pre_delay": 0,
     "post_delay": 0,
@@ -412,18 +392,39 @@
       "WC4_InvasionBattleLoop"
     ]
   },
+  "WC4_InvasionStillInBattleTurn": {
+    "doc": "右下角沙漏按钮仍可见，确认仍在战场内，继续轮询",
+    "recognition": "TemplateMatch",
+    "template": [
+      "battle/btn_next_turn.png"
+    ],
+    "roi": [
+      -140,
+      -115,
+      0,
+      0
+    ],
+    "threshold": 0.75,
+    "action": "DoNothing",
+    "pre_delay": 0,
+    "post_delay": 700,
+    "next": [
+      "WC4_InvasionBattleLoop"
+    ]
+  },
   "WC4_InvasionDefeatSuspect": {
-    "doc": "战斗 HUD 暂停按钮已消失且暂未见 VICTORY/统治界面：等待 2.8s 排除过渡黑屏或胜利动画延迟后二次确认是否战败",
+    "doc": "战斗 HUD 暂停按钮已消失且暂未见 VICTORY/统治界面：等待 3.5s 排除回合切换动画或胜利横幅淡入延迟后二次确认是否战败",
     "recognition": "DirectHit",
     "action": "DoNothing",
     "pre_delay": 0,
-    "post_delay": 2800,
+    "post_delay": 3500,
     "next": [
       "WC4_InvasionBattleEndedVictory",
       "WC4_InvasionBattleEndedDomination",
       "WC4_InvasionAutoConfirm",
       "WC4_InvasionSpeedupAi",
       "WC4_InvasionStillInBattle",
+      "WC4_InvasionStillInBattleTurn",
       "WC4_InvasionBattleEndedDefeat"
     ]
   },
@@ -458,19 +459,18 @@
     ]
   },
   "WC4_InvasionVictory": {
-    "doc": "识别入侵胜利 VICTORY 皇冠/横幅，点击屏幕中央继续结算",
+    "doc": "仅在真正出现 VICTORY 金色大字横幅时确认入侵胜利（绝不把战斗内回合/目标皇冠误判为胜利），点击屏幕中央继续结算",
     "recognition": "TemplateMatch",
     "template": [
-      "battle/banner_victory_crown.png",
       "battle/banner_victory.png"
     ],
     "roi": [
       0,
       15,
       0,
-      380
+      360
     ],
-    "threshold": 0.75,
+    "threshold": 0.78,
     "action": "Click",
     "target": [
       640,
@@ -487,19 +487,18 @@
     ]
   },
   "WC4_InvasionVictoryAfterRetry": {
-    "doc": "重试后获得入侵胜利，点击屏幕中央结算并恢复为正常首次尝试状态",
+    "doc": "重试后获得真正入侵胜利（VICTORY 金色大字横幅），点击屏幕中央结算并恢复为正常首次尝试状态",
     "recognition": "TemplateMatch",
     "template": [
-      "battle/banner_victory_crown.png",
       "battle/banner_victory.png"
     ],
     "roi": [
       0,
       15,
       0,
-      380
+      360
     ],
-    "threshold": 0.75,
+    "threshold": 0.78,
     "action": "Click",
     "target": [
       640,
@@ -516,13 +515,12 @@
     ]
   },
   "WC4_InvasionPostVictory": {
-    "doc": "胜利结算收尾：若仍在结算页继续点击直至回到统治界面",
+    "doc": "胜利结算收尾：静默补点结算页直至回到统治界面（不再重复打印入侵胜利日志）",
     "action": "DoNothing",
     "timeout": 30000,
     "rate_limit": 600,
     "next": [
       "WC4_InvasionBackToDomination",
-      "WC4_InvasionVictory",
       "WC4_InvasionPostVictoryTap"
     ]
   },

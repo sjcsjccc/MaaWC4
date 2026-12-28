@@ -52,6 +52,18 @@ def test_resource_bundle_and_custom_handlers_load() -> None:
             custom_name = act_param.get("param", {}).get("custom_action")
             assert custom_name in CUSTOM_ACTIONS
 
+    # Guard against MaaFramework parser gotcha: 'inverse' inside And/Or sub-items is silently ignored.
+    pipe_dir = PROJECT_ROOT / "assets" / "resource" / "base" / "pipeline"
+    for pfile in sorted(pipe_dir.glob("*.json")):
+        raw = json.loads(pfile.read_text(encoding="utf-8"))
+        for node_name, node_cfg in raw.items():
+            for group_key in ("all_of", "any_of"):
+                for sub in node_cfg.get(group_key, []):
+                    if isinstance(sub, dict):
+                        assert "inverse" not in sub, (
+                            f"{pfile.name}:{node_name} has invalid 'inverse' inside {group_key}"
+                        )
+
 
 def test_cuba_1943_templates_exist() -> None:
     img_root = PROJECT_ROOT / "assets" / "resource" / "base" / "image"
@@ -366,13 +378,26 @@ def test_invasion_defeat_retry_state_machine() -> None:
     )
     frame_dom_empty = _make_canvas(("domination/icon_troops.png", 960, 12))
     frame_victory = _make_canvas(("battle/banner_victory.png", 360, 80))
+    frame_mid_battle_crown = _make_canvas(
+        ("battle/banner_victory_crown.png", 220, 240),
+        ("battle/btn_pause.png", 1200, 10),
+    )
     frame_defeat = np.full((720, 1280, 3), 24, dtype=np.uint8)
 
     class _SimController(CustomController):
-        def __init__(self, outcomes: list[str], *, hidden_below_scroll: bool = False) -> None:
+        def __init__(
+            self,
+            outcomes: list[str],
+            *,
+            hidden_below_scroll: bool = False,
+            mid_battle_crown_ticks: int = 0,
+        ) -> None:
             super().__init__()
             self.outcomes = list(outcomes)
             self.hidden_below_scroll = hidden_below_scroll
+            self.mid_battle_crown_ticks = mid_battle_crown_ticks
+            self._crown_left = 0
+            self._pending_outcome = ""
             self.state = "dom_empty" if hidden_below_scroll else "dom_inv"
             self.swipes = 0
             self._down_y = 0
@@ -384,6 +409,11 @@ def test_invasion_defeat_retry_state_machine() -> None:
             return "sim-invasion-defeat"
 
         def screencap(self) -> np.ndarray:
+            if self.state == "mid_crown":
+                if self._crown_left > 0:
+                    self._crown_left -= 1
+                    return frame_mid_battle_crown
+                self.state = self._pending_outcome
             if self.state == "dom_inv":
                 return frame_dom_with_inv
             if self.state == "dom_empty":
@@ -398,7 +428,12 @@ def test_invasion_defeat_retry_state_machine() -> None:
             # Clicking invasion icon enters battle and immediately resolves to next scripted outcome
             if self.state == "dom_inv" and x >= 1000:
                 outcome = self.outcomes.pop(0) if self.outcomes else "victory"
-                self.state = outcome
+                if self.mid_battle_crown_ticks > 0:
+                    self._crown_left = self.mid_battle_crown_ticks
+                    self._pending_outcome = outcome
+                    self.state = "mid_crown"
+                else:
+                    self.state = outcome
             elif self.state == "victory":
                 self.state = "dom_inv" if self.outcomes else "dom_empty"
             elif self.state == "defeat":
@@ -434,6 +469,7 @@ def test_invasion_defeat_retry_state_machine() -> None:
             "next": ["WC4_InvasionBattleLoop"],
         },
         "WC4_InvasionDefeatSuspect": {"post_delay": 0},
+        "WC4_InvasionStillInBattle": {"post_delay": 0},
         "WC4_InvasionVictory": {"post_delay": 0},
         "WC4_InvasionVictoryAfterRetry": {"post_delay": 0},
         "WC4_InvasionBackToDomination": {"post_delay": 0},
@@ -512,6 +548,21 @@ def test_invasion_defeat_retry_state_machine() -> None:
     assert "WC4_InvasionVictoryAfterRetry" in names_d
     assert "WC4_InvasionDomScroll3_A1" in names_d
     assert names_d[-1] == "WC4_InvasionAllDone"
+
+    # Case E: Regression for mid-battle turn/objective golden crown (banner_victory_crown + btn_pause):
+    # Must NEVER false-trigger Victory, and when both attempts end in Defeat it must stop after strictly 1 retry!
+    ctrl_e = _SimController(["defeat", "defeat", "defeat"], mid_battle_crown_ticks=3)
+    assert ctrl_e.post_connection().wait().succeeded
+    tasker_e = Tasker()
+    assert tasker_e.bind(resource, ctrl_e)
+    job_e = tasker_e.post_task("WC4_InvasionAuto", base_override).wait()
+    assert job_e.succeeded
+    names_e = [n.name for n in job_e.get().nodes]
+    assert "WC4_InvasionStillInBattle" in names_e
+    assert "WC4_InvasionVictory" not in names_e
+    assert "WC4_InvasionVictoryAfterRetry" not in names_e
+    assert names_e.count("WC4_InvasionFindInDomination") == 2
+    assert names_e[-1] == "WC4_InvasionDefeatStop"
 
 
 def test_account_box_templates_pipeline_and_export(tmp_path: Path) -> None:
@@ -617,7 +668,7 @@ def test_account_box_templates_pipeline_and_export(tmp_path: Path) -> None:
     assert "豹2主战坦克 Lv.3" in md
 
     # Verify PC release interface builder stays synchronized with assets/interface.json
-    pc_iface = build_pc_interface("0.2.12")
+    pc_iface = build_pc_interface("0.2.13")
     pc_task_entries = {t["entry"] for t in pc_iface["task"]}
     assert "WC4_ScanAccountBox" in pc_task_entries
     assert "入侵失败处理" in pc_iface["option"]

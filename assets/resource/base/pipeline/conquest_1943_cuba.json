@@ -90,40 +90,18 @@
     "post_delay": 0
   },
   "WC4_CubaExitOtherScreen": {
-    "doc": "若当前停留在 HQ/精英部队/统治等非征服子界面（非征服页签且右下角可见 EXIT），先点击 EXIT 退回大厅以便顺畅串联多任务",
-    "recognition": "And",
-    "all_of": [
-      {
-        "recognition": "TemplateMatch",
-        "template": [
-          "conquest/tab_challenge_selected.png",
-          "conquest/tab_challenge_unselected.png",
-          "conquest/tab_normal_selected.png"
-        ],
-        "roi": [
-          0,
-          -85,
-          0,
-          0
-        ],
-        "threshold": 0.78,
-        "inverse": true
-      },
-      {
-        "recognition": "TemplateMatch",
-        "template": [
-          "common/btn_exit_red.png"
-        ],
-        "roi": [
-          -210,
-          -100,
-          0,
-          0
-        ],
-        "threshold": 0.8
-      }
+    "doc": "若当前停留在 HQ/精英部队/统治等非征服子界面（排在征服页签与大厅节点之后），点击 EXIT 退回大厅以便顺畅串联多任务",
+    "recognition": "TemplateMatch",
+    "template": [
+      "common/btn_exit_red.png"
     ],
-    "box_index": 1,
+    "roi": [
+      -210,
+      -100,
+      0,
+      0
+    ],
+    "threshold": 0.8,
     "action": "Click",
     "post_delay": 1400,
     "max_hit": 4,
@@ -513,39 +491,41 @@
     ]
   },
   "WC4_CubaBattleEntered": {
-    "doc": "确认已离开征服地图（右下角无 EXIT）且出现战场开局简报确认框，点击确认并进入跳过回合主循环",
-    "recognition": "And",
-    "all_of": [
-      {
-        "recognition": "TemplateMatch",
-        "template": [
-          "common/btn_exit_red.png"
-        ],
-        "roi": [
-          -210,
-          -100,
-          0,
-          0
-        ],
-        "threshold": 0.78,
-        "inverse": true
-      },
-      {
-        "recognition": "TemplateMatch",
-        "template": [
-          "common/btn_confirm.png",
-          "common/btn_confirm_wide.png"
-        ],
-        "roi": [
-          0,
-          390,
-          0,
-          325
-        ],
-        "threshold": 0.78
-      }
+    "doc": "先确认已离开征服地图（顶层 inverse 检测右下角无 EXIT），再点击战场开局简报确认框进入跳过循环",
+    "recognition": "TemplateMatch",
+    "template": [
+      "common/btn_exit_red.png"
     ],
-    "box_index": 1,
+    "roi": [
+      -210,
+      -100,
+      0,
+      0
+    ],
+    "threshold": 0.78,
+    "inverse": true,
+    "action": "DoNothing",
+    "pre_delay": 0,
+    "post_delay": 0,
+    "next": [
+      "WC4_CubaBattleEnteredConfirm",
+      "WC4_WaitEnterBattle"
+    ]
+  },
+  "WC4_CubaBattleEnteredConfirm": {
+    "doc": "点击进入 1943 挑战征服后的开局简报确认按钮并转入跳过回合主循环",
+    "recognition": "TemplateMatch",
+    "template": [
+      "common/btn_confirm.png",
+      "common/btn_confirm_wide.png"
+    ],
+    "roi": [
+      0,
+      390,
+      0,
+      325
+    ],
+    "threshold": 0.78,
     "action": "Click",
     "post_delay": 600,
     "next": [
@@ -568,19 +548,18 @@
     ]
   },
   "WC4_CubaVictoryBanner": {
-    "doc": "识别到 VICTORY 胜利结算画面（皇冠/大字），点击屏幕继续结算",
+    "doc": "仅匹配真正 VICTORY 胜利金色大字横幅（移除易与回合/目标皇冠混淆的小皇冠模板），点击屏幕继续结算",
     "recognition": "TemplateMatch",
     "template": [
-      "battle/banner_victory_crown.png",
       "battle/banner_victory.png"
     ],
     "roi": [
       0,
       15,
       0,
-      250
+      360
     ],
-    "threshold": 0.75,
+    "threshold": 0.78,
     "action": "Click",
     "target": [
       640,
