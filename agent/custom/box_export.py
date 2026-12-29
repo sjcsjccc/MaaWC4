@@ -7,10 +7,18 @@ from datetime import datetime
 from pathlib import Path
 from typing import Any
 
-import cv2
-import numpy as np
-from maa.context import Context
-from maa.custom_action import CustomAction
+try:
+    import cv2
+    import numpy as np
+except ImportError:  # pragma: no cover - allow offline tools without opencv/numpy
+    cv2 = None  # type: ignore[assignment]
+    np = None  # type: ignore[assignment]
+try:
+    from maa.context import Context
+    from maa.custom_action import CustomAction
+except ImportError:  # pragma: no cover - allow offline tools without maafw
+    Context = Any  # type: ignore[misc,assignment]
+    CustomAction = object  # type: ignore[misc,assignment]
 
 from agent.custom.elite_export import build_elite_forces_payload, load_elite_catalog
 from agent.custom.game_data import (

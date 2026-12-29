@@ -84,3 +84,67 @@ def test_export_box_from_zip_writes_json_and_md(tmp_path: Path) -> None:
     assert "装甲突袭 Lv.5(满级)" in md
     assert "振奋 Lv.4(红/加成)" in md
     assert "豹2主战坦克 Lv.3" in md
+
+
+def test_parse_maafw_log_prefers_standalone_run_after_finished_box() -> None:
+    lines = [
+        # Completed Box run
+        '[2026-12-29 00:01:00][INF][PipelineTask.cpp] PipelineTask node done [{"name":"WC4_ScanBoxStartMarker"}]',
+        '[2026-12-29 00:01:02][INF][PipelineTask.cpp] PipelineTask node done [{"name":"WC4_ScanBoxHqD1_4"}]',
+        '[2026-12-29 00:01:02][INF][PipelineTask.cpp] PipelineTask node done [{"name":"WC4_ScanBoxHqD2_5"}]',
+        '[2026-12-29 00:01:10][INF][PipelineTask.cpp] PipelineTask node done [{"name":"WC4_ScanGenAnchorRecruit"}]',
+        '[2026-12-29 00:01:12][INF][PipelineTask.cpp] PipelineTask node done [{"name":"WC4_ScanGen_manstein"}]',
+        '[2026-12-29 00:02:00][INF][PipelineTask.cpp] PipelineTask node done [{"name":"WC4_ScanEliteAnchor"}]',
+        '[2026-12-29 00:02:10][INF][PipelineTask.cpp] PipelineTask node done [{"name":"WC4_ScanElite_leopard2_Lv3"}]',
+        '[2026-12-29 00:02:20][INF][PipelineTask.cpp] PipelineTask node done [{"name":"WC4_ScanBoxFinish"}]',
+        # Newer standalone Generals+Details run after Box finished
+        '[2026-12-29 00:10:00][INF][PipelineTask.cpp] PipelineTask node done [{"name":"WC4_ScanGenAnchorRecruit"}]',
+        '[2026-12-29 00:10:05][INF][PipelineTask.cpp] PipelineTask node done [{"name":"WC4_ScanGen_guderian"}]',
+        '[2026-12-29 00:10:06][INF][PipelineTask.cpp] PipelineTask node done [{"name":"WC4_ScanGenExportJson"}]',
+        '[2026-12-29 00:10:10][INF][PipelineTask.cpp] PipelineTask node done [{"name":"WC4_GD_Entry"}]',
+        '[2026-12-29 00:10:11][INF][PipelineTask.cpp] PipelineTask node done [{"name":"WC4_GD_Start"}]',
+        '[2026-12-29 00:10:11][INF][PipelineTask.cpp] PipelineTask node done [{"name":"WC4_GD_FaceT1_guderian"}]',
+        '[2026-12-29 00:10:12][INF][PipelineTask.cpp] PipelineTask node done [{"name":"WC4_GD_Done"}]',
+        '[2026-12-29 00:10:13][INF][PipelineTask.cpp] PipelineTask node done [{"name":"WC4_GD_ExportJson"}]',
+    ]
+    parsed = parse_maafw_log("\n".join(lines) + "\n")
+    assert parsed["start_marker"] == "WC4_ScanGenAnchorRecruit"
+    assert parsed["hq_level"] is None
+    assert parsed["owned_ids"] == {"guderian"}
+    assert parsed["elite_levels"] == {}
+    assert "guderian" in parsed["details_by_id"]
+
+    # Append a newer standalone Elite run after Generals+Details
+    lines.extend(
+        [
+            '[2026-12-29 00:20:00][INF][PipelineTask.cpp] PipelineTask node done [{"name":"WC4_ScanEliteAnchor"}]',
+            '[2026-12-29 00:20:05][INF][PipelineTask.cpp] PipelineTask node done [{"name":"WC4_ScanElite_spitfire_Lv5"}]',
+            '[2026-12-29 00:20:06][INF][PipelineTask.cpp] PipelineTask node done [{"name":"WC4_ScanEliteExit"}]',
+        ]
+    )
+    parsed_elite = parse_maafw_log("\n".join(lines) + "\n")
+    assert parsed_elite["start_marker"] == "WC4_ScanEliteAnchor"
+    assert parsed_elite["owned_ids"] == set()
+    assert parsed_elite["elite_levels"] == {"spitfire": 5}
+    assert parsed_elite["details_by_id"] == {}
+
+
+def test_parse_maafw_log_prefers_standalone_details_after_prior_export() -> None:
+    lines = [
+        '[2026-12-29 00:10:00][INF][PipelineTask.cpp] PipelineTask node done [{"name":"WC4_ScanGenAnchorRecruit"}]',
+        '[2026-12-29 00:10:05][INF][PipelineTask.cpp] PipelineTask node done [{"name":"WC4_ScanGen_manstein"}]',
+        '[2026-12-29 00:10:10][INF][PipelineTask.cpp] PipelineTask node done [{"name":"WC4_GD_Entry"}]',
+        '[2026-12-29 00:10:11][INF][PipelineTask.cpp] PipelineTask node done [{"name":"WC4_GD_Start"}]',
+        '[2026-12-29 00:10:11][INF][PipelineTask.cpp] PipelineTask node done [{"name":"WC4_GD_FaceT1_manstein"}]',
+        '[2026-12-29 00:10:12][INF][PipelineTask.cpp] PipelineTask node done [{"name":"WC4_GD_Done"}]',
+        '[2026-12-29 00:10:13][INF][PipelineTask.cpp] PipelineTask node done [{"name":"WC4_GD_ExportJson"}]',
+        # Standalone details run after previous export finished
+        '[2026-12-29 00:15:00][INF][PipelineTask.cpp] PipelineTask node done [{"name":"WC4_GD_Entry"}]',
+        '[2026-12-29 00:15:01][INF][PipelineTask.cpp] PipelineTask node done [{"name":"WC4_GD_Start"}]',
+        '[2026-12-29 00:15:01][INF][PipelineTask.cpp] PipelineTask node done [{"name":"WC4_GD_FaceT1_guderian"}]',
+        '[2026-12-29 00:15:02][INF][PipelineTask.cpp] PipelineTask node done [{"name":"WC4_GD_Done"}]',
+    ]
+    parsed = parse_maafw_log("\n".join(lines) + "\n")
+    assert parsed["start_marker"] == "WC4_GD_Entry"
+    assert parsed["owned_ids"] == set()
+    assert list(parsed["details_by_id"].keys()) == ["guderian"]

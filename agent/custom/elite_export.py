@@ -7,8 +7,12 @@ from datetime import datetime
 from pathlib import Path
 from typing import Any
 
-from maa.context import Context
-from maa.custom_action import CustomAction
+try:
+    from maa.context import Context
+    from maa.custom_action import CustomAction
+except ImportError:  # pragma: no cover - allow offline tools without maafw
+    Context = Any  # type: ignore[misc,assignment]
+    CustomAction = object  # type: ignore[misc,assignment]
 
 PROJECT_ROOT = Path(__file__).resolve().parent.parent.parent
 CATALOG_CANDIDATES = [

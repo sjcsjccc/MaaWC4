@@ -82,19 +82,67 @@ def _read_maafw_log_text(input_path: Path) -> str:
 
 
 def _find_latest_run_start(lines: list[str]) -> tuple[int, str]:
-    """Locate the start line index of the latest Box / Generals / Details / Elite scan run."""
-    markers = (
+    """Locate the start line index of the latest Box / Generals / Details / Elite scan run.
+
+    If a standalone scan (Generals / Details / Elite) ran *after* the previous Box run
+    reached `WC4_ScanBoxFinish`, start from that newer standalone run instead of rewinding
+    to the older `WC4_ScanBoxStartMarker` and mixing stale data.
+    """
+    tracked = (
         "WC4_ScanBoxStartMarker",
+        "WC4_ScanBoxFinish",
         "WC4_ScanGenAnchorRecruit",
         "WC4_GD_Entry",
+        "WC4_GD_ExportJson",
+        "WC4_GD_ExportSkipped",
         "WC4_ScanEliteAnchor",
+        "WC4_ScanEliteExportJson",
+        "WC4_ScanEliteExit",
     )
-    for marker in markers:
-        needle = f'"name":"{marker}"'
-        for i in range(len(lines) - 1, -1, -1):
-            ln = lines[i]
-            if "PipelineTask node done" in ln and "CommandAction" not in ln and needle in ln:
-                return i, marker
+    needles = {m: f'"name":"{m}"' for m in tracked}
+    last_idx: dict[str, int] = {m: -1 for m in tracked}
+
+    for i, ln in enumerate(lines):
+        if "PipelineTask node done" not in ln or "CommandAction" in ln:
+            continue
+        for m, nd in needles.items():
+            if nd in ln:
+                last_idx[m] = i
+
+    box_start = last_idx["WC4_ScanBoxStartMarker"]
+    box_end = last_idx["WC4_ScanBoxFinish"]
+    gen_start = last_idx["WC4_ScanGenAnchorRecruit"]
+    gd_start = last_idx["WC4_GD_Entry"]
+    gd_end = max(last_idx["WC4_GD_ExportJson"], last_idx["WC4_GD_ExportSkipped"])
+    elite_start = last_idx["WC4_ScanEliteAnchor"]
+    elite_end = max(last_idx["WC4_ScanEliteExportJson"], last_idx["WC4_ScanEliteExit"])
+
+    min_after = 0
+    if box_start >= 0:
+        # Unfinished Box run, or no standalone scan started after the Box run finished.
+        if box_end < box_start or max(gen_start, gd_start, elite_start) <= box_end:
+            return box_start, "WC4_ScanBoxStartMarker"
+        min_after = box_end + 1
+
+    has_gen = gen_start >= min_after
+    has_gd = gd_start >= min_after
+    has_elite = elite_start >= min_after
+
+    if has_gen and (not has_elite or gen_start > elite_start):
+        # If a standalone details run happened after an earlier Generals+Details export finished,
+        # start from `WC4_GD_Entry` instead of mixing the earlier Recruit list.
+        if has_gd and gd_start > gd_end >= gen_start:
+            return gd_start, "WC4_GD_Entry"
+        return gen_start, "WC4_ScanGenAnchorRecruit"
+
+    if has_elite:
+        if has_gd and gd_start > elite_end >= elite_start:
+            return gd_start, "WC4_GD_Entry"
+        return elite_start, "WC4_ScanEliteAnchor"
+
+    if has_gd:
+        return gd_start, "WC4_GD_Entry"
+
     return 0, "FULL_LOG"
 
 

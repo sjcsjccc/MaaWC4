@@ -347,14 +347,34 @@ void flush_detail(
 }
 
 // Fast single-pass streaming marker search + scoped parse (handles 100MB+ logs in ~100ms).
+enum class ParseMode {
+    kLatestAny,       // Box run unless a standalone run started after WC4_ScanBoxFinish
+    kOwnedGenerals,   // Latest WC4_ScanGenAnchorRecruit (fallback: WC4_ScanBoxStartMarker)
+    kGeneralDetails,  // Latest Generals+Details run, or standalone WC4_GD_Entry after prior export
+    kEliteForces,     // Latest WC4_ScanEliteAnchor (fallback: WC4_ScanBoxStartMarker)
+};
+
 ParsedRun parse_log(
     const std::string& log_path,
-    const std::vector<std::string>& marker_priority) {
+    ParseMode mode = ParseMode::kLatestAny) {
     ParsedRun res;
     std::ifstream ifs(log_path, std::ios::binary);
     if (!ifs) return res;
 
+    static const std::array<const char*, 9> kTracked = {
+        "WC4_ScanBoxStartMarker",
+        "WC4_ScanBoxFinish",
+        "WC4_ScanGenAnchorRecruit",
+        "WC4_GD_Entry",
+        "WC4_GD_ExportJson",
+        "WC4_GD_ExportSkipped",
+        "WC4_ScanEliteAnchor",
+        "WC4_ScanEliteExportJson",
+        "WC4_ScanEliteExit",
+    };
     std::map<std::string, std::streamoff> last_pos;
+    for (const char* mk : kTracked) last_pos[mk] = -1;
+
     std::string line;
     line.reserve(2048);
     while (true) {
@@ -362,21 +382,88 @@ ParsedRun parse_log(
         if (!std::getline(ifs, line)) break;
         if (line.find("PipelineTask node done") == std::string::npos) continue;
         if (line.find("CommandAction") != std::string::npos) continue;
-        for (const auto& mk : marker_priority) {
-            const std::string needle = "\"name\":\"" + mk + "\"";
+        for (const char* mk : kTracked) {
+            const std::string needle = std::string("\"name\":\"") + mk + "\"";
             if (line.find(needle) != std::string::npos) {
                 last_pos[mk] = pos;
             }
         }
     }
 
+    const std::streamoff box_start = last_pos["WC4_ScanBoxStartMarker"];
+    const std::streamoff box_end = last_pos["WC4_ScanBoxFinish"];
+    const std::streamoff gen_start = last_pos["WC4_ScanGenAnchorRecruit"];
+    const std::streamoff gd_start = last_pos["WC4_GD_Entry"];
+    const std::streamoff gd_end = std::max(last_pos["WC4_GD_ExportJson"], last_pos["WC4_GD_ExportSkipped"]);
+    const std::streamoff elite_start = last_pos["WC4_ScanEliteAnchor"];
+    const std::streamoff elite_end = std::max(last_pos["WC4_ScanEliteExportJson"], last_pos["WC4_ScanEliteExit"]);
+
     std::streamoff start_off = 0;
-    for (const auto& mk : marker_priority) {
-        auto it = last_pos.find(mk);
-        if (it != last_pos.end()) {
-            start_off = it->second;
-            res.start_marker = mk;
-            break;
+    auto pick_marker = [&](std::streamoff off, const char* name) {
+        start_off = off;
+        res.start_marker = name;
+    };
+
+    if (mode == ParseMode::kOwnedGenerals) {
+        if (gen_start >= 0) {
+            pick_marker(gen_start, "WC4_ScanGenAnchorRecruit");
+        } else if (box_start >= 0) {
+            pick_marker(box_start, "WC4_ScanBoxStartMarker");
+        }
+    } else if (mode == ParseMode::kEliteForces) {
+        if (elite_start >= 0) {
+            pick_marker(elite_start, "WC4_ScanEliteAnchor");
+        } else if (box_start >= 0) {
+            pick_marker(box_start, "WC4_ScanBoxStartMarker");
+        }
+    } else if (mode == ParseMode::kGeneralDetails) {
+        if (gd_start >= 0 && gen_start >= 0) {
+            // If a standalone WC4_GD_Entry happened after a completed Box/Generals export,
+            // don't rewind into the earlier Recruit list.
+            if ((gd_end >= gen_start && gd_start > gd_end) ||
+                (box_end >= gen_start && gd_start > box_end)) {
+                pick_marker(gd_start, "WC4_GD_Entry");
+            } else {
+                pick_marker(gen_start, "WC4_ScanGenAnchorRecruit");
+            }
+        } else if (gen_start >= 0) {
+            pick_marker(gen_start, "WC4_ScanGenAnchorRecruit");
+        } else if (gd_start >= 0) {
+            pick_marker(gd_start, "WC4_GD_Entry");
+        } else if (box_start >= 0) {
+            pick_marker(box_start, "WC4_ScanBoxStartMarker");
+        }
+    } else {
+        std::streamoff min_after = 0;
+        bool decided = false;
+        if (box_start >= 0) {
+            const std::streamoff latest_other = std::max(gen_start, std::max(gd_start, elite_start));
+            if (box_end < box_start || latest_other <= box_end) {
+                pick_marker(box_start, "WC4_ScanBoxStartMarker");
+                decided = true;
+            } else {
+                min_after = box_end + 1;
+            }
+        }
+        if (!decided) {
+            const bool has_gen = (gen_start >= min_after);
+            const bool has_gd = (gd_start >= min_after);
+            const bool has_elite = (elite_start >= min_after);
+            if (has_gen && (!has_elite || gen_start > elite_start)) {
+                if (has_gd && gd_end >= gen_start && gd_start > gd_end) {
+                    pick_marker(gd_start, "WC4_GD_Entry");
+                } else {
+                    pick_marker(gen_start, "WC4_ScanGenAnchorRecruit");
+                }
+            } else if (has_elite) {
+                if (has_gd && elite_end >= elite_start && gd_start > elite_end) {
+                    pick_marker(gd_start, "WC4_GD_Entry");
+                } else {
+                    pick_marker(elite_start, "WC4_ScanEliteAnchor");
+                }
+            } else if (has_gd) {
+                pick_marker(gd_start, "WC4_GD_Entry");
+            }
         }
     }
 
@@ -614,20 +701,85 @@ void write_string_array(std::ostringstream& ss, const std::vector<std::string>& 
     ss << "]";
 }
 
+void collect_owned_generals(
+    const ParsedRun& run,
+    const std::vector<GeneralMeta>& roster,
+    std::vector<GeneralMeta>& fallback_storage,
+    std::vector<const GeneralMeta*>& out_owned,
+    std::map<std::string, std::vector<std::string>>& out_by_tier,
+    std::map<std::string, std::vector<std::string>>& out_by_role,
+    bool& used_fallback) {
+    used_fallback = false;
+    fallback_storage.clear();
+    out_owned.clear();
+    if (!roster.empty()) {
+        for (const auto& g : roster) {
+            if (run.owned_ids.count(g.id)) {
+                out_owned.push_back(&g);
+                if (!g.tier.empty()) out_by_tier[g.tier].push_back(g.name);
+                if (!g.role.empty()) out_by_role[g.role].push_back(g.name);
+            }
+        }
+        return;
+    }
+    if (run.owned_ids.empty()) return;
+    used_fallback = true;
+    fallback_storage.reserve(run.owned_ids.size());
+    for (const auto& gid : run.owned_ids) {
+        GeneralMeta m;
+        m.id = gid;
+        m.name = gid;
+        m.tpl = "generals/" + gid + ".png";
+        fallback_storage.push_back(std::move(m));
+    }
+    for (const auto& g : fallback_storage) {
+        out_owned.push_back(&g);
+    }
+}
+
+void collect_elite_units(
+    const ParsedRun& run,
+    const std::vector<EliteMeta>& catalog,
+    std::vector<EliteMeta>& fallback_storage,
+    std::vector<const EliteMeta*>& out_unlocked,
+    std::map<std::string, std::vector<const EliteMeta*>>& out_by_cat,
+    bool& used_fallback) {
+    used_fallback = false;
+    fallback_storage.clear();
+    out_unlocked.clear();
+    if (!catalog.empty()) {
+        for (const auto& u : catalog) {
+            if (run.elite_levels.count(u.id)) {
+                out_unlocked.push_back(&u);
+                if (!u.category.empty()) out_by_cat[u.category].push_back(&u);
+            }
+        }
+        return;
+    }
+    if (run.elite_levels.empty()) return;
+    used_fallback = true;
+    fallback_storage.reserve(run.elite_levels.size());
+    for (const auto& kv : run.elite_levels) {
+        EliteMeta m;
+        m.id = kv.first;
+        m.name = kv.first;
+        fallback_storage.push_back(std::move(m));
+    }
+    for (const auto& u : fallback_storage) {
+        out_unlocked.push_back(&u);
+    }
+}
+
 std::string build_owned_generals_json(
     const ParsedRun& run,
     const std::vector<GeneralMeta>& roster,
     const std::map<std::string, SkillMeta>& skills_meta) {
     std::map<std::string, std::vector<std::string>> by_tier;
     std::map<std::string, std::vector<std::string>> by_role;
+    std::vector<GeneralMeta> fallback_generals;
     std::vector<const GeneralMeta*> owned;
-    for (const auto& g : roster) {
-        if (run.owned_ids.count(g.id)) {
-            owned.push_back(&g);
-            by_tier[g.tier].push_back(g.name);
-            by_role[g.role].push_back(g.name);
-        }
-    }
+    bool roster_fallback = false;
+    collect_owned_generals(run, roster, fallback_generals, owned, by_tier, by_role, roster_fallback);
 
     int det_count = 0;
     for (const auto* g : owned) {
@@ -640,6 +792,9 @@ std::string build_owned_generals_json(
     ss << "  \"scanned_at\": \"" << ts << "\",\n";
     ss << "  \"total_catalog\": " << kTotalGenerals << ",\n";
     ss << "  \"owned_count\": " << owned.size() << ",\n";
+    if (roster_fallback) {
+        ss << "  \"roster_missing_fallback\": true,\n";
+    }
     if (det_count > 0) {
         ss << "  \"actual_details_scanned_at\": \"" << ts << "\",\n";
         ss << "  \"actual_details_count\": " << det_count << ",\n";
@@ -685,13 +840,11 @@ std::string build_elite_forces_json(
     const ParsedRun& run,
     const std::vector<EliteMeta>& catalog) {
     std::map<std::string, std::vector<const EliteMeta*>> by_cat;
+    std::vector<EliteMeta> fallback_elite;
     std::vector<const EliteMeta*> unlocked;
-    for (const auto& u : catalog) {
-        if (run.elite_levels.count(u.id)) {
-            unlocked.push_back(&u);
-            by_cat[u.category].push_back(&u);
-        }
-    }
+    bool catalog_fallback = false;
+    collect_elite_units(run, catalog, fallback_elite, unlocked, by_cat, catalog_fallback);
+    const std::vector<EliteMeta>& units_src = catalog.empty() ? fallback_elite : catalog;
     const int unlocked_cnt = static_cast<int>(unlocked.size());
     const int locked_cnt = std::max(0, kTotalElite - unlocked_cnt);
     std::ostringstream ss;
@@ -700,6 +853,9 @@ std::string build_elite_forces_json(
     ss << "  \"total_catalog\": " << kTotalElite << ",\n";
     ss << "  \"unlocked_count\": " << unlocked_cnt << ",\n";
     ss << "  \"locked_count\": " << locked_cnt << ",\n";
+    if (catalog_fallback) {
+        ss << "  \"catalog_missing_fallback\": true,\n";
+    }
     ss << "  \"by_category\": {\n";
     for (size_t i = 0; i < kEliteCats.size(); ++i) {
         if (i > 0) ss << ",\n";
@@ -726,9 +882,9 @@ std::string build_elite_forces_json(
     }
     ss << "\n  ],\n";
     ss << "  \"units\": [\n";
-    for (size_t i = 0; i < catalog.size(); ++i) {
+    for (size_t i = 0; i < units_src.size(); ++i) {
         if (i > 0) ss << ",\n";
-        const auto& u = catalog[i];
+        const auto& u = units_src[i];
         auto it = run.elite_levels.find(u.id);
         bool is_u = (it != run.elite_levels.end());
         int lv = is_u ? it->second : 0;
@@ -749,27 +905,22 @@ std::string build_account_box_json(
     const std::map<std::string, SkillMeta>& skills_meta) {
     std::map<std::string, std::vector<std::string>> g_tier;
     std::map<std::string, std::vector<std::string>> g_role;
+    std::vector<GeneralMeta> fallback_generals;
     std::vector<const GeneralMeta*> owned;
-    for (const auto& g : roster) {
-        if (run.owned_ids.count(g.id)) {
-            owned.push_back(&g);
-            g_tier[g.tier].push_back(g.name);
-            g_role[g.role].push_back(g.name);
-        }
-    }
+    bool roster_fallback = false;
+    collect_owned_generals(run, roster, fallback_generals, owned, g_tier, g_role, roster_fallback);
+
     int det_count = 0;
     for (const auto* g : owned) {
         if (run.details_by_id.count(g->id)) ++det_count;
     }
 
     std::map<std::string, std::vector<const EliteMeta*>> e_cat;
+    std::vector<EliteMeta> fallback_elite;
     std::vector<const EliteMeta*> unlocked;
-    for (const auto& u : catalog) {
-        if (run.elite_levels.count(u.id)) {
-            unlocked.push_back(&u);
-            e_cat[u.category].push_back(&u);
-        }
-    }
+    bool catalog_fallback = false;
+    collect_elite_units(run, catalog, fallback_elite, unlocked, e_cat, catalog_fallback);
+    const std::vector<EliteMeta>& units_src = catalog.empty() ? fallback_elite : catalog;
 
     const int unlocked_cnt = static_cast<int>(unlocked.size());
     const int locked_cnt = std::max(0, kTotalElite - unlocked_cnt);
@@ -790,6 +941,9 @@ std::string build_account_box_json(
     ss << "  \"generals\": {\n";
     ss << "    \"total_catalog\": " << kTotalGenerals << ",\n";
     ss << "    \"owned_count\": " << owned.size() << ",\n";
+    if (roster_fallback) {
+        ss << "    \"roster_missing_fallback\": true,\n";
+    }
     ss << "    \"by_tier\": {\n";
     for (size_t i = 0; i < kTiers.size(); ++i) {
         if (i > 0) ss << ",\n";
@@ -828,6 +982,9 @@ std::string build_account_box_json(
     ss << "    \"total_catalog\": " << kTotalElite << ",\n";
     ss << "    \"unlocked_count\": " << unlocked_cnt << ",\n";
     ss << "    \"locked_count\": " << locked_cnt << ",\n";
+    if (catalog_fallback) {
+        ss << "    \"catalog_missing_fallback\": true,\n";
+    }
     ss << "    \"by_category\": {\n";
     for (size_t i = 0; i < kEliteCats.size(); ++i) {
         if (i > 0) ss << ",\n";
@@ -854,9 +1011,9 @@ std::string build_account_box_json(
     }
     ss << "\n    ],\n";
     ss << "    \"units\": [\n";
-    for (size_t i = 0; i < catalog.size(); ++i) {
+    for (size_t i = 0; i < units_src.size(); ++i) {
         if (i > 0) ss << ",\n";
-        const auto& u = catalog[i];
+        const auto& u = units_src[i];
         auto it = run.elite_levels.find(u.id);
         bool is_u = (it != run.elite_levels.end());
         int lv = is_u ? it->second : 0;
@@ -877,22 +1034,17 @@ std::string build_account_box_md(
     const std::map<std::string, SkillMeta>& skills_meta) {
     std::map<std::string, std::vector<std::string>> g_tier;
     std::map<std::string, std::vector<std::string>> g_role;
+    std::vector<GeneralMeta> fallback_generals;
     std::vector<const GeneralMeta*> owned;
-    for (const auto& g : roster) {
-        if (run.owned_ids.count(g.id)) {
-            owned.push_back(&g);
-            g_tier[g.tier].push_back(g.name);
-            g_role[g.role].push_back(g.name);
-        }
-    }
+    bool roster_fallback = false;
+    collect_owned_generals(run, roster, fallback_generals, owned, g_tier, g_role, roster_fallback);
+
     std::map<std::string, std::vector<const EliteMeta*>> e_cat;
-    size_t unlocked_cnt = 0;
-    for (const auto& u : catalog) {
-        if (run.elite_levels.count(u.id)) {
-            ++unlocked_cnt;
-            e_cat[u.category].push_back(&u);
-        }
-    }
+    std::vector<EliteMeta> fallback_elite;
+    std::vector<const EliteMeta*> unlocked;
+    bool catalog_fallback = false;
+    collect_elite_units(run, catalog, fallback_elite, unlocked, e_cat, catalog_fallback);
+    const size_t unlocked_cnt = unlocked.size();
 
     auto join_cn = [](const std::vector<std::string>& v) {
         if (v.empty()) return std::string("无");
@@ -913,6 +1065,11 @@ std::string build_account_box_md(
     ss << "- **已解锁精英部队**: " << unlocked_cnt << " / " << kTotalElite << "\n\n";
 
     ss << "## 一、已有将领（按兵种）\n\n";
+    if (roster_fallback) {
+        std::vector<std::string> raw_names;
+        for (const auto* g : owned) raw_names.push_back(g->id);
+        ss << "- > 提示：未找到 `roster.json`，已回退输出原始 ID：" << join_cn(raw_names) << "\n\n";
+    }
     for (const char* r : kRoles) {
         const auto& v = g_role[r];
         ss << "- **" << role_cn(r) << " (" << v.size() << ")**: " << join_cn(v) << "\n";
@@ -924,6 +1081,14 @@ std::string build_account_box_md(
     }
 
     ss << "\n## 二、已解锁精英部队（按兵种与等级）\n\n";
+    if (catalog_fallback) {
+        std::vector<std::string> raw_units;
+        for (const auto* u : unlocked) {
+            int lv = run.elite_levels.at(u->id);
+            raw_units.push_back(u->id + " Lv." + (lv > 0 ? std::to_string(lv) : "?"));
+        }
+        ss << "- > 提示：未找到 `catalog.json`，已回退输出原始 ID：" << join_cn(raw_units) << "\n\n";
+    }
     for (const char* c : kEliteCats) {
         const auto& v = e_cat[c];
         std::string joined = "无";
@@ -990,8 +1155,12 @@ MaaBool run_export_owned_generals(
         std::cerr << "[wc4-export] maafw.log not found\n";
         return 0;
     }
-    auto run = parse_log(log_path, {"WC4_ScanGenAnchorRecruit", "WC4_ScanBoxStartMarker"});
+    auto run = parse_log(log_path, ParseMode::kOwnedGenerals);
     auto roster = load_roster();
+    if (roster.empty() && !run.owned_ids.empty()) {
+        std::cerr << "[wc4-export] WARNING: roster.json not found; falling back to raw general IDs ("
+                  << run.owned_ids.size() << ")\n";
+    }
     auto skills = load_skills_meta();
     const std::string out = write_output_file(
         "MaaWC4_owned_generals.json", build_owned_generals_json(run, roster, skills));
@@ -1010,12 +1179,15 @@ MaaBool run_export_general_details(
         std::cerr << "[wc4-export] maafw.log not found\n";
         return 0;
     }
-    auto run = parse_log(
-        log_path, {"WC4_ScanGenAnchorRecruit", "WC4_ScanBoxStartMarker", "WC4_GD_Entry"});
+    auto run = parse_log(log_path, ParseMode::kGeneralDetails);
     if (run.owned_ids.empty()) {
         for (const auto& kv : run.details_by_id) run.owned_ids.insert(kv.first);
     }
     auto roster = load_roster();
+    if (roster.empty() && !run.owned_ids.empty()) {
+        std::cerr << "[wc4-export] WARNING: roster.json not found; falling back to raw general IDs ("
+                  << run.owned_ids.size() << ")\n";
+    }
     auto skills = load_skills_meta();
     const std::string out = write_output_file(
         "MaaWC4_owned_generals.json", build_owned_generals_json(run, roster, skills));
@@ -1035,8 +1207,12 @@ MaaBool run_export_elite_forces(
         std::cerr << "[wc4-export] maafw.log not found\n";
         return 0;
     }
-    auto run = parse_log(log_path, {"WC4_ScanEliteAnchor", "WC4_ScanBoxStartMarker"});
+    auto run = parse_log(log_path, ParseMode::kEliteForces);
     auto catalog = load_elite_catalog();
+    if (catalog.empty() && !run.elite_levels.empty()) {
+        std::cerr << "[wc4-export] WARNING: catalog.json not found; falling back to raw elite unit IDs ("
+                  << run.elite_levels.size() << ")\n";
+    }
     const std::string out = write_output_file(
         "MaaWC4_elite_forces.json", build_elite_forces_json(run, catalog));
     if (out.empty()) {
@@ -1055,14 +1231,20 @@ MaaBool run_export_account_box(
         std::cerr << "[wc4-export] maafw.log not found\n";
         return 0;
     }
-    auto run = parse_log(
-        log_path,
-        {"WC4_ScanBoxStartMarker", "WC4_ScanGenAnchorRecruit", "WC4_GD_Entry", "WC4_ScanEliteAnchor"});
+    auto run = parse_log(log_path, ParseMode::kLatestAny);
     if (run.owned_ids.empty()) {
         for (const auto& kv : run.details_by_id) run.owned_ids.insert(kv.first);
     }
     auto roster = load_roster();
     auto catalog = load_elite_catalog();
+    if (roster.empty() && !run.owned_ids.empty()) {
+        std::cerr << "[wc4-export] WARNING: roster.json not found; falling back to raw general IDs ("
+                  << run.owned_ids.size() << ")\n";
+    }
+    if (catalog.empty() && !run.elite_levels.empty()) {
+        std::cerr << "[wc4-export] WARNING: catalog.json not found; falling back to raw elite unit IDs ("
+                  << run.elite_levels.size() << ")\n";
+    }
     auto skills = load_skills_meta();
     const std::string out_j = write_output_file(
         "MaaWC4_account_box.json", build_account_box_json(run, roster, catalog, skills));
@@ -1086,9 +1268,7 @@ int main(int argc, char** argv) {
         std::cerr << "Usage: wc4_export_cli <maafw.log> <out_dir>\n";
         return 2;
     }
-    auto run = parse_log(
-        argv[1],
-        {"WC4_ScanBoxStartMarker", "WC4_ScanGenAnchorRecruit", "WC4_GD_Entry", "WC4_ScanEliteAnchor"});
+    auto run = parse_log(argv[1], ParseMode::kLatestAny);
     auto roster = load_roster();
     auto catalog = load_elite_catalog();
     auto skills = load_skills_meta();

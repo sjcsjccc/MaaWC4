@@ -20,18 +20,32 @@ from functools import lru_cache
 from pathlib import Path
 from typing import Any
 
-import cv2
-import numpy as np
-from maa.context import Context
-from maa.custom_action import CustomAction
+try:
+    import cv2
+    import numpy as np
+except ImportError:  # pragma: no cover - allow offline tools without opencv/numpy
+    cv2 = None  # type: ignore[assignment]
+    np = None  # type: ignore[assignment]
+try:
+    from maa.context import Context
+    from maa.custom_action import CustomAction
+except ImportError:  # pragma: no cover - allow offline tools without maafw
+    Context = Any  # type: ignore[misc,assignment]
+    CustomAction = object  # type: ignore[misc,assignment]
 
 from agent.custom.generals_export import load_roster
-from agent.custom.recognizers.general_detail import (
-    _imread_unicode,
-    _normalize_to_720p,
-    analyze_general_detail,
-    find_modal_center_x,
-)
+try:
+    from agent.custom.recognizers.general_detail import (
+        _imread_unicode,
+        _normalize_to_720p,
+        analyze_general_detail,
+        find_modal_center_x,
+    )
+except ImportError:  # pragma: no cover - allow offline tools without maafw/opencv/numpy
+    _imread_unicode = None  # type: ignore[assignment]
+    _normalize_to_720p = None  # type: ignore[assignment]
+    analyze_general_detail = None  # type: ignore[assignment]
+    find_modal_center_x = None  # type: ignore[assignment]
 
 PROJECT_ROOT = Path(__file__).resolve().parent.parent.parent
 IMG_ROOT_CANDIDATES = [

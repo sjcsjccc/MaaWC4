@@ -23,10 +23,18 @@ from functools import lru_cache
 from pathlib import Path
 from typing import Any
 
-import cv2
-import numpy as np
-from maa.context import Context
-from maa.custom_recognition import CustomRecognition
+try:
+    import cv2
+    import numpy as np
+except ImportError:  # pragma: no cover - allow offline tools without opencv/numpy
+    cv2 = None  # type: ignore[assignment]
+    np = None  # type: ignore[assignment]
+try:
+    from maa.context import Context
+    from maa.custom_recognition import CustomRecognition
+except ImportError:  # pragma: no cover - allow offline tools without maafw
+    Context = Any  # type: ignore[misc,assignment]
+    CustomRecognition = object  # type: ignore[misc,assignment]
 
 from agent.custom.game_data import get_general_skill
 
