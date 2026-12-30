@@ -2,6 +2,24 @@
 
 本文档记录 **MaaWC4** 的版本变更，发布新版本时 GitHub Actions 会自动提取对应版本号段落作为 GitHub Release 与客户端（手机端 MaaFwApp / 电脑端 MFAAvalonia）的更新说明。
 
+## [v0.2.25] - 2026-12-30
+
+### 修复
+- **修复 PC 端「账号Box完整导出」丢失实机星级与技能的问题**：
+  - Windows 免 Python 独立版 `export_account_box.ps1` 补齐 `WC4_GD_*` 实机详情解析、将 `actual_stars` / `actual_skills` / `actual_details_count` 合并写入 `account_box.json`（`ConvertTo-Json -Depth 12` 避免深层嵌套截断），并在 `account_box.md` 渲染含实机扫描的将领明细表。
+  - Python Agent 模式 `ExportGeneralDetailsAction` 与 `ExportAccountBoxAction` 新增日志自动回退解析，确保纯 JSON Pipeline 扫描到的实机详情可完整合入 `owned_generals.json` 与 `account_box.json`/`.md`。
+- **修复离线日志解析工具丢失静态属性增强的问题**：`tools/parse_android_log.py` 正确接收 `enrich_account_box()` 返回值，导出的 `account_box.json` 完整包含社区静态数值表（`stats` / `skills` / `stats_available`），并保证纯标准库环境下可无第三方依赖直接导入解析。
+- **对齐 Android 原生导出组件（`libwc4export.so`）与 PC 端数据结构及逻辑**：
+  - `MaaWC4_account_box.json` 补齐顶层 `summary` 字段、`unlocked_units` 移除多余的 `unlocked` 键、`total_catalog` 动态取实际目录长度、时间戳补齐本地时区偏移；
+  - 修复 `MaaWC4_account_box.md` 技能满级判定（`Lv.5 && !upgradeable`，避免勋章加成但仍可升级的技能误标满级）；
+  - 修复独立运行详情扫描覆盖丢弃已有将领名单的问题，以及混合日志运行切片边界与缺失 `roster.json`/`catalog.json` 时的原始 ID 回退输出；全部导出写入升级为原子替换。
+- **修复 CLI 模式下镜头控制的 720p 坐标系偏移**：`tools/bluestacks.py` 显式对齐 `set_screenshot_target_short_side(720)`，`CameraControlAction` 增加按当前截图分辨率自动缩放滑动坐标。
+
+### 优化
+- **PowerShell 导出脚本流式读取与公共层抽取**：新增 `assets/resource/base/scripts/_common.ps1`，将全部 4 个 `export_*.ps1` 改造为 `FileShare.ReadWrite` 流式扫描（大幅降低百 MB 级 `maafw.log` 的内存占用与解析耗时）、统一过滤 `CommandAction` 干扰行并原子写盘。
+- **详情扫描 Pipeline 与视觉识别提速**：合并 `scan_general_details.json` 中重复全宽模板匹配的 `WC4_GD_Start`/`WC4_GD_Anchor` 节点；`GeneralDetailRecognizer` 消除整图重复 `BGR→HSV` 转换；`box_export.py` 为数字与徽章模板增加 `@lru_cache`；抽取公共工具层 `agent/custom/_common.py` 与纯标准库 `agent/custom/log_parser.py`。
+- **工程化与 CI 加固**：抽取跨平台 NDK 原生 Agent 构建与 ELF 符号检查脚本 `tools/build_native_agent.py` 供本地 `build_android_apk.bat` 与 GitHub Actions 共用；CI 接入 C++ 原生导出契约测试、PowerShell 端到端测试、版本号同步校验及构建缓存，并大幅提速测试套件；同步更新 `README.md` 与 `interface.json` 说明文案。
+
 ## [v0.2.24] - 2026-12-29
 
 ### 修复
