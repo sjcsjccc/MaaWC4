@@ -3,63 +3,14 @@
 )
 
 $ErrorActionPreference = 'Stop'
-
-function Resolve-MaaDirs {
-    param([string]$InputResDir)
-    $resolvedRes = if ($InputResDir) { $InputResDir -replace '/', '\' } else { '' }
-    if (-not $resolvedRes) {
-        if ($PSScriptRoot) {
-            $resolvedRes = Split-Path -Path $PSScriptRoot -Parent
-        }
-    }
-    $outDir = $null
-    if ($resolvedRes) {
-        $resRoot = Split-Path -Path $resolvedRes -Parent
-        $baseRes = Join-Path $resRoot 'base'
-        if (Test-Path -LiteralPath $baseRes) {
-            $resolvedRes = $baseRes
-        }
-        $parent = Split-Path -Path $resRoot -Parent
-        if ((Split-Path -Path $parent -Leaf) -eq 'assets') {
-            $outDir = Split-Path -Path $parent -Parent
-        } else {
-            $outDir = $parent
-        }
-    }
-    if (-not $outDir) {
-        $outDir = (Get-Location).Path
-    }
-    return @{
-        ResDir = $resolvedRes
-        OutDir = $outDir
-    }
-}
-
-function Find-MaafwLog {
-    param([string]$OutDir)
-    $candidates = @(
-        (Join-Path $OutDir 'debug\maafw.log'),
-        (Join-Path $OutDir 'debug\debug\maafw.log'),
-        (Join-Path $OutDir 'gui\debug\maafw.log'),
-        'debug\maafw.log',
-        'debug\debug\maafw.log',
-        '..\debug\maafw.log'
-    )
-    return $candidates |
-        Where-Object { $_ -and (Test-Path -LiteralPath $_) } |
-        ForEach-Object { Get-Item -LiteralPath $_ } |
-        Sort-Object LastWriteTime -Descending |
-        Select-Object -First 1 -ExpandProperty FullName
-}
-
-function Write-Utf8NoBom {
-    param([string]$Path, [string]$Content)
-    $enc = New-Object System.Text.UTF8Encoding($false)
-    [System.IO.File]::WriteAllText($Path, $Content, $enc)
-}
+. (Join-Path $PSScriptRoot '_common.ps1')
 
 $dirs = Resolve-MaaDirs -InputResDir $ResDir
 $logPath = Find-MaafwLog -OutDir $dirs.OutDir
+if (-not $logPath) {
+    [Console]::Error.WriteLine('maafw.log not found')
+    exit 1
+}
 
 $rosterCandidates = @()
 $catCandidates = @()
@@ -73,8 +24,9 @@ $catCandidates += @('resource\base\image\elite\catalog.json', 'assets\resource\b
 $rp = $rosterCandidates | Where-Object { $_ -and (Test-Path -LiteralPath $_) } | Select-Object -First 1
 $cp = $catCandidates | Where-Object { $_ -and (Test-Path -LiteralPath $_) } | Select-Object -First 1
 
-$roster = if ($rp) { Get-Content -LiteralPath $rp -Raw -Encoding UTF8 | ConvertFrom-Json } else { @() }
-$cat = if ($cp) { Get-Content -LiteralPath $cp -Raw -Encoding UTF8 | ConvertFrom-Json } else { @() }
+$roster = if ($rp) { @(Get-Content -LiteralPath $rp -Raw -Encoding UTF8 | ConvertFrom-Json) } else { @() }
+$cat = if ($cp) { @(Get-Content -LiteralPath $cp -Raw -Encoding UTF8 | ConvertFrom-Json) } else { @() }
+$skillMeta = Load-SkillMeta -ResDir $dirs.ResDir
 
 $validGenIds = [System.Collections.Generic.HashSet[string]]::new()
 foreach ($e in $roster) {
@@ -85,38 +37,30 @@ foreach ($e in $cat) {
     if ($e.id) { [void]$validEliteIds.Add([string]$e.id) }
 }
 
+$doneLines = Read-DoneLinesSinceMarker -LogPath $logPath -MarkerName 'WC4_ScanBoxStartMarker'
+$detailsById = Parse-GeneralDetailsFromLines -DoneLines $doneLines -SkillMeta $skillMeta
+
 $gIds = [System.Collections.Generic.HashSet[string]]::new()
 $eLevels = @{}
 $d1 = $null
 $d2 = $null
 
-if (-not $logPath) {
-    [Console]::Error.WriteLine('maafw.log not found')
-    exit 1
-}
-$lines = Get-Content -LiteralPath $logPath -Encoding UTF8
-$start = 0
-for ($i = $lines.Count - 1; $i -ge 0; $i--) {
-    $ln = $lines[$i]
-    if ($ln -like '*PipelineTask node done*' -and $ln -notlike '*CommandAction*' -and $ln -like '*"name":"WC4_ScanBoxStartMarker"*') {
-        $start = $i
-        break
-    }
-}
-for ($i = $start; $i -lt $lines.Count; $i++) {
-    $ln = $lines[$i]
-    if ($ln -notlike '*PipelineTask node done*') { continue }
+foreach ($ln in $doneLines) {
+    if ($ln -notlike '*PipelineTask node done*' -or $ln -like '*CommandAction*') { continue }
     if ($null -eq $d1 -and $ln -match '"name":"WC4_ScanBoxHqD1_([1-9])"') {
         $d1 = [int]$Matches[1]
+        continue
     }
-    if ($null -eq $d2 -and $ln -match '"name":"WC4_ScanBoxHqD2_([0-9])"') {
+    if ($null -ne $d1 -and $null -eq $d2 -and $ln -match '"name":"WC4_ScanBoxHqD2_([0-9])"') {
         $d2 = [int]$Matches[1]
+        continue
     }
     if ($ln -match '"name":"WC4_ScanGen_([a-z0-9_]+)"') {
         $gid = $Matches[1]
         if ($validGenIds.Count -eq 0 -or $validGenIds.Contains($gid)) {
             [void]$gIds.Add($gid)
         }
+        continue
     }
     if ($ln -match '"name":"WC4_ScanElite_([a-z0-9_]+)_Lv([0-9]+|Unknown)"') {
         $u = $Matches[1]
@@ -137,17 +81,26 @@ $hqLv = if ($null -ne $d1) {
 $byTier = [ordered]@{ gold = @(); silver = @(); bronze = @() }
 $byRole = [ordered]@{ tank = @(); artillery = @(); infantry = @(); navy = @(); air = @() }
 $gens = @()
+$mergedDetails = 0
 foreach ($e in $roster) {
-    if ($gIds.Contains([string]$e.id)) {
+    $eid = [string]$e.id
+    if ($gIds.Contains($eid)) {
         if ($byTier.Contains([string]$e.tier)) { $byTier[[string]$e.tier] += $e.name }
         if ($byRole.Contains([string]$e.default_role)) { $byRole[[string]$e.default_role] += $e.name }
-        $gens += [ordered]@{
+        $gEntry = [ordered]@{
             id           = $e.id
             name         = $e.name
             tier         = $e.tier
             default_role = $e.default_role
             template     = $e.template
         }
+        if ($detailsById.ContainsKey($eid)) {
+            $det = $detailsById[$eid]
+            $gEntry['actual_stars'] = $det.stars
+            $gEntry['actual_skills'] = $det.skills
+            $mergedDetails++
+        }
+        $gens += $gEntry
     }
 }
 
@@ -194,11 +147,11 @@ $payload = [ordered]@{
         resources = [ordered]@{}
     }
     summary        = [ordered]@{
-        hq_level                    = $hqLv
-        owned_generals              = $gens.Count
-        total_generals_catalog      = $roster.Count
-        unlocked_elite_forces       = $unlocked.Count
-        total_elite_forces_catalog  = $cat.Count
+        hq_level                   = $hqLv
+        owned_generals             = $gens.Count
+        total_generals_catalog     = $roster.Count
+        unlocked_elite_forces      = $unlocked.Count
+        total_elite_forces_catalog = $cat.Count
     }
     generals       = [ordered]@{
         total_catalog = $roster.Count
@@ -216,9 +169,13 @@ $payload = [ordered]@{
         units          = $allUnits
     }
 }
+if ($mergedDetails -gt 0) {
+    $payload['actual_details_scanned_at'] = $ts
+    $payload['actual_details_count'] = $mergedDetails
+}
 
 $jsonOut = Join-Path $dirs.OutDir 'account_box.json'
-Write-Utf8NoBom -Path $jsonOut -Content (($payload | ConvertTo-Json -Depth 6) + "`n")
+Write-Utf8NoBom -Path $jsonOut -Content (($payload | ConvertTo-Json -Depth 12) + "`n")
 
 $hqText = if ($null -ne $hqLv) { 'Lv.' + $hqLv } else { '未知' }
 $roleMap = [ordered]@{ tank = '坦克'; artillery = '火炮'; infantry = '步兵'; navy = '海军'; air = '空军' }
@@ -256,6 +213,37 @@ foreach ($ck in $catMap.Keys) {
         '无'
     }
     $md += ('- **' + $catMap[$ck] + ' (' + $arr.Count + ')**: ' + $j)
+}
+
+if ($mergedDetails -gt 0) {
+    $md += @(
+        '',
+        '### 将领星级与技能明细（含实机扫描）',
+        '',
+        '| 将领 | 品级 | 兵种 | 星级（步/装/炮/海/空/行） | 技能 |',
+        '| --- | --- | --- | --- | --- |'
+    )
+    foreach ($g in $gens) {
+        if (-not $g.Contains('actual_stars')) { continue }
+        $st = $g['actual_stars']
+        $starStr = "$($st['infantry'].current)/$($st['armor'].current)/$($st['artillery'].current)/$($st['navy'].current)/$($st['air'].current)/$($st['marching'].current)"
+        $skParts = @()
+        foreach ($sk in @($g['actual_skills'])) {
+            $label = if ($sk['name_cn']) { $sk['name_cn'] } elseif ($sk['title_en']) { $sk['title_en'] } else { '未知技能' }
+            $lv = $sk['level']
+            $tags = @()
+            if ($sk['is_customizable']) { $tags += '红' }
+            if ($sk['medal_boosted']) { $tags += '加成' }
+            if ($lv -eq 5 -and -not $sk['upgradeable']) { $tags += '满级' }
+            $tagStr = if ($tags.Count -gt 0) { '(' + ($tags -join '/') + ')' } else { '' }
+            $lvStr = if ($lv) { " Lv.$lv" } else { '' }
+            $skParts += ($label + $lvStr + $tagStr)
+        }
+        $skFmt = if ($skParts.Count -gt 0) { $skParts -join '、' } else { '-' }
+        $tierLabel = if ($tierMap.Contains([string]$g['tier'])) { $tierMap[[string]$g['tier']] } else { [string]$g['tier'] }
+        $roleLabel = if ($roleMap.Contains([string]$g['default_role'])) { $roleMap[[string]$g['default_role']] } else { [string]$g['default_role'] }
+        $md += "| $($g['name']) | $tierLabel | $roleLabel | $starStr | $skFmt |"
+    }
 }
 
 $mdOut = Join-Path $dirs.OutDir 'account_box.md'

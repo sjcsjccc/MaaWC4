@@ -100,7 +100,7 @@
     {
       "name": "账号Box完整导出",
       "entry": "WC4_ScanAccountBox",
-      "doc": "一键完成账号全量盘点：采集指挥官等级（及实时资源）、遍历全部 103 位将领与 47 种精英部队等级，合并导出结构化 JSON 与可读清单（电脑端 account_box.json 与 account_box.md / 手机端 /sdcard/Download/MaaWC4_account_box.json 与 .txt）。",
+      "doc": "一键完成账号全量盘点：采集指挥官等级（及实时资源）、遍历全部 103 位将领（含实机星级与技能）与 47 种精英部队等级，合并导出结构化 JSON 与可读清单（电脑端 account_box.json 与 account_box.md / 手机端 /sdcard/Download/MaaWC4_account_box.json 与 .md）。",
       "option": [
         "Box扫描后返回主界面"
       ]

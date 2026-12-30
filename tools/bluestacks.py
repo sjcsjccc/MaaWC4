@@ -166,6 +166,8 @@ def connect_bluestacks(
         input_methods=target.input_methods,
         config=target.config or {},
     )
+    # Align CLI controller coordinate space with interface.json (`display_short_side: 720`).
+    controller.set_screenshot_target_short_side(720)
     job = controller.post_connection().wait()
     if not job.succeeded or not controller.connected:
         raise RuntimeError(f"连接蓝叠失败: adb={target.adb_path}, address={target.address}")

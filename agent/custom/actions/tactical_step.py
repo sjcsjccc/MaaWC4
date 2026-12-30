@@ -2,14 +2,13 @@
 
 from __future__ import annotations
 
-import json
 import math
 import time
-from typing import Any
 
 from maa.context import Context
 from maa.custom_action import CustomAction
 
+from agent.custom._common import parse_json_param
 from agent.custom.recognizers.unit_marker import DetectedMarker, detect_unit_markers
 
 
@@ -40,7 +39,7 @@ class TacticalStepAction(CustomAction):
         context: Context,
         argv: CustomAction.RunArg,
     ) -> CustomAction.RunResult:
-        params = _parse_param(argv.custom_action_param)
+        params = parse_json_param(argv.custom_action_param)
         max_actions = max(1, min(6, int(params.get("max_actions_per_step", 2))))
         dry_run = bool(params.get("dry_run", False))
 
@@ -70,13 +69,3 @@ class TacticalStepAction(CustomAction):
             executed += 1
 
         return CustomAction.RunResult(success=executed > 0)
-
-
-def _parse_param(raw: str) -> dict[str, Any]:
-    if not raw:
-        return {}
-    try:
-        parsed = json.loads(raw)
-        return parsed if isinstance(parsed, dict) else {}
-    except json.JSONDecodeError:
-        return {}

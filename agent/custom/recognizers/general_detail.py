@@ -36,9 +36,9 @@ except ImportError:  # pragma: no cover - allow offline tools without maafw
     Context = Any  # type: ignore[misc,assignment]
     CustomRecognition = object  # type: ignore[misc,assignment]
 
+from agent.custom._common import PROJECT_ROOT, find_existing_path, imread_unicode
 from agent.custom.game_data import get_general_skill
 
-PROJECT_ROOT = Path(__file__).resolve().parent.parent.parent.parent
 HQ_IMG_CANDIDATES = [
     PROJECT_ROOT / "assets" / "resource" / "base" / "image" / "hq",
     Path.cwd() / "resource" / "base" / "image" / "hq",
@@ -70,19 +70,11 @@ def _gold_luminance(bgr: np.ndarray) -> np.ndarray:
 
 
 def _find_hq_dir() -> Path | None:
-    for p in HQ_IMG_CANDIDATES:
-        if p.is_dir():
-            return p
-    return None
+    return find_existing_path(HQ_IMG_CANDIDATES, expect_dir=True)
 
 
-def _imread_unicode(path: Path, flags: int = cv2.IMREAD_COLOR) -> np.ndarray | None:
-    if not path.exists():
-        return None
-    buf = np.fromfile(str(path), dtype=np.uint8)
-    if buf.size == 0:
-        return None
-    return cv2.imdecode(buf, flags)
+def _imread_unicode(path: Path, flags: int | None = None) -> np.ndarray | None:
+    return imread_unicode(path, flags)
 
 
 @lru_cache(maxsize=1)
@@ -162,12 +154,17 @@ def _count_components(mask: np.ndarray) -> int:
     )
 
 
-def detect_stars(img_720: np.ndarray, center_x: int) -> dict[str, dict[str, int]]:
+def detect_stars(
+    img_720: np.ndarray,
+    center_x: int,
+    *,
+    hsv: np.ndarray | None = None,
+) -> dict[str, dict[str, int]]:
     """Count lit (copper/silver/gold) stars and visible empty dark stars across all 6 cells."""
-    hsv = cv2.cvtColor(img_720, cv2.COLOR_BGR2HSV)
+    hsv_img = hsv if hsv is not None else cv2.cvtColor(img_720, cv2.COLOR_BGR2HSV)
     # Estimate clean background V from right edge of the top infantry cell
     bg_x0 = max(0, min(img_720.shape[1] - 40, center_x + 120))
-    bg_v = float(np.median(hsv[195:225, bg_x0 : bg_x0 + 40, 2]))
+    bg_v = float(np.median(hsv_img[195:225, bg_x0 : bg_x0 + 40, 2]))
 
     out: dict[str, dict[str, int]] = {}
     iw = img_720.shape[1]
@@ -177,7 +174,7 @@ def detect_stars(img_720: np.ndarray, center_x: int) -> dict[str, dict[str, int]
         if x1 <= x0:
             out[branch] = {"current": 0, "empty_visible": 0}
             continue
-        shsv = hsv[y0:y1, x0:x1]
+        shsv = hsv_img[y0:y1, x0:x1]
         lit_mask = ((shsv[:, :, 2] > 125) & ((shsv[:, :, 1] < 80) | (shsv[:, :, 1] > 120))).astype(np.uint8)
         dark_mask = (shsv[:, :, 2] < bg_v - 14.0).astype(np.uint8)
         out[branch] = {
@@ -295,7 +292,7 @@ def analyze_general_detail(
         center_x, anchor_score = anchor_hit
 
     hsv = cv2.cvtColor(img_720, cv2.COLOR_BGR2HSV)
-    stars = detect_stars(img_720, center_x)
+    stars = detect_stars(img_720, center_x, hsv=hsv)
 
     stpls = skill_templates if skill_templates is not None else load_skill_templates()
     ltpls = lv_templates if lv_templates is not None else load_lv_templates()

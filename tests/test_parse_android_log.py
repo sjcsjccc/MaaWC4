@@ -79,6 +79,12 @@ def test_export_box_from_zip_writes_json_and_md(tmp_path: Path) -> None:
 
     loaded = json.loads(json_path.read_text(encoding="utf-8"))
     assert loaded["generals"]["list"][0]["actual_stars"]["armor"]["current"] == 6
+    # Verify enrich_account_box() return value is preserved in exported JSON
+    assert "stats" in loaded["generals"]["list"][0]
+    assert loaded["generals"]["list"][0]["stats"]["name_en"] == "Guderian"
+    leopard = next(u for u in loaded["elite_forces"]["unlocked_units"] if u["id"] == "leopard2")
+    assert leopard["stats_available"] is True
+    assert leopard["stats"]["attack"] > 0
     md = md_path.read_text(encoding="utf-8")
     assert "Lv.45" in md
     assert "装甲突袭 Lv.5(满级)" in md
@@ -148,3 +154,13 @@ def test_parse_maafw_log_prefers_standalone_details_after_prior_export() -> None
     assert parsed["start_marker"] == "WC4_GD_Entry"
     assert parsed["owned_ids"] == set()
     assert list(parsed["details_by_id"].keys()) == ["guderian"]
+
+
+def test_parse_maafw_log_explicit_modes() -> None:
+    log_text = _sample_log()
+    gen_only = parse_maafw_log(log_text, mode="owned_generals")
+    assert gen_only["owned_ids"] == {"guderian"}
+    det_only = parse_maafw_log(log_text, mode="general_details")
+    assert "guderian" in det_only["details_by_id"]
+    el_only = parse_maafw_log(log_text, mode="elite_forces")
+    assert el_only["elite_levels"] == {"leopard2": 3, "spitfire": -1}

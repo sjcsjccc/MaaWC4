@@ -10,7 +10,7 @@ echo [2/4] 同步 Android interface.json 并映射临时盘符...
 .\.venv\Scripts\python.exe tools\package_release.py --sync-android-interface
 if errorlevel 1 goto :fail
 set "BUILD_VERSION_NAME="
-for /f "delims=" %%V in ('.\.venv\Scripts\python.exe -c "import json; print(json.load(open('android/pi_assets/interface.json', encoding='utf-8'))['version'])"') do set "BUILD_VERSION_NAME=%%V"
+for /f "delims=" %%V in ('.\.venv\Scripts\python.exe -c "import json; from pathlib import Path; print(json.loads(Path(\"android/pi_assets/interface.json\").read_text(encoding=\"utf-8\"))[\"version\"])"') do set "BUILD_VERSION_NAME=%%V"
 if not defined BUILD_VERSION_NAME goto :fail
 .\.venv\Scripts\python.exe tools\update_defaults.py android android\MaaFwApp
 if errorlevel 1 goto :fail
@@ -31,42 +31,8 @@ set "ANDROID_HOME=%SUBST_DRIVE%\sdk"
 set "GRADLE_USER_HOME=%SUBST_DRIVE%\.gradle"
 
 echo [3/4] 交叉编译轻量原生导出组件 libwc4export.so (arm64-v8a, 动态链接 libc++_shared.so)...
-set "NDK_VER=28.2.13676358"
-if not exist "%ANDROID_HOME%\ndk\%NDK_VER%" (
-    for /f "delims=" %%N in ('dir /b /ad /on "%ANDROID_HOME%\ndk" 2^>nul') do set "NDK_VER=%%N"
-)
-set "NDK_BIN=%ANDROID_HOME%\ndk\%NDK_VER%\toolchains\llvm\prebuilt\windows-x86_64\bin"
-set "NDK_CXX=%NDK_BIN%\aarch64-linux-android24-clang++.cmd"
-set "NDK_READELF=%NDK_BIN%\llvm-readelf.exe"
-set "NDK_NM=%NDK_BIN%\llvm-nm.exe"
-set "AGENT_SO_DIR=%SUBST_DRIVE%\MaaFwApp\app\src\main\jniLibs\arm64-v8a"
-set "AGENT_OUT_DIR=%SUBST_DRIVE%\agent-dist\arm64-v8a\jniLibs"
-if not exist "%NDK_CXX%" (
-    echo 未找到 NDK 编译器: %NDK_CXX%
-    goto :fail
-)
-if not exist "%AGENT_SO_DIR%\libMaaAgentServer.so" (
-    echo 未找到 libMaaAgentServer.so: %AGENT_SO_DIR%\libMaaAgentServer.so
-    goto :fail
-)
-if not exist "%AGENT_OUT_DIR%" mkdir "%AGENT_OUT_DIR%"
-call "%NDK_CXX%" -std=c++17 -O2 -Wall -Wextra -fPIE -pie -Wl,-z,max-page-size=16384 -Wl,--build-id=sha1 -o "%AGENT_OUT_DIR%\libwc4export.so" "%SUBST_DRIVE%\native_agent\wc4_export_agent.cpp" -L"%AGENT_SO_DIR%" -lMaaAgentServer
+.\.venv\Scripts\python.exe tools\build_native_agent.py --android-home "%ANDROID_HOME%" --source "%SUBST_DRIVE%\native_agent\wc4_export_agent.cpp" --so-dir "%SUBST_DRIVE%\MaaFwApp\app\src\main\jniLibs\arm64-v8a" --out "%SUBST_DRIVE%\agent-dist\arm64-v8a\jniLibs\libwc4export.so"
 if errorlevel 1 goto :fail
-"%NDK_READELF%" -d "%AGENT_OUT_DIR%\libwc4export.so" | findstr /C:"libMaaAgentServer.so" >nul
-if errorlevel 1 (
-    echo libwc4export.so 缺少 NEEDED: libMaaAgentServer.so
-    goto :fail
-)
-"%NDK_READELF%" -d "%AGENT_OUT_DIR%\libwc4export.so" | findstr /C:"libc++_shared.so" >nul
-if errorlevel 1 (
-    echo libwc4export.so 缺少 NEEDED: libc++_shared.so
-    goto :fail
-)
-"%NDK_NM%" -D --defined-only -C "%AGENT_OUT_DIR%\libwc4export.so" | findstr /R /C:"use_facet" /C:"__cxa_throw" >nul
-if not errorlevel 1 (
-    echo libwc4export.so 异常导出了 libc++/libc++abi 运行时符号!
-    goto :fail
-)
 
 echo 编译 arm64-v8a 正式签名版 MaaWC4 APK...
 pushd "%SUBST_DRIVE%\MaaFwApp"

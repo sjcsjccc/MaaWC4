@@ -14,6 +14,7 @@ Runs right after `WC4_ScanGenCloseRecruit` (when back on the HQ owned-generals l
 from __future__ import annotations
 
 import json
+import sys
 import time
 from datetime import datetime
 from functools import lru_cache
@@ -33,7 +34,16 @@ except ImportError:  # pragma: no cover - allow offline tools without maafw
     Context = Any  # type: ignore[misc,assignment]
     CustomAction = object  # type: ignore[misc,assignment]
 
+from agent.custom._common import (
+    PROJECT_ROOT,
+    atomic_write_text,
+    find_existing_path,
+    find_maafw_log,
+    parse_json_param,
+    resolve_output_targets,
+)
 from agent.custom.generals_export import load_roster
+from agent.custom.log_parser import parse_maafw_log
 try:
     from agent.custom.recognizers.general_detail import (
         _imread_unicode,
@@ -47,7 +57,6 @@ except ImportError:  # pragma: no cover - allow offline tools without maafw/open
     analyze_general_detail = None  # type: ignore[assignment]
     find_modal_center_x = None  # type: ignore[assignment]
 
-PROJECT_ROOT = Path(__file__).resolve().parent.parent.parent
 IMG_ROOT_CANDIDATES = [
     PROJECT_ROOT / "assets" / "resource" / "base" / "image",
     Path.cwd() / "resource" / "base" / "image",
@@ -66,10 +75,7 @@ def clear_last_scanned_details() -> None:
 
 
 def _find_img_root() -> Path | None:
-    for p in IMG_ROOT_CANDIDATES:
-        if p.is_dir():
-            return p
-    return None
+    return find_existing_path(IMG_ROOT_CANDIDATES, expect_dir=True)
 
 
 @lru_cache(maxsize=1)
@@ -355,29 +361,18 @@ def _same_plate(a: np.ndarray, b: np.ndarray) -> bool:
 
 
 def _resolve_owned_json_targets(params: dict[str, Any]) -> list[Path]:
-    custom_out = params.get("output_path")
-    if custom_out:
-        return [Path(custom_out)]
-    targets = [PROJECT_ROOT / "owned_generals.json"]
-    cwd_target = Path.cwd() / "owned_generals.json"
-    if cwd_target.resolve() != targets[0].resolve():
-        targets.append(cwd_target)
-    return targets
+    return resolve_output_targets("owned_generals.json", params, project_root=PROJECT_ROOT)
 
 
 class ScanOwnedGeneralDetailsAction(CustomAction):
-    """Walk the HQ owned-generals carousel and attach actual stars & skills to owned_generals.json."""
+    """[Deprecated] Legacy Python carousel scanner superseded by pure-JSON `scan_general_details.json`.
+
+    Kept registered for backward compatibility with custom pipelines and unit tests.
+    """
 
     def run(self, context: Context, argv: CustomAction.RunArg) -> CustomAction.RunResult:
         clear_last_scanned_details()
-        params: dict[str, Any] = {}
-        if getattr(argv, "custom_action_param", None):
-            try:
-                parsed = json.loads(argv.custom_action_param)
-                if isinstance(parsed, dict):
-                    params = parsed
-            except (TypeError, ValueError):
-                pass
+        params = parse_json_param(getattr(argv, "custom_action_param", None))
 
         controller = context.tasker.controller
         snap = _grab_720(controller)
@@ -401,8 +396,8 @@ class ScanOwnedGeneralDetailsAction(CustomAction):
                 try:
                     payload = json.loads(t.read_text(encoding="utf-8"))
                     break
-                except Exception:
-                    pass
+                except Exception as exc:
+                    print(f"[WC4_DetailScan] 读取已有 {t} 失败: {exc}", file=sys.stderr)
 
         owned_ids: set[str] = {
             g.get("id", "") for g in payload.get("generals", []) if isinstance(g, dict) and g.get("id")
@@ -518,18 +513,56 @@ class ScanOwnedGeneralDetailsAction(CustomAction):
                 raw_json = json.dumps(payload, ensure_ascii=False, indent=2) + "\n"
                 for t in targets:
                     if t.exists():
-                        t.write_text(raw_json, encoding="utf-8")
+                        atomic_write_text(t, raw_json)
 
         return CustomAction.RunResult(success=True)
 
+
 class ExportGeneralDetailsAction(CustomAction):
-    """Hook for `WC4_GD_ExportJson`: Android native agent (`libwc4export.so`) exports & merges
-    `MaaWC4_owned_generals.json` directly on-device; on PC Python mode, returns False when no
-    pure-JSON cache is present so `export_general_details.ps1` merges from `maafw.log`."""
+    """Hook for `WC4_GD_ExportJson`: on Android `libwc4export.so` writes on-device; in Python Agent
+    mode parses the latest `WC4_GD_*` nodes from `maafw.log`, caches them for `WC4_ExportAccountBox`,
+    and merges into `owned_generals.json` (returning False only if no log/details are available so
+    the pipeline safely falls back to `export_general_details.ps1`)."""
 
     def run(
         self,
         context: Context,
         argv: CustomAction.RunArg,
     ) -> CustomAction.RunResult:
-        return CustomAction.RunResult(success=False)
+        del context
+        params = parse_json_param(getattr(argv, "custom_action_param", None))
+        log_override = params.get("log_path")
+        log_path = Path(log_override) if log_override else find_maafw_log(PROJECT_ROOT)
+        if log_path is None or not log_path.is_file():
+            return CustomAction.RunResult(success=False)
+
+        try:
+            parsed = parse_maafw_log(
+                log_path.read_text(encoding="utf-8", errors="replace"),
+                mode="general_details",
+            )
+        except Exception as exc:
+            print(f"[WC4_ExportGeneralDetails] 解析日志失败，回退至外部导出脚本: {exc}", file=sys.stderr)
+            return CustomAction.RunResult(success=False)
+
+        details_by_id = parsed["details_by_id"]
+        if not details_by_id:
+            return CustomAction.RunResult(success=False)
+
+        clear_last_scanned_details()
+        _LAST_SCANNED_DETAILS.update(details_by_id)
+
+        targets = _resolve_owned_json_targets(params)
+        merged_any = False
+        for t in targets:
+            if not t.exists():
+                continue
+            try:
+                payload = json.loads(t.read_text(encoding="utf-8"))
+                merge_general_details_into_payload(payload, details_by_id)
+                atomic_write_text(t, json.dumps(payload, ensure_ascii=False, indent=2) + "\n")
+                merged_any = True
+            except Exception as exc:
+                print(f"[WC4_ExportGeneralDetails] 合并写入 {t} 失败: {exc}", file=sys.stderr)
+
+        return CustomAction.RunResult(success=merged_any or bool(details_by_id))

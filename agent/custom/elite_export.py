@@ -14,7 +14,13 @@ except ImportError:  # pragma: no cover - allow offline tools without maafw
     Context = Any  # type: ignore[misc,assignment]
     CustomAction = object  # type: ignore[misc,assignment]
 
-PROJECT_ROOT = Path(__file__).resolve().parent.parent.parent
+from agent.custom._common import (
+    PROJECT_ROOT,
+    atomic_write_text,
+    parse_json_param,
+    resolve_output_targets,
+)
+
 CATALOG_CANDIDATES = [
     PROJECT_ROOT / "assets" / "resource" / "base" / "image" / "elite" / "catalog.json",
     Path.cwd() / "resource" / "base" / "image" / "elite" / "catalog.json",
@@ -111,27 +117,10 @@ class ExportEliteForcesAction(CustomAction):
         payload = build_elite_forces_payload(unlocked_levels, catalog)
         raw_json = json.dumps(payload, ensure_ascii=False, indent=2) + "\n"
 
-        params: dict[str, Any] = {}
-        if getattr(argv, "custom_action_param", None):
-            try:
-                parsed = json.loads(argv.custom_action_param)
-                if isinstance(parsed, dict):
-                    params = parsed
-            except (TypeError, ValueError):
-                pass
-
-        targets: list[Path] = []
-        custom_out = params.get("output_path")
-        if custom_out:
-            targets.append(Path(custom_out))
-        else:
-            targets.append(PROJECT_ROOT / "elite_forces.json")
-            cwd_target = Path.cwd() / "elite_forces.json"
-            if cwd_target.resolve() != (PROJECT_ROOT / "elite_forces.json").resolve():
-                targets.append(cwd_target)
+        params = parse_json_param(getattr(argv, "custom_action_param", None))
+        targets = resolve_output_targets("elite_forces.json", params, project_root=PROJECT_ROOT)
 
         for out_path in targets:
-            out_path.parent.mkdir(parents=True, exist_ok=True)
-            out_path.write_text(raw_json, encoding="utf-8")
+            atomic_write_text(out_path, raw_json)
 
         return CustomAction.RunResult(success=True)

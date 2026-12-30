@@ -12,9 +12,14 @@
   - 自动切「挑战」模式、选「1943」、定位并双重校验选中 **古巴（哈瓦那）** 开局
   - 自动清理开局简报、各国参战、历史事件与「是否结束当前回合？」等全部弹窗
   - AI 回合自动点击左下角 **`>>` 加速按钮**，大幅缩短每回合耗时（实测单局约 10 分钟躺赢）
-  - 自动识别 `VICTORY` 胜利结算并退回征服地图（可选「单局结束」或「自动循环开下一把」）
+  - 自动识别 `VICTORY` / `FAILURE` 结算并退回征服地图（可选单局停止、指定局数或无限循环）
   - 已适配 **16:9 模拟器** 与 **20:9 全面屏手机**
-- **启动游戏 / 日常收菜 / 自动入侵 / 战场局势探测**（基础状态机与自定义 OpenCV 识别器底座已就绪，持续完善中）
+- **启动游戏 / 日常收菜**：自动启动游戏清弹窗、进入统治领取奇观与已完成派遣奖励、领商店每日免费精英礼包、一键自动派遣空闲任务，并按开关自动领取每日任务/精英战令、成就、战争与挑战征服通行证奖励。
+- **自动入侵**：自动遍历统治界面的入侵关卡，按步/坦/炮/海兵种部署最高级部队、识别头像上对应兵种主将，开启 AI 自动战斗与加速直至结算，支持战后自动补兵与失败自动重试 1 次。
+- **账号 Box 全量盘点（103 将领 + 实机星级技能 + 47 精英部队）**：
+  - 纯 JSON Pipeline 零 Python 依赖识别指挥官等级、103 位将领拥有情况、每位已拥有将领的实机星级与 49 种技能/等级，以及 47 种精英部队解锁与等级（Lv.1~Lv.12）
+  - Windows 独立版通过 PowerShell 自动流式导出 `account_box.json` 与可读清单 `account_box.md`；Android 版通过内置轻量原生组件 `libwc4export.so` 直接机端写出 `/sdcard/Download/MaaWC4_account_box.json` 与 `.md`
+  - 同时提供离线工具 `tools/parse_android_log.py`，可将手机端导出的 `maafw_logs_*.zip` 在电脑端结合 `agent/data/` 社区属性表生成增强版 Box 报告
 
 ---
 
@@ -71,6 +76,8 @@ python -m venv .venv
 ```
 
 - 打包 PC / Android 发布包：`.\.venv\Scripts\python.exe tools\package_release.py`
+- 单独编译并校验 Android 原生导出组件 `libwc4export.so`：`.\.venv\Scripts\python.exe tools\build_native_agent.py`
+- 离线解析手机端日志生成带完整属性表的账号 Box：`.\.venv\Scripts\python.exe tools\parse_android_log.py <maafw_logs_*.zip>`
 - 本地重新编译 Android APK：双击 [build_android_apk.bat](build_android_apk.bat)（需预先准备好 `android\sdk`、`android\MaaFwApp` 与对应版本的 MaaFramework 原生库，推荐直接通过 GitHub Actions 工作流构建）
 
 双端发布使用 [工作流](.github/workflows/release.yml) 中固定的 GUI 源码版本。编译前运行 `python tools/update_defaults.py windows desktop` 或 `python tools/update_defaults.py android android/MaaFwApp`，会在对应上游源码目录就地调整更新源默认值。Android 本地脚本已包含此步骤，版本读取自 `android/pi_assets/interface.json`，请勿在本地 `local.properties` 中保留旧的 `build.versionName`。Windows 若直接打包未修改的上游 GUI，只有首次安装模板生效，已有配置的缺省值仍由旧 GUI 决定。

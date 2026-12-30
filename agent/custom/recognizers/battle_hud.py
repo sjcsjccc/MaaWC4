@@ -2,7 +2,6 @@
 
 from __future__ import annotations
 
-import json
 from dataclasses import dataclass
 from typing import Any, Optional
 
@@ -10,6 +9,8 @@ import cv2
 import numpy as np
 from maa.context import Context
 from maa.custom_recognition import CustomRecognition
+
+from agent.custom._common import parse_json_param
 
 
 @dataclass(frozen=True)
@@ -107,7 +108,7 @@ class BattleHudRecognizer(CustomRecognition):
         argv: CustomRecognition.AnalyzeArg,
     ) -> CustomRecognition.AnalyzeResult:
         del context  # Reserved for future OCR sub-recognition calls on resource ROIs
-        params = _parse_param(argv.custom_recognition_param)
+        params = parse_json_param(argv.custom_recognition_param)
         dark_th = float(params.get("dark_ratio_threshold", 0.42))
         edge_th = float(params.get("corner_edge_threshold", 0.035))
 
@@ -117,13 +118,3 @@ class BattleHudRecognizer(CustomRecognition):
             corner_edge_threshold=edge_th,
         )
         return CustomRecognition.AnalyzeResult(box=box, detail=detail)
-
-
-def _parse_param(raw: str) -> dict[str, Any]:
-    if not raw:
-        return {}
-    try:
-        parsed = json.loads(raw)
-        return parsed if isinstance(parsed, dict) else {}
-    except json.JSONDecodeError:
-        return {}

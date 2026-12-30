@@ -1,0 +1,161 @@
+"""Cross-platform parity tests between Android native `wc4_export_agent.cpp` and Python parser."""
+
+from __future__ import annotations
+
+import json
+import os
+import shutil
+import subprocess
+import sys
+from pathlib import Path
+
+import pytest
+
+from agent.custom.log_parser import parse_maafw_log
+from tools.build_native_agent import PREFERRED_NDK_VERSION, resolve_ndk_bin
+
+PROJECT_ROOT = Path(__file__).resolve().parent.parent
+CPP_SRC = PROJECT_ROOT / "android" / "native_agent" / "wc4_export_agent.cpp"
+
+
+def _find_posix_cpp_compiler() -> str | None:
+    if os.name == "nt":
+        # wc4_export_agent.cpp targets POSIX Android headers (<unistd.h>, localtime_r).
+        return None
+    for cand in ("g++", "clang++", "c++"):
+        found = shutil.which(cand)
+        if found:
+            return found
+    return None
+
+
+def _sample_mixed_log() -> str:
+    return "\n".join(
+        [
+            # Poisoned older Box run that must be ignored
+            '[2026-12-28 09:00:00][INF][PipelineTask.cpp] PipelineTask node done [{"name":"WC4_ScanBoxStartMarker"}]',
+            '[2026-12-28 09:00:01][INF][PipelineTask.cpp] PipelineTask node done [{"name":"WC4_ScanBoxHqD1_2"}]',
+            '[2026-12-28 09:00:02][INF][PipelineTask.cpp] PipelineTask node done [{"name":"WC4_ScanGen_manstein"}]',
+            # Latest full Box run
+            '[2026-12-30 12:00:00][INF][PipelineTask.cpp] PipelineTask node done [{"name":"WC4_ScanBoxStartMarker"}]',
+            '[2026-12-30 12:00:01][INF][CommandAction.cpp] PipelineTask node done [{"name":"WC4_ScanGen_manstein"}]',
+            '[2026-12-30 12:00:02][INF][PipelineTask.cpp] PipelineTask node done [{"name":"WC4_ScanBoxHqD1_4"}]',
+            '[2026-12-30 12:00:02][INF][PipelineTask.cpp] PipelineTask node done [{"name":"WC4_ScanBoxHqD2_5"}]',
+            '[2026-12-30 12:00:04][INF][PipelineTask.cpp] PipelineTask node done [{"name":"WC4_ScanGenAnchorRecruit"}]',
+            '[2026-12-30 12:00:05][INF][PipelineTask.cpp] PipelineTask node done [{"name":"WC4_ScanGen_guderian"}]',
+            '[2026-12-30 12:00:05][INF][PipelineTask.cpp] PipelineTask node done [{"name":"WC4_ScanGen_konev"}]',
+            '[2026-12-30 12:00:10][INF][PipelineTask.cpp] PipelineTask node done [{"name":"WC4_GD_Entry"}]',
+            '[2026-12-30 12:00:11][INF][PipelineTask.cpp] PipelineTask node done [{"name":"WC4_GD_Start"}]',
+            '[2026-12-30 12:00:11][INF][PipelineTask.cpp] PipelineTask node done [{"name":"WC4_GD_FaceT1_guderian"}]',
+            '[2026-12-30 12:00:12][INF][PipelineTask.cpp] PipelineTask node done [{"name":"WC4_GD_Star_armor_6"}]',
+            '[2026-12-30 12:00:12][INF][PipelineTask.cpp] PipelineTask node done [{"name":"WC4_GD_S1_Present"}]',
+            '[2026-12-30 12:00:12][INF][PipelineTask.cpp] PipelineTask node done [{"name":"WC4_GD_S1_SkB_armored_assault"}]',
+            '[2026-12-30 12:00:12][INF][PipelineTask.cpp] PipelineTask node done [{"name":"WC4_GD_S1_Lv_5"}]',
+            '[2026-12-30 12:00:13][INF][PipelineTask.cpp] PipelineTask node done [{"name":"WC4_GD_S2_Present"}]',
+            '[2026-12-30 12:00:13][INF][PipelineTask.cpp] PipelineTask node done [{"name":"WC4_GD_S2_Custom"}]',
+            '[2026-12-30 12:00:13][INF][PipelineTask.cpp] PipelineTask node done [{"name":"WC4_GD_S2_SkR_inspiration"}]',
+            '[2026-12-30 12:00:13][INF][PipelineTask.cpp] PipelineTask node done [{"name":"WC4_GD_S2_Boost"}]',
+            '[2026-12-30 12:00:13][INF][PipelineTask.cpp] PipelineTask node done [{"name":"WC4_GD_S2_Upg"}]',
+            '[2026-12-30 12:00:13][INF][PipelineTask.cpp] PipelineTask node done [{"name":"WC4_GD_S2_Lv_5"}]',
+            '[2026-12-30 12:00:14][INF][PipelineTask.cpp] PipelineTask node done [{"name":"WC4_GD_Done"}]',
+            '[2026-12-30 12:00:20][INF][PipelineTask.cpp] PipelineTask node done [{"name":"WC4_ScanEliteAnchor"}]',
+            '[2026-12-30 12:00:21][INF][PipelineTask.cpp] PipelineTask node done [{"name":"WC4_ScanElite_leopard2_LvUnknown"}]',
+            '[2026-12-30 12:00:22][INF][PipelineTask.cpp] PipelineTask node done [{"name":"WC4_ScanElite_leopard2_Lv3"}]',
+            '[2026-12-30 12:00:23][INF][PipelineTask.cpp] PipelineTask node done [{"name":"WC4_ScanElite_spitfire_LvUnknown"}]',
+        ]
+    ) + "\n"
+
+
+def test_native_agent_cpp_parity_with_python(tmp_path: Path) -> None:
+    compiler = _find_posix_cpp_compiler()
+    if compiler is None:
+        pytest.skip("Native POSIX C++17 compiler not available on this host")
+
+    bin_path = tmp_path / "wc4_export_cli"
+    subprocess.run(
+        [
+            compiler,
+            "-std=c++17",
+            "-O2",
+            "-Wall",
+            "-Wextra",
+            "-Werror",
+            "-DWC4_EXPORT_CLI_TEST",
+            str(CPP_SRC),
+            "-o",
+            str(bin_path),
+        ],
+        check=True,
+    )
+
+    log_text = _sample_mixed_log()
+    log_path = tmp_path / "maafw.log"
+    log_path.write_text(log_text, encoding="utf-8")
+    out_dir = tmp_path / "out"
+
+    # 1. Full Account Box parity with Python parser
+    subprocess.run([str(bin_path), str(log_path), str(out_dir), "box"], cwd=str(PROJECT_ROOT), check=True)
+    py_parsed = parse_maafw_log(log_text, mode="latest_any")
+
+    box = json.loads((out_dir / "MaaWC4_account_box.json").read_text(encoding="utf-8"))
+    assert box["account"]["hq_level"] == py_parsed["hq_level"] == 45
+    assert box["summary"]["hq_level"] == 45
+    assert box["summary"]["owned_generals"] == len(py_parsed["owned_ids"]) == 2
+    assert box["summary"]["total_generals_catalog"] == 103
+    assert box["summary"]["unlocked_elite_forces"] == len(py_parsed["elite_levels"]) == 2
+    assert box["summary"]["total_elite_forces_catalog"] == 47
+    assert box["actual_details_count"] == 1
+
+    cpp_gen_ids = {g["id"] for g in box["generals"]["list"]}
+    assert cpp_gen_ids == py_parsed["owned_ids"]
+    cpp_elite_map = {u["id"]: u["level"] for u in box["elite_forces"]["unlocked_units"]}
+    assert cpp_elite_map == py_parsed["elite_levels"]
+    assert all("unlocked" not in u for u in box["elite_forces"]["unlocked_units"])
+
+    md = (out_dir / "MaaWC4_account_box.md").read_text(encoding="utf-8")
+    assert "装甲突袭 Lv.5(满级)" in md
+    assert "振奋 Lv.5(红/加成)" in md
+    assert "振奋 Lv.5(红/加成/满级)" not in md
+
+    # 2. Standalone details run preserves previously exported owned generals instead of dropping them
+    subprocess.run([str(bin_path), str(log_path), str(out_dir), "generals"], cwd=str(PROJECT_ROOT), check=True)
+    standalone_log = tmp_path / "standalone_details.log"
+    standalone_log.write_text(
+        "\n".join(
+            [
+                '[2026-12-30 13:00:00][INF][PipelineTask.cpp] PipelineTask node done [{"name":"WC4_GD_Entry"}]',
+                '[2026-12-30 13:00:01][INF][PipelineTask.cpp] PipelineTask node done [{"name":"WC4_GD_Start"}]',
+                '[2026-12-30 13:00:01][INF][PipelineTask.cpp] PipelineTask node done [{"name":"WC4_GD_FaceT1_guderian"}]',
+                '[2026-12-30 13:00:02][INF][PipelineTask.cpp] PipelineTask node done [{"name":"WC4_GD_Star_armor_6"}]',
+                '[2026-12-30 13:00:03][INF][PipelineTask.cpp] PipelineTask node done [{"name":"WC4_GD_Done"}]',
+            ]
+        )
+        + "\n",
+        encoding="utf-8",
+    )
+    subprocess.run([str(bin_path), str(standalone_log), str(out_dir), "details"], cwd=str(PROJECT_ROOT), check=True)
+    merged_owned = json.loads((out_dir / "MaaWC4_owned_generals.json").read_text(encoding="utf-8"))
+    assert {g["id"] for g in merged_owned["generals"]} == {"guderian", "konev"}
+    assert merged_owned["actual_details_count"] == 1
+
+    # 3. Missing catalog fallback when cwd has no resource/ directory
+    fb_out = tmp_path / "fallback_out"
+    subprocess.run([str(bin_path), str(log_path), str(fb_out), "box"], cwd=str(tmp_path), check=True)
+    fb_box = json.loads((fb_out / "MaaWC4_account_box.json").read_text(encoding="utf-8"))
+    assert fb_box["generals"]["roster_missing_fallback"] is True
+    assert fb_box["elite_forces"]["catalog_missing_fallback"] is True
+    assert {g["id"] for g in fb_box["generals"]["list"]} == {"guderian", "konev"}
+
+
+def test_build_native_agent_resolve_ndk_bin_missing(tmp_path: Path) -> None:
+    assert PREFERRED_NDK_VERSION
+    with pytest.raises(FileNotFoundError):
+        resolve_ndk_bin(tmp_path)
+    # Verify CLI --help works cleanly
+    proc = subprocess.run(
+        [sys.executable, str(PROJECT_ROOT / "tools" / "build_native_agent.py"), "--help"],
+        capture_output=True,
+        text=True,
+        check=True,
+    )
+    assert "libwc4export.so" in proc.stdout

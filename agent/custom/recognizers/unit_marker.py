@@ -2,7 +2,6 @@
 
 from __future__ import annotations
 
-import json
 from dataclasses import dataclass
 from typing import Any
 
@@ -10,6 +9,8 @@ import cv2
 import numpy as np
 from maa.context import Context
 from maa.custom_recognition import CustomRecognition
+
+from agent.custom._common import parse_json_param
 
 # HSV ranges tuned for OpenCV (H: 0-179, S: 0-255, V: 0-255).
 # Calibrate with real BlueStacks screenshots via tools/capture.py when refining specific campaigns.
@@ -119,7 +120,7 @@ class UnitMarkerRecognizer(CustomRecognition):
         argv: CustomRecognition.AnalyzeArg,
     ) -> CustomRecognition.AnalyzeResult:
         del context
-        params = _parse_param(argv.custom_recognition_param)
+        params = parse_json_param(argv.custom_recognition_param)
         faction = str(params.get("faction", "enemy"))
         min_area = int(params.get("min_area", 60))
         max_area = int(params.get("max_area", 8000))
@@ -152,13 +153,3 @@ class UnitMarkerRecognizer(CustomRecognition):
                 ],
             },
         )
-
-
-def _parse_param(raw: str) -> dict[str, Any]:
-    if not raw:
-        return {}
-    try:
-        parsed = json.loads(raw)
-        return parsed if isinstance(parsed, dict) else {}
-    except json.JSONDecodeError:
-        return {}

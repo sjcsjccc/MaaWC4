@@ -7,7 +7,7 @@
 //
 // Registered custom actions:
 //   - WC4_ExportOwnedGenerals   -> MaaWC4_owned_generals.json
-//   - WC4_ExportGeneralDetails  -> MaaWC4_owned_generals.json (+ details) & MaaWC4_owned_general_details.json
+//   - WC4_ExportGeneralDetails  -> MaaWC4_owned_generals.json (merged with actual stars & skills)
 //   - WC4_ExportEliteForces     -> MaaWC4_elite_forces.json
 //   - WC4_ExportAccountBox      -> MaaWC4_account_box.json & MaaWC4_account_box.md
 
@@ -24,6 +24,7 @@
 #include <sstream>
 #include <string>
 #include <sys/stat.h>
+#include <unistd.h>
 #include <vector>
 
 #ifndef WC4_EXPORT_CLI_TEST
@@ -75,26 +76,38 @@ bool starts_with(const std::string& s, const std::string& prefix) {
     return s.size() >= prefix.size() && s.compare(0, prefix.size(), prefix) == 0;
 }
 
-bool contains(const std::string& s, const std::string& needle) {
-    return s.find(needle) != std::string::npos;
-}
-
 bool file_exists(const std::string& path) {
     struct stat st {};
     return stat(path.c_str(), &st) == 0 && S_ISREG(st.st_mode);
 }
 
 void ensure_dir(const std::string& path) {
-    mkdir(path.c_str(), 0755);
+    if (path.empty()) return;
+    std::string cur;
+    cur.reserve(path.size());
+    for (size_t i = 0; i < path.size(); ++i) {
+        char c = path[i];
+        cur.push_back(c);
+        if (c == '/' && i > 0) {
+            mkdir(cur.c_str(), 0755);
+        }
+    }
+    mkdir(cur.c_str(), 0755);
 }
 
 std::string now_iso() {
     std::time_t t = std::time(nullptr);
     struct tm tm_buf {};
     localtime_r(&t, &tm_buf);
-    char buf[40];
-    std::strftime(buf, sizeof(buf), "%Y-%m-%dT%H:%M:%S", &tm_buf);
-    return std::string(buf);
+    char base[32];
+    std::strftime(base, sizeof(base), "%Y-%m-%dT%H:%M:%S", &tm_buf);
+    char tz[16];
+    std::strftime(tz, sizeof(tz), "%z", &tm_buf);
+    std::string tz_str(tz);
+    if (tz_str.size() == 5 && (tz_str[0] == '+' || tz_str[0] == '-')) {
+        return std::string(base) + tz_str.substr(0, 3) + ":" + tz_str.substr(3, 2);
+    }
+    return std::string(base);
 }
 
 std::string json_escape(const std::string& s) {
@@ -228,6 +241,7 @@ std::string resolve_resource_path(const std::string& rel) {
     return "";
 }
 
+#ifndef WC4_EXPORT_CLI_TEST
 std::string resolve_log_path() {
     const std::array<std::string, 4> candidates = {
         "../log/maafw.log",
@@ -240,6 +254,7 @@ std::string resolve_log_path() {
     }
     return "";
 }
+#endif
 
 std::vector<GeneralMeta> load_roster() {
     std::vector<GeneralMeta> out;
@@ -602,16 +617,94 @@ std::string write_output_file(
         dirs.push_back("/sdcard/Download");
         dirs.push_back("../export");
     }
+    const long pid = static_cast<long>(getpid());
     for (const auto& dir : dirs) {
         ensure_dir(dir);
         const std::string full = dir + "/" + filename;
-        std::ofstream ofs(full, std::ios::binary | std::ios::trunc);
+        const std::string tmp = full + "." + std::to_string(pid) + ".tmp";
+        std::ofstream ofs(tmp, std::ios::binary | std::ios::trunc);
         if (ofs) {
             ofs.write(content.data(), static_cast<std::streamsize>(content.size()));
-            if (ofs.good()) return full;
+            ofs.flush();
+            const bool ok = ofs.good();
+            ofs.close();
+            if (ok && std::rename(tmp.c_str(), full.c_str()) == 0) {
+                return full;
+            }
+            std::remove(tmp.c_str());
         }
     }
     return "";
+}
+
+// Recover existing owned general IDs from a previously exported MaaWC4_owned_generals.json
+// when a standalone details scan runs without a preceding Recruit-tab scan.
+void merge_existing_owned_ids(
+    std::set<std::string>& owned_ids,
+    const std::vector<GeneralMeta>& roster,
+    const std::string& override_dir = "") {
+    std::set<std::string> valid_roster_ids;
+    for (const auto& g : roster) valid_roster_ids.insert(g.id);
+
+    std::vector<std::string> candidates;
+    if (!override_dir.empty()) {
+        candidates.push_back(override_dir + "/MaaWC4_owned_generals.json");
+    } else {
+        candidates.push_back("/sdcard/Download/MaaWC4_owned_generals.json");
+        candidates.push_back("../export/MaaWC4_owned_generals.json");
+    }
+    for (const auto& path : candidates) {
+        if (!file_exists(path)) continue;
+        std::ifstream ifs(path);
+        if (!ifs) continue;
+        std::ostringstream ss;
+        ss << ifs.rdbuf();
+        const std::string text = ss.str();
+        const size_t gen_pos = text.find("\"generals\"");
+        if (gen_pos == std::string::npos) continue;
+        const size_t arr_start = text.find('[', gen_pos);
+        if (arr_start == std::string::npos) continue;
+        // Scan object entries inside the `"generals"` array only (depth 1 objects inside `[...]`).
+        int arr_depth = 0;
+        int obj_depth = 0;
+        bool in_str = false;
+        bool esc = false;
+        size_t obj_start = 0;
+        for (size_t i = arr_start; i < text.size(); ++i) {
+            char c = text[i];
+            if (in_str) {
+                if (esc) {
+                    esc = false;
+                } else if (c == '\\') {
+                    esc = true;
+                } else if (c == '"') {
+                    in_str = false;
+                }
+                continue;
+            }
+            if (c == '"') {
+                in_str = true;
+            } else if (c == '[') {
+                ++arr_depth;
+            } else if (c == ']') {
+                --arr_depth;
+                if (arr_depth == 0) break;
+            } else if (c == '{' && arr_depth == 1) {
+                if (obj_depth == 0) obj_start = i;
+                ++obj_depth;
+            } else if (c == '}' && arr_depth == 1 && obj_depth > 0) {
+                --obj_depth;
+                if (obj_depth == 0) {
+                    std::string gid = extract_json_str(text.substr(obj_start, i - obj_start + 1), "id");
+                    if (!gid.empty() &&
+                        (valid_roster_ids.empty() || valid_roster_ids.count(gid))) {
+                        owned_ids.insert(gid);
+                    }
+                }
+            }
+        }
+        return;
+    }
 }
 
 std::string tier_cn(const std::string& t) {
@@ -786,11 +879,12 @@ std::string build_owned_generals_json(
         if (run.details_by_id.count(g->id)) ++det_count;
     }
 
+    const size_t total_generals = roster.empty() ? static_cast<size_t>(kTotalGenerals) : roster.size();
     const std::string ts = now_iso();
     std::ostringstream ss;
     ss << "{\n";
     ss << "  \"scanned_at\": \"" << ts << "\",\n";
-    ss << "  \"total_catalog\": " << kTotalGenerals << ",\n";
+    ss << "  \"total_catalog\": " << total_generals << ",\n";
     ss << "  \"owned_count\": " << owned.size() << ",\n";
     if (roster_fallback) {
         ss << "  \"roster_missing_fallback\": true,\n";
@@ -845,12 +939,13 @@ std::string build_elite_forces_json(
     bool catalog_fallback = false;
     collect_elite_units(run, catalog, fallback_elite, unlocked, by_cat, catalog_fallback);
     const std::vector<EliteMeta>& units_src = catalog.empty() ? fallback_elite : catalog;
+    const int total_elite = catalog.empty() ? kTotalElite : static_cast<int>(catalog.size());
     const int unlocked_cnt = static_cast<int>(unlocked.size());
-    const int locked_cnt = std::max(0, kTotalElite - unlocked_cnt);
+    const int locked_cnt = std::max(0, total_elite - unlocked_cnt);
     std::ostringstream ss;
     ss << "{\n";
     ss << "  \"scanned_at\": \"" << now_iso() << "\",\n";
-    ss << "  \"total_catalog\": " << kTotalElite << ",\n";
+    ss << "  \"total_catalog\": " << total_elite << ",\n";
     ss << "  \"unlocked_count\": " << unlocked_cnt << ",\n";
     ss << "  \"locked_count\": " << locked_cnt << ",\n";
     if (catalog_fallback) {
@@ -878,7 +973,7 @@ std::string build_elite_forces_json(
         ss << "    {\"id\": \"" << json_escape(u->id) << "\", \"name\": \""
            << json_escape(u->name) << "\", \"category\": \"" << json_escape(u->category)
            << "\", \"category_cn\": \"" << json_escape(u->category_cn)
-           << "\", \"unlocked\": true, \"level\": " << lv << "}";
+           << "\", \"level\": " << lv << "}";
     }
     ss << "\n  ],\n";
     ss << "  \"units\": [\n";
@@ -922,8 +1017,10 @@ std::string build_account_box_json(
     collect_elite_units(run, catalog, fallback_elite, unlocked, e_cat, catalog_fallback);
     const std::vector<EliteMeta>& units_src = catalog.empty() ? fallback_elite : catalog;
 
+    const size_t total_generals = roster.empty() ? static_cast<size_t>(kTotalGenerals) : roster.size();
+    const int total_elite = catalog.empty() ? kTotalElite : static_cast<int>(catalog.size());
     const int unlocked_cnt = static_cast<int>(unlocked.size());
-    const int locked_cnt = std::max(0, kTotalElite - unlocked_cnt);
+    const int locked_cnt = std::max(0, total_elite - unlocked_cnt);
     const std::string ts = now_iso();
 
     std::ostringstream ss;
@@ -938,8 +1035,17 @@ std::string build_account_box_json(
     ss << "  \"account\": {\"hq_level\": ";
     if (run.hq_level > 0) ss << run.hq_level; else ss << "null";
     ss << ", \"resources\": {}},\n";
+    ss << "  \"summary\": {\n";
+    ss << "    \"hq_level\": ";
+    if (run.hq_level > 0) ss << run.hq_level; else ss << "null";
+    ss << ",\n";
+    ss << "    \"owned_generals\": " << owned.size() << ",\n";
+    ss << "    \"total_generals_catalog\": " << total_generals << ",\n";
+    ss << "    \"unlocked_elite_forces\": " << unlocked_cnt << ",\n";
+    ss << "    \"total_elite_forces_catalog\": " << total_elite << "\n";
+    ss << "  },\n";
     ss << "  \"generals\": {\n";
-    ss << "    \"total_catalog\": " << kTotalGenerals << ",\n";
+    ss << "    \"total_catalog\": " << total_generals << ",\n";
     ss << "    \"owned_count\": " << owned.size() << ",\n";
     if (roster_fallback) {
         ss << "    \"roster_missing_fallback\": true,\n";
@@ -979,7 +1085,7 @@ std::string build_account_box_json(
     }
     ss << "\n    ]\n  },\n";
     ss << "  \"elite_forces\": {\n";
-    ss << "    \"total_catalog\": " << kTotalElite << ",\n";
+    ss << "    \"total_catalog\": " << total_elite << ",\n";
     ss << "    \"unlocked_count\": " << unlocked_cnt << ",\n";
     ss << "    \"locked_count\": " << locked_cnt << ",\n";
     if (catalog_fallback) {
@@ -1007,7 +1113,7 @@ std::string build_account_box_json(
         ss << "      {\"id\": \"" << json_escape(u->id) << "\", \"name\": \""
            << json_escape(u->name) << "\", \"category\": \"" << json_escape(u->category)
            << "\", \"category_cn\": \"" << json_escape(u->category_cn)
-           << "\", \"unlocked\": true, \"level\": " << lv << "}";
+           << "\", \"level\": " << lv << "}";
     }
     ss << "\n    ],\n";
     ss << "    \"units\": [\n";
@@ -1056,13 +1162,15 @@ std::string build_account_box_md(
         return s;
     };
 
+    const size_t total_generals = roster.empty() ? static_cast<size_t>(kTotalGenerals) : roster.size();
+    const size_t total_elite = catalog.empty() ? static_cast<size_t>(kTotalElite) : catalog.size();
     std::ostringstream ss;
     ss << "# 《世界征服者4》账号 Box 总览\n\n";
     ss << "- **扫描时间**: `" << now_iso() << "`\n";
     ss << "- **指挥官等级**: "
        << (run.hq_level > 0 ? ("Lv." + std::to_string(run.hq_level)) : "未知") << "\n";
-    ss << "- **已有将领**: " << owned.size() << " / " << kTotalGenerals << "\n";
-    ss << "- **已解锁精英部队**: " << unlocked_cnt << " / " << kTotalElite << "\n\n";
+    ss << "- **已有将领**: " << owned.size() << " / " << total_generals << "\n";
+    ss << "- **已解锁精英部队**: " << unlocked_cnt << " / " << total_elite << "\n\n";
 
     ss << "## 一、已有将领（按兵种）\n\n";
     if (roster_fallback) {
@@ -1123,11 +1231,11 @@ std::string build_account_box_md(
                 if (!sl.present) continue;
                 auto mit = skills_meta.find(sl.id);
                 std::string nm = (mit != skills_meta.end()) ? mit->second.name_cn : "未知技能";
-                std::string lv_s = sl.level > 0 ? ("Lv." + std::to_string(sl.level)) : "Lv.?";
+                std::string lv_s = sl.level > 0 ? (" Lv." + std::to_string(sl.level)) : "";
                 std::vector<std::string> flags;
                 if (sl.is_custom) flags.push_back("红");
                 if (sl.medal_boosted) flags.push_back("加成");
-                if (sl.level == 5) flags.push_back("满级");
+                if (sl.level == 5 && !sl.upgradeable) flags.push_back("满级");
                 std::string flag_s;
                 if (!flags.empty()) {
                     flag_s = "(";
@@ -1137,7 +1245,7 @@ std::string build_account_box_md(
                     }
                     flag_s += ")";
                 }
-                sk_parts.push_back(nm + " " + lv_s + flag_s);
+                sk_parts.push_back(nm + lv_s + flag_s);
             }
             ss << "| " << g->name << " | " << tier_cn(g->tier) << " | " << role_cn(g->role)
                << " | " << star_str << " | " << (sk_parts.empty() ? "-" : join_cn(sk_parts))
@@ -1180,10 +1288,11 @@ MaaBool run_export_general_details(
         return 0;
     }
     auto run = parse_log(log_path, ParseMode::kGeneralDetails);
+    auto roster = load_roster();
     if (run.owned_ids.empty()) {
+        merge_existing_owned_ids(run.owned_ids, roster);
         for (const auto& kv : run.details_by_id) run.owned_ids.insert(kv.first);
     }
-    auto roster = load_roster();
     if (roster.empty() && !run.owned_ids.empty()) {
         std::cerr << "[wc4-export] WARNING: roster.json not found; falling back to raw general IDs ("
                   << run.owned_ids.size() << ")\n";
@@ -1265,18 +1374,41 @@ MaaBool run_export_account_box(
 #ifdef WC4_EXPORT_CLI_TEST
 int main(int argc, char** argv) {
     if (argc < 3) {
-        std::cerr << "Usage: wc4_export_cli <maafw.log> <out_dir>\n";
+        std::cerr << "Usage: wc4_export_cli <maafw.log> <out_dir> [box|generals|details|elite]\n";
         return 2;
     }
-    auto run = parse_log(argv[1], ParseMode::kLatestAny);
+    const std::string mode_arg = (argc >= 4) ? argv[3] : "box";
     auto roster = load_roster();
     auto catalog = load_elite_catalog();
     auto skills = load_skills_meta();
-    write_output_file("MaaWC4_account_box.json", build_account_box_json(run, roster, catalog, skills), argv[2]);
-    write_output_file("MaaWC4_account_box.md", build_account_box_md(run, roster, catalog, skills), argv[2]);
-    std::cout << "HQ=" << run.hq_level << " owned=" << run.owned_ids.size()
-              << " details=" << run.details_by_id.size() << " elite=" << run.elite_levels.size()
-              << std::endl;
+
+    if (mode_arg == "generals") {
+        auto run = parse_log(argv[1], ParseMode::kOwnedGenerals);
+        write_output_file("MaaWC4_owned_generals.json", build_owned_generals_json(run, roster, skills), argv[2]);
+        std::cout << "owned=" << run.owned_ids.size() << std::endl;
+    } else if (mode_arg == "details") {
+        auto run = parse_log(argv[1], ParseMode::kGeneralDetails);
+        if (run.owned_ids.empty()) {
+            merge_existing_owned_ids(run.owned_ids, roster, argv[2]);
+            for (const auto& kv : run.details_by_id) run.owned_ids.insert(kv.first);
+        }
+        write_output_file("MaaWC4_owned_generals.json", build_owned_generals_json(run, roster, skills), argv[2]);
+        std::cout << "owned=" << run.owned_ids.size() << " details=" << run.details_by_id.size() << std::endl;
+    } else if (mode_arg == "elite") {
+        auto run = parse_log(argv[1], ParseMode::kEliteForces);
+        write_output_file("MaaWC4_elite_forces.json", build_elite_forces_json(run, catalog), argv[2]);
+        std::cout << "elite=" << run.elite_levels.size() << std::endl;
+    } else {
+        auto run = parse_log(argv[1], ParseMode::kLatestAny);
+        if (run.owned_ids.empty()) {
+            for (const auto& kv : run.details_by_id) run.owned_ids.insert(kv.first);
+        }
+        write_output_file("MaaWC4_account_box.json", build_account_box_json(run, roster, catalog, skills), argv[2]);
+        write_output_file("MaaWC4_account_box.md", build_account_box_md(run, roster, catalog, skills), argv[2]);
+        std::cout << "HQ=" << run.hq_level << " owned=" << run.owned_ids.size()
+                  << " details=" << run.details_by_id.size() << " elite=" << run.elite_levels.size()
+                  << std::endl;
+    }
     return 0;
 }
 #else

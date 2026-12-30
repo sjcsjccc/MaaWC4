@@ -3,7 +3,10 @@
 from __future__ import annotations
 
 import json
+import sys
+import time
 from datetime import datetime
+from functools import lru_cache
 from pathlib import Path
 from typing import Any
 
@@ -20,6 +23,15 @@ except ImportError:  # pragma: no cover - allow offline tools without maafw
     Context = Any  # type: ignore[misc,assignment]
     CustomAction = object  # type: ignore[misc,assignment]
 
+from agent.custom._common import (
+    PROJECT_ROOT,
+    atomic_write_text,
+    find_existing_path,
+    find_maafw_log,
+    imread_unicode,
+    parse_json_param,
+    resolve_output_targets,
+)
 from agent.custom.elite_export import build_elite_forces_payload, load_elite_catalog
 from agent.custom.game_data import (
     enrich_account_box,
@@ -32,8 +44,8 @@ from agent.custom.general_details_scan import (
     merge_general_details_into_payload,
 )
 from agent.custom.generals_export import build_owned_generals_payload, load_roster
+from agent.custom.log_parser import parse_maafw_log
 
-PROJECT_ROOT = Path(__file__).resolve().parent.parent.parent
 DIGITS_CANDIDATES = [
     PROJECT_ROOT / "assets" / "resource" / "base" / "image" / "hq" / "digits",
     Path.cwd() / "resource" / "base" / "image" / "hq" / "digits",
@@ -45,6 +57,8 @@ HQ_ANCHOR_CANDIDATES = [
 
 # In-memory cache shared between WC4_CaptureTopBarResources and WC4_ExportAccountBox in the same run.
 _LAST_TOPBAR_SNAPSHOT: dict[str, Any] = {}
+_LAST_TOPBAR_CAPTURED_AT: float = 0.0
+_TOPBAR_SNAPSHOT_MAX_AGE_SEC = 1800.0
 
 TIER_CN = {"gold": "金将", "silver": "银将", "bronze": "铜将"}
 ROLE_CN = {
@@ -64,21 +78,14 @@ ELITE_CAT_CN = {
 
 
 def _imread_unicode(path: Path) -> np.ndarray | None:
-    if not path.exists():
-        return None
-    buf = np.fromfile(str(path), dtype=np.uint8)
-    if buf.size == 0:
-        return None
-    return cv2.imdecode(buf, cv2.IMREAD_COLOR)
+    return imread_unicode(path)
 
 
 def _find_digits_dir() -> Path | None:
-    for p in DIGITS_CANDIDATES:
-        if p.is_dir():
-            return p
-    return None
+    return find_existing_path(DIGITS_CANDIDATES, expect_dir=True)
 
 
+@lru_cache(maxsize=4)
 def _load_digit_templates(prefix: str) -> dict[str, np.ndarray]:
     digits_dir = _find_digits_dir()
     if digits_dir is None:
@@ -89,6 +96,15 @@ def _load_digit_templates(prefix: str) -> dict[str, np.ndarray]:
         if img is not None:
             out[ch] = img
     return out
+
+
+@lru_cache(maxsize=1)
+def _load_hq_anchor() -> np.ndarray | None:
+    for cand in HQ_ANCHOR_CANDIDATES:
+        anchor = _imread_unicode(cand)
+        if anchor is not None:
+            return anchor
+    return None
 
 
 def _read_number_in_roi(
@@ -177,11 +193,7 @@ def parse_topbar_from_image(image: np.ndarray) -> dict[str, Any]:
     result: dict[str, Any] = {}
 
     # 1. HQ level anchored dynamically on badge_hq_lv.png (works on both 16:9 and 20:9!)
-    anchor = None
-    for cand in HQ_ANCHOR_CANDIDATES:
-        anchor = _imread_unicode(cand)
-        if anchor is not None:
-            break
+    anchor = _load_hq_anchor()
     if anchor is not None and len(small_tpls) == 10:
         strip = img[0:60, :]
         res = cv2.matchTemplate(strip, anchor, cv2.TM_CCOEFF_NORMED)
@@ -423,11 +435,30 @@ def render_account_box_markdown(payload: dict[str, Any]) -> str:
     return "\n".join(lines)
 
 
+def _load_details_fallback(params: dict[str, Any]) -> dict[str, dict[str, Any]]:
+    """Fallback when pure-JSON `WC4_GD_*` ran without populating in-memory Python cache."""
+    log_override = params.get("log_path")
+    log_path = Path(log_override) if log_override else find_maafw_log(PROJECT_ROOT)
+    if log_path is not None and log_path.is_file():
+        try:
+            parsed = parse_maafw_log(
+                log_path.read_text(encoding="utf-8", errors="replace"),
+                mode="latest_any",
+            )
+            if parsed["details_by_id"]:
+                return parsed["details_by_id"]
+        except Exception as exc:
+            print(f"[WC4_ExportAccountBox] 警告：解析日志实机详情失败: {exc}", file=sys.stderr)
+    return {}
+
+
 class CaptureTopBarResourcesAction(CustomAction):
     """Capture HQ level and top-bar resources from the live screenshot while on clean HQ screen."""
 
     def run(self, context: Context, argv: CustomAction.RunArg) -> CustomAction.RunResult:
+        global _LAST_TOPBAR_CAPTURED_AT
         _LAST_TOPBAR_SNAPSHOT.clear()
+        _LAST_TOPBAR_CAPTURED_AT = 0.0
         try:
             controller = context.tasker.controller
             image = None
@@ -435,13 +466,15 @@ class CaptureTopBarResourcesAction(CustomAction):
                 job = controller.post_screencap()
                 job.wait()
                 image = controller.cached_image
-            except Exception:
+            except Exception as exc:
+                print(f"[WC4_CaptureTopBarResources] 截屏失败，回退至缓存帧: {exc}", file=sys.stderr)
                 image = getattr(controller, "cached_image", None)
             if image is not None:
                 parsed = parse_topbar_from_image(image)
                 _LAST_TOPBAR_SNAPSHOT.update(parsed)
-        except Exception:
-            pass
+                _LAST_TOPBAR_CAPTURED_AT = time.monotonic()
+        except Exception as exc:
+            print(f"[WC4_CaptureTopBarResources] 解析顶栏资源失败（已跳过）: {exc}", file=sys.stderr)
         return CustomAction.RunResult(success=True)
 
 
@@ -449,6 +482,9 @@ class ExportAccountBoxAction(CustomAction):
     """Collect HQ level, resources, 103 generals, and 47 elite forces into account_box.json & .md."""
 
     def run(self, context: Context, argv: CustomAction.RunArg) -> CustomAction.RunResult:
+        global _LAST_TOPBAR_CAPTURED_AT
+        params = parse_json_param(getattr(argv, "custom_action_param", None))
+
         roster = load_roster()
         owned_ids: set[str] = set()
         for entry in roster:
@@ -483,13 +519,19 @@ class ExportAccountBoxAction(CustomAction):
                 hq_d2 = d
                 break
 
+        snapshot_fresh = (
+            _LAST_TOPBAR_CAPTURED_AT > 0.0
+            and (time.monotonic() - _LAST_TOPBAR_CAPTURED_AT) <= _TOPBAR_SNAPSHOT_MAX_AGE_SEC
+        )
+        topbar_snapshot = dict(_LAST_TOPBAR_SNAPSHOT) if snapshot_fresh else {}
+
         hq_level: int | None = None
         if hq_d1 is not None:
             hq_level = hq_d1 * 10 + hq_d2 if hq_d2 is not None else hq_d1
-        if hq_level is None and isinstance(_LAST_TOPBAR_SNAPSHOT.get("hq_level"), int):
-            hq_level = _LAST_TOPBAR_SNAPSHOT["hq_level"]
+        if hq_level is None and isinstance(topbar_snapshot.get("hq_level"), int):
+            hq_level = topbar_snapshot["hq_level"]
 
-        resources = _LAST_TOPBAR_SNAPSHOT.get("resources")
+        resources = topbar_snapshot.get("resources")
         if not isinstance(resources, dict):
             resources = {}
 
@@ -502,37 +544,18 @@ class ExportAccountBoxAction(CustomAction):
             resources=resources,
         )
         payload = enrich_account_box(payload)
-        details = get_last_scanned_details()
+        details = get_last_scanned_details() or _load_details_fallback(params)
         if details:
             merge_general_details_into_payload(payload, details)
         raw_json = json.dumps(payload, ensure_ascii=False, indent=2) + "\n"
         raw_md = render_account_box_markdown(payload)
 
-        params: dict[str, Any] = {}
-        if getattr(argv, "custom_action_param", None):
-            try:
-                parsed = json.loads(argv.custom_action_param)
-                if isinstance(parsed, dict):
-                    params = parsed
-            except (TypeError, ValueError):
-                pass
-
-        json_targets: list[Path] = []
-        custom_out = params.get("output_path")
-        if custom_out:
-            json_targets.append(Path(custom_out))
-        else:
-            json_targets.append(PROJECT_ROOT / "account_box.json")
-            cwd_target = Path.cwd() / "account_box.json"
-            if cwd_target.resolve() != (PROJECT_ROOT / "account_box.json").resolve():
-                json_targets.append(cwd_target)
-
+        json_targets = resolve_output_targets("account_box.json", params, project_root=PROJECT_ROOT)
         for out_path in json_targets:
-            out_path.parent.mkdir(parents=True, exist_ok=True)
-            out_path.write_text(raw_json, encoding="utf-8")
-            md_path = out_path.with_suffix(".md")
-            md_path.write_text(raw_md, encoding="utf-8")
+            atomic_write_text(out_path, raw_json)
+            atomic_write_text(out_path.with_suffix(".md"), raw_md)
 
         _LAST_TOPBAR_SNAPSHOT.clear()
+        _LAST_TOPBAR_CAPTURED_AT = 0.0
         clear_last_scanned_details()
         return CustomAction.RunResult(success=True)

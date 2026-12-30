@@ -232,27 +232,7 @@
     ]
   },
   "WC4_GD_Start": {
-    "doc": "单名将领详情扫描开始标记（供日志导出脚本切分记录）",
-    "recognition": "TemplateMatch",
-    "template": [
-      "hq/title_general_info.png"
-    ],
-    "roi": [
-      0,
-      95,
-      0,
-      80
-    ],
-    "threshold": 0.8,
-    "action": "DoNothing",
-    "pre_delay": 0,
-    "post_delay": 0,
-    "next": [
-      "WC4_GD_Anchor"
-    ]
-  },
-  "WC4_GD_Anchor": {
-    "doc": "锚定【将领信息】顶部居中标题",
+    "doc": "单名将领详情扫描开始标记并锚定【将领信息】顶部居中标题（供日志导出脚本切分记录并省去重复模板匹配）",
     "recognition": "TemplateMatch",
     "template": [
       "hq/title_general_info.png"
@@ -380,7 +360,7 @@
     "template": [
       "hq/detail_faces/schmidhuber.png"
     ],
-    "roi": "WC4_GD_Anchor",
+    "roi": "WC4_GD_Start",
     "roi_offset": [
       -375,
       69,
@@ -402,7 +382,7 @@
     "template": [
       "hq/detail_faces/wainwright.png"
     ],
-    "roi": "WC4_GD_Anchor",
+    "roi": "WC4_GD_Start",
     "roi_offset": [
       -375,
       69,
@@ -424,7 +404,7 @@
     "template": [
       "hq/detail_faces/helfrich.png"
     ],
-    "roi": "WC4_GD_Anchor",
+    "roi": "WC4_GD_Start",
     "roi_offset": [
       -375,
       69,
@@ -446,7 +426,7 @@
     "template": [
       "hq/detail_faces/terauchi.png"
     ],
-    "roi": "WC4_GD_Anchor",
+    "roi": "WC4_GD_Start",
     "roi_offset": [
       -375,
       69,
@@ -468,7 +448,7 @@
     "template": [
       "hq/detail_faces/katukov.png"
     ],
-    "roi": "WC4_GD_Anchor",
+    "roi": "WC4_GD_Start",
     "roi_offset": [
       -375,
       69,
@@ -490,7 +470,7 @@
     "template": [
       "hq/detail_faces/meretskov.png"
     ],
-    "roi": "WC4_GD_Anchor",
+    "roi": "WC4_GD_Start",
     "roi_offset": [
       -375,
       69,
@@ -512,7 +492,7 @@
     "template": [
       "hq/detail_faces/pavlov.png"
     ],
-    "roi": "WC4_GD_Anchor",
+    "roi": "WC4_GD_Start",
     "roi_offset": [
       -375,
       69,
@@ -534,7 +514,7 @@
     "template": [
       "hq/detail_faces/arnim.png"
     ],
-    "roi": "WC4_GD_Anchor",
+    "roi": "WC4_GD_Start",
     "roi_offset": [
       -375,
       69,
@@ -556,7 +536,7 @@
     "template": [
       "hq/detail_faces/horton.png"
     ],
-    "roi": "WC4_GD_Anchor",
+    "roi": "WC4_GD_Start",
     "roi_offset": [
       -375,
       69,
@@ -578,7 +558,7 @@
     "template": [
       "hq/detail_faces/manstein.png"
     ],
-    "roi": "WC4_GD_Anchor",
+    "roi": "WC4_GD_Start",
     "roi_offset": [
       -375,
       69,
@@ -600,7 +580,7 @@
     "template": [
       "hq/detail_faces/konev.png"
     ],
-    "roi": "WC4_GD_Anchor",
+    "roi": "WC4_GD_Start",
     "roi_offset": [
       -375,
       69,
@@ -622,7 +602,7 @@
     "template": [
       "hq/detail_faces/yamaguchi.png"
     ],
-    "roi": "WC4_GD_Anchor",
+    "roi": "WC4_GD_Start",
     "roi_offset": [
       -375,
       69,
@@ -644,7 +624,7 @@
     "template": [
       "hq/detail_faces/darlan.png"
     ],
-    "roi": "WC4_GD_Anchor",
+    "roi": "WC4_GD_Start",
     "roi_offset": [
       -375,
       69,
@@ -666,7 +646,7 @@
     "template": [
       "hq/detail_faces/arnold.png"
     ],
-    "roi": "WC4_GD_Anchor",
+    "roi": "WC4_GD_Start",
     "roi_offset": [
       -375,
       69,
@@ -688,7 +668,7 @@
     "template": [
       "hq/detail_faces/guderian.png"
     ],
-    "roi": "WC4_GD_Anchor",
+    "roi": "WC4_GD_Start",
     "roi_offset": [
       -375,
       69,
@@ -710,7 +690,7 @@
     "template": [
       "hq/detail_faces/dowding.png"
     ],
-    "roi": "WC4_GD_Anchor",
+    "roi": "WC4_GD_Start",
     "roi_offset": [
       -375,
       69,
@@ -732,7 +712,7 @@
     "template": [
       "hq/detail_faces/chennault.png"
     ],
-    "roi": "WC4_GD_Anchor",
+    "roi": "WC4_GD_Start",
     "roi_offset": [
       -375,
       69,
@@ -754,7 +734,7 @@
     "template": [
       "hq/detail_faces/graziani.png"
     ],
-    "roi": "WC4_GD_Anchor",
+    "roi": "WC4_GD_Start",
     "roi_offset": [
       -375,
       69,
@@ -776,7 +756,7 @@
     "template": [
       "hq/detail_faces/yamashita.png"
     ],
-    "roi": "WC4_GD_Anchor",
+    "roi": "WC4_GD_Start",
     "roi_offset": [
       -375,
       69,
@@ -798,7 +778,7 @@
     "template": [
       "hq/detail_faces/patton.png"
     ],
-    "roi": "WC4_GD_Anchor",
+    "roi": "WC4_GD_Start",
     "roi_offset": [
       -375,
       69,
@@ -820,7 +800,7 @@
     "template": [
       "hq/detail_faces/paulus.png"
     ],
-    "roi": "WC4_GD_Anchor",
+    "roi": "WC4_GD_Start",
     "roi_offset": [
       -375,
       69,
@@ -842,7 +822,7 @@
     "template": [
       "hq/detail_faces/balck.png"
     ],
-    "roi": "WC4_GD_Anchor",
+    "roi": "WC4_GD_Start",
     "roi_offset": [
       -375,
       69,
@@ -864,7 +844,7 @@
     "template": [
       "hq/detail_faces/montgomery.png"
     ],
-    "roi": "WC4_GD_Anchor",
+    "roi": "WC4_GD_Start",
     "roi_offset": [
       -375,
       69,
@@ -886,7 +866,7 @@
     "template": [
       "hq/detail_faces/weygand.png"
     ],
-    "roi": "WC4_GD_Anchor",
+    "roi": "WC4_GD_Start",
     "roi_offset": [
       -375,
       69,
@@ -908,7 +888,7 @@
     "template": [
       "hq/detail_faces/yamamoto.png"
     ],
-    "roi": "WC4_GD_Anchor",
+    "roi": "WC4_GD_Start",
     "roi_offset": [
       -375,
       69,
@@ -930,7 +910,7 @@
     "template": [
       "hq/detail_faces/raeder.png"
     ],
-    "roi": "WC4_GD_Anchor",
+    "roi": "WC4_GD_Start",
     "roi_offset": [
       -375,
       69,
@@ -952,7 +932,7 @@
     "template": [
       "hq/detail_faces/brooke.png"
     ],
-    "roi": "WC4_GD_Anchor",
+    "roi": "WC4_GD_Start",
     "roi_offset": [
       -375,
       69,
@@ -974,7 +954,7 @@
     "template": [
       "hq/detail_faces/macarthur.png"
     ],
-    "roi": "WC4_GD_Anchor",
+    "roi": "WC4_GD_Start",
     "roi_offset": [
       -375,
       69,
@@ -996,7 +976,7 @@
     "template": [
       "hq/detail_faces/rokossovsky.png"
     ],
-    "roi": "WC4_GD_Anchor",
+    "roi": "WC4_GD_Start",
     "roi_offset": [
       -375,
       69,
@@ -1018,7 +998,7 @@
     "template": [
       "hq/detail_faces/donitz.png"
     ],
-    "roi": "WC4_GD_Anchor",
+    "roi": "WC4_GD_Start",
     "roi_offset": [
       -375,
       69,
@@ -1040,7 +1020,7 @@
     "template": [
       "hq/detail_faces/rundstedt.png"
     ],
-    "roi": "WC4_GD_Anchor",
+    "roi": "WC4_GD_Start",
     "roi_offset": [
       -375,
       69,
@@ -1062,7 +1042,7 @@
     "template": [
       "hq/detail_faces/rommel.png"
     ],
-    "roi": "WC4_GD_Anchor",
+    "roi": "WC4_GD_Start",
     "roi_offset": [
       -375,
       69,
@@ -1084,7 +1064,7 @@
     "template": [
       "hq/detail_faces/nimitz.png"
     ],
-    "roi": "WC4_GD_Anchor",
+    "roi": "WC4_GD_Start",
     "roi_offset": [
       -375,
       69,
@@ -1106,7 +1086,7 @@
     "template": [
       "hq/detail_faces/eisenhower.png"
     ],
-    "roi": "WC4_GD_Anchor",
+    "roi": "WC4_GD_Start",
     "roi_offset": [
       -375,
       69,
@@ -1128,7 +1108,7 @@
     "template": [
       "hq/detail_faces/zhukov.png"
     ],
-    "roi": "WC4_GD_Anchor",
+    "roi": "WC4_GD_Start",
     "roi_offset": [
       -375,
       69,
@@ -1150,7 +1130,7 @@
     "template": [
       "hq/detail_faces/marshall.png"
     ],
-    "roi": "WC4_GD_Anchor",
+    "roi": "WC4_GD_Start",
     "roi_offset": [
       -375,
       69,
@@ -1172,7 +1152,7 @@
     "template": [
       "hq/detail_faces/malinovsky.png"
     ],
-    "roi": "WC4_GD_Anchor",
+    "roi": "WC4_GD_Start",
     "roi_offset": [
       -375,
       69,
@@ -1194,7 +1174,7 @@
     "template": [
       "hq/detail_faces/novikov.png"
     ],
-    "roi": "WC4_GD_Anchor",
+    "roi": "WC4_GD_Start",
     "roi_offset": [
       -375,
       69,
@@ -1216,7 +1196,7 @@
     "template": [
       "hq/detail_faces/leeb.png"
     ],
-    "roi": "WC4_GD_Anchor",
+    "roi": "WC4_GD_Start",
     "roi_offset": [
       -375,
       69,
@@ -1238,7 +1218,7 @@
     "template": [
       "hq/detail_faces/chuikov.png"
     ],
-    "roi": "WC4_GD_Anchor",
+    "roi": "WC4_GD_Start",
     "roi_offset": [
       -375,
       69,
@@ -1260,7 +1240,7 @@
     "template": [
       "hq/detail_faces/sikorski.png"
     ],
-    "roi": "WC4_GD_Anchor",
+    "roi": "WC4_GD_Start",
     "roi_offset": [
       -375,
       69,
@@ -1282,7 +1262,7 @@
     "template": [
       "hq/detail_faces/inonu.png"
     ],
-    "roi": "WC4_GD_Anchor",
+    "roi": "WC4_GD_Start",
     "roi_offset": [
       -375,
       69,
@@ -1304,7 +1284,7 @@
     "template": [
       "hq/detail_faces/halsey.png"
     ],
-    "roi": "WC4_GD_Anchor",
+    "roi": "WC4_GD_Start",
     "roi_offset": [
       -375,
       69,
@@ -1326,7 +1306,7 @@
     "template": [
       "hq/detail_faces/vatutin.png"
     ],
-    "roi": "WC4_GD_Anchor",
+    "roi": "WC4_GD_Start",
     "roi_offset": [
       -375,
       69,
@@ -1348,7 +1328,7 @@
     "template": [
       "hq/detail_faces/sun_liren.png"
     ],
-    "roi": "WC4_GD_Anchor",
+    "roi": "WC4_GD_Start",
     "roi_offset": [
       -375,
       69,
@@ -1370,7 +1350,7 @@
     "template": [
       "hq/detail_faces/alexander.png"
     ],
-    "roi": "WC4_GD_Anchor",
+    "roi": "WC4_GD_Start",
     "roi_offset": [
       -375,
       69,
@@ -1392,7 +1372,7 @@
     "template": [
       "hq/detail_faces/nenonen.png"
     ],
-    "roi": "WC4_GD_Anchor",
+    "roi": "WC4_GD_Start",
     "roi_offset": [
       -375,
       69,
@@ -1414,7 +1394,7 @@
     "template": [
       "hq/detail_faces/leclerc.png"
     ],
-    "roi": "WC4_GD_Anchor",
+    "roi": "WC4_GD_Start",
     "roi_offset": [
       -375,
       69,
@@ -1436,7 +1416,7 @@
     "template": [
       "hq/detail_faces/anders.png"
     ],
-    "roi": "WC4_GD_Anchor",
+    "roi": "WC4_GD_Start",
     "roi_offset": [
       -375,
       69,
@@ -1458,7 +1438,7 @@
     "template": [
       "hq/detail_faces/gariboldi.png"
     ],
-    "roi": "WC4_GD_Anchor",
+    "roi": "WC4_GD_Start",
     "roi_offset": [
       -375,
       69,
@@ -1480,7 +1460,7 @@
     "template": [
       "hq/detail_faces/luigi.png"
     ],
-    "roi": "WC4_GD_Anchor",
+    "roi": "WC4_GD_Start",
     "roi_offset": [
       -375,
       69,
@@ -1502,7 +1482,7 @@
     "template": [
       "hq/detail_faces/govorov.png"
     ],
-    "roi": "WC4_GD_Anchor",
+    "roi": "WC4_GD_Start",
     "roi_offset": [
       -375,
       69,
@@ -1524,7 +1504,7 @@
     "template": [
       "hq/detail_faces/juliusz.png"
     ],
-    "roi": "WC4_GD_Anchor",
+    "roi": "WC4_GD_Start",
     "roi_offset": [
       -375,
       69,
@@ -1546,7 +1526,7 @@
     "template": [
       "hq/detail_faces/ozawa.png"
     ],
-    "roi": "WC4_GD_Anchor",
+    "roi": "WC4_GD_Start",
     "roi_offset": [
       -375,
       69,
@@ -1568,7 +1548,7 @@
     "template": [
       "hq/detail_faces/bittrich.png"
     ],
-    "roi": "WC4_GD_Anchor",
+    "roi": "WC4_GD_Start",
     "roi_offset": [
       -375,
       69,
@@ -1590,7 +1570,7 @@
     "template": [
       "hq/detail_faces/nagumo.png"
     ],
-    "roi": "WC4_GD_Anchor",
+    "roi": "WC4_GD_Start",
     "roi_offset": [
       -375,
       69,
@@ -1612,7 +1592,7 @@
     "template": [
       "hq/detail_faces/doolittle.png"
     ],
-    "roi": "WC4_GD_Anchor",
+    "roi": "WC4_GD_Start",
     "roi_offset": [
       -375,
       69,
@@ -1634,7 +1614,7 @@
     "template": [
       "hq/detail_faces/hoth.png"
     ],
-    "roi": "WC4_GD_Anchor",
+    "roi": "WC4_GD_Start",
     "roi_offset": [
       -375,
       69,
@@ -1656,7 +1636,7 @@
     "template": [
       "hq/detail_faces/bastico.png"
     ],
-    "roi": "WC4_GD_Anchor",
+    "roi": "WC4_GD_Start",
     "roi_offset": [
       -375,
       69,
@@ -1678,7 +1658,7 @@
     "template": [
       "hq/detail_faces/clark.png"
     ],
-    "roi": "WC4_GD_Anchor",
+    "roi": "WC4_GD_Start",
     "roi_offset": [
       -375,
       69,
@@ -1700,7 +1680,7 @@
     "template": [
       "hq/detail_faces/list.png"
     ],
-    "roi": "WC4_GD_Anchor",
+    "roi": "WC4_GD_Start",
     "roi_offset": [
       -375,
       69,
@@ -1722,7 +1702,7 @@
     "template": [
       "hq/detail_faces/timoshenko.png"
     ],
-    "roi": "WC4_GD_Anchor",
+    "roi": "WC4_GD_Start",
     "roi_offset": [
       -375,
       69,
@@ -1744,7 +1724,7 @@
     "template": [
       "hq/detail_faces/falkenhorst.png"
     ],
-    "roi": "WC4_GD_Anchor",
+    "roi": "WC4_GD_Start",
     "roi_offset": [
       -375,
       69,
@@ -1766,7 +1746,7 @@
     "template": [
       "hq/detail_faces/model.png"
     ],
-    "roi": "WC4_GD_Anchor",
+    "roi": "WC4_GD_Start",
     "roi_offset": [
       -375,
       69,
@@ -1788,7 +1768,7 @@
     "template": [
       "hq/detail_faces/simonds.png"
     ],
-    "roi": "WC4_GD_Anchor",
+    "roi": "WC4_GD_Start",
     "roi_offset": [
       -375,
       69,
@@ -1810,7 +1790,7 @@
     "template": [
       "hq/detail_faces/weidling.png"
     ],
-    "roi": "WC4_GD_Anchor",
+    "roi": "WC4_GD_Start",
     "roi_offset": [
       -375,
       69,
@@ -1832,7 +1812,7 @@
     "template": [
       "hq/detail_faces/brauchitsch.png"
     ],
-    "roi": "WC4_GD_Anchor",
+    "roi": "WC4_GD_Start",
     "roi_offset": [
       -375,
       69,
@@ -1854,7 +1834,7 @@
     "template": [
       "hq/detail_faces/mikawa.png"
     ],
-    "roi": "WC4_GD_Anchor",
+    "roi": "WC4_GD_Start",
     "roi_offset": [
       -375,
       69,
@@ -1876,7 +1856,7 @@
     "template": [
       "hq/detail_faces/koenig.png"
     ],
-    "roi": "WC4_GD_Anchor",
+    "roi": "WC4_GD_Start",
     "roi_offset": [
       -375,
       69,
@@ -1898,7 +1878,7 @@
     "template": [
       "hq/detail_faces/mountbatten.png"
     ],
-    "roi": "WC4_GD_Anchor",
+    "roi": "WC4_GD_Start",
     "roi_offset": [
       -375,
       69,
@@ -1920,7 +1900,7 @@
     "template": [
       "hq/detail_faces/vasily.png"
     ],
-    "roi": "WC4_GD_Anchor",
+    "roi": "WC4_GD_Start",
     "roi_offset": [
       -375,
       69,
@@ -1942,7 +1922,7 @@
     "template": [
       "hq/detail_faces/alberto.png"
     ],
-    "roi": "WC4_GD_Anchor",
+    "roi": "WC4_GD_Start",
     "roi_offset": [
       -375,
       69,
@@ -1964,7 +1944,7 @@
     "template": [
       "hq/detail_faces/lkhagvasuren.png"
     ],
-    "roi": "WC4_GD_Anchor",
+    "roi": "WC4_GD_Start",
     "roi_offset": [
       -375,
       69,
@@ -1986,7 +1966,7 @@
     "template": [
       "hq/detail_faces/smigly.png"
     ],
-    "roi": "WC4_GD_Anchor",
+    "roi": "WC4_GD_Start",
     "roi_offset": [
       -375,
       69,
@@ -2008,7 +1988,7 @@
     "template": [
       "hq/detail_faces/leslie.png"
     ],
-    "roi": "WC4_GD_Anchor",
+    "roi": "WC4_GD_Start",
     "roi_offset": [
       -375,
       69,
@@ -2030,7 +2010,7 @@
     "template": [
       "hq/detail_faces/kesselring.png"
     ],
-    "roi": "WC4_GD_Anchor",
+    "roi": "WC4_GD_Start",
     "roi_offset": [
       -375,
       69,
@@ -2052,7 +2032,7 @@
     "template": [
       "hq/detail_faces/higuchi.png"
     ],
-    "roi": "WC4_GD_Anchor",
+    "roi": "WC4_GD_Start",
     "roi_offset": [
       -375,
       69,
@@ -2074,7 +2054,7 @@
     "template": [
       "hq/detail_faces/zhang_zizhong.png"
     ],
-    "roi": "WC4_GD_Anchor",
+    "roi": "WC4_GD_Start",
     "roi_offset": [
       -375,
       69,
@@ -2096,7 +2076,7 @@
     "template": [
       "hq/detail_faces/vasilevsky.png"
     ],
-    "roi": "WC4_GD_Anchor",
+    "roi": "WC4_GD_Start",
     "roi_offset": [
       -375,
       69,
@@ -2118,7 +2098,7 @@
     "template": [
       "hq/detail_faces/peng_dehuai.png"
     ],
-    "roi": "WC4_GD_Anchor",
+    "roi": "WC4_GD_Start",
     "roi_offset": [
       -375,
       69,
@@ -2140,7 +2120,7 @@
     "template": [
       "hq/detail_faces/mannerheim.png"
     ],
-    "roi": "WC4_GD_Anchor",
+    "roi": "WC4_GD_Start",
     "roi_offset": [
       -375,
       69,
@@ -2162,7 +2142,7 @@
     "template": [
       "hq/detail_faces/bradley.png"
     ],
-    "roi": "WC4_GD_Anchor",
+    "roi": "WC4_GD_Start",
     "roi_offset": [
       -375,
       69,
@@ -2184,7 +2164,7 @@
     "template": [
       "hq/detail_faces/tito.png"
     ],
-    "roi": "WC4_GD_Anchor",
+    "roi": "WC4_GD_Start",
     "roi_offset": [
       -375,
       69,
@@ -2206,7 +2186,7 @@
     "template": [
       "hq/detail_faces/kuribayashi.png"
     ],
-    "roi": "WC4_GD_Anchor",
+    "roi": "WC4_GD_Start",
     "roi_offset": [
       -375,
       69,
@@ -2228,7 +2208,7 @@
     "template": [
       "hq/detail_faces/crerar.png"
     ],
-    "roi": "WC4_GD_Anchor",
+    "roi": "WC4_GD_Start",
     "roi_offset": [
       -375,
       69,
@@ -2250,7 +2230,7 @@
     "template": [
       "hq/detail_faces/bagramyan.png"
     ],
-    "roi": "WC4_GD_Anchor",
+    "roi": "WC4_GD_Start",
     "roi_offset": [
       -375,
       69,
@@ -2272,7 +2252,7 @@
     "template": [
       "hq/detail_faces/messe.png"
     ],
-    "roi": "WC4_GD_Anchor",
+    "roi": "WC4_GD_Start",
     "roi_offset": [
       -375,
       69,
@@ -2294,7 +2274,7 @@
     "template": [
       "hq/detail_faces/badoglio.png"
     ],
-    "roi": "WC4_GD_Anchor",
+    "roi": "WC4_GD_Start",
     "roi_offset": [
       -375,
       69,
@@ -2316,7 +2296,7 @@
     "template": [
       "hq/detail_faces/kassem.png"
     ],
-    "roi": "WC4_GD_Anchor",
+    "roi": "WC4_GD_Start",
     "roi_offset": [
       -375,
       69,
@@ -2338,7 +2318,7 @@
     "template": [
       "hq/detail_faces/pahlavi.png"
     ],
-    "roi": "WC4_GD_Anchor",
+    "roi": "WC4_GD_Start",
     "roi_offset": [
       -375,
       69,
@@ -2360,7 +2340,7 @@
     "template": [
       "hq/detail_faces/kimmel.png"
     ],
-    "roi": "WC4_GD_Anchor",
+    "roi": "WC4_GD_Start",
     "roi_offset": [
       -375,
       69,
@@ -2382,7 +2362,7 @@
     "template": [
       "hq/detail_faces/percival.png"
     ],
-    "roi": "WC4_GD_Anchor",
+    "roi": "WC4_GD_Start",
     "roi_offset": [
       -375,
       69,
@@ -2404,7 +2384,7 @@
     "template": [
       "hq/detail_faces/auchinleck.png"
     ],
-    "roi": "WC4_GD_Anchor",
+    "roi": "WC4_GD_Start",
     "roi_offset": [
       -375,
       69,
@@ -2426,7 +2406,7 @@
     "template": [
       "hq/detail_faces/kuznetsov.png"
     ],
-    "roi": "WC4_GD_Anchor",
+    "roi": "WC4_GD_Start",
     "roi_offset": [
       -375,
       69,
@@ -2448,7 +2428,7 @@
     "template": [
       "hq/detail_faces/blamey.png"
     ],
-    "roi": "WC4_GD_Anchor",
+    "roi": "WC4_GD_Start",
     "roi_offset": [
       -375,
       69,
@@ -2470,7 +2450,7 @@
     "template": [
       "hq/detail_faces/heinrici.png"
     ],
-    "roi": "WC4_GD_Anchor",
+    "roi": "WC4_GD_Start",
     "roi_offset": [
       -375,
       69,
@@ -2492,7 +2472,7 @@
     "template": [
       "hq/detail_faces/bock.png"
     ],
-    "roi": "WC4_GD_Anchor",
+    "roi": "WC4_GD_Start",
     "roi_offset": [
       -375,
       69,
@@ -2514,7 +2494,7 @@
     "template": [
       "hq/detail_faces/fletcher.png"
     ],
-    "roi": "WC4_GD_Anchor",
+    "roi": "WC4_GD_Start",
     "roi_offset": [
       -375,
       69,
@@ -2536,7 +2516,7 @@
     "template": [
       "hq/detail_faces/nasser.png"
     ],
-    "roi": "WC4_GD_Anchor",
+    "roi": "WC4_GD_Start",
     "roi_offset": [
       -375,
       69,
@@ -2558,7 +2538,7 @@
     "template": [
       "hq/detail_faces/slim.png"
     ],
-    "roi": "WC4_GD_Anchor",
+    "roi": "WC4_GD_Start",
     "roi_offset": [
       -375,
       69,
@@ -2580,7 +2560,7 @@
     "template": [
       "hq/detail_faces/tassigny.png"
     ],
-    "roi": "WC4_GD_Anchor",
+    "roi": "WC4_GD_Start",
     "roi_offset": [
       -375,
       69,
@@ -2602,7 +2582,7 @@
     "template": [
       "hq/detail_faces/de_gaulle.png"
     ],
-    "roi": "WC4_GD_Anchor",
+    "roi": "WC4_GD_Start",
     "roi_offset": [
       -375,
       69,
@@ -2624,7 +2604,7 @@
     "template": [
       "hq/detail_faces/zhu_de.png"
     ],
-    "roi": "WC4_GD_Anchor",
+    "roi": "WC4_GD_Start",
     "roi_offset": [
       -375,
       69,
@@ -2758,7 +2738,7 @@
     "template": [
       "hq/detail_faces/schmidhuber.png"
     ],
-    "roi": "WC4_GD_Anchor",
+    "roi": "WC4_GD_Start",
     "roi_offset": [
       -375,
       69,
@@ -2780,7 +2760,7 @@
     "template": [
       "hq/detail_faces/wainwright.png"
     ],
-    "roi": "WC4_GD_Anchor",
+    "roi": "WC4_GD_Start",
     "roi_offset": [
       -375,
       69,
@@ -2802,7 +2782,7 @@
     "template": [
       "hq/detail_faces/helfrich.png"
     ],
-    "roi": "WC4_GD_Anchor",
+    "roi": "WC4_GD_Start",
     "roi_offset": [
       -375,
       69,
@@ -2824,7 +2804,7 @@
     "template": [
       "hq/detail_faces/terauchi.png"
     ],
-    "roi": "WC4_GD_Anchor",
+    "roi": "WC4_GD_Start",
     "roi_offset": [
       -375,
       69,
@@ -2846,7 +2826,7 @@
     "template": [
       "hq/detail_faces/katukov.png"
     ],
-    "roi": "WC4_GD_Anchor",
+    "roi": "WC4_GD_Start",
     "roi_offset": [
       -375,
       69,
@@ -2868,7 +2848,7 @@
     "template": [
       "hq/detail_faces/meretskov.png"
     ],
-    "roi": "WC4_GD_Anchor",
+    "roi": "WC4_GD_Start",
     "roi_offset": [
       -375,
       69,
@@ -2890,7 +2870,7 @@
     "template": [
       "hq/detail_faces/pavlov.png"
     ],
-    "roi": "WC4_GD_Anchor",
+    "roi": "WC4_GD_Start",
     "roi_offset": [
       -375,
       69,
@@ -2912,7 +2892,7 @@
     "template": [
       "hq/detail_faces/arnim.png"
     ],
-    "roi": "WC4_GD_Anchor",
+    "roi": "WC4_GD_Start",
     "roi_offset": [
       -375,
       69,
@@ -2934,7 +2914,7 @@
     "template": [
       "hq/detail_faces/horton.png"
     ],
-    "roi": "WC4_GD_Anchor",
+    "roi": "WC4_GD_Start",
     "roi_offset": [
       -375,
       69,
@@ -2956,7 +2936,7 @@
     "template": [
       "hq/detail_faces/manstein.png"
     ],
-    "roi": "WC4_GD_Anchor",
+    "roi": "WC4_GD_Start",
     "roi_offset": [
       -375,
       69,
@@ -2978,7 +2958,7 @@
     "template": [
       "hq/detail_faces/konev.png"
     ],
-    "roi": "WC4_GD_Anchor",
+    "roi": "WC4_GD_Start",
     "roi_offset": [
       -375,
       69,
@@ -3000,7 +2980,7 @@
     "template": [
       "hq/detail_faces/yamaguchi.png"
     ],
-    "roi": "WC4_GD_Anchor",
+    "roi": "WC4_GD_Start",
     "roi_offset": [
       -375,
       69,
@@ -3022,7 +3002,7 @@
     "template": [
       "hq/detail_faces/darlan.png"
     ],
-    "roi": "WC4_GD_Anchor",
+    "roi": "WC4_GD_Start",
     "roi_offset": [
       -375,
       69,
@@ -3044,7 +3024,7 @@
     "template": [
       "hq/detail_faces/arnold.png"
     ],
-    "roi": "WC4_GD_Anchor",
+    "roi": "WC4_GD_Start",
     "roi_offset": [
       -375,
       69,
@@ -3066,7 +3046,7 @@
     "template": [
       "hq/detail_faces/guderian.png"
     ],
-    "roi": "WC4_GD_Anchor",
+    "roi": "WC4_GD_Start",
     "roi_offset": [
       -375,
       69,
@@ -3088,7 +3068,7 @@
     "template": [
       "hq/detail_faces/dowding.png"
     ],
-    "roi": "WC4_GD_Anchor",
+    "roi": "WC4_GD_Start",
     "roi_offset": [
       -375,
       69,
@@ -3110,7 +3090,7 @@
     "template": [
       "hq/detail_faces/chennault.png"
     ],
-    "roi": "WC4_GD_Anchor",
+    "roi": "WC4_GD_Start",
     "roi_offset": [
       -375,
       69,
@@ -3132,7 +3112,7 @@
     "template": [
       "hq/detail_faces/graziani.png"
     ],
-    "roi": "WC4_GD_Anchor",
+    "roi": "WC4_GD_Start",
     "roi_offset": [
       -375,
       69,
@@ -3154,7 +3134,7 @@
     "template": [
       "hq/detail_faces/yamashita.png"
     ],
-    "roi": "WC4_GD_Anchor",
+    "roi": "WC4_GD_Start",
     "roi_offset": [
       -375,
       69,
@@ -3176,7 +3156,7 @@
     "template": [
       "hq/detail_faces/patton.png"
     ],
-    "roi": "WC4_GD_Anchor",
+    "roi": "WC4_GD_Start",
     "roi_offset": [
       -375,
       69,
@@ -3198,7 +3178,7 @@
     "template": [
       "hq/detail_faces/paulus.png"
     ],
-    "roi": "WC4_GD_Anchor",
+    "roi": "WC4_GD_Start",
     "roi_offset": [
       -375,
       69,
@@ -3220,7 +3200,7 @@
     "template": [
       "hq/detail_faces/balck.png"
     ],
-    "roi": "WC4_GD_Anchor",
+    "roi": "WC4_GD_Start",
     "roi_offset": [
       -375,
       69,
@@ -3242,7 +3222,7 @@
     "template": [
       "hq/detail_faces/montgomery.png"
     ],
-    "roi": "WC4_GD_Anchor",
+    "roi": "WC4_GD_Start",
     "roi_offset": [
       -375,
       69,
@@ -3264,7 +3244,7 @@
     "template": [
       "hq/detail_faces/weygand.png"
     ],
-    "roi": "WC4_GD_Anchor",
+    "roi": "WC4_GD_Start",
     "roi_offset": [
       -375,
       69,
@@ -3286,7 +3266,7 @@
     "template": [
       "hq/detail_faces/yamamoto.png"
     ],
-    "roi": "WC4_GD_Anchor",
+    "roi": "WC4_GD_Start",
     "roi_offset": [
       -375,
       69,
@@ -3308,7 +3288,7 @@
     "template": [
       "hq/detail_faces/raeder.png"
     ],
-    "roi": "WC4_GD_Anchor",
+    "roi": "WC4_GD_Start",
     "roi_offset": [
       -375,
       69,
@@ -3330,7 +3310,7 @@
     "template": [
       "hq/detail_faces/brooke.png"
     ],
-    "roi": "WC4_GD_Anchor",
+    "roi": "WC4_GD_Start",
     "roi_offset": [
       -375,
       69,
@@ -3352,7 +3332,7 @@
     "template": [
       "hq/detail_faces/macarthur.png"
     ],
-    "roi": "WC4_GD_Anchor",
+    "roi": "WC4_GD_Start",
     "roi_offset": [
       -375,
       69,
@@ -3374,7 +3354,7 @@
     "template": [
       "hq/detail_faces/rokossovsky.png"
     ],
-    "roi": "WC4_GD_Anchor",
+    "roi": "WC4_GD_Start",
     "roi_offset": [
       -375,
       69,
@@ -3396,7 +3376,7 @@
     "template": [
       "hq/detail_faces/donitz.png"
     ],
-    "roi": "WC4_GD_Anchor",
+    "roi": "WC4_GD_Start",
     "roi_offset": [
       -375,
       69,
@@ -3418,7 +3398,7 @@
     "template": [
       "hq/detail_faces/rundstedt.png"
     ],
-    "roi": "WC4_GD_Anchor",
+    "roi": "WC4_GD_Start",
     "roi_offset": [
       -375,
       69,
@@ -3440,7 +3420,7 @@
     "template": [
       "hq/detail_faces/rommel.png"
     ],
-    "roi": "WC4_GD_Anchor",
+    "roi": "WC4_GD_Start",
     "roi_offset": [
       -375,
       69,
@@ -3462,7 +3442,7 @@
     "template": [
       "hq/detail_faces/nimitz.png"
     ],
-    "roi": "WC4_GD_Anchor",
+    "roi": "WC4_GD_Start",
     "roi_offset": [
       -375,
       69,
@@ -3484,7 +3464,7 @@
     "template": [
       "hq/detail_faces/eisenhower.png"
     ],
-    "roi": "WC4_GD_Anchor",
+    "roi": "WC4_GD_Start",
     "roi_offset": [
       -375,
       69,
@@ -3506,7 +3486,7 @@
     "template": [
       "hq/detail_faces/zhukov.png"
     ],
-    "roi": "WC4_GD_Anchor",
+    "roi": "WC4_GD_Start",
     "roi_offset": [
       -375,
       69,
@@ -3528,7 +3508,7 @@
     "template": [
       "hq/detail_faces/marshall.png"
     ],
-    "roi": "WC4_GD_Anchor",
+    "roi": "WC4_GD_Start",
     "roi_offset": [
       -375,
       69,
@@ -3550,7 +3530,7 @@
     "template": [
       "hq/detail_faces/malinovsky.png"
     ],
-    "roi": "WC4_GD_Anchor",
+    "roi": "WC4_GD_Start",
     "roi_offset": [
       -375,
       69,
@@ -3572,7 +3552,7 @@
     "template": [
       "hq/detail_faces/novikov.png"
     ],
-    "roi": "WC4_GD_Anchor",
+    "roi": "WC4_GD_Start",
     "roi_offset": [
       -375,
       69,
@@ -3594,7 +3574,7 @@
     "template": [
       "hq/detail_faces/leeb.png"
     ],
-    "roi": "WC4_GD_Anchor",
+    "roi": "WC4_GD_Start",
     "roi_offset": [
       -375,
       69,
@@ -3616,7 +3596,7 @@
     "template": [
       "hq/detail_faces/chuikov.png"
     ],
-    "roi": "WC4_GD_Anchor",
+    "roi": "WC4_GD_Start",
     "roi_offset": [
       -375,
       69,
@@ -3638,7 +3618,7 @@
     "template": [
       "hq/detail_faces/sikorski.png"
     ],
-    "roi": "WC4_GD_Anchor",
+    "roi": "WC4_GD_Start",
     "roi_offset": [
       -375,
       69,
@@ -3660,7 +3640,7 @@
     "template": [
       "hq/detail_faces/inonu.png"
     ],
-    "roi": "WC4_GD_Anchor",
+    "roi": "WC4_GD_Start",
     "roi_offset": [
       -375,
       69,
@@ -3682,7 +3662,7 @@
     "template": [
       "hq/detail_faces/halsey.png"
     ],
-    "roi": "WC4_GD_Anchor",
+    "roi": "WC4_GD_Start",
     "roi_offset": [
       -375,
       69,
@@ -3704,7 +3684,7 @@
     "template": [
       "hq/detail_faces/vatutin.png"
     ],
-    "roi": "WC4_GD_Anchor",
+    "roi": "WC4_GD_Start",
     "roi_offset": [
       -375,
       69,
@@ -3726,7 +3706,7 @@
     "template": [
       "hq/detail_faces/sun_liren.png"
     ],
-    "roi": "WC4_GD_Anchor",
+    "roi": "WC4_GD_Start",
     "roi_offset": [
       -375,
       69,
@@ -3748,7 +3728,7 @@
     "template": [
       "hq/detail_faces/alexander.png"
     ],
-    "roi": "WC4_GD_Anchor",
+    "roi": "WC4_GD_Start",
     "roi_offset": [
       -375,
       69,
@@ -3770,7 +3750,7 @@
     "template": [
       "hq/detail_faces/nenonen.png"
     ],
-    "roi": "WC4_GD_Anchor",
+    "roi": "WC4_GD_Start",
     "roi_offset": [
       -375,
       69,
@@ -3792,7 +3772,7 @@
     "template": [
       "hq/detail_faces/leclerc.png"
     ],
-    "roi": "WC4_GD_Anchor",
+    "roi": "WC4_GD_Start",
     "roi_offset": [
       -375,
       69,
@@ -3814,7 +3794,7 @@
     "template": [
       "hq/detail_faces/anders.png"
     ],
-    "roi": "WC4_GD_Anchor",
+    "roi": "WC4_GD_Start",
     "roi_offset": [
       -375,
       69,
@@ -3836,7 +3816,7 @@
     "template": [
       "hq/detail_faces/gariboldi.png"
     ],
-    "roi": "WC4_GD_Anchor",
+    "roi": "WC4_GD_Start",
     "roi_offset": [
       -375,
       69,
@@ -3858,7 +3838,7 @@
     "template": [
       "hq/detail_faces/luigi.png"
     ],
-    "roi": "WC4_GD_Anchor",
+    "roi": "WC4_GD_Start",
     "roi_offset": [
       -375,
       69,
@@ -3880,7 +3860,7 @@
     "template": [
       "hq/detail_faces/govorov.png"
     ],
-    "roi": "WC4_GD_Anchor",
+    "roi": "WC4_GD_Start",
     "roi_offset": [
       -375,
       69,
@@ -3902,7 +3882,7 @@
     "template": [
       "hq/detail_faces/juliusz.png"
     ],
-    "roi": "WC4_GD_Anchor",
+    "roi": "WC4_GD_Start",
     "roi_offset": [
       -375,
       69,
@@ -3924,7 +3904,7 @@
     "template": [
       "hq/detail_faces/ozawa.png"
     ],
-    "roi": "WC4_GD_Anchor",
+    "roi": "WC4_GD_Start",
     "roi_offset": [
       -375,
       69,
@@ -3946,7 +3926,7 @@
     "template": [
       "hq/detail_faces/bittrich.png"
     ],
-    "roi": "WC4_GD_Anchor",
+    "roi": "WC4_GD_Start",
     "roi_offset": [
       -375,
       69,
@@ -3968,7 +3948,7 @@
     "template": [
       "hq/detail_faces/nagumo.png"
     ],
-    "roi": "WC4_GD_Anchor",
+    "roi": "WC4_GD_Start",
     "roi_offset": [
       -375,
       69,
@@ -3990,7 +3970,7 @@
     "template": [
       "hq/detail_faces/doolittle.png"
     ],
-    "roi": "WC4_GD_Anchor",
+    "roi": "WC4_GD_Start",
     "roi_offset": [
       -375,
       69,
@@ -4012,7 +3992,7 @@
     "template": [
       "hq/detail_faces/hoth.png"
     ],
-    "roi": "WC4_GD_Anchor",
+    "roi": "WC4_GD_Start",
     "roi_offset": [
       -375,
       69,
@@ -4034,7 +4014,7 @@
     "template": [
       "hq/detail_faces/bastico.png"
     ],
-    "roi": "WC4_GD_Anchor",
+    "roi": "WC4_GD_Start",
     "roi_offset": [
       -375,
       69,
@@ -4056,7 +4036,7 @@
     "template": [
       "hq/detail_faces/clark.png"
     ],
-    "roi": "WC4_GD_Anchor",
+    "roi": "WC4_GD_Start",
     "roi_offset": [
       -375,
       69,
@@ -4078,7 +4058,7 @@
     "template": [
       "hq/detail_faces/list.png"
     ],
-    "roi": "WC4_GD_Anchor",
+    "roi": "WC4_GD_Start",
     "roi_offset": [
       -375,
       69,
@@ -4100,7 +4080,7 @@
     "template": [
       "hq/detail_faces/timoshenko.png"
     ],
-    "roi": "WC4_GD_Anchor",
+    "roi": "WC4_GD_Start",
     "roi_offset": [
       -375,
       69,
@@ -4122,7 +4102,7 @@
     "template": [
       "hq/detail_faces/falkenhorst.png"
     ],
-    "roi": "WC4_GD_Anchor",
+    "roi": "WC4_GD_Start",
     "roi_offset": [
       -375,
       69,
@@ -4144,7 +4124,7 @@
     "template": [
       "hq/detail_faces/model.png"
     ],
-    "roi": "WC4_GD_Anchor",
+    "roi": "WC4_GD_Start",
     "roi_offset": [
       -375,
       69,
@@ -4166,7 +4146,7 @@
     "template": [
       "hq/detail_faces/simonds.png"
     ],
-    "roi": "WC4_GD_Anchor",
+    "roi": "WC4_GD_Start",
     "roi_offset": [
       -375,
       69,
@@ -4188,7 +4168,7 @@
     "template": [
       "hq/detail_faces/weidling.png"
     ],
-    "roi": "WC4_GD_Anchor",
+    "roi": "WC4_GD_Start",
     "roi_offset": [
       -375,
       69,
@@ -4210,7 +4190,7 @@
     "template": [
       "hq/detail_faces/brauchitsch.png"
     ],
-    "roi": "WC4_GD_Anchor",
+    "roi": "WC4_GD_Start",
     "roi_offset": [
       -375,
       69,
@@ -4232,7 +4212,7 @@
     "template": [
       "hq/detail_faces/mikawa.png"
     ],
-    "roi": "WC4_GD_Anchor",
+    "roi": "WC4_GD_Start",
     "roi_offset": [
       -375,
       69,
@@ -4254,7 +4234,7 @@
     "template": [
       "hq/detail_faces/koenig.png"
     ],
-    "roi": "WC4_GD_Anchor",
+    "roi": "WC4_GD_Start",
     "roi_offset": [
       -375,
       69,
@@ -4276,7 +4256,7 @@
     "template": [
       "hq/detail_faces/mountbatten.png"
     ],
-    "roi": "WC4_GD_Anchor",
+    "roi": "WC4_GD_Start",
     "roi_offset": [
       -375,
       69,
@@ -4298,7 +4278,7 @@
     "template": [
       "hq/detail_faces/vasily.png"
     ],
-    "roi": "WC4_GD_Anchor",
+    "roi": "WC4_GD_Start",
     "roi_offset": [
       -375,
       69,
@@ -4320,7 +4300,7 @@
     "template": [
       "hq/detail_faces/alberto.png"
     ],
-    "roi": "WC4_GD_Anchor",
+    "roi": "WC4_GD_Start",
     "roi_offset": [
       -375,
       69,
@@ -4342,7 +4322,7 @@
     "template": [
       "hq/detail_faces/lkhagvasuren.png"
     ],
-    "roi": "WC4_GD_Anchor",
+    "roi": "WC4_GD_Start",
     "roi_offset": [
       -375,
       69,
@@ -4364,7 +4344,7 @@
     "template": [
       "hq/detail_faces/smigly.png"
     ],
-    "roi": "WC4_GD_Anchor",
+    "roi": "WC4_GD_Start",
     "roi_offset": [
       -375,
       69,
@@ -4386,7 +4366,7 @@
     "template": [
       "hq/detail_faces/leslie.png"
     ],
-    "roi": "WC4_GD_Anchor",
+    "roi": "WC4_GD_Start",
     "roi_offset": [
       -375,
       69,
@@ -4408,7 +4388,7 @@
     "template": [
       "hq/detail_faces/kesselring.png"
     ],
-    "roi": "WC4_GD_Anchor",
+    "roi": "WC4_GD_Start",
     "roi_offset": [
       -375,
       69,
@@ -4430,7 +4410,7 @@
     "template": [
       "hq/detail_faces/higuchi.png"
     ],
-    "roi": "WC4_GD_Anchor",
+    "roi": "WC4_GD_Start",
     "roi_offset": [
       -375,
       69,
@@ -4452,7 +4432,7 @@
     "template": [
       "hq/detail_faces/zhang_zizhong.png"
     ],
-    "roi": "WC4_GD_Anchor",
+    "roi": "WC4_GD_Start",
     "roi_offset": [
       -375,
       69,
@@ -4474,7 +4454,7 @@
     "template": [
       "hq/detail_faces/vasilevsky.png"
     ],
-    "roi": "WC4_GD_Anchor",
+    "roi": "WC4_GD_Start",
     "roi_offset": [
       -375,
       69,
@@ -4496,7 +4476,7 @@
     "template": [
       "hq/detail_faces/peng_dehuai.png"
     ],
-    "roi": "WC4_GD_Anchor",
+    "roi": "WC4_GD_Start",
     "roi_offset": [
       -375,
       69,
@@ -4518,7 +4498,7 @@
     "template": [
       "hq/detail_faces/mannerheim.png"
     ],
-    "roi": "WC4_GD_Anchor",
+    "roi": "WC4_GD_Start",
     "roi_offset": [
       -375,
       69,
@@ -4540,7 +4520,7 @@
     "template": [
       "hq/detail_faces/bradley.png"
     ],
-    "roi": "WC4_GD_Anchor",
+    "roi": "WC4_GD_Start",
     "roi_offset": [
       -375,
       69,
@@ -4562,7 +4542,7 @@
     "template": [
       "hq/detail_faces/tito.png"
     ],
-    "roi": "WC4_GD_Anchor",
+    "roi": "WC4_GD_Start",
     "roi_offset": [
       -375,
       69,
@@ -4584,7 +4564,7 @@
     "template": [
       "hq/detail_faces/kuribayashi.png"
     ],
-    "roi": "WC4_GD_Anchor",
+    "roi": "WC4_GD_Start",
     "roi_offset": [
       -375,
       69,
@@ -4606,7 +4586,7 @@
     "template": [
       "hq/detail_faces/crerar.png"
     ],
-    "roi": "WC4_GD_Anchor",
+    "roi": "WC4_GD_Start",
     "roi_offset": [
       -375,
       69,
@@ -4628,7 +4608,7 @@
     "template": [
       "hq/detail_faces/bagramyan.png"
     ],
-    "roi": "WC4_GD_Anchor",
+    "roi": "WC4_GD_Start",
     "roi_offset": [
       -375,
       69,
@@ -4650,7 +4630,7 @@
     "template": [
       "hq/detail_faces/messe.png"
     ],
-    "roi": "WC4_GD_Anchor",
+    "roi": "WC4_GD_Start",
     "roi_offset": [
       -375,
       69,
@@ -4672,7 +4652,7 @@
     "template": [
       "hq/detail_faces/badoglio.png"
     ],
-    "roi": "WC4_GD_Anchor",
+    "roi": "WC4_GD_Start",
     "roi_offset": [
       -375,
       69,
@@ -4694,7 +4674,7 @@
     "template": [
       "hq/detail_faces/kassem.png"
     ],
-    "roi": "WC4_GD_Anchor",
+    "roi": "WC4_GD_Start",
     "roi_offset": [
       -375,
       69,
@@ -4716,7 +4696,7 @@
     "template": [
       "hq/detail_faces/pahlavi.png"
     ],
-    "roi": "WC4_GD_Anchor",
+    "roi": "WC4_GD_Start",
     "roi_offset": [
       -375,
       69,
@@ -4738,7 +4718,7 @@
     "template": [
       "hq/detail_faces/kimmel.png"
     ],
-    "roi": "WC4_GD_Anchor",
+    "roi": "WC4_GD_Start",
     "roi_offset": [
       -375,
       69,
@@ -4760,7 +4740,7 @@
     "template": [
       "hq/detail_faces/percival.png"
     ],
-    "roi": "WC4_GD_Anchor",
+    "roi": "WC4_GD_Start",
     "roi_offset": [
       -375,
       69,
@@ -4782,7 +4762,7 @@
     "template": [
       "hq/detail_faces/auchinleck.png"
     ],
-    "roi": "WC4_GD_Anchor",
+    "roi": "WC4_GD_Start",
     "roi_offset": [
       -375,
       69,
@@ -4804,7 +4784,7 @@
     "template": [
       "hq/detail_faces/kuznetsov.png"
     ],
-    "roi": "WC4_GD_Anchor",
+    "roi": "WC4_GD_Start",
     "roi_offset": [
       -375,
       69,
@@ -4826,7 +4806,7 @@
     "template": [
       "hq/detail_faces/blamey.png"
     ],
-    "roi": "WC4_GD_Anchor",
+    "roi": "WC4_GD_Start",
     "roi_offset": [
       -375,
       69,
@@ -4848,7 +4828,7 @@
     "template": [
       "hq/detail_faces/heinrici.png"
     ],
-    "roi": "WC4_GD_Anchor",
+    "roi": "WC4_GD_Start",
     "roi_offset": [
       -375,
       69,
@@ -4870,7 +4850,7 @@
     "template": [
       "hq/detail_faces/bock.png"
     ],
-    "roi": "WC4_GD_Anchor",
+    "roi": "WC4_GD_Start",
     "roi_offset": [
       -375,
       69,
@@ -4892,7 +4872,7 @@
     "template": [
       "hq/detail_faces/fletcher.png"
     ],
-    "roi": "WC4_GD_Anchor",
+    "roi": "WC4_GD_Start",
     "roi_offset": [
       -375,
       69,
@@ -4914,7 +4894,7 @@
     "template": [
       "hq/detail_faces/nasser.png"
     ],
-    "roi": "WC4_GD_Anchor",
+    "roi": "WC4_GD_Start",
     "roi_offset": [
       -375,
       69,
@@ -4936,7 +4916,7 @@
     "template": [
       "hq/detail_faces/slim.png"
     ],
-    "roi": "WC4_GD_Anchor",
+    "roi": "WC4_GD_Start",
     "roi_offset": [
       -375,
       69,
@@ -4958,7 +4938,7 @@
     "template": [
       "hq/detail_faces/tassigny.png"
     ],
-    "roi": "WC4_GD_Anchor",
+    "roi": "WC4_GD_Start",
     "roi_offset": [
       -375,
       69,
@@ -4980,7 +4960,7 @@
     "template": [
       "hq/detail_faces/de_gaulle.png"
     ],
-    "roi": "WC4_GD_Anchor",
+    "roi": "WC4_GD_Start",
     "roi_offset": [
       -375,
       69,
@@ -5002,7 +4982,7 @@
     "template": [
       "hq/detail_faces/zhu_de.png"
     ],
-    "roi": "WC4_GD_Anchor",
+    "roi": "WC4_GD_Start",
     "roi_offset": [
       -375,
       69,
@@ -5137,7 +5117,7 @@
     "template": [
       "hq/detail_faces/schmidhuber.png"
     ],
-    "roi": "WC4_GD_Anchor",
+    "roi": "WC4_GD_Start",
     "roi_offset": [
       -375,
       69,
@@ -5159,7 +5139,7 @@
     "template": [
       "hq/detail_faces/wainwright.png"
     ],
-    "roi": "WC4_GD_Anchor",
+    "roi": "WC4_GD_Start",
     "roi_offset": [
       -375,
       69,
@@ -5181,7 +5161,7 @@
     "template": [
       "hq/detail_faces/helfrich.png"
     ],
-    "roi": "WC4_GD_Anchor",
+    "roi": "WC4_GD_Start",
     "roi_offset": [
       -375,
       69,
@@ -5203,7 +5183,7 @@
     "template": [
       "hq/detail_faces/terauchi.png"
     ],
-    "roi": "WC4_GD_Anchor",
+    "roi": "WC4_GD_Start",
     "roi_offset": [
       -375,
       69,
@@ -5225,7 +5205,7 @@
     "template": [
       "hq/detail_faces/katukov.png"
     ],
-    "roi": "WC4_GD_Anchor",
+    "roi": "WC4_GD_Start",
     "roi_offset": [
       -375,
       69,
@@ -5247,7 +5227,7 @@
     "template": [
       "hq/detail_faces/meretskov.png"
     ],
-    "roi": "WC4_GD_Anchor",
+    "roi": "WC4_GD_Start",
     "roi_offset": [
       -375,
       69,
@@ -5269,7 +5249,7 @@
     "template": [
       "hq/detail_faces/pavlov.png"
     ],
-    "roi": "WC4_GD_Anchor",
+    "roi": "WC4_GD_Start",
     "roi_offset": [
       -375,
       69,
@@ -5291,7 +5271,7 @@
     "template": [
       "hq/detail_faces/arnim.png"
     ],
-    "roi": "WC4_GD_Anchor",
+    "roi": "WC4_GD_Start",
     "roi_offset": [
       -375,
       69,
@@ -5313,7 +5293,7 @@
     "template": [
       "hq/detail_faces/horton.png"
     ],
-    "roi": "WC4_GD_Anchor",
+    "roi": "WC4_GD_Start",
     "roi_offset": [
       -375,
       69,
@@ -5335,7 +5315,7 @@
     "template": [
       "hq/detail_faces/manstein.png"
     ],
-    "roi": "WC4_GD_Anchor",
+    "roi": "WC4_GD_Start",
     "roi_offset": [
       -375,
       69,
@@ -5357,7 +5337,7 @@
     "template": [
       "hq/detail_faces/konev.png"
     ],
-    "roi": "WC4_GD_Anchor",
+    "roi": "WC4_GD_Start",
     "roi_offset": [
       -375,
       69,
@@ -5379,7 +5359,7 @@
     "template": [
       "hq/detail_faces/yamaguchi.png"
     ],
-    "roi": "WC4_GD_Anchor",
+    "roi": "WC4_GD_Start",
     "roi_offset": [
       -375,
       69,
@@ -5401,7 +5381,7 @@
     "template": [
       "hq/detail_faces/darlan.png"
     ],
-    "roi": "WC4_GD_Anchor",
+    "roi": "WC4_GD_Start",
     "roi_offset": [
       -375,
       69,
@@ -5423,7 +5403,7 @@
     "template": [
       "hq/detail_faces/arnold.png"
     ],
-    "roi": "WC4_GD_Anchor",
+    "roi": "WC4_GD_Start",
     "roi_offset": [
       -375,
       69,
@@ -5445,7 +5425,7 @@
     "template": [
       "hq/detail_faces/guderian.png"
     ],
-    "roi": "WC4_GD_Anchor",
+    "roi": "WC4_GD_Start",
     "roi_offset": [
       -375,
       69,
@@ -5467,7 +5447,7 @@
     "template": [
       "hq/detail_faces/dowding.png"
     ],
-    "roi": "WC4_GD_Anchor",
+    "roi": "WC4_GD_Start",
     "roi_offset": [
       -375,
       69,
@@ -5489,7 +5469,7 @@
     "template": [
       "hq/detail_faces/chennault.png"
     ],
-    "roi": "WC4_GD_Anchor",
+    "roi": "WC4_GD_Start",
     "roi_offset": [
       -375,
       69,
@@ -5511,7 +5491,7 @@
     "template": [
       "hq/detail_faces/graziani.png"
     ],
-    "roi": "WC4_GD_Anchor",
+    "roi": "WC4_GD_Start",
     "roi_offset": [
       -375,
       69,
@@ -5533,7 +5513,7 @@
     "template": [
       "hq/detail_faces/yamashita.png"
     ],
-    "roi": "WC4_GD_Anchor",
+    "roi": "WC4_GD_Start",
     "roi_offset": [
       -375,
       69,
@@ -5555,7 +5535,7 @@
     "template": [
       "hq/detail_faces/patton.png"
     ],
-    "roi": "WC4_GD_Anchor",
+    "roi": "WC4_GD_Start",
     "roi_offset": [
       -375,
       69,
@@ -5577,7 +5557,7 @@
     "template": [
       "hq/detail_faces/paulus.png"
     ],
-    "roi": "WC4_GD_Anchor",
+    "roi": "WC4_GD_Start",
     "roi_offset": [
       -375,
       69,
@@ -5599,7 +5579,7 @@
     "template": [
       "hq/detail_faces/balck.png"
     ],
-    "roi": "WC4_GD_Anchor",
+    "roi": "WC4_GD_Start",
     "roi_offset": [
       -375,
       69,
@@ -5621,7 +5601,7 @@
     "template": [
       "hq/detail_faces/montgomery.png"
     ],
-    "roi": "WC4_GD_Anchor",
+    "roi": "WC4_GD_Start",
     "roi_offset": [
       -375,
       69,
@@ -5643,7 +5623,7 @@
     "template": [
       "hq/detail_faces/weygand.png"
     ],
-    "roi": "WC4_GD_Anchor",
+    "roi": "WC4_GD_Start",
     "roi_offset": [
       -375,
       69,
@@ -5665,7 +5645,7 @@
     "template": [
       "hq/detail_faces/yamamoto.png"
     ],
-    "roi": "WC4_GD_Anchor",
+    "roi": "WC4_GD_Start",
     "roi_offset": [
       -375,
       69,
@@ -5687,7 +5667,7 @@
     "template": [
       "hq/detail_faces/raeder.png"
     ],
-    "roi": "WC4_GD_Anchor",
+    "roi": "WC4_GD_Start",
     "roi_offset": [
       -375,
       69,
@@ -5709,7 +5689,7 @@
     "template": [
       "hq/detail_faces/brooke.png"
     ],
-    "roi": "WC4_GD_Anchor",
+    "roi": "WC4_GD_Start",
     "roi_offset": [
       -375,
       69,
@@ -5731,7 +5711,7 @@
     "template": [
       "hq/detail_faces/macarthur.png"
     ],
-    "roi": "WC4_GD_Anchor",
+    "roi": "WC4_GD_Start",
     "roi_offset": [
       -375,
       69,
@@ -5753,7 +5733,7 @@
     "template": [
       "hq/detail_faces/rokossovsky.png"
     ],
-    "roi": "WC4_GD_Anchor",
+    "roi": "WC4_GD_Start",
     "roi_offset": [
       -375,
       69,
@@ -5775,7 +5755,7 @@
     "template": [
       "hq/detail_faces/donitz.png"
     ],
-    "roi": "WC4_GD_Anchor",
+    "roi": "WC4_GD_Start",
     "roi_offset": [
       -375,
       69,
@@ -5797,7 +5777,7 @@
     "template": [
       "hq/detail_faces/rundstedt.png"
     ],
-    "roi": "WC4_GD_Anchor",
+    "roi": "WC4_GD_Start",
     "roi_offset": [
       -375,
       69,
@@ -5819,7 +5799,7 @@
     "template": [
       "hq/detail_faces/rommel.png"
     ],
-    "roi": "WC4_GD_Anchor",
+    "roi": "WC4_GD_Start",
     "roi_offset": [
       -375,
       69,
@@ -5841,7 +5821,7 @@
     "template": [
       "hq/detail_faces/nimitz.png"
     ],
-    "roi": "WC4_GD_Anchor",
+    "roi": "WC4_GD_Start",
     "roi_offset": [
       -375,
       69,
@@ -5863,7 +5843,7 @@
     "template": [
       "hq/detail_faces/eisenhower.png"
     ],
-    "roi": "WC4_GD_Anchor",
+    "roi": "WC4_GD_Start",
     "roi_offset": [
       -375,
       69,
@@ -5885,7 +5865,7 @@
     "template": [
       "hq/detail_faces/zhukov.png"
     ],
-    "roi": "WC4_GD_Anchor",
+    "roi": "WC4_GD_Start",
     "roi_offset": [
       -375,
       69,
@@ -5907,7 +5887,7 @@
     "template": [
       "hq/detail_faces/marshall.png"
     ],
-    "roi": "WC4_GD_Anchor",
+    "roi": "WC4_GD_Start",
     "roi_offset": [
       -375,
       69,
@@ -5929,7 +5909,7 @@
     "template": [
       "hq/detail_faces/malinovsky.png"
     ],
-    "roi": "WC4_GD_Anchor",
+    "roi": "WC4_GD_Start",
     "roi_offset": [
       -375,
       69,
@@ -5951,7 +5931,7 @@
     "template": [
       "hq/detail_faces/novikov.png"
     ],
-    "roi": "WC4_GD_Anchor",
+    "roi": "WC4_GD_Start",
     "roi_offset": [
       -375,
       69,
@@ -5973,7 +5953,7 @@
     "template": [
       "hq/detail_faces/leeb.png"
     ],
-    "roi": "WC4_GD_Anchor",
+    "roi": "WC4_GD_Start",
     "roi_offset": [
       -375,
       69,
@@ -5995,7 +5975,7 @@
     "template": [
       "hq/detail_faces/chuikov.png"
     ],
-    "roi": "WC4_GD_Anchor",
+    "roi": "WC4_GD_Start",
     "roi_offset": [
       -375,
       69,
@@ -6017,7 +5997,7 @@
     "template": [
       "hq/detail_faces/sikorski.png"
     ],
-    "roi": "WC4_GD_Anchor",
+    "roi": "WC4_GD_Start",
     "roi_offset": [
       -375,
       69,
@@ -6039,7 +6019,7 @@
     "template": [
       "hq/detail_faces/inonu.png"
     ],
-    "roi": "WC4_GD_Anchor",
+    "roi": "WC4_GD_Start",
     "roi_offset": [
       -375,
       69,
@@ -6061,7 +6041,7 @@
     "template": [
       "hq/detail_faces/halsey.png"
     ],
-    "roi": "WC4_GD_Anchor",
+    "roi": "WC4_GD_Start",
     "roi_offset": [
       -375,
       69,
@@ -6083,7 +6063,7 @@
     "template": [
       "hq/detail_faces/vatutin.png"
     ],
-    "roi": "WC4_GD_Anchor",
+    "roi": "WC4_GD_Start",
     "roi_offset": [
       -375,
       69,
@@ -6105,7 +6085,7 @@
     "template": [
       "hq/detail_faces/sun_liren.png"
     ],
-    "roi": "WC4_GD_Anchor",
+    "roi": "WC4_GD_Start",
     "roi_offset": [
       -375,
       69,
@@ -6127,7 +6107,7 @@
     "template": [
       "hq/detail_faces/alexander.png"
     ],
-    "roi": "WC4_GD_Anchor",
+    "roi": "WC4_GD_Start",
     "roi_offset": [
       -375,
       69,
@@ -6149,7 +6129,7 @@
     "template": [
       "hq/detail_faces/nenonen.png"
     ],
-    "roi": "WC4_GD_Anchor",
+    "roi": "WC4_GD_Start",
     "roi_offset": [
       -375,
       69,
@@ -6171,7 +6151,7 @@
     "template": [
       "hq/detail_faces/leclerc.png"
     ],
-    "roi": "WC4_GD_Anchor",
+    "roi": "WC4_GD_Start",
     "roi_offset": [
       -375,
       69,
@@ -6193,7 +6173,7 @@
     "template": [
       "hq/detail_faces/anders.png"
     ],
-    "roi": "WC4_GD_Anchor",
+    "roi": "WC4_GD_Start",
     "roi_offset": [
       -375,
       69,
@@ -6215,7 +6195,7 @@
     "template": [
       "hq/detail_faces/gariboldi.png"
     ],
-    "roi": "WC4_GD_Anchor",
+    "roi": "WC4_GD_Start",
     "roi_offset": [
       -375,
       69,
@@ -6237,7 +6217,7 @@
     "template": [
       "hq/detail_faces/luigi.png"
     ],
-    "roi": "WC4_GD_Anchor",
+    "roi": "WC4_GD_Start",
     "roi_offset": [
       -375,
       69,
@@ -6259,7 +6239,7 @@
     "template": [
       "hq/detail_faces/govorov.png"
     ],
-    "roi": "WC4_GD_Anchor",
+    "roi": "WC4_GD_Start",
     "roi_offset": [
       -375,
       69,
@@ -6281,7 +6261,7 @@
     "template": [
       "hq/detail_faces/juliusz.png"
     ],
-    "roi": "WC4_GD_Anchor",
+    "roi": "WC4_GD_Start",
     "roi_offset": [
       -375,
       69,
@@ -6303,7 +6283,7 @@
     "template": [
       "hq/detail_faces/ozawa.png"
     ],
-    "roi": "WC4_GD_Anchor",
+    "roi": "WC4_GD_Start",
     "roi_offset": [
       -375,
       69,
@@ -6325,7 +6305,7 @@
     "template": [
       "hq/detail_faces/bittrich.png"
     ],
-    "roi": "WC4_GD_Anchor",
+    "roi": "WC4_GD_Start",
     "roi_offset": [
       -375,
       69,
@@ -6347,7 +6327,7 @@
     "template": [
       "hq/detail_faces/nagumo.png"
     ],
-    "roi": "WC4_GD_Anchor",
+    "roi": "WC4_GD_Start",
     "roi_offset": [
       -375,
       69,
@@ -6369,7 +6349,7 @@
     "template": [
       "hq/detail_faces/doolittle.png"
     ],
-    "roi": "WC4_GD_Anchor",
+    "roi": "WC4_GD_Start",
     "roi_offset": [
       -375,
       69,
@@ -6391,7 +6371,7 @@
     "template": [
       "hq/detail_faces/hoth.png"
     ],
-    "roi": "WC4_GD_Anchor",
+    "roi": "WC4_GD_Start",
     "roi_offset": [
       -375,
       69,
@@ -6413,7 +6393,7 @@
     "template": [
       "hq/detail_faces/bastico.png"
     ],
-    "roi": "WC4_GD_Anchor",
+    "roi": "WC4_GD_Start",
     "roi_offset": [
       -375,
       69,
@@ -6435,7 +6415,7 @@
     "template": [
       "hq/detail_faces/clark.png"
     ],
-    "roi": "WC4_GD_Anchor",
+    "roi": "WC4_GD_Start",
     "roi_offset": [
       -375,
       69,
@@ -6457,7 +6437,7 @@
     "template": [
       "hq/detail_faces/list.png"
     ],
-    "roi": "WC4_GD_Anchor",
+    "roi": "WC4_GD_Start",
     "roi_offset": [
       -375,
       69,
@@ -6479,7 +6459,7 @@
     "template": [
       "hq/detail_faces/timoshenko.png"
     ],
-    "roi": "WC4_GD_Anchor",
+    "roi": "WC4_GD_Start",
     "roi_offset": [
       -375,
       69,
@@ -6501,7 +6481,7 @@
     "template": [
       "hq/detail_faces/falkenhorst.png"
     ],
-    "roi": "WC4_GD_Anchor",
+    "roi": "WC4_GD_Start",
     "roi_offset": [
       -375,
       69,
@@ -6523,7 +6503,7 @@
     "template": [
       "hq/detail_faces/model.png"
     ],
-    "roi": "WC4_GD_Anchor",
+    "roi": "WC4_GD_Start",
     "roi_offset": [
       -375,
       69,
@@ -6545,7 +6525,7 @@
     "template": [
       "hq/detail_faces/simonds.png"
     ],
-    "roi": "WC4_GD_Anchor",
+    "roi": "WC4_GD_Start",
     "roi_offset": [
       -375,
       69,
@@ -6567,7 +6547,7 @@
     "template": [
       "hq/detail_faces/weidling.png"
     ],
-    "roi": "WC4_GD_Anchor",
+    "roi": "WC4_GD_Start",
     "roi_offset": [
       -375,
       69,
@@ -6589,7 +6569,7 @@
     "template": [
       "hq/detail_faces/brauchitsch.png"
     ],
-    "roi": "WC4_GD_Anchor",
+    "roi": "WC4_GD_Start",
     "roi_offset": [
       -375,
       69,
@@ -6611,7 +6591,7 @@
     "template": [
       "hq/detail_faces/mikawa.png"
     ],
-    "roi": "WC4_GD_Anchor",
+    "roi": "WC4_GD_Start",
     "roi_offset": [
       -375,
       69,
@@ -6633,7 +6613,7 @@
     "template": [
       "hq/detail_faces/koenig.png"
     ],
-    "roi": "WC4_GD_Anchor",
+    "roi": "WC4_GD_Start",
     "roi_offset": [
       -375,
       69,
@@ -6655,7 +6635,7 @@
     "template": [
       "hq/detail_faces/mountbatten.png"
     ],
-    "roi": "WC4_GD_Anchor",
+    "roi": "WC4_GD_Start",
     "roi_offset": [
       -375,
       69,
@@ -6677,7 +6657,7 @@
     "template": [
       "hq/detail_faces/vasily.png"
     ],
-    "roi": "WC4_GD_Anchor",
+    "roi": "WC4_GD_Start",
     "roi_offset": [
       -375,
       69,
@@ -6699,7 +6679,7 @@
     "template": [
       "hq/detail_faces/alberto.png"
     ],
-    "roi": "WC4_GD_Anchor",
+    "roi": "WC4_GD_Start",
     "roi_offset": [
       -375,
       69,
@@ -6721,7 +6701,7 @@
     "template": [
       "hq/detail_faces/lkhagvasuren.png"
     ],
-    "roi": "WC4_GD_Anchor",
+    "roi": "WC4_GD_Start",
     "roi_offset": [
       -375,
       69,
@@ -6743,7 +6723,7 @@
     "template": [
       "hq/detail_faces/smigly.png"
     ],
-    "roi": "WC4_GD_Anchor",
+    "roi": "WC4_GD_Start",
     "roi_offset": [
       -375,
       69,
@@ -6765,7 +6745,7 @@
     "template": [
       "hq/detail_faces/leslie.png"
     ],
-    "roi": "WC4_GD_Anchor",
+    "roi": "WC4_GD_Start",
     "roi_offset": [
       -375,
       69,
@@ -6787,7 +6767,7 @@
     "template": [
       "hq/detail_faces/kesselring.png"
     ],
-    "roi": "WC4_GD_Anchor",
+    "roi": "WC4_GD_Start",
     "roi_offset": [
       -375,
       69,
@@ -6809,7 +6789,7 @@
     "template": [
       "hq/detail_faces/higuchi.png"
     ],
-    "roi": "WC4_GD_Anchor",
+    "roi": "WC4_GD_Start",
     "roi_offset": [
       -375,
       69,
@@ -6831,7 +6811,7 @@
     "template": [
       "hq/detail_faces/zhang_zizhong.png"
     ],
-    "roi": "WC4_GD_Anchor",
+    "roi": "WC4_GD_Start",
     "roi_offset": [
       -375,
       69,
@@ -6853,7 +6833,7 @@
     "template": [
       "hq/detail_faces/vasilevsky.png"
     ],
-    "roi": "WC4_GD_Anchor",
+    "roi": "WC4_GD_Start",
     "roi_offset": [
       -375,
       69,
@@ -6875,7 +6855,7 @@
     "template": [
       "hq/detail_faces/peng_dehuai.png"
     ],
-    "roi": "WC4_GD_Anchor",
+    "roi": "WC4_GD_Start",
     "roi_offset": [
       -375,
       69,
@@ -6897,7 +6877,7 @@
     "template": [
       "hq/detail_faces/mannerheim.png"
     ],
-    "roi": "WC4_GD_Anchor",
+    "roi": "WC4_GD_Start",
     "roi_offset": [
       -375,
       69,
@@ -6919,7 +6899,7 @@
     "template": [
       "hq/detail_faces/bradley.png"
     ],
-    "roi": "WC4_GD_Anchor",
+    "roi": "WC4_GD_Start",
     "roi_offset": [
       -375,
       69,
@@ -6941,7 +6921,7 @@
     "template": [
       "hq/detail_faces/tito.png"
     ],
-    "roi": "WC4_GD_Anchor",
+    "roi": "WC4_GD_Start",
     "roi_offset": [
       -375,
       69,
@@ -6963,7 +6943,7 @@
     "template": [
       "hq/detail_faces/kuribayashi.png"
     ],
-    "roi": "WC4_GD_Anchor",
+    "roi": "WC4_GD_Start",
     "roi_offset": [
       -375,
       69,
@@ -6985,7 +6965,7 @@
     "template": [
       "hq/detail_faces/crerar.png"
     ],
-    "roi": "WC4_GD_Anchor",
+    "roi": "WC4_GD_Start",
     "roi_offset": [
       -375,
       69,
@@ -7007,7 +6987,7 @@
     "template": [
       "hq/detail_faces/bagramyan.png"
     ],
-    "roi": "WC4_GD_Anchor",
+    "roi": "WC4_GD_Start",
     "roi_offset": [
       -375,
       69,
@@ -7029,7 +7009,7 @@
     "template": [
       "hq/detail_faces/messe.png"
     ],
-    "roi": "WC4_GD_Anchor",
+    "roi": "WC4_GD_Start",
     "roi_offset": [
       -375,
       69,
@@ -7051,7 +7031,7 @@
     "template": [
       "hq/detail_faces/badoglio.png"
     ],
-    "roi": "WC4_GD_Anchor",
+    "roi": "WC4_GD_Start",
     "roi_offset": [
       -375,
       69,
@@ -7073,7 +7053,7 @@
     "template": [
       "hq/detail_faces/kassem.png"
     ],
-    "roi": "WC4_GD_Anchor",
+    "roi": "WC4_GD_Start",
     "roi_offset": [
       -375,
       69,
@@ -7095,7 +7075,7 @@
     "template": [
       "hq/detail_faces/pahlavi.png"
     ],
-    "roi": "WC4_GD_Anchor",
+    "roi": "WC4_GD_Start",
     "roi_offset": [
       -375,
       69,
@@ -7117,7 +7097,7 @@
     "template": [
       "hq/detail_faces/kimmel.png"
     ],
-    "roi": "WC4_GD_Anchor",
+    "roi": "WC4_GD_Start",
     "roi_offset": [
       -375,
       69,
@@ -7139,7 +7119,7 @@
     "template": [
       "hq/detail_faces/percival.png"
     ],
-    "roi": "WC4_GD_Anchor",
+    "roi": "WC4_GD_Start",
     "roi_offset": [
       -375,
       69,
@@ -7161,7 +7141,7 @@
     "template": [
       "hq/detail_faces/auchinleck.png"
     ],
-    "roi": "WC4_GD_Anchor",
+    "roi": "WC4_GD_Start",
     "roi_offset": [
       -375,
       69,
@@ -7183,7 +7163,7 @@
     "template": [
       "hq/detail_faces/kuznetsov.png"
     ],
-    "roi": "WC4_GD_Anchor",
+    "roi": "WC4_GD_Start",
     "roi_offset": [
       -375,
       69,
@@ -7205,7 +7185,7 @@
     "template": [
       "hq/detail_faces/blamey.png"
     ],
-    "roi": "WC4_GD_Anchor",
+    "roi": "WC4_GD_Start",
     "roi_offset": [
       -375,
       69,
@@ -7227,7 +7207,7 @@
     "template": [
       "hq/detail_faces/heinrici.png"
     ],
-    "roi": "WC4_GD_Anchor",
+    "roi": "WC4_GD_Start",
     "roi_offset": [
       -375,
       69,
@@ -7249,7 +7229,7 @@
     "template": [
       "hq/detail_faces/bock.png"
     ],
-    "roi": "WC4_GD_Anchor",
+    "roi": "WC4_GD_Start",
     "roi_offset": [
       -375,
       69,
@@ -7271,7 +7251,7 @@
     "template": [
       "hq/detail_faces/fletcher.png"
     ],
-    "roi": "WC4_GD_Anchor",
+    "roi": "WC4_GD_Start",
     "roi_offset": [
       -375,
       69,
@@ -7293,7 +7273,7 @@
     "template": [
       "hq/detail_faces/nasser.png"
     ],
-    "roi": "WC4_GD_Anchor",
+    "roi": "WC4_GD_Start",
     "roi_offset": [
       -375,
       69,
@@ -7315,7 +7295,7 @@
     "template": [
       "hq/detail_faces/slim.png"
     ],
-    "roi": "WC4_GD_Anchor",
+    "roi": "WC4_GD_Start",
     "roi_offset": [
       -375,
       69,
@@ -7337,7 +7317,7 @@
     "template": [
       "hq/detail_faces/tassigny.png"
     ],
-    "roi": "WC4_GD_Anchor",
+    "roi": "WC4_GD_Start",
     "roi_offset": [
       -375,
       69,
@@ -7359,7 +7339,7 @@
     "template": [
       "hq/detail_faces/de_gaulle.png"
     ],
-    "roi": "WC4_GD_Anchor",
+    "roi": "WC4_GD_Start",
     "roi_offset": [
       -375,
       69,
@@ -7381,7 +7361,7 @@
     "template": [
       "hq/detail_faces/zhu_de.png"
     ],
-    "roi": "WC4_GD_Anchor",
+    "roi": "WC4_GD_Start",
     "roi_offset": [
       -375,
       69,
@@ -7415,7 +7395,7 @@
           255
         ],
         "count": 90,
-        "roi": "WC4_GD_Anchor",
+        "roi": "WC4_GD_Start",
         "roi_offset": [
           198,
           77,
@@ -7437,7 +7417,7 @@
           255
         ],
         "count": 90,
-        "roi": "WC4_GD_Anchor",
+        "roi": "WC4_GD_Start",
         "roi_offset": [
           198,
           77,
@@ -7459,7 +7439,7 @@
           255
         ],
         "count": 90,
-        "roi": "WC4_GD_Anchor",
+        "roi": "WC4_GD_Start",
         "roi_offset": [
           198,
           77,
@@ -7505,7 +7485,7 @@
           255
         ],
         "count": 90,
-        "roi": "WC4_GD_Anchor",
+        "roi": "WC4_GD_Start",
         "roi_offset": [
           162,
           77,
@@ -7527,7 +7507,7 @@
           255
         ],
         "count": 90,
-        "roi": "WC4_GD_Anchor",
+        "roi": "WC4_GD_Start",
         "roi_offset": [
           162,
           77,
@@ -7549,7 +7529,7 @@
           255
         ],
         "count": 90,
-        "roi": "WC4_GD_Anchor",
+        "roi": "WC4_GD_Start",
         "roi_offset": [
           162,
           77,
@@ -7595,7 +7575,7 @@
           255
         ],
         "count": 90,
-        "roi": "WC4_GD_Anchor",
+        "roi": "WC4_GD_Start",
         "roi_offset": [
           125,
           77,
@@ -7617,7 +7597,7 @@
           255
         ],
         "count": 90,
-        "roi": "WC4_GD_Anchor",
+        "roi": "WC4_GD_Start",
         "roi_offset": [
           125,
           77,
@@ -7639,7 +7619,7 @@
           255
         ],
         "count": 90,
-        "roi": "WC4_GD_Anchor",
+        "roi": "WC4_GD_Start",
         "roi_offset": [
           125,
           77,
@@ -7685,7 +7665,7 @@
           255
         ],
         "count": 90,
-        "roi": "WC4_GD_Anchor",
+        "roi": "WC4_GD_Start",
         "roi_offset": [
           89,
           77,
@@ -7707,7 +7687,7 @@
           255
         ],
         "count": 90,
-        "roi": "WC4_GD_Anchor",
+        "roi": "WC4_GD_Start",
         "roi_offset": [
           89,
           77,
@@ -7729,7 +7709,7 @@
           255
         ],
         "count": 90,
-        "roi": "WC4_GD_Anchor",
+        "roi": "WC4_GD_Start",
         "roi_offset": [
           89,
           77,
@@ -7775,7 +7755,7 @@
           255
         ],
         "count": 90,
-        "roi": "WC4_GD_Anchor",
+        "roi": "WC4_GD_Start",
         "roi_offset": [
           52,
           77,
@@ -7797,7 +7777,7 @@
           255
         ],
         "count": 90,
-        "roi": "WC4_GD_Anchor",
+        "roi": "WC4_GD_Start",
         "roi_offset": [
           52,
           77,
@@ -7819,7 +7799,7 @@
           255
         ],
         "count": 90,
-        "roi": "WC4_GD_Anchor",
+        "roi": "WC4_GD_Start",
         "roi_offset": [
           52,
           77,
@@ -7865,7 +7845,7 @@
           255
         ],
         "count": 90,
-        "roi": "WC4_GD_Anchor",
+        "roi": "WC4_GD_Start",
         "roi_offset": [
           16,
           77,
@@ -7887,7 +7867,7 @@
           255
         ],
         "count": 90,
-        "roi": "WC4_GD_Anchor",
+        "roi": "WC4_GD_Start",
         "roi_offset": [
           16,
           77,
@@ -7909,7 +7889,7 @@
           255
         ],
         "count": 90,
-        "roi": "WC4_GD_Anchor",
+        "roi": "WC4_GD_Start",
         "roi_offset": [
           16,
           77,
@@ -7955,7 +7935,7 @@
           255
         ],
         "count": 90,
-        "roi": "WC4_GD_Anchor",
+        "roi": "WC4_GD_Start",
         "roi_offset": [
           198,
           158,
@@ -7977,7 +7957,7 @@
           255
         ],
         "count": 90,
-        "roi": "WC4_GD_Anchor",
+        "roi": "WC4_GD_Start",
         "roi_offset": [
           198,
           158,
@@ -7999,7 +7979,7 @@
           255
         ],
         "count": 90,
-        "roi": "WC4_GD_Anchor",
+        "roi": "WC4_GD_Start",
         "roi_offset": [
           198,
           158,
@@ -8045,7 +8025,7 @@
           255
         ],
         "count": 90,
-        "roi": "WC4_GD_Anchor",
+        "roi": "WC4_GD_Start",
         "roi_offset": [
           162,
           158,
@@ -8067,7 +8047,7 @@
           255
         ],
         "count": 90,
-        "roi": "WC4_GD_Anchor",
+        "roi": "WC4_GD_Start",
         "roi_offset": [
           162,
           158,
@@ -8089,7 +8069,7 @@
           255
         ],
         "count": 90,
-        "roi": "WC4_GD_Anchor",
+        "roi": "WC4_GD_Start",
         "roi_offset": [
           162,
           158,
@@ -8135,7 +8115,7 @@
           255
         ],
         "count": 90,
-        "roi": "WC4_GD_Anchor",
+        "roi": "WC4_GD_Start",
         "roi_offset": [
           125,
           158,
@@ -8157,7 +8137,7 @@
           255
         ],
         "count": 90,
-        "roi": "WC4_GD_Anchor",
+        "roi": "WC4_GD_Start",
         "roi_offset": [
           125,
           158,
@@ -8179,7 +8159,7 @@
           255
         ],
         "count": 90,
-        "roi": "WC4_GD_Anchor",
+        "roi": "WC4_GD_Start",
         "roi_offset": [
           125,
           158,
@@ -8225,7 +8205,7 @@
           255
         ],
         "count": 90,
-        "roi": "WC4_GD_Anchor",
+        "roi": "WC4_GD_Start",
         "roi_offset": [
           89,
           158,
@@ -8247,7 +8227,7 @@
           255
         ],
         "count": 90,
-        "roi": "WC4_GD_Anchor",
+        "roi": "WC4_GD_Start",
         "roi_offset": [
           89,
           158,
@@ -8269,7 +8249,7 @@
           255
         ],
         "count": 90,
-        "roi": "WC4_GD_Anchor",
+        "roi": "WC4_GD_Start",
         "roi_offset": [
           89,
           158,
@@ -8315,7 +8295,7 @@
           255
         ],
         "count": 90,
-        "roi": "WC4_GD_Anchor",
+        "roi": "WC4_GD_Start",
         "roi_offset": [
           52,
           158,
@@ -8337,7 +8317,7 @@
           255
         ],
         "count": 90,
-        "roi": "WC4_GD_Anchor",
+        "roi": "WC4_GD_Start",
         "roi_offset": [
           52,
           158,
@@ -8359,7 +8339,7 @@
           255
         ],
         "count": 90,
-        "roi": "WC4_GD_Anchor",
+        "roi": "WC4_GD_Start",
         "roi_offset": [
           52,
           158,
@@ -8405,7 +8385,7 @@
           255
         ],
         "count": 90,
-        "roi": "WC4_GD_Anchor",
+        "roi": "WC4_GD_Start",
         "roi_offset": [
           16,
           158,
@@ -8427,7 +8407,7 @@
           255
         ],
         "count": 90,
-        "roi": "WC4_GD_Anchor",
+        "roi": "WC4_GD_Start",
         "roi_offset": [
           16,
           158,
@@ -8449,7 +8429,7 @@
           255
         ],
         "count": 90,
-        "roi": "WC4_GD_Anchor",
+        "roi": "WC4_GD_Start",
         "roi_offset": [
           16,
           158,
@@ -8495,7 +8475,7 @@
           255
         ],
         "count": 90,
-        "roi": "WC4_GD_Anchor",
+        "roi": "WC4_GD_Start",
         "roi_offset": [
           198,
           238,
@@ -8517,7 +8497,7 @@
           255
         ],
         "count": 90,
-        "roi": "WC4_GD_Anchor",
+        "roi": "WC4_GD_Start",
         "roi_offset": [
           198,
           238,
@@ -8539,7 +8519,7 @@
           255
         ],
         "count": 90,
-        "roi": "WC4_GD_Anchor",
+        "roi": "WC4_GD_Start",
         "roi_offset": [
           198,
           238,
@@ -8585,7 +8565,7 @@
           255
         ],
         "count": 90,
-        "roi": "WC4_GD_Anchor",
+        "roi": "WC4_GD_Start",
         "roi_offset": [
           162,
           238,
@@ -8607,7 +8587,7 @@
           255
         ],
         "count": 90,
-        "roi": "WC4_GD_Anchor",
+        "roi": "WC4_GD_Start",
         "roi_offset": [
           162,
           238,
@@ -8629,7 +8609,7 @@
           255
         ],
         "count": 90,
-        "roi": "WC4_GD_Anchor",
+        "roi": "WC4_GD_Start",
         "roi_offset": [
           162,
           238,
@@ -8675,7 +8655,7 @@
           255
         ],
         "count": 90,
-        "roi": "WC4_GD_Anchor",
+        "roi": "WC4_GD_Start",
         "roi_offset": [
           125,
           238,
@@ -8697,7 +8677,7 @@
           255
         ],
         "count": 90,
-        "roi": "WC4_GD_Anchor",
+        "roi": "WC4_GD_Start",
         "roi_offset": [
           125,
           238,
@@ -8719,7 +8699,7 @@
           255
         ],
         "count": 90,
-        "roi": "WC4_GD_Anchor",
+        "roi": "WC4_GD_Start",
         "roi_offset": [
           125,
           238,
@@ -8765,7 +8745,7 @@
           255
         ],
         "count": 90,
-        "roi": "WC4_GD_Anchor",
+        "roi": "WC4_GD_Start",
         "roi_offset": [
           89,
           238,
@@ -8787,7 +8767,7 @@
           255
         ],
         "count": 90,
-        "roi": "WC4_GD_Anchor",
+        "roi": "WC4_GD_Start",
         "roi_offset": [
           89,
           238,
@@ -8809,7 +8789,7 @@
           255
         ],
         "count": 90,
-        "roi": "WC4_GD_Anchor",
+        "roi": "WC4_GD_Start",
         "roi_offset": [
           89,
           238,
@@ -8855,7 +8835,7 @@
           255
         ],
         "count": 90,
-        "roi": "WC4_GD_Anchor",
+        "roi": "WC4_GD_Start",
         "roi_offset": [
           52,
           238,
@@ -8877,7 +8857,7 @@
           255
         ],
         "count": 90,
-        "roi": "WC4_GD_Anchor",
+        "roi": "WC4_GD_Start",
         "roi_offset": [
           52,
           238,
@@ -8899,7 +8879,7 @@
           255
         ],
         "count": 90,
-        "roi": "WC4_GD_Anchor",
+        "roi": "WC4_GD_Start",
         "roi_offset": [
           52,
           238,
@@ -8945,7 +8925,7 @@
           255
         ],
         "count": 90,
-        "roi": "WC4_GD_Anchor",
+        "roi": "WC4_GD_Start",
         "roi_offset": [
           16,
           238,
@@ -8967,7 +8947,7 @@
           255
         ],
         "count": 90,
-        "roi": "WC4_GD_Anchor",
+        "roi": "WC4_GD_Start",
         "roi_offset": [
           16,
           238,
@@ -8989,7 +8969,7 @@
           255
         ],
         "count": 90,
-        "roi": "WC4_GD_Anchor",
+        "roi": "WC4_GD_Start",
         "roi_offset": [
           16,
           238,
@@ -9035,7 +9015,7 @@
           255
         ],
         "count": 90,
-        "roi": "WC4_GD_Anchor",
+        "roi": "WC4_GD_Start",
         "roi_offset": [
           493,
           77,
@@ -9057,7 +9037,7 @@
           255
         ],
         "count": 90,
-        "roi": "WC4_GD_Anchor",
+        "roi": "WC4_GD_Start",
         "roi_offset": [
           493,
           77,
@@ -9079,7 +9059,7 @@
           255
         ],
         "count": 90,
-        "roi": "WC4_GD_Anchor",
+        "roi": "WC4_GD_Start",
         "roi_offset": [
           493,
           77,
@@ -9125,7 +9105,7 @@
           255
         ],
         "count": 90,
-        "roi": "WC4_GD_Anchor",
+        "roi": "WC4_GD_Start",
         "roi_offset": [
           457,
           77,
@@ -9147,7 +9127,7 @@
           255
         ],
         "count": 90,
-        "roi": "WC4_GD_Anchor",
+        "roi": "WC4_GD_Start",
         "roi_offset": [
           457,
           77,
@@ -9169,7 +9149,7 @@
           255
         ],
         "count": 90,
-        "roi": "WC4_GD_Anchor",
+        "roi": "WC4_GD_Start",
         "roi_offset": [
           457,
           77,
@@ -9215,7 +9195,7 @@
           255
         ],
         "count": 90,
-        "roi": "WC4_GD_Anchor",
+        "roi": "WC4_GD_Start",
         "roi_offset": [
           421,
           77,
@@ -9237,7 +9217,7 @@
           255
         ],
         "count": 90,
-        "roi": "WC4_GD_Anchor",
+        "roi": "WC4_GD_Start",
         "roi_offset": [
           421,
           77,
@@ -9259,7 +9239,7 @@
           255
         ],
         "count": 90,
-        "roi": "WC4_GD_Anchor",
+        "roi": "WC4_GD_Start",
         "roi_offset": [
           421,
           77,
@@ -9305,7 +9285,7 @@
           255
         ],
         "count": 90,
-        "roi": "WC4_GD_Anchor",
+        "roi": "WC4_GD_Start",
         "roi_offset": [
           384,
           77,
@@ -9327,7 +9307,7 @@
           255
         ],
         "count": 90,
-        "roi": "WC4_GD_Anchor",
+        "roi": "WC4_GD_Start",
         "roi_offset": [
           384,
           77,
@@ -9349,7 +9329,7 @@
           255
         ],
         "count": 90,
-        "roi": "WC4_GD_Anchor",
+        "roi": "WC4_GD_Start",
         "roi_offset": [
           384,
           77,
@@ -9395,7 +9375,7 @@
           255
         ],
         "count": 90,
-        "roi": "WC4_GD_Anchor",
+        "roi": "WC4_GD_Start",
         "roi_offset": [
           347,
           77,
@@ -9417,7 +9397,7 @@
           255
         ],
         "count": 90,
-        "roi": "WC4_GD_Anchor",
+        "roi": "WC4_GD_Start",
         "roi_offset": [
           347,
           77,
@@ -9439,7 +9419,7 @@
           255
         ],
         "count": 90,
-        "roi": "WC4_GD_Anchor",
+        "roi": "WC4_GD_Start",
         "roi_offset": [
           347,
           77,
@@ -9485,7 +9465,7 @@
           255
         ],
         "count": 90,
-        "roi": "WC4_GD_Anchor",
+        "roi": "WC4_GD_Start",
         "roi_offset": [
           311,
           77,
@@ -9507,7 +9487,7 @@
           255
         ],
         "count": 90,
-        "roi": "WC4_GD_Anchor",
+        "roi": "WC4_GD_Start",
         "roi_offset": [
           311,
           77,
@@ -9529,7 +9509,7 @@
           255
         ],
         "count": 90,
-        "roi": "WC4_GD_Anchor",
+        "roi": "WC4_GD_Start",
         "roi_offset": [
           311,
           77,
@@ -9575,7 +9555,7 @@
           255
         ],
         "count": 90,
-        "roi": "WC4_GD_Anchor",
+        "roi": "WC4_GD_Start",
         "roi_offset": [
           493,
           158,
@@ -9597,7 +9577,7 @@
           255
         ],
         "count": 90,
-        "roi": "WC4_GD_Anchor",
+        "roi": "WC4_GD_Start",
         "roi_offset": [
           493,
           158,
@@ -9619,7 +9599,7 @@
           255
         ],
         "count": 90,
-        "roi": "WC4_GD_Anchor",
+        "roi": "WC4_GD_Start",
         "roi_offset": [
           493,
           158,
@@ -9665,7 +9645,7 @@
           255
         ],
         "count": 90,
-        "roi": "WC4_GD_Anchor",
+        "roi": "WC4_GD_Start",
         "roi_offset": [
           457,
           158,
@@ -9687,7 +9667,7 @@
           255
         ],
         "count": 90,
-        "roi": "WC4_GD_Anchor",
+        "roi": "WC4_GD_Start",
         "roi_offset": [
           457,
           158,
@@ -9709,7 +9689,7 @@
           255
         ],
         "count": 90,
-        "roi": "WC4_GD_Anchor",
+        "roi": "WC4_GD_Start",
         "roi_offset": [
           457,
           158,
@@ -9755,7 +9735,7 @@
           255
         ],
         "count": 90,
-        "roi": "WC4_GD_Anchor",
+        "roi": "WC4_GD_Start",
         "roi_offset": [
           421,
           158,
@@ -9777,7 +9757,7 @@
           255
         ],
         "count": 90,
-        "roi": "WC4_GD_Anchor",
+        "roi": "WC4_GD_Start",
         "roi_offset": [
           421,
           158,
@@ -9799,7 +9779,7 @@
           255
         ],
         "count": 90,
-        "roi": "WC4_GD_Anchor",
+        "roi": "WC4_GD_Start",
         "roi_offset": [
           421,
           158,
@@ -9845,7 +9825,7 @@
           255
         ],
         "count": 90,
-        "roi": "WC4_GD_Anchor",
+        "roi": "WC4_GD_Start",
         "roi_offset": [
           384,
           158,
@@ -9867,7 +9847,7 @@
           255
         ],
         "count": 90,
-        "roi": "WC4_GD_Anchor",
+        "roi": "WC4_GD_Start",
         "roi_offset": [
           384,
           158,
@@ -9889,7 +9869,7 @@
           255
         ],
         "count": 90,
-        "roi": "WC4_GD_Anchor",
+        "roi": "WC4_GD_Start",
         "roi_offset": [
           384,
           158,
@@ -9935,7 +9915,7 @@
           255
         ],
         "count": 90,
-        "roi": "WC4_GD_Anchor",
+        "roi": "WC4_GD_Start",
         "roi_offset": [
           347,
           158,
@@ -9957,7 +9937,7 @@
           255
         ],
         "count": 90,
-        "roi": "WC4_GD_Anchor",
+        "roi": "WC4_GD_Start",
         "roi_offset": [
           347,
           158,
@@ -9979,7 +9959,7 @@
           255
         ],
         "count": 90,
-        "roi": "WC4_GD_Anchor",
+        "roi": "WC4_GD_Start",
         "roi_offset": [
           347,
           158,
@@ -10025,7 +10005,7 @@
           255
         ],
         "count": 90,
-        "roi": "WC4_GD_Anchor",
+        "roi": "WC4_GD_Start",
         "roi_offset": [
           311,
           158,
@@ -10047,7 +10027,7 @@
           255
         ],
         "count": 90,
-        "roi": "WC4_GD_Anchor",
+        "roi": "WC4_GD_Start",
         "roi_offset": [
           311,
           158,
@@ -10069,7 +10049,7 @@
           255
         ],
         "count": 90,
-        "roi": "WC4_GD_Anchor",
+        "roi": "WC4_GD_Start",
         "roi_offset": [
           311,
           158,
@@ -10115,7 +10095,7 @@
           255
         ],
         "count": 90,
-        "roi": "WC4_GD_Anchor",
+        "roi": "WC4_GD_Start",
         "roi_offset": [
           493,
           238,
@@ -10137,7 +10117,7 @@
           255
         ],
         "count": 90,
-        "roi": "WC4_GD_Anchor",
+        "roi": "WC4_GD_Start",
         "roi_offset": [
           493,
           238,
@@ -10159,7 +10139,7 @@
           255
         ],
         "count": 90,
-        "roi": "WC4_GD_Anchor",
+        "roi": "WC4_GD_Start",
         "roi_offset": [
           493,
           238,
@@ -10205,7 +10185,7 @@
           255
         ],
         "count": 90,
-        "roi": "WC4_GD_Anchor",
+        "roi": "WC4_GD_Start",
         "roi_offset": [
           457,
           238,
@@ -10227,7 +10207,7 @@
           255
         ],
         "count": 90,
-        "roi": "WC4_GD_Anchor",
+        "roi": "WC4_GD_Start",
         "roi_offset": [
           457,
           238,
@@ -10249,7 +10229,7 @@
           255
         ],
         "count": 90,
-        "roi": "WC4_GD_Anchor",
+        "roi": "WC4_GD_Start",
         "roi_offset": [
           457,
           238,
@@ -10295,7 +10275,7 @@
           255
         ],
         "count": 90,
-        "roi": "WC4_GD_Anchor",
+        "roi": "WC4_GD_Start",
         "roi_offset": [
           421,
           238,
@@ -10317,7 +10297,7 @@
           255
         ],
         "count": 90,
-        "roi": "WC4_GD_Anchor",
+        "roi": "WC4_GD_Start",
         "roi_offset": [
           421,
           238,
@@ -10339,7 +10319,7 @@
           255
         ],
         "count": 90,
-        "roi": "WC4_GD_Anchor",
+        "roi": "WC4_GD_Start",
         "roi_offset": [
           421,
           238,
@@ -10385,7 +10365,7 @@
           255
         ],
         "count": 90,
-        "roi": "WC4_GD_Anchor",
+        "roi": "WC4_GD_Start",
         "roi_offset": [
           384,
           238,
@@ -10407,7 +10387,7 @@
           255
         ],
         "count": 90,
-        "roi": "WC4_GD_Anchor",
+        "roi": "WC4_GD_Start",
         "roi_offset": [
           384,
           238,
@@ -10429,7 +10409,7 @@
           255
         ],
         "count": 90,
-        "roi": "WC4_GD_Anchor",
+        "roi": "WC4_GD_Start",
         "roi_offset": [
           384,
           238,
@@ -10475,7 +10455,7 @@
           255
         ],
         "count": 90,
-        "roi": "WC4_GD_Anchor",
+        "roi": "WC4_GD_Start",
         "roi_offset": [
           347,
           238,
@@ -10497,7 +10477,7 @@
           255
         ],
         "count": 90,
-        "roi": "WC4_GD_Anchor",
+        "roi": "WC4_GD_Start",
         "roi_offset": [
           347,
           238,
@@ -10519,7 +10499,7 @@
           255
         ],
         "count": 90,
-        "roi": "WC4_GD_Anchor",
+        "roi": "WC4_GD_Start",
         "roi_offset": [
           347,
           238,
@@ -10565,7 +10545,7 @@
           255
         ],
         "count": 90,
-        "roi": "WC4_GD_Anchor",
+        "roi": "WC4_GD_Start",
         "roi_offset": [
           311,
           238,
@@ -10587,7 +10567,7 @@
           255
         ],
         "count": 90,
-        "roi": "WC4_GD_Anchor",
+        "roi": "WC4_GD_Start",
         "roi_offset": [
           311,
           238,
@@ -10609,7 +10589,7 @@
           255
         ],
         "count": 90,
-        "roi": "WC4_GD_Anchor",
+        "roi": "WC4_GD_Start",
         "roi_offset": [
           311,
           238,
@@ -10655,7 +10635,7 @@
           255
         ],
         "count": 250,
-        "roi": "WC4_GD_Anchor",
+        "roi": "WC4_GD_Start",
         "roi_offset": [
           -48,
           309,
@@ -10677,7 +10657,7 @@
           255
         ],
         "count": 250,
-        "roi": "WC4_GD_Anchor",
+        "roi": "WC4_GD_Start",
         "roi_offset": [
           -48,
           309,
@@ -10699,7 +10679,7 @@
           255
         ],
         "count": 250,
-        "roi": "WC4_GD_Anchor",
+        "roi": "WC4_GD_Start",
         "roi_offset": [
           -48,
           309,
@@ -10734,7 +10714,7 @@
           255
         ],
         "count": 250,
-        "roi": "WC4_GD_Anchor",
+        "roi": "WC4_GD_Start",
         "roi_offset": [
           -48,
           309,
@@ -10756,7 +10736,7 @@
           255
         ],
         "count": 250,
-        "roi": "WC4_GD_Anchor",
+        "roi": "WC4_GD_Start",
         "roi_offset": [
           -48,
           309,
@@ -10817,7 +10797,7 @@
     "template": [
       "hq/skills/street_fighting.png"
     ],
-    "roi": "WC4_GD_Anchor",
+    "roi": "WC4_GD_Start",
     "roi_offset": [
       -26,
       340,
@@ -10838,7 +10818,7 @@
     "template": [
       "hq/skills/plain_fighting.png"
     ],
-    "roi": "WC4_GD_Anchor",
+    "roi": "WC4_GD_Start",
     "roi_offset": [
       -26,
       340,
@@ -10859,7 +10839,7 @@
     "template": [
       "hq/skills/mountain_fighting.png"
     ],
-    "roi": "WC4_GD_Anchor",
+    "roi": "WC4_GD_Start",
     "roi_offset": [
       -26,
       340,
@@ -10880,7 +10860,7 @@
     "template": [
       "hq/skills/jungle_fighting.png"
     ],
-    "roi": "WC4_GD_Anchor",
+    "roi": "WC4_GD_Start",
     "roi_offset": [
       -26,
       340,
@@ -10901,7 +10881,7 @@
     "template": [
       "hq/skills/desert_fighting.png"
     ],
-    "roi": "WC4_GD_Anchor",
+    "roi": "WC4_GD_Start",
     "roi_offset": [
       -26,
       340,
@@ -10922,7 +10902,7 @@
     "template": [
       "hq/skills/bayonet_charge.png"
     ],
-    "roi": "WC4_GD_Anchor",
+    "roi": "WC4_GD_Start",
     "roi_offset": [
       -26,
       340,
@@ -10943,7 +10923,7 @@
     "template": [
       "hq/skills/tide_of_iron.png"
     ],
-    "roi": "WC4_GD_Anchor",
+    "roi": "WC4_GD_Start",
     "roi_offset": [
       -26,
       340,
@@ -10964,7 +10944,7 @@
     "template": [
       "hq/skills/artillery_barrage.png"
     ],
-    "roi": "WC4_GD_Anchor",
+    "roi": "WC4_GD_Start",
     "roi_offset": [
       -26,
       340,
@@ -10985,7 +10965,7 @@
     "template": [
       "hq/skills/panzer_leader.png"
     ],
-    "roi": "WC4_GD_Anchor",
+    "roi": "WC4_GD_Start",
     "roi_offset": [
       -26,
       340,
@@ -11006,7 +10986,7 @@
     "template": [
       "hq/skills/artillery_leader.png"
     ],
-    "roi": "WC4_GD_Anchor",
+    "roi": "WC4_GD_Start",
     "roi_offset": [
       -26,
       340,
@@ -11027,7 +11007,7 @@
     "template": [
       "hq/skills/fleet_leader.png"
     ],
-    "roi": "WC4_GD_Anchor",
+    "roi": "WC4_GD_Start",
     "roi_offset": [
       -26,
       340,
@@ -11048,7 +11028,7 @@
     "template": [
       "hq/skills/airforce_leader.png"
     ],
-    "roi": "WC4_GD_Anchor",
+    "roi": "WC4_GD_Start",
     "roi_offset": [
       -26,
       340,
@@ -11069,7 +11049,7 @@
     "template": [
       "hq/skills/crowd_tactics.png"
     ],
-    "roi": "WC4_GD_Anchor",
+    "roi": "WC4_GD_Start",
     "roi_offset": [
       -26,
       340,
@@ -11090,7 +11070,7 @@
     "template": [
       "hq/skills/wolfpack.png"
     ],
-    "roi": "WC4_GD_Anchor",
+    "roi": "WC4_GD_Start",
     "roi_offset": [
       -26,
       340,
@@ -11111,7 +11091,7 @@
     "template": [
       "hq/skills/elastic_defence.png"
     ],
-    "roi": "WC4_GD_Anchor",
+    "roi": "WC4_GD_Start",
     "roi_offset": [
       -26,
       340,
@@ -11132,7 +11112,7 @@
     "template": [
       "hq/skills/economic_expert.png"
     ],
-    "roi": "WC4_GD_Anchor",
+    "roi": "WC4_GD_Start",
     "roi_offset": [
       -26,
       340,
@@ -11153,7 +11133,7 @@
     "template": [
       "hq/skills/industrial_expert.png"
     ],
-    "roi": "WC4_GD_Anchor",
+    "roi": "WC4_GD_Start",
     "roi_offset": [
       -26,
       340,
@@ -11174,7 +11154,7 @@
     "template": [
       "hq/skills/technology_expert.png"
     ],
-    "roi": "WC4_GD_Anchor",
+    "roi": "WC4_GD_Start",
     "roi_offset": [
       -26,
       340,
@@ -11195,7 +11175,7 @@
     "template": [
       "hq/skills/machinist.png"
     ],
-    "roi": "WC4_GD_Anchor",
+    "roi": "WC4_GD_Start",
     "roi_offset": [
       -26,
       340,
@@ -11216,7 +11196,7 @@
     "template": [
       "hq/skills/depot_ship.png"
     ],
-    "roi": "WC4_GD_Anchor",
+    "roi": "WC4_GD_Start",
     "roi_offset": [
       -26,
       340,
@@ -11237,7 +11217,7 @@
     "template": [
       "hq/skills/ace_forces.png"
     ],
-    "roi": "WC4_GD_Anchor",
+    "roi": "WC4_GD_Start",
     "roi_offset": [
       -26,
       340,
@@ -11258,7 +11238,7 @@
     "template": [
       "hq/skills/entrenchment.png"
     ],
-    "roi": "WC4_GD_Anchor",
+    "roi": "WC4_GD_Start",
     "roi_offset": [
       -26,
       340,
@@ -11279,7 +11259,7 @@
     "template": [
       "hq/skills/camouflage.png"
     ],
-    "roi": "WC4_GD_Anchor",
+    "roi": "WC4_GD_Start",
     "roi_offset": [
       -26,
       340,
@@ -11300,7 +11280,7 @@
     "template": [
       "hq/skills/shelter.png"
     ],
-    "roi": "WC4_GD_Anchor",
+    "roi": "WC4_GD_Start",
     "roi_offset": [
       -26,
       340,
@@ -11321,7 +11301,7 @@
     "template": [
       "hq/skills/cover.png"
     ],
-    "roi": "WC4_GD_Anchor",
+    "roi": "WC4_GD_Start",
     "roi_offset": [
       -26,
       340,
@@ -11342,7 +11322,7 @@
     "template": [
       "hq/skills/blitzkrieg.png"
     ],
-    "roi": "WC4_GD_Anchor",
+    "roi": "WC4_GD_Start",
     "roi_offset": [
       -26,
       340,
@@ -11363,7 +11343,7 @@
     "template": [
       "hq/skills/rumor.png"
     ],
-    "roi": "WC4_GD_Anchor",
+    "roi": "WC4_GD_Start",
     "roi_offset": [
       -26,
       340,
@@ -11384,7 +11364,7 @@
     "template": [
       "hq/skills/fortification.png"
     ],
-    "roi": "WC4_GD_Anchor",
+    "roi": "WC4_GD_Start",
     "roi_offset": [
       -26,
       340,
@@ -11405,7 +11385,7 @@
     "template": [
       "hq/skills/night_raid.png"
     ],
-    "roi": "WC4_GD_Anchor",
+    "roi": "WC4_GD_Start",
     "roi_offset": [
       -26,
       340,
@@ -11426,7 +11406,7 @@
     "template": [
       "hq/skills/raider.png"
     ],
-    "roi": "WC4_GD_Anchor",
+    "roi": "WC4_GD_Start",
     "roi_offset": [
       -26,
       340,
@@ -11447,7 +11427,7 @@
     "template": [
       "hq/skills/armored_assault.png"
     ],
-    "roi": "WC4_GD_Anchor",
+    "roi": "WC4_GD_Start",
     "roi_offset": [
       -26,
       340,
@@ -11468,7 +11448,7 @@
     "template": [
       "hq/skills/accuracy.png"
     ],
-    "roi": "WC4_GD_Anchor",
+    "roi": "WC4_GD_Start",
     "roi_offset": [
       -26,
       340,
@@ -11489,7 +11469,7 @@
     "template": [
       "hq/skills/explosives.png"
     ],
-    "roi": "WC4_GD_Anchor",
+    "roi": "WC4_GD_Start",
     "roi_offset": [
       -26,
       340,
@@ -11510,7 +11490,7 @@
     "template": [
       "hq/skills/crossfire.png"
     ],
-    "roi": "WC4_GD_Anchor",
+    "roi": "WC4_GD_Start",
     "roi_offset": [
       -26,
       340,
@@ -11531,7 +11511,7 @@
     "template": [
       "hq/skills/sailor.png"
     ],
-    "roi": "WC4_GD_Anchor",
+    "roi": "WC4_GD_Start",
     "roi_offset": [
       -26,
       340,
@@ -11552,7 +11532,7 @@
     "template": [
       "hq/skills/carpet_bombing.png"
     ],
-    "roi": "WC4_GD_Anchor",
+    "roi": "WC4_GD_Start",
     "roi_offset": [
       -26,
       340,
@@ -11573,7 +11553,7 @@
     "template": [
       "hq/skills/inspiration.png"
     ],
-    "roi": "WC4_GD_Anchor",
+    "roi": "WC4_GD_Start",
     "roi_offset": [
       -26,
       340,
@@ -11594,7 +11574,7 @@
     "template": [
       "hq/skills/infantry_leader.png"
     ],
-    "roi": "WC4_GD_Anchor",
+    "roi": "WC4_GD_Start",
     "roi_offset": [
       -26,
       340,
@@ -11615,7 +11595,7 @@
     "template": [
       "hq/skills/guerrilla.png"
     ],
-    "roi": "WC4_GD_Anchor",
+    "roi": "WC4_GD_Start",
     "roi_offset": [
       -26,
       340,
@@ -11695,7 +11675,7 @@
     "template": [
       "hq/skills_blue/street_fighting.png"
     ],
-    "roi": "WC4_GD_Anchor",
+    "roi": "WC4_GD_Start",
     "roi_offset": [
       -26,
       340,
@@ -11716,7 +11696,7 @@
     "template": [
       "hq/skills_blue/plain_fighting.png"
     ],
-    "roi": "WC4_GD_Anchor",
+    "roi": "WC4_GD_Start",
     "roi_offset": [
       -26,
       340,
@@ -11737,7 +11717,7 @@
     "template": [
       "hq/skills_blue/mountain_fighting.png"
     ],
-    "roi": "WC4_GD_Anchor",
+    "roi": "WC4_GD_Start",
     "roi_offset": [
       -26,
       340,
@@ -11758,7 +11738,7 @@
     "template": [
       "hq/skills_blue/jungle_fighting.png"
     ],
-    "roi": "WC4_GD_Anchor",
+    "roi": "WC4_GD_Start",
     "roi_offset": [
       -26,
       340,
@@ -11779,7 +11759,7 @@
     "template": [
       "hq/skills_blue/desert_fighting.png"
     ],
-    "roi": "WC4_GD_Anchor",
+    "roi": "WC4_GD_Start",
     "roi_offset": [
       -26,
       340,
@@ -11800,7 +11780,7 @@
     "template": [
       "hq/skills_blue/bayonet_charge.png"
     ],
-    "roi": "WC4_GD_Anchor",
+    "roi": "WC4_GD_Start",
     "roi_offset": [
       -26,
       340,
@@ -11821,7 +11801,7 @@
     "template": [
       "hq/skills_blue/tide_of_iron.png"
     ],
-    "roi": "WC4_GD_Anchor",
+    "roi": "WC4_GD_Start",
     "roi_offset": [
       -26,
       340,
@@ -11842,7 +11822,7 @@
     "template": [
       "hq/skills_blue/artillery_barrage.png"
     ],
-    "roi": "WC4_GD_Anchor",
+    "roi": "WC4_GD_Start",
     "roi_offset": [
       -26,
       340,
@@ -11863,7 +11843,7 @@
     "template": [
       "hq/skills_blue/panzer_leader.png"
     ],
-    "roi": "WC4_GD_Anchor",
+    "roi": "WC4_GD_Start",
     "roi_offset": [
       -26,
       340,
@@ -11884,7 +11864,7 @@
     "template": [
       "hq/skills_blue/artillery_leader.png"
     ],
-    "roi": "WC4_GD_Anchor",
+    "roi": "WC4_GD_Start",
     "roi_offset": [
       -26,
       340,
@@ -11905,7 +11885,7 @@
     "template": [
       "hq/skills_blue/fleet_leader.png"
     ],
-    "roi": "WC4_GD_Anchor",
+    "roi": "WC4_GD_Start",
     "roi_offset": [
       -26,
       340,
@@ -11926,7 +11906,7 @@
     "template": [
       "hq/skills_blue/airforce_leader.png"
     ],
-    "roi": "WC4_GD_Anchor",
+    "roi": "WC4_GD_Start",
     "roi_offset": [
       -26,
       340,
@@ -11947,7 +11927,7 @@
     "template": [
       "hq/skills_blue/crowd_tactics.png"
     ],
-    "roi": "WC4_GD_Anchor",
+    "roi": "WC4_GD_Start",
     "roi_offset": [
       -26,
       340,
@@ -11968,7 +11948,7 @@
     "template": [
       "hq/skills_blue/wolfpack.png"
     ],
-    "roi": "WC4_GD_Anchor",
+    "roi": "WC4_GD_Start",
     "roi_offset": [
       -26,
       340,
@@ -11989,7 +11969,7 @@
     "template": [
       "hq/skills_blue/elastic_defence.png"
     ],
-    "roi": "WC4_GD_Anchor",
+    "roi": "WC4_GD_Start",
     "roi_offset": [
       -26,
       340,
@@ -12010,7 +11990,7 @@
     "template": [
       "hq/skills_blue/economic_expert.png"
     ],
-    "roi": "WC4_GD_Anchor",
+    "roi": "WC4_GD_Start",
     "roi_offset": [
       -26,
       340,
@@ -12031,7 +12011,7 @@
     "template": [
       "hq/skills_blue/industrial_expert.png"
     ],
-    "roi": "WC4_GD_Anchor",
+    "roi": "WC4_GD_Start",
     "roi_offset": [
       -26,
       340,
@@ -12052,7 +12032,7 @@
     "template": [
       "hq/skills_blue/technology_expert.png"
     ],
-    "roi": "WC4_GD_Anchor",
+    "roi": "WC4_GD_Start",
     "roi_offset": [
       -26,
       340,
@@ -12073,7 +12053,7 @@
     "template": [
       "hq/skills_blue/machinist.png"
     ],
-    "roi": "WC4_GD_Anchor",
+    "roi": "WC4_GD_Start",
     "roi_offset": [
       -26,
       340,
@@ -12094,7 +12074,7 @@
     "template": [
       "hq/skills_blue/depot_ship.png"
     ],
-    "roi": "WC4_GD_Anchor",
+    "roi": "WC4_GD_Start",
     "roi_offset": [
       -26,
       340,
@@ -12115,7 +12095,7 @@
     "template": [
       "hq/skills_blue/ace_forces.png"
     ],
-    "roi": "WC4_GD_Anchor",
+    "roi": "WC4_GD_Start",
     "roi_offset": [
       -26,
       340,
@@ -12136,7 +12116,7 @@
     "template": [
       "hq/skills_blue/entrenchment.png"
     ],
-    "roi": "WC4_GD_Anchor",
+    "roi": "WC4_GD_Start",
     "roi_offset": [
       -26,
       340,
@@ -12157,7 +12137,7 @@
     "template": [
       "hq/skills_blue/camouflage.png"
     ],
-    "roi": "WC4_GD_Anchor",
+    "roi": "WC4_GD_Start",
     "roi_offset": [
       -26,
       340,
@@ -12178,7 +12158,7 @@
     "template": [
       "hq/skills_blue/shelter.png"
     ],
-    "roi": "WC4_GD_Anchor",
+    "roi": "WC4_GD_Start",
     "roi_offset": [
       -26,
       340,
@@ -12199,7 +12179,7 @@
     "template": [
       "hq/skills_blue/cover.png"
     ],
-    "roi": "WC4_GD_Anchor",
+    "roi": "WC4_GD_Start",
     "roi_offset": [
       -26,
       340,
@@ -12220,7 +12200,7 @@
     "template": [
       "hq/skills_blue/blitzkrieg.png"
     ],
-    "roi": "WC4_GD_Anchor",
+    "roi": "WC4_GD_Start",
     "roi_offset": [
       -26,
       340,
@@ -12241,7 +12221,7 @@
     "template": [
       "hq/skills_blue/rumor.png"
     ],
-    "roi": "WC4_GD_Anchor",
+    "roi": "WC4_GD_Start",
     "roi_offset": [
       -26,
       340,
@@ -12262,7 +12242,7 @@
     "template": [
       "hq/skills_blue/fortification.png"
     ],
-    "roi": "WC4_GD_Anchor",
+    "roi": "WC4_GD_Start",
     "roi_offset": [
       -26,
       340,
@@ -12283,7 +12263,7 @@
     "template": [
       "hq/skills_blue/night_raid.png"
     ],
-    "roi": "WC4_GD_Anchor",
+    "roi": "WC4_GD_Start",
     "roi_offset": [
       -26,
       340,
@@ -12304,7 +12284,7 @@
     "template": [
       "hq/skills_blue/raider.png"
     ],
-    "roi": "WC4_GD_Anchor",
+    "roi": "WC4_GD_Start",
     "roi_offset": [
       -26,
       340,
@@ -12325,7 +12305,7 @@
     "template": [
       "hq/skills_blue/armored_assault.png"
     ],
-    "roi": "WC4_GD_Anchor",
+    "roi": "WC4_GD_Start",
     "roi_offset": [
       -26,
       340,
@@ -12346,7 +12326,7 @@
     "template": [
       "hq/skills_blue/accuracy.png"
     ],
-    "roi": "WC4_GD_Anchor",
+    "roi": "WC4_GD_Start",
     "roi_offset": [
       -26,
       340,
@@ -12367,7 +12347,7 @@
     "template": [
       "hq/skills_blue/explosives.png"
     ],
-    "roi": "WC4_GD_Anchor",
+    "roi": "WC4_GD_Start",
     "roi_offset": [
       -26,
       340,
@@ -12388,7 +12368,7 @@
     "template": [
       "hq/skills_blue/crossfire.png"
     ],
-    "roi": "WC4_GD_Anchor",
+    "roi": "WC4_GD_Start",
     "roi_offset": [
       -26,
       340,
@@ -12409,7 +12389,7 @@
     "template": [
       "hq/skills_blue/sailor.png"
     ],
-    "roi": "WC4_GD_Anchor",
+    "roi": "WC4_GD_Start",
     "roi_offset": [
       -26,
       340,
@@ -12430,7 +12410,7 @@
     "template": [
       "hq/skills_blue/carpet_bombing.png"
     ],
-    "roi": "WC4_GD_Anchor",
+    "roi": "WC4_GD_Start",
     "roi_offset": [
       -26,
       340,
@@ -12451,7 +12431,7 @@
     "template": [
       "hq/skills_blue/inspiration.png"
     ],
-    "roi": "WC4_GD_Anchor",
+    "roi": "WC4_GD_Start",
     "roi_offset": [
       -26,
       340,
@@ -12472,7 +12452,7 @@
     "template": [
       "hq/skills/inspection.png"
     ],
-    "roi": "WC4_GD_Anchor",
+    "roi": "WC4_GD_Start",
     "roi_offset": [
       -26,
       340,
@@ -12493,7 +12473,7 @@
     "template": [
       "hq/skills/naval_assault.png"
     ],
-    "roi": "WC4_GD_Anchor",
+    "roi": "WC4_GD_Start",
     "roi_offset": [
       -26,
       340,
@@ -12514,7 +12494,7 @@
     "template": [
       "hq/skills/early_warning.png"
     ],
-    "roi": "WC4_GD_Anchor",
+    "roi": "WC4_GD_Start",
     "roi_offset": [
       -26,
       340,
@@ -12535,7 +12515,7 @@
     "template": [
       "hq/skills/leadership.png"
     ],
-    "roi": "WC4_GD_Anchor",
+    "roi": "WC4_GD_Start",
     "roi_offset": [
       -26,
       340,
@@ -12556,7 +12536,7 @@
     "template": [
       "hq/skills/veteran_general.png"
     ],
-    "roi": "WC4_GD_Anchor",
+    "roi": "WC4_GD_Start",
     "roi_offset": [
       -26,
       340,
@@ -12577,7 +12557,7 @@
     "template": [
       "hq/skills/organisation.png"
     ],
-    "roi": "WC4_GD_Anchor",
+    "roi": "WC4_GD_Start",
     "roi_offset": [
       -26,
       340,
@@ -12598,7 +12578,7 @@
     "template": [
       "hq/skills/strategic_attack.png"
     ],
-    "roi": "WC4_GD_Anchor",
+    "roi": "WC4_GD_Start",
     "roi_offset": [
       -26,
       340,
@@ -12619,7 +12599,7 @@
     "template": [
       "hq/skills_blue/infantry_leader.png"
     ],
-    "roi": "WC4_GD_Anchor",
+    "roi": "WC4_GD_Start",
     "roi_offset": [
       -26,
       340,
@@ -12640,7 +12620,7 @@
     "template": [
       "hq/skills_blue/guerrilla.png"
     ],
-    "roi": "WC4_GD_Anchor",
+    "roi": "WC4_GD_Start",
     "roi_offset": [
       -26,
       340,
@@ -12661,7 +12641,7 @@
     "template": [
       "hq/skills/steel_maneuver.png"
     ],
-    "roi": "WC4_GD_Anchor",
+    "roi": "WC4_GD_Start",
     "roi_offset": [
       -26,
       340,
@@ -12682,7 +12662,7 @@
     "template": [
       "hq/skills/sickle_cut.png"
     ],
-    "roi": "WC4_GD_Anchor",
+    "roi": "WC4_GD_Start",
     "roi_offset": [
       -26,
       340,
@@ -12703,7 +12683,7 @@
     "template": [
       "hq/skills/armored_tactic_expert.png"
     ],
-    "roi": "WC4_GD_Anchor",
+    "roi": "WC4_GD_Start",
     "roi_offset": [
       -26,
       340,
@@ -12743,7 +12723,7 @@
       255
     ],
     "count": 80,
-    "roi": "WC4_GD_Anchor",
+    "roi": "WC4_GD_Start",
     "roi_offset": [
       -25,
       419,
@@ -12782,7 +12762,7 @@
       255
     ],
     "count": 60,
-    "roi": "WC4_GD_Anchor",
+    "roi": "WC4_GD_Start",
     "roi_offset": [
       30,
       419,
@@ -12818,7 +12798,7 @@
       "hq/skill_lv_bgr/lv_5_w.png",
       "hq/skill_lv_bgr/lv_5_g.png"
     ],
-    "roi": "WC4_GD_Anchor",
+    "roi": "WC4_GD_Start",
     "roi_offset": [
       1,
       423,
@@ -12841,7 +12821,7 @@
       "hq/skill_lv_bgr/lv_4_w.png",
       "hq/skill_lv_bgr/lv_4_g.png"
     ],
-    "roi": "WC4_GD_Anchor",
+    "roi": "WC4_GD_Start",
     "roi_offset": [
       1,
       423,
@@ -12864,7 +12844,7 @@
       "hq/skill_lv_bgr/lv_3_w.png",
       "hq/skill_lv_bgr/lv_3_g.png"
     ],
-    "roi": "WC4_GD_Anchor",
+    "roi": "WC4_GD_Start",
     "roi_offset": [
       1,
       423,
@@ -12887,7 +12867,7 @@
       "hq/skill_lv_bgr/lv_2_w.png",
       "hq/skill_lv_bgr/lv_2_g.png"
     ],
-    "roi": "WC4_GD_Anchor",
+    "roi": "WC4_GD_Start",
     "roi_offset": [
       1,
       423,
@@ -12910,7 +12890,7 @@
       "hq/skill_lv_bgr/lv_1_w.png",
       "hq/skill_lv_bgr/lv_1_g.png"
     ],
-    "roi": "WC4_GD_Anchor",
+    "roi": "WC4_GD_Start",
     "roi_offset": [
       1,
       423,
@@ -12944,7 +12924,7 @@
           255
         ],
         "count": 250,
-        "roi": "WC4_GD_Anchor",
+        "roi": "WC4_GD_Start",
         "roi_offset": [
           67,
           309,
@@ -12966,7 +12946,7 @@
           255
         ],
         "count": 250,
-        "roi": "WC4_GD_Anchor",
+        "roi": "WC4_GD_Start",
         "roi_offset": [
           67,
           309,
@@ -12988,7 +12968,7 @@
           255
         ],
         "count": 250,
-        "roi": "WC4_GD_Anchor",
+        "roi": "WC4_GD_Start",
         "roi_offset": [
           67,
           309,
@@ -13023,7 +13003,7 @@
           255
         ],
         "count": 250,
-        "roi": "WC4_GD_Anchor",
+        "roi": "WC4_GD_Start",
         "roi_offset": [
           67,
           309,
@@ -13045,7 +13025,7 @@
           255
         ],
         "count": 250,
-        "roi": "WC4_GD_Anchor",
+        "roi": "WC4_GD_Start",
         "roi_offset": [
           67,
           309,
@@ -13106,7 +13086,7 @@
     "template": [
       "hq/skills/street_fighting.png"
     ],
-    "roi": "WC4_GD_Anchor",
+    "roi": "WC4_GD_Start",
     "roi_offset": [
       89,
       340,
@@ -13127,7 +13107,7 @@
     "template": [
       "hq/skills/plain_fighting.png"
     ],
-    "roi": "WC4_GD_Anchor",
+    "roi": "WC4_GD_Start",
     "roi_offset": [
       89,
       340,
@@ -13148,7 +13128,7 @@
     "template": [
       "hq/skills/mountain_fighting.png"
     ],
-    "roi": "WC4_GD_Anchor",
+    "roi": "WC4_GD_Start",
     "roi_offset": [
       89,
       340,
@@ -13169,7 +13149,7 @@
     "template": [
       "hq/skills/jungle_fighting.png"
     ],
-    "roi": "WC4_GD_Anchor",
+    "roi": "WC4_GD_Start",
     "roi_offset": [
       89,
       340,
@@ -13190,7 +13170,7 @@
     "template": [
       "hq/skills/desert_fighting.png"
     ],
-    "roi": "WC4_GD_Anchor",
+    "roi": "WC4_GD_Start",
     "roi_offset": [
       89,
       340,
@@ -13211,7 +13191,7 @@
     "template": [
       "hq/skills/bayonet_charge.png"
     ],
-    "roi": "WC4_GD_Anchor",
+    "roi": "WC4_GD_Start",
     "roi_offset": [
       89,
       340,
@@ -13232,7 +13212,7 @@
     "template": [
       "hq/skills/tide_of_iron.png"
     ],
-    "roi": "WC4_GD_Anchor",
+    "roi": "WC4_GD_Start",
     "roi_offset": [
       89,
       340,
@@ -13253,7 +13233,7 @@
     "template": [
       "hq/skills/artillery_barrage.png"
     ],
-    "roi": "WC4_GD_Anchor",
+    "roi": "WC4_GD_Start",
     "roi_offset": [
       89,
       340,
@@ -13274,7 +13254,7 @@
     "template": [
       "hq/skills/panzer_leader.png"
     ],
-    "roi": "WC4_GD_Anchor",
+    "roi": "WC4_GD_Start",
     "roi_offset": [
       89,
       340,
@@ -13295,7 +13275,7 @@
     "template": [
       "hq/skills/artillery_leader.png"
     ],
-    "roi": "WC4_GD_Anchor",
+    "roi": "WC4_GD_Start",
     "roi_offset": [
       89,
       340,
@@ -13316,7 +13296,7 @@
     "template": [
       "hq/skills/fleet_leader.png"
     ],
-    "roi": "WC4_GD_Anchor",
+    "roi": "WC4_GD_Start",
     "roi_offset": [
       89,
       340,
@@ -13337,7 +13317,7 @@
     "template": [
       "hq/skills/airforce_leader.png"
     ],
-    "roi": "WC4_GD_Anchor",
+    "roi": "WC4_GD_Start",
     "roi_offset": [
       89,
       340,
@@ -13358,7 +13338,7 @@
     "template": [
       "hq/skills/crowd_tactics.png"
     ],
-    "roi": "WC4_GD_Anchor",
+    "roi": "WC4_GD_Start",
     "roi_offset": [
       89,
       340,
@@ -13379,7 +13359,7 @@
     "template": [
       "hq/skills/wolfpack.png"
     ],
-    "roi": "WC4_GD_Anchor",
+    "roi": "WC4_GD_Start",
     "roi_offset": [
       89,
       340,
@@ -13400,7 +13380,7 @@
     "template": [
       "hq/skills/elastic_defence.png"
     ],
-    "roi": "WC4_GD_Anchor",
+    "roi": "WC4_GD_Start",
     "roi_offset": [
       89,
       340,
@@ -13421,7 +13401,7 @@
     "template": [
       "hq/skills/economic_expert.png"
     ],
-    "roi": "WC4_GD_Anchor",
+    "roi": "WC4_GD_Start",
     "roi_offset": [
       89,
       340,
@@ -13442,7 +13422,7 @@
     "template": [
       "hq/skills/industrial_expert.png"
     ],
-    "roi": "WC4_GD_Anchor",
+    "roi": "WC4_GD_Start",
     "roi_offset": [
       89,
       340,
@@ -13463,7 +13443,7 @@
     "template": [
       "hq/skills/technology_expert.png"
     ],
-    "roi": "WC4_GD_Anchor",
+    "roi": "WC4_GD_Start",
     "roi_offset": [
       89,
       340,
@@ -13484,7 +13464,7 @@
     "template": [
       "hq/skills/machinist.png"
     ],
-    "roi": "WC4_GD_Anchor",
+    "roi": "WC4_GD_Start",
     "roi_offset": [
       89,
       340,
@@ -13505,7 +13485,7 @@
     "template": [
       "hq/skills/depot_ship.png"
     ],
-    "roi": "WC4_GD_Anchor",
+    "roi": "WC4_GD_Start",
     "roi_offset": [
       89,
       340,
@@ -13526,7 +13506,7 @@
     "template": [
       "hq/skills/ace_forces.png"
     ],
-    "roi": "WC4_GD_Anchor",
+    "roi": "WC4_GD_Start",
     "roi_offset": [
       89,
       340,
@@ -13547,7 +13527,7 @@
     "template": [
       "hq/skills/entrenchment.png"
     ],
-    "roi": "WC4_GD_Anchor",
+    "roi": "WC4_GD_Start",
     "roi_offset": [
       89,
       340,
@@ -13568,7 +13548,7 @@
     "template": [
       "hq/skills/camouflage.png"
     ],
-    "roi": "WC4_GD_Anchor",
+    "roi": "WC4_GD_Start",
     "roi_offset": [
       89,
       340,
@@ -13589,7 +13569,7 @@
     "template": [
       "hq/skills/shelter.png"
     ],
-    "roi": "WC4_GD_Anchor",
+    "roi": "WC4_GD_Start",
     "roi_offset": [
       89,
       340,
@@ -13610,7 +13590,7 @@
     "template": [
       "hq/skills/cover.png"
     ],
-    "roi": "WC4_GD_Anchor",
+    "roi": "WC4_GD_Start",
     "roi_offset": [
       89,
       340,
@@ -13631,7 +13611,7 @@
     "template": [
       "hq/skills/blitzkrieg.png"
     ],
-    "roi": "WC4_GD_Anchor",
+    "roi": "WC4_GD_Start",
     "roi_offset": [
       89,
       340,
@@ -13652,7 +13632,7 @@
     "template": [
       "hq/skills/rumor.png"
     ],
-    "roi": "WC4_GD_Anchor",
+    "roi": "WC4_GD_Start",
     "roi_offset": [
       89,
       340,
@@ -13673,7 +13653,7 @@
     "template": [
       "hq/skills/fortification.png"
     ],
-    "roi": "WC4_GD_Anchor",
+    "roi": "WC4_GD_Start",
     "roi_offset": [
       89,
       340,
@@ -13694,7 +13674,7 @@
     "template": [
       "hq/skills/night_raid.png"
     ],
-    "roi": "WC4_GD_Anchor",
+    "roi": "WC4_GD_Start",
     "roi_offset": [
       89,
       340,
@@ -13715,7 +13695,7 @@
     "template": [
       "hq/skills/raider.png"
     ],
-    "roi": "WC4_GD_Anchor",
+    "roi": "WC4_GD_Start",
     "roi_offset": [
       89,
       340,
@@ -13736,7 +13716,7 @@
     "template": [
       "hq/skills/armored_assault.png"
     ],
-    "roi": "WC4_GD_Anchor",
+    "roi": "WC4_GD_Start",
     "roi_offset": [
       89,
       340,
@@ -13757,7 +13737,7 @@
     "template": [
       "hq/skills/accuracy.png"
     ],
-    "roi": "WC4_GD_Anchor",
+    "roi": "WC4_GD_Start",
     "roi_offset": [
       89,
       340,
@@ -13778,7 +13758,7 @@
     "template": [
       "hq/skills/explosives.png"
     ],
-    "roi": "WC4_GD_Anchor",
+    "roi": "WC4_GD_Start",
     "roi_offset": [
       89,
       340,
@@ -13799,7 +13779,7 @@
     "template": [
       "hq/skills/crossfire.png"
     ],
-    "roi": "WC4_GD_Anchor",
+    "roi": "WC4_GD_Start",
     "roi_offset": [
       89,
       340,
@@ -13820,7 +13800,7 @@
     "template": [
       "hq/skills/sailor.png"
     ],
-    "roi": "WC4_GD_Anchor",
+    "roi": "WC4_GD_Start",
     "roi_offset": [
       89,
       340,
@@ -13841,7 +13821,7 @@
     "template": [
       "hq/skills/carpet_bombing.png"
     ],
-    "roi": "WC4_GD_Anchor",
+    "roi": "WC4_GD_Start",
     "roi_offset": [
       89,
       340,
@@ -13862,7 +13842,7 @@
     "template": [
       "hq/skills/inspiration.png"
     ],
-    "roi": "WC4_GD_Anchor",
+    "roi": "WC4_GD_Start",
     "roi_offset": [
       89,
       340,
@@ -13883,7 +13863,7 @@
     "template": [
       "hq/skills/infantry_leader.png"
     ],
-    "roi": "WC4_GD_Anchor",
+    "roi": "WC4_GD_Start",
     "roi_offset": [
       89,
       340,
@@ -13904,7 +13884,7 @@
     "template": [
       "hq/skills/guerrilla.png"
     ],
-    "roi": "WC4_GD_Anchor",
+    "roi": "WC4_GD_Start",
     "roi_offset": [
       89,
       340,
@@ -13984,7 +13964,7 @@
     "template": [
       "hq/skills_blue/street_fighting.png"
     ],
-    "roi": "WC4_GD_Anchor",
+    "roi": "WC4_GD_Start",
     "roi_offset": [
       89,
       340,
@@ -14005,7 +13985,7 @@
     "template": [
       "hq/skills_blue/plain_fighting.png"
     ],
-    "roi": "WC4_GD_Anchor",
+    "roi": "WC4_GD_Start",
     "roi_offset": [
       89,
       340,
@@ -14026,7 +14006,7 @@
     "template": [
       "hq/skills_blue/mountain_fighting.png"
     ],
-    "roi": "WC4_GD_Anchor",
+    "roi": "WC4_GD_Start",
     "roi_offset": [
       89,
       340,
@@ -14047,7 +14027,7 @@
     "template": [
       "hq/skills_blue/jungle_fighting.png"
     ],
-    "roi": "WC4_GD_Anchor",
+    "roi": "WC4_GD_Start",
     "roi_offset": [
       89,
       340,
@@ -14068,7 +14048,7 @@
     "template": [
       "hq/skills_blue/desert_fighting.png"
     ],
-    "roi": "WC4_GD_Anchor",
+    "roi": "WC4_GD_Start",
     "roi_offset": [
       89,
       340,
@@ -14089,7 +14069,7 @@
     "template": [
       "hq/skills_blue/bayonet_charge.png"
     ],
-    "roi": "WC4_GD_Anchor",
+    "roi": "WC4_GD_Start",
     "roi_offset": [
       89,
       340,
@@ -14110,7 +14090,7 @@
     "template": [
       "hq/skills_blue/tide_of_iron.png"
     ],
-    "roi": "WC4_GD_Anchor",
+    "roi": "WC4_GD_Start",
     "roi_offset": [
       89,
       340,
@@ -14131,7 +14111,7 @@
     "template": [
       "hq/skills_blue/artillery_barrage.png"
     ],
-    "roi": "WC4_GD_Anchor",
+    "roi": "WC4_GD_Start",
     "roi_offset": [
       89,
       340,
@@ -14152,7 +14132,7 @@
     "template": [
       "hq/skills_blue/panzer_leader.png"
     ],
-    "roi": "WC4_GD_Anchor",
+    "roi": "WC4_GD_Start",
     "roi_offset": [
       89,
       340,
@@ -14173,7 +14153,7 @@
     "template": [
       "hq/skills_blue/artillery_leader.png"
     ],
-    "roi": "WC4_GD_Anchor",
+    "roi": "WC4_GD_Start",
     "roi_offset": [
       89,
       340,
@@ -14194,7 +14174,7 @@
     "template": [
       "hq/skills_blue/fleet_leader.png"
     ],
-    "roi": "WC4_GD_Anchor",
+    "roi": "WC4_GD_Start",
     "roi_offset": [
       89,
       340,
@@ -14215,7 +14195,7 @@
     "template": [
       "hq/skills_blue/airforce_leader.png"
     ],
-    "roi": "WC4_GD_Anchor",
+    "roi": "WC4_GD_Start",
     "roi_offset": [
       89,
       340,
@@ -14236,7 +14216,7 @@
     "template": [
       "hq/skills_blue/crowd_tactics.png"
     ],
-    "roi": "WC4_GD_Anchor",
+    "roi": "WC4_GD_Start",
     "roi_offset": [
       89,
       340,
@@ -14257,7 +14237,7 @@
     "template": [
       "hq/skills_blue/wolfpack.png"
     ],
-    "roi": "WC4_GD_Anchor",
+    "roi": "WC4_GD_Start",
     "roi_offset": [
       89,
       340,
@@ -14278,7 +14258,7 @@
     "template": [
       "hq/skills_blue/elastic_defence.png"
     ],
-    "roi": "WC4_GD_Anchor",
+    "roi": "WC4_GD_Start",
     "roi_offset": [
       89,
       340,
@@ -14299,7 +14279,7 @@
     "template": [
       "hq/skills_blue/economic_expert.png"
     ],
-    "roi": "WC4_GD_Anchor",
+    "roi": "WC4_GD_Start",
     "roi_offset": [
       89,
       340,
@@ -14320,7 +14300,7 @@
     "template": [
       "hq/skills_blue/industrial_expert.png"
     ],
-    "roi": "WC4_GD_Anchor",
+    "roi": "WC4_GD_Start",
     "roi_offset": [
       89,
       340,
@@ -14341,7 +14321,7 @@
     "template": [
       "hq/skills_blue/technology_expert.png"
     ],
-    "roi": "WC4_GD_Anchor",
+    "roi": "WC4_GD_Start",
     "roi_offset": [
       89,
       340,
@@ -14362,7 +14342,7 @@
     "template": [
       "hq/skills_blue/machinist.png"
     ],
-    "roi": "WC4_GD_Anchor",
+    "roi": "WC4_GD_Start",
     "roi_offset": [
       89,
       340,
@@ -14383,7 +14363,7 @@
     "template": [
       "hq/skills_blue/depot_ship.png"
     ],
-    "roi": "WC4_GD_Anchor",
+    "roi": "WC4_GD_Start",
     "roi_offset": [
       89,
       340,
@@ -14404,7 +14384,7 @@
     "template": [
       "hq/skills_blue/ace_forces.png"
     ],
-    "roi": "WC4_GD_Anchor",
+    "roi": "WC4_GD_Start",
     "roi_offset": [
       89,
       340,
@@ -14425,7 +14405,7 @@
     "template": [
       "hq/skills_blue/entrenchment.png"
     ],
-    "roi": "WC4_GD_Anchor",
+    "roi": "WC4_GD_Start",
     "roi_offset": [
       89,
       340,
@@ -14446,7 +14426,7 @@
     "template": [
       "hq/skills_blue/camouflage.png"
     ],
-    "roi": "WC4_GD_Anchor",
+    "roi": "WC4_GD_Start",
     "roi_offset": [
       89,
       340,
@@ -14467,7 +14447,7 @@
     "template": [
       "hq/skills_blue/shelter.png"
     ],
-    "roi": "WC4_GD_Anchor",
+    "roi": "WC4_GD_Start",
     "roi_offset": [
       89,
       340,
@@ -14488,7 +14468,7 @@
     "template": [
       "hq/skills_blue/cover.png"
     ],
-    "roi": "WC4_GD_Anchor",
+    "roi": "WC4_GD_Start",
     "roi_offset": [
       89,
       340,
@@ -14509,7 +14489,7 @@
     "template": [
       "hq/skills_blue/blitzkrieg.png"
     ],
-    "roi": "WC4_GD_Anchor",
+    "roi": "WC4_GD_Start",
     "roi_offset": [
       89,
       340,
@@ -14530,7 +14510,7 @@
     "template": [
       "hq/skills_blue/rumor.png"
     ],
-    "roi": "WC4_GD_Anchor",
+    "roi": "WC4_GD_Start",
     "roi_offset": [
       89,
       340,
@@ -14551,7 +14531,7 @@
     "template": [
       "hq/skills_blue/fortification.png"
     ],
-    "roi": "WC4_GD_Anchor",
+    "roi": "WC4_GD_Start",
     "roi_offset": [
       89,
       340,
@@ -14572,7 +14552,7 @@
     "template": [
       "hq/skills_blue/night_raid.png"
     ],
-    "roi": "WC4_GD_Anchor",
+    "roi": "WC4_GD_Start",
     "roi_offset": [
       89,
       340,
@@ -14593,7 +14573,7 @@
     "template": [
       "hq/skills_blue/raider.png"
     ],
-    "roi": "WC4_GD_Anchor",
+    "roi": "WC4_GD_Start",
     "roi_offset": [
       89,
       340,
@@ -14614,7 +14594,7 @@
     "template": [
       "hq/skills_blue/armored_assault.png"
     ],
-    "roi": "WC4_GD_Anchor",
+    "roi": "WC4_GD_Start",
     "roi_offset": [
       89,
       340,
@@ -14635,7 +14615,7 @@
     "template": [
       "hq/skills_blue/accuracy.png"
     ],
-    "roi": "WC4_GD_Anchor",
+    "roi": "WC4_GD_Start",
     "roi_offset": [
       89,
       340,
@@ -14656,7 +14636,7 @@
     "template": [
       "hq/skills_blue/explosives.png"
     ],
-    "roi": "WC4_GD_Anchor",
+    "roi": "WC4_GD_Start",
     "roi_offset": [
       89,
       340,
@@ -14677,7 +14657,7 @@
     "template": [
       "hq/skills_blue/crossfire.png"
     ],
-    "roi": "WC4_GD_Anchor",
+    "roi": "WC4_GD_Start",
     "roi_offset": [
       89,
       340,
@@ -14698,7 +14678,7 @@
     "template": [
       "hq/skills_blue/sailor.png"
     ],
-    "roi": "WC4_GD_Anchor",
+    "roi": "WC4_GD_Start",
     "roi_offset": [
       89,
       340,
@@ -14719,7 +14699,7 @@
     "template": [
       "hq/skills_blue/carpet_bombing.png"
     ],
-    "roi": "WC4_GD_Anchor",
+    "roi": "WC4_GD_Start",
     "roi_offset": [
       89,
       340,
@@ -14740,7 +14720,7 @@
     "template": [
       "hq/skills_blue/inspiration.png"
     ],
-    "roi": "WC4_GD_Anchor",
+    "roi": "WC4_GD_Start",
     "roi_offset": [
       89,
       340,
@@ -14761,7 +14741,7 @@
     "template": [
       "hq/skills/inspection.png"
     ],
-    "roi": "WC4_GD_Anchor",
+    "roi": "WC4_GD_Start",
     "roi_offset": [
       89,
       340,
@@ -14782,7 +14762,7 @@
     "template": [
       "hq/skills/naval_assault.png"
     ],
-    "roi": "WC4_GD_Anchor",
+    "roi": "WC4_GD_Start",
     "roi_offset": [
       89,
       340,
@@ -14803,7 +14783,7 @@
     "template": [
       "hq/skills/early_warning.png"
     ],
-    "roi": "WC4_GD_Anchor",
+    "roi": "WC4_GD_Start",
     "roi_offset": [
       89,
       340,
@@ -14824,7 +14804,7 @@
     "template": [
       "hq/skills/leadership.png"
     ],
-    "roi": "WC4_GD_Anchor",
+    "roi": "WC4_GD_Start",
     "roi_offset": [
       89,
       340,
@@ -14845,7 +14825,7 @@
     "template": [
       "hq/skills/veteran_general.png"
     ],
-    "roi": "WC4_GD_Anchor",
+    "roi": "WC4_GD_Start",
     "roi_offset": [
       89,
       340,
@@ -14866,7 +14846,7 @@
     "template": [
       "hq/skills/organisation.png"
     ],
-    "roi": "WC4_GD_Anchor",
+    "roi": "WC4_GD_Start",
     "roi_offset": [
       89,
       340,
@@ -14887,7 +14867,7 @@
     "template": [
       "hq/skills/strategic_attack.png"
     ],
-    "roi": "WC4_GD_Anchor",
+    "roi": "WC4_GD_Start",
     "roi_offset": [
       89,
       340,
@@ -14908,7 +14888,7 @@
     "template": [
       "hq/skills_blue/infantry_leader.png"
     ],
-    "roi": "WC4_GD_Anchor",
+    "roi": "WC4_GD_Start",
     "roi_offset": [
       89,
       340,
@@ -14929,7 +14909,7 @@
     "template": [
       "hq/skills_blue/guerrilla.png"
     ],
-    "roi": "WC4_GD_Anchor",
+    "roi": "WC4_GD_Start",
     "roi_offset": [
       89,
       340,
@@ -14950,7 +14930,7 @@
     "template": [
       "hq/skills/steel_maneuver.png"
     ],
-    "roi": "WC4_GD_Anchor",
+    "roi": "WC4_GD_Start",
     "roi_offset": [
       89,
       340,
@@ -14971,7 +14951,7 @@
     "template": [
       "hq/skills/sickle_cut.png"
     ],
-    "roi": "WC4_GD_Anchor",
+    "roi": "WC4_GD_Start",
     "roi_offset": [
       89,
       340,
@@ -14992,7 +14972,7 @@
     "template": [
       "hq/skills/armored_tactic_expert.png"
     ],
-    "roi": "WC4_GD_Anchor",
+    "roi": "WC4_GD_Start",
     "roi_offset": [
       89,
       340,
@@ -15032,7 +15012,7 @@
       255
     ],
     "count": 80,
-    "roi": "WC4_GD_Anchor",
+    "roi": "WC4_GD_Start",
     "roi_offset": [
       90,
       419,
@@ -15071,7 +15051,7 @@
       255
     ],
     "count": 60,
-    "roi": "WC4_GD_Anchor",
+    "roi": "WC4_GD_Start",
     "roi_offset": [
       145,
       419,
@@ -15107,7 +15087,7 @@
       "hq/skill_lv_bgr/lv_5_w.png",
       "hq/skill_lv_bgr/lv_5_g.png"
     ],
-    "roi": "WC4_GD_Anchor",
+    "roi": "WC4_GD_Start",
     "roi_offset": [
       116,
       423,
@@ -15130,7 +15110,7 @@
       "hq/skill_lv_bgr/lv_4_w.png",
       "hq/skill_lv_bgr/lv_4_g.png"
     ],
-    "roi": "WC4_GD_Anchor",
+    "roi": "WC4_GD_Start",
     "roi_offset": [
       116,
       423,
@@ -15153,7 +15133,7 @@
       "hq/skill_lv_bgr/lv_3_w.png",
       "hq/skill_lv_bgr/lv_3_g.png"
     ],
-    "roi": "WC4_GD_Anchor",
+    "roi": "WC4_GD_Start",
     "roi_offset": [
       116,
       423,
@@ -15176,7 +15156,7 @@
       "hq/skill_lv_bgr/lv_2_w.png",
       "hq/skill_lv_bgr/lv_2_g.png"
     ],
-    "roi": "WC4_GD_Anchor",
+    "roi": "WC4_GD_Start",
     "roi_offset": [
       116,
       423,
@@ -15199,7 +15179,7 @@
       "hq/skill_lv_bgr/lv_1_w.png",
       "hq/skill_lv_bgr/lv_1_g.png"
     ],
-    "roi": "WC4_GD_Anchor",
+    "roi": "WC4_GD_Start",
     "roi_offset": [
       116,
       423,
@@ -15233,7 +15213,7 @@
           255
         ],
         "count": 250,
-        "roi": "WC4_GD_Anchor",
+        "roi": "WC4_GD_Start",
         "roi_offset": [
           182,
           309,
@@ -15255,7 +15235,7 @@
           255
         ],
         "count": 250,
-        "roi": "WC4_GD_Anchor",
+        "roi": "WC4_GD_Start",
         "roi_offset": [
           182,
           309,
@@ -15277,7 +15257,7 @@
           255
         ],
         "count": 250,
-        "roi": "WC4_GD_Anchor",
+        "roi": "WC4_GD_Start",
         "roi_offset": [
           182,
           309,
@@ -15312,7 +15292,7 @@
           255
         ],
         "count": 250,
-        "roi": "WC4_GD_Anchor",
+        "roi": "WC4_GD_Start",
         "roi_offset": [
           182,
           309,
@@ -15334,7 +15314,7 @@
           255
         ],
         "count": 250,
-        "roi": "WC4_GD_Anchor",
+        "roi": "WC4_GD_Start",
         "roi_offset": [
           182,
           309,
@@ -15395,7 +15375,7 @@
     "template": [
       "hq/skills/street_fighting.png"
     ],
-    "roi": "WC4_GD_Anchor",
+    "roi": "WC4_GD_Start",
     "roi_offset": [
       204,
       340,
@@ -15416,7 +15396,7 @@
     "template": [
       "hq/skills/plain_fighting.png"
     ],
-    "roi": "WC4_GD_Anchor",
+    "roi": "WC4_GD_Start",
     "roi_offset": [
       204,
       340,
@@ -15437,7 +15417,7 @@
     "template": [
       "hq/skills/mountain_fighting.png"
     ],
-    "roi": "WC4_GD_Anchor",
+    "roi": "WC4_GD_Start",
     "roi_offset": [
       204,
       340,
@@ -15458,7 +15438,7 @@
     "template": [
       "hq/skills/jungle_fighting.png"
     ],
-    "roi": "WC4_GD_Anchor",
+    "roi": "WC4_GD_Start",
     "roi_offset": [
       204,
       340,
@@ -15479,7 +15459,7 @@
     "template": [
       "hq/skills/desert_fighting.png"
     ],
-    "roi": "WC4_GD_Anchor",
+    "roi": "WC4_GD_Start",
     "roi_offset": [
       204,
       340,
@@ -15500,7 +15480,7 @@
     "template": [
       "hq/skills/bayonet_charge.png"
     ],
-    "roi": "WC4_GD_Anchor",
+    "roi": "WC4_GD_Start",
     "roi_offset": [
       204,
       340,
@@ -15521,7 +15501,7 @@
     "template": [
       "hq/skills/tide_of_iron.png"
     ],
-    "roi": "WC4_GD_Anchor",
+    "roi": "WC4_GD_Start",
     "roi_offset": [
       204,
       340,
@@ -15542,7 +15522,7 @@
     "template": [
       "hq/skills/artillery_barrage.png"
     ],
-    "roi": "WC4_GD_Anchor",
+    "roi": "WC4_GD_Start",
     "roi_offset": [
       204,
       340,
@@ -15563,7 +15543,7 @@
     "template": [
       "hq/skills/panzer_leader.png"
     ],
-    "roi": "WC4_GD_Anchor",
+    "roi": "WC4_GD_Start",
     "roi_offset": [
       204,
       340,
@@ -15584,7 +15564,7 @@
     "template": [
       "hq/skills/artillery_leader.png"
     ],
-    "roi": "WC4_GD_Anchor",
+    "roi": "WC4_GD_Start",
     "roi_offset": [
       204,
       340,
@@ -15605,7 +15585,7 @@
     "template": [
       "hq/skills/fleet_leader.png"
     ],
-    "roi": "WC4_GD_Anchor",
+    "roi": "WC4_GD_Start",
     "roi_offset": [
       204,
       340,
@@ -15626,7 +15606,7 @@
     "template": [
       "hq/skills/airforce_leader.png"
     ],
-    "roi": "WC4_GD_Anchor",
+    "roi": "WC4_GD_Start",
     "roi_offset": [
       204,
       340,
@@ -15647,7 +15627,7 @@
     "template": [
       "hq/skills/crowd_tactics.png"
     ],
-    "roi": "WC4_GD_Anchor",
+    "roi": "WC4_GD_Start",
     "roi_offset": [
       204,
       340,
@@ -15668,7 +15648,7 @@
     "template": [
       "hq/skills/wolfpack.png"
     ],
-    "roi": "WC4_GD_Anchor",
+    "roi": "WC4_GD_Start",
     "roi_offset": [
       204,
       340,
@@ -15689,7 +15669,7 @@
     "template": [
       "hq/skills/elastic_defence.png"
     ],
-    "roi": "WC4_GD_Anchor",
+    "roi": "WC4_GD_Start",
     "roi_offset": [
       204,
       340,
@@ -15710,7 +15690,7 @@
     "template": [
       "hq/skills/economic_expert.png"
     ],
-    "roi": "WC4_GD_Anchor",
+    "roi": "WC4_GD_Start",
     "roi_offset": [
       204,
       340,
@@ -15731,7 +15711,7 @@
     "template": [
       "hq/skills/industrial_expert.png"
     ],
-    "roi": "WC4_GD_Anchor",
+    "roi": "WC4_GD_Start",
     "roi_offset": [
       204,
       340,
@@ -15752,7 +15732,7 @@
     "template": [
       "hq/skills/technology_expert.png"
     ],
-    "roi": "WC4_GD_Anchor",
+    "roi": "WC4_GD_Start",
     "roi_offset": [
       204,
       340,
@@ -15773,7 +15753,7 @@
     "template": [
       "hq/skills/machinist.png"
     ],
-    "roi": "WC4_GD_Anchor",
+    "roi": "WC4_GD_Start",
     "roi_offset": [
       204,
       340,
@@ -15794,7 +15774,7 @@
     "template": [
       "hq/skills/depot_ship.png"
     ],
-    "roi": "WC4_GD_Anchor",
+    "roi": "WC4_GD_Start",
     "roi_offset": [
       204,
       340,
@@ -15815,7 +15795,7 @@
     "template": [
       "hq/skills/ace_forces.png"
     ],
-    "roi": "WC4_GD_Anchor",
+    "roi": "WC4_GD_Start",
     "roi_offset": [
       204,
       340,
@@ -15836,7 +15816,7 @@
     "template": [
       "hq/skills/entrenchment.png"
     ],
-    "roi": "WC4_GD_Anchor",
+    "roi": "WC4_GD_Start",
     "roi_offset": [
       204,
       340,
@@ -15857,7 +15837,7 @@
     "template": [
       "hq/skills/camouflage.png"
     ],
-    "roi": "WC4_GD_Anchor",
+    "roi": "WC4_GD_Start",
     "roi_offset": [
       204,
       340,
@@ -15878,7 +15858,7 @@
     "template": [
       "hq/skills/shelter.png"
     ],
-    "roi": "WC4_GD_Anchor",
+    "roi": "WC4_GD_Start",
     "roi_offset": [
       204,
       340,
@@ -15899,7 +15879,7 @@
     "template": [
       "hq/skills/cover.png"
     ],
-    "roi": "WC4_GD_Anchor",
+    "roi": "WC4_GD_Start",
     "roi_offset": [
       204,
       340,
@@ -15920,7 +15900,7 @@
     "template": [
       "hq/skills/blitzkrieg.png"
     ],
-    "roi": "WC4_GD_Anchor",
+    "roi": "WC4_GD_Start",
     "roi_offset": [
       204,
       340,
@@ -15941,7 +15921,7 @@
     "template": [
       "hq/skills/rumor.png"
     ],
-    "roi": "WC4_GD_Anchor",
+    "roi": "WC4_GD_Start",
     "roi_offset": [
       204,
       340,
@@ -15962,7 +15942,7 @@
     "template": [
       "hq/skills/fortification.png"
     ],
-    "roi": "WC4_GD_Anchor",
+    "roi": "WC4_GD_Start",
     "roi_offset": [
       204,
       340,
@@ -15983,7 +15963,7 @@
     "template": [
       "hq/skills/night_raid.png"
     ],
-    "roi": "WC4_GD_Anchor",
+    "roi": "WC4_GD_Start",
     "roi_offset": [
       204,
       340,
@@ -16004,7 +15984,7 @@
     "template": [
       "hq/skills/raider.png"
     ],
-    "roi": "WC4_GD_Anchor",
+    "roi": "WC4_GD_Start",
     "roi_offset": [
       204,
       340,
@@ -16025,7 +16005,7 @@
     "template": [
       "hq/skills/armored_assault.png"
     ],
-    "roi": "WC4_GD_Anchor",
+    "roi": "WC4_GD_Start",
     "roi_offset": [
       204,
       340,
@@ -16046,7 +16026,7 @@
     "template": [
       "hq/skills/accuracy.png"
     ],
-    "roi": "WC4_GD_Anchor",
+    "roi": "WC4_GD_Start",
     "roi_offset": [
       204,
       340,
@@ -16067,7 +16047,7 @@
     "template": [
       "hq/skills/explosives.png"
     ],
-    "roi": "WC4_GD_Anchor",
+    "roi": "WC4_GD_Start",
     "roi_offset": [
       204,
       340,
@@ -16088,7 +16068,7 @@
     "template": [
       "hq/skills/crossfire.png"
     ],
-    "roi": "WC4_GD_Anchor",
+    "roi": "WC4_GD_Start",
     "roi_offset": [
       204,
       340,
@@ -16109,7 +16089,7 @@
     "template": [
       "hq/skills/sailor.png"
     ],
-    "roi": "WC4_GD_Anchor",
+    "roi": "WC4_GD_Start",
     "roi_offset": [
       204,
       340,
@@ -16130,7 +16110,7 @@
     "template": [
       "hq/skills/carpet_bombing.png"
     ],
-    "roi": "WC4_GD_Anchor",
+    "roi": "WC4_GD_Start",
     "roi_offset": [
       204,
       340,
@@ -16151,7 +16131,7 @@
     "template": [
       "hq/skills/inspiration.png"
     ],
-    "roi": "WC4_GD_Anchor",
+    "roi": "WC4_GD_Start",
     "roi_offset": [
       204,
       340,
@@ -16172,7 +16152,7 @@
     "template": [
       "hq/skills/infantry_leader.png"
     ],
-    "roi": "WC4_GD_Anchor",
+    "roi": "WC4_GD_Start",
     "roi_offset": [
       204,
       340,
@@ -16193,7 +16173,7 @@
     "template": [
       "hq/skills/guerrilla.png"
     ],
-    "roi": "WC4_GD_Anchor",
+    "roi": "WC4_GD_Start",
     "roi_offset": [
       204,
       340,
@@ -16273,7 +16253,7 @@
     "template": [
       "hq/skills_blue/street_fighting.png"
     ],
-    "roi": "WC4_GD_Anchor",
+    "roi": "WC4_GD_Start",
     "roi_offset": [
       204,
       340,
@@ -16294,7 +16274,7 @@
     "template": [
       "hq/skills_blue/plain_fighting.png"
     ],
-    "roi": "WC4_GD_Anchor",
+    "roi": "WC4_GD_Start",
     "roi_offset": [
       204,
       340,
@@ -16315,7 +16295,7 @@
     "template": [
       "hq/skills_blue/mountain_fighting.png"
     ],
-    "roi": "WC4_GD_Anchor",
+    "roi": "WC4_GD_Start",
     "roi_offset": [
       204,
       340,
@@ -16336,7 +16316,7 @@
     "template": [
       "hq/skills_blue/jungle_fighting.png"
     ],
-    "roi": "WC4_GD_Anchor",
+    "roi": "WC4_GD_Start",
     "roi_offset": [
       204,
       340,
@@ -16357,7 +16337,7 @@
     "template": [
       "hq/skills_blue/desert_fighting.png"
     ],
-    "roi": "WC4_GD_Anchor",
+    "roi": "WC4_GD_Start",
     "roi_offset": [
       204,
       340,
@@ -16378,7 +16358,7 @@
     "template": [
       "hq/skills_blue/bayonet_charge.png"
     ],
-    "roi": "WC4_GD_Anchor",
+    "roi": "WC4_GD_Start",
     "roi_offset": [
       204,
       340,
@@ -16399,7 +16379,7 @@
     "template": [
       "hq/skills_blue/tide_of_iron.png"
     ],
-    "roi": "WC4_GD_Anchor",
+    "roi": "WC4_GD_Start",
     "roi_offset": [
       204,
       340,
@@ -16420,7 +16400,7 @@
     "template": [
       "hq/skills_blue/artillery_barrage.png"
     ],
-    "roi": "WC4_GD_Anchor",
+    "roi": "WC4_GD_Start",
     "roi_offset": [
       204,
       340,
@@ -16441,7 +16421,7 @@
     "template": [
       "hq/skills_blue/panzer_leader.png"
     ],
-    "roi": "WC4_GD_Anchor",
+    "roi": "WC4_GD_Start",
     "roi_offset": [
       204,
       340,
@@ -16462,7 +16442,7 @@
     "template": [
       "hq/skills_blue/artillery_leader.png"
     ],
-    "roi": "WC4_GD_Anchor",
+    "roi": "WC4_GD_Start",
     "roi_offset": [
       204,
       340,
@@ -16483,7 +16463,7 @@
     "template": [
       "hq/skills_blue/fleet_leader.png"
     ],
-    "roi": "WC4_GD_Anchor",
+    "roi": "WC4_GD_Start",
     "roi_offset": [
       204,
       340,
@@ -16504,7 +16484,7 @@
     "template": [
       "hq/skills_blue/airforce_leader.png"
     ],
-    "roi": "WC4_GD_Anchor",
+    "roi": "WC4_GD_Start",
     "roi_offset": [
       204,
       340,
@@ -16525,7 +16505,7 @@
     "template": [
       "hq/skills_blue/crowd_tactics.png"
     ],
-    "roi": "WC4_GD_Anchor",
+    "roi": "WC4_GD_Start",
     "roi_offset": [
       204,
       340,
@@ -16546,7 +16526,7 @@
     "template": [
       "hq/skills_blue/wolfpack.png"
     ],
-    "roi": "WC4_GD_Anchor",
+    "roi": "WC4_GD_Start",
     "roi_offset": [
       204,
       340,
@@ -16567,7 +16547,7 @@
     "template": [
       "hq/skills_blue/elastic_defence.png"
     ],
-    "roi": "WC4_GD_Anchor",
+    "roi": "WC4_GD_Start",
     "roi_offset": [
       204,
       340,
@@ -16588,7 +16568,7 @@
     "template": [
       "hq/skills_blue/economic_expert.png"
     ],
-    "roi": "WC4_GD_Anchor",
+    "roi": "WC4_GD_Start",
     "roi_offset": [
       204,
       340,
@@ -16609,7 +16589,7 @@
     "template": [
       "hq/skills_blue/industrial_expert.png"
     ],
-    "roi": "WC4_GD_Anchor",
+    "roi": "WC4_GD_Start",
     "roi_offset": [
       204,
       340,
@@ -16630,7 +16610,7 @@
     "template": [
       "hq/skills_blue/technology_expert.png"
     ],
-    "roi": "WC4_GD_Anchor",
+    "roi": "WC4_GD_Start",
     "roi_offset": [
       204,
       340,
@@ -16651,7 +16631,7 @@
     "template": [
       "hq/skills_blue/machinist.png"
     ],
-    "roi": "WC4_GD_Anchor",
+    "roi": "WC4_GD_Start",
     "roi_offset": [
       204,
       340,
@@ -16672,7 +16652,7 @@
     "template": [
       "hq/skills_blue/depot_ship.png"
     ],
-    "roi": "WC4_GD_Anchor",
+    "roi": "WC4_GD_Start",
     "roi_offset": [
       204,
       340,
@@ -16693,7 +16673,7 @@
     "template": [
       "hq/skills_blue/ace_forces.png"
     ],
-    "roi": "WC4_GD_Anchor",
+    "roi": "WC4_GD_Start",
     "roi_offset": [
       204,
       340,
@@ -16714,7 +16694,7 @@
     "template": [
       "hq/skills_blue/entrenchment.png"
     ],
-    "roi": "WC4_GD_Anchor",
+    "roi": "WC4_GD_Start",
     "roi_offset": [
       204,
       340,
@@ -16735,7 +16715,7 @@
     "template": [
       "hq/skills_blue/camouflage.png"
     ],
-    "roi": "WC4_GD_Anchor",
+    "roi": "WC4_GD_Start",
     "roi_offset": [
       204,
       340,
@@ -16756,7 +16736,7 @@
     "template": [
       "hq/skills_blue/shelter.png"
     ],
-    "roi": "WC4_GD_Anchor",
+    "roi": "WC4_GD_Start",
     "roi_offset": [
       204,
       340,
@@ -16777,7 +16757,7 @@
     "template": [
       "hq/skills_blue/cover.png"
     ],
-    "roi": "WC4_GD_Anchor",
+    "roi": "WC4_GD_Start",
     "roi_offset": [
       204,
       340,
@@ -16798,7 +16778,7 @@
     "template": [
       "hq/skills_blue/blitzkrieg.png"
     ],
-    "roi": "WC4_GD_Anchor",
+    "roi": "WC4_GD_Start",
     "roi_offset": [
       204,
       340,
@@ -16819,7 +16799,7 @@
     "template": [
       "hq/skills_blue/rumor.png"
     ],
-    "roi": "WC4_GD_Anchor",
+    "roi": "WC4_GD_Start",
     "roi_offset": [
       204,
       340,
@@ -16840,7 +16820,7 @@
     "template": [
       "hq/skills_blue/fortification.png"
     ],
-    "roi": "WC4_GD_Anchor",
+    "roi": "WC4_GD_Start",
     "roi_offset": [
       204,
       340,
@@ -16861,7 +16841,7 @@
     "template": [
       "hq/skills_blue/night_raid.png"
     ],
-    "roi": "WC4_GD_Anchor",
+    "roi": "WC4_GD_Start",
     "roi_offset": [
       204,
       340,
@@ -16882,7 +16862,7 @@
     "template": [
       "hq/skills_blue/raider.png"
     ],
-    "roi": "WC4_GD_Anchor",
+    "roi": "WC4_GD_Start",
     "roi_offset": [
       204,
       340,
@@ -16903,7 +16883,7 @@
     "template": [
       "hq/skills_blue/armored_assault.png"
     ],
-    "roi": "WC4_GD_Anchor",
+    "roi": "WC4_GD_Start",
     "roi_offset": [
       204,
       340,
@@ -16924,7 +16904,7 @@
     "template": [
       "hq/skills_blue/accuracy.png"
     ],
-    "roi": "WC4_GD_Anchor",
+    "roi": "WC4_GD_Start",
     "roi_offset": [
       204,
       340,
@@ -16945,7 +16925,7 @@
     "template": [
       "hq/skills_blue/explosives.png"
     ],
-    "roi": "WC4_GD_Anchor",
+    "roi": "WC4_GD_Start",
     "roi_offset": [
       204,
       340,
@@ -16966,7 +16946,7 @@
     "template": [
       "hq/skills_blue/crossfire.png"
     ],
-    "roi": "WC4_GD_Anchor",
+    "roi": "WC4_GD_Start",
     "roi_offset": [
       204,
       340,
@@ -16987,7 +16967,7 @@
     "template": [
       "hq/skills_blue/sailor.png"
     ],
-    "roi": "WC4_GD_Anchor",
+    "roi": "WC4_GD_Start",
     "roi_offset": [
       204,
       340,
@@ -17008,7 +16988,7 @@
     "template": [
       "hq/skills_blue/carpet_bombing.png"
     ],
-    "roi": "WC4_GD_Anchor",
+    "roi": "WC4_GD_Start",
     "roi_offset": [
       204,
       340,
@@ -17029,7 +17009,7 @@
     "template": [
       "hq/skills_blue/inspiration.png"
     ],
-    "roi": "WC4_GD_Anchor",
+    "roi": "WC4_GD_Start",
     "roi_offset": [
       204,
       340,
@@ -17050,7 +17030,7 @@
     "template": [
       "hq/skills/inspection.png"
     ],
-    "roi": "WC4_GD_Anchor",
+    "roi": "WC4_GD_Start",
     "roi_offset": [
       204,
       340,
@@ -17071,7 +17051,7 @@
     "template": [
       "hq/skills/naval_assault.png"
     ],
-    "roi": "WC4_GD_Anchor",
+    "roi": "WC4_GD_Start",
     "roi_offset": [
       204,
       340,
@@ -17092,7 +17072,7 @@
     "template": [
       "hq/skills/early_warning.png"
     ],
-    "roi": "WC4_GD_Anchor",
+    "roi": "WC4_GD_Start",
     "roi_offset": [
       204,
       340,
@@ -17113,7 +17093,7 @@
     "template": [
       "hq/skills/leadership.png"
     ],
-    "roi": "WC4_GD_Anchor",
+    "roi": "WC4_GD_Start",
     "roi_offset": [
       204,
       340,
@@ -17134,7 +17114,7 @@
     "template": [
       "hq/skills/veteran_general.png"
     ],
-    "roi": "WC4_GD_Anchor",
+    "roi": "WC4_GD_Start",
     "roi_offset": [
       204,
       340,
@@ -17155,7 +17135,7 @@
     "template": [
       "hq/skills/organisation.png"
     ],
-    "roi": "WC4_GD_Anchor",
+    "roi": "WC4_GD_Start",
     "roi_offset": [
       204,
       340,
@@ -17176,7 +17156,7 @@
     "template": [
       "hq/skills/strategic_attack.png"
     ],
-    "roi": "WC4_GD_Anchor",
+    "roi": "WC4_GD_Start",
     "roi_offset": [
       204,
       340,
@@ -17197,7 +17177,7 @@
     "template": [
       "hq/skills_blue/infantry_leader.png"
     ],
-    "roi": "WC4_GD_Anchor",
+    "roi": "WC4_GD_Start",
     "roi_offset": [
       204,
       340,
@@ -17218,7 +17198,7 @@
     "template": [
       "hq/skills_blue/guerrilla.png"
     ],
-    "roi": "WC4_GD_Anchor",
+    "roi": "WC4_GD_Start",
     "roi_offset": [
       204,
       340,
@@ -17239,7 +17219,7 @@
     "template": [
       "hq/skills/steel_maneuver.png"
     ],
-    "roi": "WC4_GD_Anchor",
+    "roi": "WC4_GD_Start",
     "roi_offset": [
       204,
       340,
@@ -17260,7 +17240,7 @@
     "template": [
       "hq/skills/sickle_cut.png"
     ],
-    "roi": "WC4_GD_Anchor",
+    "roi": "WC4_GD_Start",
     "roi_offset": [
       204,
       340,
@@ -17281,7 +17261,7 @@
     "template": [
       "hq/skills/armored_tactic_expert.png"
     ],
-    "roi": "WC4_GD_Anchor",
+    "roi": "WC4_GD_Start",
     "roi_offset": [
       204,
       340,
@@ -17321,7 +17301,7 @@
       255
     ],
     "count": 80,
-    "roi": "WC4_GD_Anchor",
+    "roi": "WC4_GD_Start",
     "roi_offset": [
       205,
       419,
@@ -17360,7 +17340,7 @@
       255
     ],
     "count": 60,
-    "roi": "WC4_GD_Anchor",
+    "roi": "WC4_GD_Start",
     "roi_offset": [
       260,
       419,
@@ -17396,7 +17376,7 @@
       "hq/skill_lv_bgr/lv_5_w.png",
       "hq/skill_lv_bgr/lv_5_g.png"
     ],
-    "roi": "WC4_GD_Anchor",
+    "roi": "WC4_GD_Start",
     "roi_offset": [
       231,
       423,
@@ -17419,7 +17399,7 @@
       "hq/skill_lv_bgr/lv_4_w.png",
       "hq/skill_lv_bgr/lv_4_g.png"
     ],
-    "roi": "WC4_GD_Anchor",
+    "roi": "WC4_GD_Start",
     "roi_offset": [
       231,
       423,
@@ -17442,7 +17422,7 @@
       "hq/skill_lv_bgr/lv_3_w.png",
       "hq/skill_lv_bgr/lv_3_g.png"
     ],
-    "roi": "WC4_GD_Anchor",
+    "roi": "WC4_GD_Start",
     "roi_offset": [
       231,
       423,
@@ -17465,7 +17445,7 @@
       "hq/skill_lv_bgr/lv_2_w.png",
       "hq/skill_lv_bgr/lv_2_g.png"
     ],
-    "roi": "WC4_GD_Anchor",
+    "roi": "WC4_GD_Start",
     "roi_offset": [
       231,
       423,
@@ -17488,7 +17468,7 @@
       "hq/skill_lv_bgr/lv_1_w.png",
       "hq/skill_lv_bgr/lv_1_g.png"
     ],
-    "roi": "WC4_GD_Anchor",
+    "roi": "WC4_GD_Start",
     "roi_offset": [
       231,
       423,
@@ -17522,7 +17502,7 @@
           255
         ],
         "count": 250,
-        "roi": "WC4_GD_Anchor",
+        "roi": "WC4_GD_Start",
         "roi_offset": [
           297,
           309,
@@ -17544,7 +17524,7 @@
           255
         ],
         "count": 250,
-        "roi": "WC4_GD_Anchor",
+        "roi": "WC4_GD_Start",
         "roi_offset": [
           297,
           309,
@@ -17566,7 +17546,7 @@
           255
         ],
         "count": 250,
-        "roi": "WC4_GD_Anchor",
+        "roi": "WC4_GD_Start",
         "roi_offset": [
           297,
           309,
@@ -17601,7 +17581,7 @@
           255
         ],
         "count": 250,
-        "roi": "WC4_GD_Anchor",
+        "roi": "WC4_GD_Start",
         "roi_offset": [
           297,
           309,
@@ -17623,7 +17603,7 @@
           255
         ],
         "count": 250,
-        "roi": "WC4_GD_Anchor",
+        "roi": "WC4_GD_Start",
         "roi_offset": [
           297,
           309,
@@ -17684,7 +17664,7 @@
     "template": [
       "hq/skills/street_fighting.png"
     ],
-    "roi": "WC4_GD_Anchor",
+    "roi": "WC4_GD_Start",
     "roi_offset": [
       319,
       340,
@@ -17705,7 +17685,7 @@
     "template": [
       "hq/skills/plain_fighting.png"
     ],
-    "roi": "WC4_GD_Anchor",
+    "roi": "WC4_GD_Start",
     "roi_offset": [
       319,
       340,
@@ -17726,7 +17706,7 @@
     "template": [
       "hq/skills/mountain_fighting.png"
     ],
-    "roi": "WC4_GD_Anchor",
+    "roi": "WC4_GD_Start",
     "roi_offset": [
       319,
       340,
@@ -17747,7 +17727,7 @@
     "template": [
       "hq/skills/jungle_fighting.png"
     ],
-    "roi": "WC4_GD_Anchor",
+    "roi": "WC4_GD_Start",
     "roi_offset": [
       319,
       340,
@@ -17768,7 +17748,7 @@
     "template": [
       "hq/skills/desert_fighting.png"
     ],
-    "roi": "WC4_GD_Anchor",
+    "roi": "WC4_GD_Start",
     "roi_offset": [
       319,
       340,
@@ -17789,7 +17769,7 @@
     "template": [
       "hq/skills/bayonet_charge.png"
     ],
-    "roi": "WC4_GD_Anchor",
+    "roi": "WC4_GD_Start",
     "roi_offset": [
       319,
       340,
@@ -17810,7 +17790,7 @@
     "template": [
       "hq/skills/tide_of_iron.png"
     ],
-    "roi": "WC4_GD_Anchor",
+    "roi": "WC4_GD_Start",
     "roi_offset": [
       319,
       340,
@@ -17831,7 +17811,7 @@
     "template": [
       "hq/skills/artillery_barrage.png"
     ],
-    "roi": "WC4_GD_Anchor",
+    "roi": "WC4_GD_Start",
     "roi_offset": [
       319,
       340,
@@ -17852,7 +17832,7 @@
     "template": [
       "hq/skills/panzer_leader.png"
     ],
-    "roi": "WC4_GD_Anchor",
+    "roi": "WC4_GD_Start",
     "roi_offset": [
       319,
       340,
@@ -17873,7 +17853,7 @@
     "template": [
       "hq/skills/artillery_leader.png"
     ],
-    "roi": "WC4_GD_Anchor",
+    "roi": "WC4_GD_Start",
     "roi_offset": [
       319,
       340,
@@ -17894,7 +17874,7 @@
     "template": [
       "hq/skills/fleet_leader.png"
     ],
-    "roi": "WC4_GD_Anchor",
+    "roi": "WC4_GD_Start",
     "roi_offset": [
       319,
       340,
@@ -17915,7 +17895,7 @@
     "template": [
       "hq/skills/airforce_leader.png"
     ],
-    "roi": "WC4_GD_Anchor",
+    "roi": "WC4_GD_Start",
     "roi_offset": [
       319,
       340,
@@ -17936,7 +17916,7 @@
     "template": [
       "hq/skills/crowd_tactics.png"
     ],
-    "roi": "WC4_GD_Anchor",
+    "roi": "WC4_GD_Start",
     "roi_offset": [
       319,
       340,
@@ -17957,7 +17937,7 @@
     "template": [
       "hq/skills/wolfpack.png"
     ],
-    "roi": "WC4_GD_Anchor",
+    "roi": "WC4_GD_Start",
     "roi_offset": [
       319,
       340,
@@ -17978,7 +17958,7 @@
     "template": [
       "hq/skills/elastic_defence.png"
     ],
-    "roi": "WC4_GD_Anchor",
+    "roi": "WC4_GD_Start",
     "roi_offset": [
       319,
       340,
@@ -17999,7 +17979,7 @@
     "template": [
       "hq/skills/economic_expert.png"
     ],
-    "roi": "WC4_GD_Anchor",
+    "roi": "WC4_GD_Start",
     "roi_offset": [
       319,
       340,
@@ -18020,7 +18000,7 @@
     "template": [
       "hq/skills/industrial_expert.png"
     ],
-    "roi": "WC4_GD_Anchor",
+    "roi": "WC4_GD_Start",
     "roi_offset": [
       319,
       340,
@@ -18041,7 +18021,7 @@
     "template": [
       "hq/skills/technology_expert.png"
     ],
-    "roi": "WC4_GD_Anchor",
+    "roi": "WC4_GD_Start",
     "roi_offset": [
       319,
       340,
@@ -18062,7 +18042,7 @@
     "template": [
       "hq/skills/machinist.png"
     ],
-    "roi": "WC4_GD_Anchor",
+    "roi": "WC4_GD_Start",
     "roi_offset": [
       319,
       340,
@@ -18083,7 +18063,7 @@
     "template": [
       "hq/skills/depot_ship.png"
     ],
-    "roi": "WC4_GD_Anchor",
+    "roi": "WC4_GD_Start",
     "roi_offset": [
       319,
       340,
@@ -18104,7 +18084,7 @@
     "template": [
       "hq/skills/ace_forces.png"
     ],
-    "roi": "WC4_GD_Anchor",
+    "roi": "WC4_GD_Start",
     "roi_offset": [
       319,
       340,
@@ -18125,7 +18105,7 @@
     "template": [
       "hq/skills/entrenchment.png"
     ],
-    "roi": "WC4_GD_Anchor",
+    "roi": "WC4_GD_Start",
     "roi_offset": [
       319,
       340,
@@ -18146,7 +18126,7 @@
     "template": [
       "hq/skills/camouflage.png"
     ],
-    "roi": "WC4_GD_Anchor",
+    "roi": "WC4_GD_Start",
     "roi_offset": [
       319,
       340,
@@ -18167,7 +18147,7 @@
     "template": [
       "hq/skills/shelter.png"
     ],
-    "roi": "WC4_GD_Anchor",
+    "roi": "WC4_GD_Start",
     "roi_offset": [
       319,
       340,
@@ -18188,7 +18168,7 @@
     "template": [
       "hq/skills/cover.png"
     ],
-    "roi": "WC4_GD_Anchor",
+    "roi": "WC4_GD_Start",
     "roi_offset": [
       319,
       340,
@@ -18209,7 +18189,7 @@
     "template": [
       "hq/skills/blitzkrieg.png"
     ],
-    "roi": "WC4_GD_Anchor",
+    "roi": "WC4_GD_Start",
     "roi_offset": [
       319,
       340,
@@ -18230,7 +18210,7 @@
     "template": [
       "hq/skills/rumor.png"
     ],
-    "roi": "WC4_GD_Anchor",
+    "roi": "WC4_GD_Start",
     "roi_offset": [
       319,
       340,
@@ -18251,7 +18231,7 @@
     "template": [
       "hq/skills/fortification.png"
     ],
-    "roi": "WC4_GD_Anchor",
+    "roi": "WC4_GD_Start",
     "roi_offset": [
       319,
       340,
@@ -18272,7 +18252,7 @@
     "template": [
       "hq/skills/night_raid.png"
     ],
-    "roi": "WC4_GD_Anchor",
+    "roi": "WC4_GD_Start",
     "roi_offset": [
       319,
       340,
@@ -18293,7 +18273,7 @@
     "template": [
       "hq/skills/raider.png"
     ],
-    "roi": "WC4_GD_Anchor",
+    "roi": "WC4_GD_Start",
     "roi_offset": [
       319,
       340,
@@ -18314,7 +18294,7 @@
     "template": [
       "hq/skills/armored_assault.png"
     ],
-    "roi": "WC4_GD_Anchor",
+    "roi": "WC4_GD_Start",
     "roi_offset": [
       319,
       340,
@@ -18335,7 +18315,7 @@
     "template": [
       "hq/skills/accuracy.png"
     ],
-    "roi": "WC4_GD_Anchor",
+    "roi": "WC4_GD_Start",
     "roi_offset": [
       319,
       340,
@@ -18356,7 +18336,7 @@
     "template": [
       "hq/skills/explosives.png"
     ],
-    "roi": "WC4_GD_Anchor",
+    "roi": "WC4_GD_Start",
     "roi_offset": [
       319,
       340,
@@ -18377,7 +18357,7 @@
     "template": [
       "hq/skills/crossfire.png"
     ],
-    "roi": "WC4_GD_Anchor",
+    "roi": "WC4_GD_Start",
     "roi_offset": [
       319,
       340,
@@ -18398,7 +18378,7 @@
     "template": [
       "hq/skills/sailor.png"
     ],
-    "roi": "WC4_GD_Anchor",
+    "roi": "WC4_GD_Start",
     "roi_offset": [
       319,
       340,
@@ -18419,7 +18399,7 @@
     "template": [
       "hq/skills/carpet_bombing.png"
     ],
-    "roi": "WC4_GD_Anchor",
+    "roi": "WC4_GD_Start",
     "roi_offset": [
       319,
       340,
@@ -18440,7 +18420,7 @@
     "template": [
       "hq/skills/inspiration.png"
     ],
-    "roi": "WC4_GD_Anchor",
+    "roi": "WC4_GD_Start",
     "roi_offset": [
       319,
       340,
@@ -18461,7 +18441,7 @@
     "template": [
       "hq/skills/infantry_leader.png"
     ],
-    "roi": "WC4_GD_Anchor",
+    "roi": "WC4_GD_Start",
     "roi_offset": [
       319,
       340,
@@ -18482,7 +18462,7 @@
     "template": [
       "hq/skills/guerrilla.png"
     ],
-    "roi": "WC4_GD_Anchor",
+    "roi": "WC4_GD_Start",
     "roi_offset": [
       319,
       340,
@@ -18562,7 +18542,7 @@
     "template": [
       "hq/skills_blue/street_fighting.png"
     ],
-    "roi": "WC4_GD_Anchor",
+    "roi": "WC4_GD_Start",
     "roi_offset": [
       319,
       340,
@@ -18583,7 +18563,7 @@
     "template": [
       "hq/skills_blue/plain_fighting.png"
     ],
-    "roi": "WC4_GD_Anchor",
+    "roi": "WC4_GD_Start",
     "roi_offset": [
       319,
       340,
@@ -18604,7 +18584,7 @@
     "template": [
       "hq/skills_blue/mountain_fighting.png"
     ],
-    "roi": "WC4_GD_Anchor",
+    "roi": "WC4_GD_Start",
     "roi_offset": [
       319,
       340,
@@ -18625,7 +18605,7 @@
     "template": [
       "hq/skills_blue/jungle_fighting.png"
     ],
-    "roi": "WC4_GD_Anchor",
+    "roi": "WC4_GD_Start",
     "roi_offset": [
       319,
       340,
@@ -18646,7 +18626,7 @@
     "template": [
       "hq/skills_blue/desert_fighting.png"
     ],
-    "roi": "WC4_GD_Anchor",
+    "roi": "WC4_GD_Start",
     "roi_offset": [
       319,
       340,
@@ -18667,7 +18647,7 @@
     "template": [
       "hq/skills_blue/bayonet_charge.png"
     ],
-    "roi": "WC4_GD_Anchor",
+    "roi": "WC4_GD_Start",
     "roi_offset": [
       319,
       340,
@@ -18688,7 +18668,7 @@
     "template": [
       "hq/skills_blue/tide_of_iron.png"
     ],
-    "roi": "WC4_GD_Anchor",
+    "roi": "WC4_GD_Start",
     "roi_offset": [
       319,
       340,
@@ -18709,7 +18689,7 @@
     "template": [
       "hq/skills_blue/artillery_barrage.png"
     ],
-    "roi": "WC4_GD_Anchor",
+    "roi": "WC4_GD_Start",
     "roi_offset": [
       319,
       340,
@@ -18730,7 +18710,7 @@
     "template": [
       "hq/skills_blue/panzer_leader.png"
     ],
-    "roi": "WC4_GD_Anchor",
+    "roi": "WC4_GD_Start",
     "roi_offset": [
       319,
       340,
@@ -18751,7 +18731,7 @@
     "template": [
       "hq/skills_blue/artillery_leader.png"
     ],
-    "roi": "WC4_GD_Anchor",
+    "roi": "WC4_GD_Start",
     "roi_offset": [
       319,
       340,
@@ -18772,7 +18752,7 @@
     "template": [
       "hq/skills_blue/fleet_leader.png"
     ],
-    "roi": "WC4_GD_Anchor",
+    "roi": "WC4_GD_Start",
     "roi_offset": [
       319,
       340,
@@ -18793,7 +18773,7 @@
     "template": [
       "hq/skills_blue/airforce_leader.png"
     ],
-    "roi": "WC4_GD_Anchor",
+    "roi": "WC4_GD_Start",
     "roi_offset": [
       319,
       340,
@@ -18814,7 +18794,7 @@
     "template": [
       "hq/skills_blue/crowd_tactics.png"
     ],
-    "roi": "WC4_GD_Anchor",
+    "roi": "WC4_GD_Start",
     "roi_offset": [
       319,
       340,
@@ -18835,7 +18815,7 @@
     "template": [
       "hq/skills_blue/wolfpack.png"
     ],
-    "roi": "WC4_GD_Anchor",
+    "roi": "WC4_GD_Start",
     "roi_offset": [
       319,
       340,
@@ -18856,7 +18836,7 @@
     "template": [
       "hq/skills_blue/elastic_defence.png"
     ],
-    "roi": "WC4_GD_Anchor",
+    "roi": "WC4_GD_Start",
     "roi_offset": [
       319,
       340,
@@ -18877,7 +18857,7 @@
     "template": [
       "hq/skills_blue/economic_expert.png"
     ],
-    "roi": "WC4_GD_Anchor",
+    "roi": "WC4_GD_Start",
     "roi_offset": [
       319,
       340,
@@ -18898,7 +18878,7 @@
     "template": [
       "hq/skills_blue/industrial_expert.png"
     ],
-    "roi": "WC4_GD_Anchor",
+    "roi": "WC4_GD_Start",
     "roi_offset": [
       319,
       340,
@@ -18919,7 +18899,7 @@
     "template": [
       "hq/skills_blue/technology_expert.png"
     ],
-    "roi": "WC4_GD_Anchor",
+    "roi": "WC4_GD_Start",
     "roi_offset": [
       319,
       340,
@@ -18940,7 +18920,7 @@
     "template": [
       "hq/skills_blue/machinist.png"
     ],
-    "roi": "WC4_GD_Anchor",
+    "roi": "WC4_GD_Start",
     "roi_offset": [
       319,
       340,
@@ -18961,7 +18941,7 @@
     "template": [
       "hq/skills_blue/depot_ship.png"
     ],
-    "roi": "WC4_GD_Anchor",
+    "roi": "WC4_GD_Start",
     "roi_offset": [
       319,
       340,
@@ -18982,7 +18962,7 @@
     "template": [
       "hq/skills_blue/ace_forces.png"
     ],
-    "roi": "WC4_GD_Anchor",
+    "roi": "WC4_GD_Start",
     "roi_offset": [
       319,
       340,
@@ -19003,7 +18983,7 @@
     "template": [
       "hq/skills_blue/entrenchment.png"
     ],
-    "roi": "WC4_GD_Anchor",
+    "roi": "WC4_GD_Start",
     "roi_offset": [
       319,
       340,
@@ -19024,7 +19004,7 @@
     "template": [
       "hq/skills_blue/camouflage.png"
     ],
-    "roi": "WC4_GD_Anchor",
+    "roi": "WC4_GD_Start",
     "roi_offset": [
       319,
       340,
@@ -19045,7 +19025,7 @@
     "template": [
       "hq/skills_blue/shelter.png"
     ],
-    "roi": "WC4_GD_Anchor",
+    "roi": "WC4_GD_Start",
     "roi_offset": [
       319,
       340,
@@ -19066,7 +19046,7 @@
     "template": [
       "hq/skills_blue/cover.png"
     ],
-    "roi": "WC4_GD_Anchor",
+    "roi": "WC4_GD_Start",
     "roi_offset": [
       319,
       340,
@@ -19087,7 +19067,7 @@
     "template": [
       "hq/skills_blue/blitzkrieg.png"
     ],
-    "roi": "WC4_GD_Anchor",
+    "roi": "WC4_GD_Start",
     "roi_offset": [
       319,
       340,
@@ -19108,7 +19088,7 @@
     "template": [
       "hq/skills_blue/rumor.png"
     ],
-    "roi": "WC4_GD_Anchor",
+    "roi": "WC4_GD_Start",
     "roi_offset": [
       319,
       340,
@@ -19129,7 +19109,7 @@
     "template": [
       "hq/skills_blue/fortification.png"
     ],
-    "roi": "WC4_GD_Anchor",
+    "roi": "WC4_GD_Start",
     "roi_offset": [
       319,
       340,
@@ -19150,7 +19130,7 @@
     "template": [
       "hq/skills_blue/night_raid.png"
     ],
-    "roi": "WC4_GD_Anchor",
+    "roi": "WC4_GD_Start",
     "roi_offset": [
       319,
       340,
@@ -19171,7 +19151,7 @@
     "template": [
       "hq/skills_blue/raider.png"
     ],
-    "roi": "WC4_GD_Anchor",
+    "roi": "WC4_GD_Start",
     "roi_offset": [
       319,
       340,
@@ -19192,7 +19172,7 @@
     "template": [
       "hq/skills_blue/armored_assault.png"
     ],
-    "roi": "WC4_GD_Anchor",
+    "roi": "WC4_GD_Start",
     "roi_offset": [
       319,
       340,
@@ -19213,7 +19193,7 @@
     "template": [
       "hq/skills_blue/accuracy.png"
     ],
-    "roi": "WC4_GD_Anchor",
+    "roi": "WC4_GD_Start",
     "roi_offset": [
       319,
       340,
@@ -19234,7 +19214,7 @@
     "template": [
       "hq/skills_blue/explosives.png"
     ],
-    "roi": "WC4_GD_Anchor",
+    "roi": "WC4_GD_Start",
     "roi_offset": [
       319,
       340,
@@ -19255,7 +19235,7 @@
     "template": [
       "hq/skills_blue/crossfire.png"
     ],
-    "roi": "WC4_GD_Anchor",
+    "roi": "WC4_GD_Start",
     "roi_offset": [
       319,
       340,
@@ -19276,7 +19256,7 @@
     "template": [
       "hq/skills_blue/sailor.png"
     ],
-    "roi": "WC4_GD_Anchor",
+    "roi": "WC4_GD_Start",
     "roi_offset": [
       319,
       340,
@@ -19297,7 +19277,7 @@
     "template": [
       "hq/skills_blue/carpet_bombing.png"
     ],
-    "roi": "WC4_GD_Anchor",
+    "roi": "WC4_GD_Start",
     "roi_offset": [
       319,
       340,
@@ -19318,7 +19298,7 @@
     "template": [
       "hq/skills_blue/inspiration.png"
     ],
-    "roi": "WC4_GD_Anchor",
+    "roi": "WC4_GD_Start",
     "roi_offset": [
       319,
       340,
@@ -19339,7 +19319,7 @@
     "template": [
       "hq/skills/inspection.png"
     ],
-    "roi": "WC4_GD_Anchor",
+    "roi": "WC4_GD_Start",
     "roi_offset": [
       319,
       340,
@@ -19360,7 +19340,7 @@
     "template": [
       "hq/skills/naval_assault.png"
     ],
-    "roi": "WC4_GD_Anchor",
+    "roi": "WC4_GD_Start",
     "roi_offset": [
       319,
       340,
@@ -19381,7 +19361,7 @@
     "template": [
       "hq/skills/early_warning.png"
     ],
-    "roi": "WC4_GD_Anchor",
+    "roi": "WC4_GD_Start",
     "roi_offset": [
       319,
       340,
@@ -19402,7 +19382,7 @@
     "template": [
       "hq/skills/leadership.png"
     ],
-    "roi": "WC4_GD_Anchor",
+    "roi": "WC4_GD_Start",
     "roi_offset": [
       319,
       340,
@@ -19423,7 +19403,7 @@
     "template": [
       "hq/skills/veteran_general.png"
     ],
-    "roi": "WC4_GD_Anchor",
+    "roi": "WC4_GD_Start",
     "roi_offset": [
       319,
       340,
@@ -19444,7 +19424,7 @@
     "template": [
       "hq/skills/organisation.png"
     ],
-    "roi": "WC4_GD_Anchor",
+    "roi": "WC4_GD_Start",
     "roi_offset": [
       319,
       340,
@@ -19465,7 +19445,7 @@
     "template": [
       "hq/skills/strategic_attack.png"
     ],
-    "roi": "WC4_GD_Anchor",
+    "roi": "WC4_GD_Start",
     "roi_offset": [
       319,
       340,
@@ -19486,7 +19466,7 @@
     "template": [
       "hq/skills_blue/infantry_leader.png"
     ],
-    "roi": "WC4_GD_Anchor",
+    "roi": "WC4_GD_Start",
     "roi_offset": [
       319,
       340,
@@ -19507,7 +19487,7 @@
     "template": [
       "hq/skills_blue/guerrilla.png"
     ],
-    "roi": "WC4_GD_Anchor",
+    "roi": "WC4_GD_Start",
     "roi_offset": [
       319,
       340,
@@ -19528,7 +19508,7 @@
     "template": [
       "hq/skills/steel_maneuver.png"
     ],
-    "roi": "WC4_GD_Anchor",
+    "roi": "WC4_GD_Start",
     "roi_offset": [
       319,
       340,
@@ -19549,7 +19529,7 @@
     "template": [
       "hq/skills/sickle_cut.png"
     ],
-    "roi": "WC4_GD_Anchor",
+    "roi": "WC4_GD_Start",
     "roi_offset": [
       319,
       340,
@@ -19570,7 +19550,7 @@
     "template": [
       "hq/skills/armored_tactic_expert.png"
     ],
-    "roi": "WC4_GD_Anchor",
+    "roi": "WC4_GD_Start",
     "roi_offset": [
       319,
       340,
@@ -19610,7 +19590,7 @@
       255
     ],
     "count": 80,
-    "roi": "WC4_GD_Anchor",
+    "roi": "WC4_GD_Start",
     "roi_offset": [
       320,
       419,
@@ -19649,7 +19629,7 @@
       255
     ],
     "count": 60,
-    "roi": "WC4_GD_Anchor",
+    "roi": "WC4_GD_Start",
     "roi_offset": [
       375,
       419,
@@ -19685,7 +19665,7 @@
       "hq/skill_lv_bgr/lv_5_w.png",
       "hq/skill_lv_bgr/lv_5_g.png"
     ],
-    "roi": "WC4_GD_Anchor",
+    "roi": "WC4_GD_Start",
     "roi_offset": [
       346,
       423,
@@ -19708,7 +19688,7 @@
       "hq/skill_lv_bgr/lv_4_w.png",
       "hq/skill_lv_bgr/lv_4_g.png"
     ],
-    "roi": "WC4_GD_Anchor",
+    "roi": "WC4_GD_Start",
     "roi_offset": [
       346,
       423,
@@ -19731,7 +19711,7 @@
       "hq/skill_lv_bgr/lv_3_w.png",
       "hq/skill_lv_bgr/lv_3_g.png"
     ],
-    "roi": "WC4_GD_Anchor",
+    "roi": "WC4_GD_Start",
     "roi_offset": [
       346,
       423,
@@ -19754,7 +19734,7 @@
       "hq/skill_lv_bgr/lv_2_w.png",
       "hq/skill_lv_bgr/lv_2_g.png"
     ],
-    "roi": "WC4_GD_Anchor",
+    "roi": "WC4_GD_Start",
     "roi_offset": [
       346,
       423,
@@ -19777,7 +19757,7 @@
       "hq/skill_lv_bgr/lv_1_w.png",
       "hq/skill_lv_bgr/lv_1_g.png"
     ],
-    "roi": "WC4_GD_Anchor",
+    "roi": "WC4_GD_Start",
     "roi_offset": [
       346,
       423,
@@ -19811,7 +19791,7 @@
           255
         ],
         "count": 250,
-        "roi": "WC4_GD_Anchor",
+        "roi": "WC4_GD_Start",
         "roi_offset": [
           412,
           309,
@@ -19833,7 +19813,7 @@
           255
         ],
         "count": 250,
-        "roi": "WC4_GD_Anchor",
+        "roi": "WC4_GD_Start",
         "roi_offset": [
           412,
           309,
@@ -19855,7 +19835,7 @@
           255
         ],
         "count": 250,
-        "roi": "WC4_GD_Anchor",
+        "roi": "WC4_GD_Start",
         "roi_offset": [
           412,
           309,
@@ -19890,7 +19870,7 @@
           255
         ],
         "count": 250,
-        "roi": "WC4_GD_Anchor",
+        "roi": "WC4_GD_Start",
         "roi_offset": [
           412,
           309,
@@ -19912,7 +19892,7 @@
           255
         ],
         "count": 250,
-        "roi": "WC4_GD_Anchor",
+        "roi": "WC4_GD_Start",
         "roi_offset": [
           412,
           309,
@@ -19973,7 +19953,7 @@
     "template": [
       "hq/skills/street_fighting.png"
     ],
-    "roi": "WC4_GD_Anchor",
+    "roi": "WC4_GD_Start",
     "roi_offset": [
       434,
       340,
@@ -19994,7 +19974,7 @@
     "template": [
       "hq/skills/plain_fighting.png"
     ],
-    "roi": "WC4_GD_Anchor",
+    "roi": "WC4_GD_Start",
     "roi_offset": [
       434,
       340,
@@ -20015,7 +19995,7 @@
     "template": [
       "hq/skills/mountain_fighting.png"
     ],
-    "roi": "WC4_GD_Anchor",
+    "roi": "WC4_GD_Start",
     "roi_offset": [
       434,
       340,
@@ -20036,7 +20016,7 @@
     "template": [
       "hq/skills/jungle_fighting.png"
     ],
-    "roi": "WC4_GD_Anchor",
+    "roi": "WC4_GD_Start",
     "roi_offset": [
       434,
       340,
@@ -20057,7 +20037,7 @@
     "template": [
       "hq/skills/desert_fighting.png"
     ],
-    "roi": "WC4_GD_Anchor",
+    "roi": "WC4_GD_Start",
     "roi_offset": [
       434,
       340,
@@ -20078,7 +20058,7 @@
     "template": [
       "hq/skills/bayonet_charge.png"
     ],
-    "roi": "WC4_GD_Anchor",
+    "roi": "WC4_GD_Start",
     "roi_offset": [
       434,
       340,
@@ -20099,7 +20079,7 @@
     "template": [
       "hq/skills/tide_of_iron.png"
     ],
-    "roi": "WC4_GD_Anchor",
+    "roi": "WC4_GD_Start",
     "roi_offset": [
       434,
       340,
@@ -20120,7 +20100,7 @@
     "template": [
       "hq/skills/artillery_barrage.png"
     ],
-    "roi": "WC4_GD_Anchor",
+    "roi": "WC4_GD_Start",
     "roi_offset": [
       434,
       340,
@@ -20141,7 +20121,7 @@
     "template": [
       "hq/skills/panzer_leader.png"
     ],
-    "roi": "WC4_GD_Anchor",
+    "roi": "WC4_GD_Start",
     "roi_offset": [
       434,
       340,
@@ -20162,7 +20142,7 @@
     "template": [
       "hq/skills/artillery_leader.png"
     ],
-    "roi": "WC4_GD_Anchor",
+    "roi": "WC4_GD_Start",
     "roi_offset": [
       434,
       340,
@@ -20183,7 +20163,7 @@
     "template": [
       "hq/skills/fleet_leader.png"
     ],
-    "roi": "WC4_GD_Anchor",
+    "roi": "WC4_GD_Start",
     "roi_offset": [
       434,
       340,
@@ -20204,7 +20184,7 @@
     "template": [
       "hq/skills/airforce_leader.png"
     ],
-    "roi": "WC4_GD_Anchor",
+    "roi": "WC4_GD_Start",
     "roi_offset": [
       434,
       340,
@@ -20225,7 +20205,7 @@
     "template": [
       "hq/skills/crowd_tactics.png"
     ],
-    "roi": "WC4_GD_Anchor",
+    "roi": "WC4_GD_Start",
     "roi_offset": [
       434,
       340,
@@ -20246,7 +20226,7 @@
     "template": [
       "hq/skills/wolfpack.png"
     ],
-    "roi": "WC4_GD_Anchor",
+    "roi": "WC4_GD_Start",
     "roi_offset": [
       434,
       340,
@@ -20267,7 +20247,7 @@
     "template": [
       "hq/skills/elastic_defence.png"
     ],
-    "roi": "WC4_GD_Anchor",
+    "roi": "WC4_GD_Start",
     "roi_offset": [
       434,
       340,
@@ -20288,7 +20268,7 @@
     "template": [
       "hq/skills/economic_expert.png"
     ],
-    "roi": "WC4_GD_Anchor",
+    "roi": "WC4_GD_Start",
     "roi_offset": [
       434,
       340,
@@ -20309,7 +20289,7 @@
     "template": [
       "hq/skills/industrial_expert.png"
     ],
-    "roi": "WC4_GD_Anchor",
+    "roi": "WC4_GD_Start",
     "roi_offset": [
       434,
       340,
@@ -20330,7 +20310,7 @@
     "template": [
       "hq/skills/technology_expert.png"
     ],
-    "roi": "WC4_GD_Anchor",
+    "roi": "WC4_GD_Start",
     "roi_offset": [
       434,
       340,
@@ -20351,7 +20331,7 @@
     "template": [
       "hq/skills/machinist.png"
     ],
-    "roi": "WC4_GD_Anchor",
+    "roi": "WC4_GD_Start",
     "roi_offset": [
       434,
       340,
@@ -20372,7 +20352,7 @@
     "template": [
       "hq/skills/depot_ship.png"
     ],
-    "roi": "WC4_GD_Anchor",
+    "roi": "WC4_GD_Start",
     "roi_offset": [
       434,
       340,
@@ -20393,7 +20373,7 @@
     "template": [
       "hq/skills/ace_forces.png"
     ],
-    "roi": "WC4_GD_Anchor",
+    "roi": "WC4_GD_Start",
     "roi_offset": [
       434,
       340,
@@ -20414,7 +20394,7 @@
     "template": [
       "hq/skills/entrenchment.png"
     ],
-    "roi": "WC4_GD_Anchor",
+    "roi": "WC4_GD_Start",
     "roi_offset": [
       434,
       340,
@@ -20435,7 +20415,7 @@
     "template": [
       "hq/skills/camouflage.png"
     ],
-    "roi": "WC4_GD_Anchor",
+    "roi": "WC4_GD_Start",
     "roi_offset": [
       434,
       340,
@@ -20456,7 +20436,7 @@
     "template": [
       "hq/skills/shelter.png"
     ],
-    "roi": "WC4_GD_Anchor",
+    "roi": "WC4_GD_Start",
     "roi_offset": [
       434,
       340,
@@ -20477,7 +20457,7 @@
     "template": [
       "hq/skills/cover.png"
     ],
-    "roi": "WC4_GD_Anchor",
+    "roi": "WC4_GD_Start",
     "roi_offset": [
       434,
       340,
@@ -20498,7 +20478,7 @@
     "template": [
       "hq/skills/blitzkrieg.png"
     ],
-    "roi": "WC4_GD_Anchor",
+    "roi": "WC4_GD_Start",
     "roi_offset": [
       434,
       340,
@@ -20519,7 +20499,7 @@
     "template": [
       "hq/skills/rumor.png"
     ],
-    "roi": "WC4_GD_Anchor",
+    "roi": "WC4_GD_Start",
     "roi_offset": [
       434,
       340,
@@ -20540,7 +20520,7 @@
     "template": [
       "hq/skills/fortification.png"
     ],
-    "roi": "WC4_GD_Anchor",
+    "roi": "WC4_GD_Start",
     "roi_offset": [
       434,
       340,
@@ -20561,7 +20541,7 @@
     "template": [
       "hq/skills/night_raid.png"
     ],
-    "roi": "WC4_GD_Anchor",
+    "roi": "WC4_GD_Start",
     "roi_offset": [
       434,
       340,
@@ -20582,7 +20562,7 @@
     "template": [
       "hq/skills/raider.png"
     ],
-    "roi": "WC4_GD_Anchor",
+    "roi": "WC4_GD_Start",
     "roi_offset": [
       434,
       340,
@@ -20603,7 +20583,7 @@
     "template": [
       "hq/skills/armored_assault.png"
     ],
-    "roi": "WC4_GD_Anchor",
+    "roi": "WC4_GD_Start",
     "roi_offset": [
       434,
       340,
@@ -20624,7 +20604,7 @@
     "template": [
       "hq/skills/accuracy.png"
     ],
-    "roi": "WC4_GD_Anchor",
+    "roi": "WC4_GD_Start",
     "roi_offset": [
       434,
       340,
@@ -20645,7 +20625,7 @@
     "template": [
       "hq/skills/explosives.png"
     ],
-    "roi": "WC4_GD_Anchor",
+    "roi": "WC4_GD_Start",
     "roi_offset": [
       434,
       340,
@@ -20666,7 +20646,7 @@
     "template": [
       "hq/skills/crossfire.png"
     ],
-    "roi": "WC4_GD_Anchor",
+    "roi": "WC4_GD_Start",
     "roi_offset": [
       434,
       340,
@@ -20687,7 +20667,7 @@
     "template": [
       "hq/skills/sailor.png"
     ],
-    "roi": "WC4_GD_Anchor",
+    "roi": "WC4_GD_Start",
     "roi_offset": [
       434,
       340,
@@ -20708,7 +20688,7 @@
     "template": [
       "hq/skills/carpet_bombing.png"
     ],
-    "roi": "WC4_GD_Anchor",
+    "roi": "WC4_GD_Start",
     "roi_offset": [
       434,
       340,
@@ -20729,7 +20709,7 @@
     "template": [
       "hq/skills/inspiration.png"
     ],
-    "roi": "WC4_GD_Anchor",
+    "roi": "WC4_GD_Start",
     "roi_offset": [
       434,
       340,
@@ -20750,7 +20730,7 @@
     "template": [
       "hq/skills/infantry_leader.png"
     ],
-    "roi": "WC4_GD_Anchor",
+    "roi": "WC4_GD_Start",
     "roi_offset": [
       434,
       340,
@@ -20771,7 +20751,7 @@
     "template": [
       "hq/skills/guerrilla.png"
     ],
-    "roi": "WC4_GD_Anchor",
+    "roi": "WC4_GD_Start",
     "roi_offset": [
       434,
       340,
@@ -20851,7 +20831,7 @@
     "template": [
       "hq/skills_blue/street_fighting.png"
     ],
-    "roi": "WC4_GD_Anchor",
+    "roi": "WC4_GD_Start",
     "roi_offset": [
       434,
       340,
@@ -20872,7 +20852,7 @@
     "template": [
       "hq/skills_blue/plain_fighting.png"
     ],
-    "roi": "WC4_GD_Anchor",
+    "roi": "WC4_GD_Start",
     "roi_offset": [
       434,
       340,
@@ -20893,7 +20873,7 @@
     "template": [
       "hq/skills_blue/mountain_fighting.png"
     ],
-    "roi": "WC4_GD_Anchor",
+    "roi": "WC4_GD_Start",
     "roi_offset": [
       434,
       340,
@@ -20914,7 +20894,7 @@
     "template": [
       "hq/skills_blue/jungle_fighting.png"
     ],
-    "roi": "WC4_GD_Anchor",
+    "roi": "WC4_GD_Start",
     "roi_offset": [
       434,
       340,
@@ -20935,7 +20915,7 @@
     "template": [
       "hq/skills_blue/desert_fighting.png"
     ],
-    "roi": "WC4_GD_Anchor",
+    "roi": "WC4_GD_Start",
     "roi_offset": [
       434,
       340,
@@ -20956,7 +20936,7 @@
     "template": [
       "hq/skills_blue/bayonet_charge.png"
     ],
-    "roi": "WC4_GD_Anchor",
+    "roi": "WC4_GD_Start",
     "roi_offset": [
       434,
       340,
@@ -20977,7 +20957,7 @@
     "template": [
       "hq/skills_blue/tide_of_iron.png"
     ],
-    "roi": "WC4_GD_Anchor",
+    "roi": "WC4_GD_Start",
     "roi_offset": [
       434,
       340,
@@ -20998,7 +20978,7 @@
     "template": [
       "hq/skills_blue/artillery_barrage.png"
     ],
-    "roi": "WC4_GD_Anchor",
+    "roi": "WC4_GD_Start",
     "roi_offset": [
       434,
       340,
@@ -21019,7 +20999,7 @@
     "template": [
       "hq/skills_blue/panzer_leader.png"
     ],
-    "roi": "WC4_GD_Anchor",
+    "roi": "WC4_GD_Start",
     "roi_offset": [
       434,
       340,
@@ -21040,7 +21020,7 @@
     "template": [
       "hq/skills_blue/artillery_leader.png"
     ],
-    "roi": "WC4_GD_Anchor",
+    "roi": "WC4_GD_Start",
     "roi_offset": [
       434,
       340,
@@ -21061,7 +21041,7 @@
     "template": [
       "hq/skills_blue/fleet_leader.png"
     ],
-    "roi": "WC4_GD_Anchor",
+    "roi": "WC4_GD_Start",
     "roi_offset": [
       434,
       340,
@@ -21082,7 +21062,7 @@
     "template": [
       "hq/skills_blue/airforce_leader.png"
     ],
-    "roi": "WC4_GD_Anchor",
+    "roi": "WC4_GD_Start",
     "roi_offset": [
       434,
       340,
@@ -21103,7 +21083,7 @@
     "template": [
       "hq/skills_blue/crowd_tactics.png"
     ],
-    "roi": "WC4_GD_Anchor",
+    "roi": "WC4_GD_Start",
     "roi_offset": [
       434,
       340,
@@ -21124,7 +21104,7 @@
     "template": [
       "hq/skills_blue/wolfpack.png"
     ],
-    "roi": "WC4_GD_Anchor",
+    "roi": "WC4_GD_Start",
     "roi_offset": [
       434,
       340,
@@ -21145,7 +21125,7 @@
     "template": [
       "hq/skills_blue/elastic_defence.png"
     ],
-    "roi": "WC4_GD_Anchor",
+    "roi": "WC4_GD_Start",
     "roi_offset": [
       434,
       340,
@@ -21166,7 +21146,7 @@
     "template": [
       "hq/skills_blue/economic_expert.png"
     ],
-    "roi": "WC4_GD_Anchor",
+    "roi": "WC4_GD_Start",
     "roi_offset": [
       434,
       340,
@@ -21187,7 +21167,7 @@
     "template": [
       "hq/skills_blue/industrial_expert.png"
     ],
-    "roi": "WC4_GD_Anchor",
+    "roi": "WC4_GD_Start",
     "roi_offset": [
       434,
       340,
@@ -21208,7 +21188,7 @@
     "template": [
       "hq/skills_blue/technology_expert.png"
     ],
-    "roi": "WC4_GD_Anchor",
+    "roi": "WC4_GD_Start",
     "roi_offset": [
       434,
       340,
@@ -21229,7 +21209,7 @@
     "template": [
       "hq/skills_blue/machinist.png"
     ],
-    "roi": "WC4_GD_Anchor",
+    "roi": "WC4_GD_Start",
     "roi_offset": [
       434,
       340,
@@ -21250,7 +21230,7 @@
     "template": [
       "hq/skills_blue/depot_ship.png"
     ],
-    "roi": "WC4_GD_Anchor",
+    "roi": "WC4_GD_Start",
     "roi_offset": [
       434,
       340,
@@ -21271,7 +21251,7 @@
     "template": [
       "hq/skills_blue/ace_forces.png"
     ],
-    "roi": "WC4_GD_Anchor",
+    "roi": "WC4_GD_Start",
     "roi_offset": [
       434,
       340,
@@ -21292,7 +21272,7 @@
     "template": [
       "hq/skills_blue/entrenchment.png"
     ],
-    "roi": "WC4_GD_Anchor",
+    "roi": "WC4_GD_Start",
     "roi_offset": [
       434,
       340,
@@ -21313,7 +21293,7 @@
     "template": [
       "hq/skills_blue/camouflage.png"
     ],
-    "roi": "WC4_GD_Anchor",
+    "roi": "WC4_GD_Start",
     "roi_offset": [
       434,
       340,
@@ -21334,7 +21314,7 @@
     "template": [
       "hq/skills_blue/shelter.png"
     ],
-    "roi": "WC4_GD_Anchor",
+    "roi": "WC4_GD_Start",
     "roi_offset": [
       434,
       340,
@@ -21355,7 +21335,7 @@
     "template": [
       "hq/skills_blue/cover.png"
     ],
-    "roi": "WC4_GD_Anchor",
+    "roi": "WC4_GD_Start",
     "roi_offset": [
       434,
       340,
@@ -21376,7 +21356,7 @@
     "template": [
       "hq/skills_blue/blitzkrieg.png"
     ],
-    "roi": "WC4_GD_Anchor",
+    "roi": "WC4_GD_Start",
     "roi_offset": [
       434,
       340,
@@ -21397,7 +21377,7 @@
     "template": [
       "hq/skills_blue/rumor.png"
     ],
-    "roi": "WC4_GD_Anchor",
+    "roi": "WC4_GD_Start",
     "roi_offset": [
       434,
       340,
@@ -21418,7 +21398,7 @@
     "template": [
       "hq/skills_blue/fortification.png"
     ],
-    "roi": "WC4_GD_Anchor",
+    "roi": "WC4_GD_Start",
     "roi_offset": [
       434,
       340,
@@ -21439,7 +21419,7 @@
     "template": [
       "hq/skills_blue/night_raid.png"
     ],
-    "roi": "WC4_GD_Anchor",
+    "roi": "WC4_GD_Start",
     "roi_offset": [
       434,
       340,
@@ -21460,7 +21440,7 @@
     "template": [
       "hq/skills_blue/raider.png"
     ],
-    "roi": "WC4_GD_Anchor",
+    "roi": "WC4_GD_Start",
     "roi_offset": [
       434,
       340,
@@ -21481,7 +21461,7 @@
     "template": [
       "hq/skills_blue/armored_assault.png"
     ],
-    "roi": "WC4_GD_Anchor",
+    "roi": "WC4_GD_Start",
     "roi_offset": [
       434,
       340,
@@ -21502,7 +21482,7 @@
     "template": [
       "hq/skills_blue/accuracy.png"
     ],
-    "roi": "WC4_GD_Anchor",
+    "roi": "WC4_GD_Start",
     "roi_offset": [
       434,
       340,
@@ -21523,7 +21503,7 @@
     "template": [
       "hq/skills_blue/explosives.png"
     ],
-    "roi": "WC4_GD_Anchor",
+    "roi": "WC4_GD_Start",
     "roi_offset": [
       434,
       340,
@@ -21544,7 +21524,7 @@
     "template": [
       "hq/skills_blue/crossfire.png"
     ],
-    "roi": "WC4_GD_Anchor",
+    "roi": "WC4_GD_Start",
     "roi_offset": [
       434,
       340,
@@ -21565,7 +21545,7 @@
     "template": [
       "hq/skills_blue/sailor.png"
     ],
-    "roi": "WC4_GD_Anchor",
+    "roi": "WC4_GD_Start",
     "roi_offset": [
       434,
       340,
@@ -21586,7 +21566,7 @@
     "template": [
       "hq/skills_blue/carpet_bombing.png"
     ],
-    "roi": "WC4_GD_Anchor",
+    "roi": "WC4_GD_Start",
     "roi_offset": [
       434,
       340,
@@ -21607,7 +21587,7 @@
     "template": [
       "hq/skills_blue/inspiration.png"
     ],
-    "roi": "WC4_GD_Anchor",
+    "roi": "WC4_GD_Start",
     "roi_offset": [
       434,
       340,
@@ -21628,7 +21608,7 @@
     "template": [
       "hq/skills/inspection.png"
     ],
-    "roi": "WC4_GD_Anchor",
+    "roi": "WC4_GD_Start",
     "roi_offset": [
       434,
       340,
@@ -21649,7 +21629,7 @@
     "template": [
       "hq/skills/naval_assault.png"
     ],
-    "roi": "WC4_GD_Anchor",
+    "roi": "WC4_GD_Start",
     "roi_offset": [
       434,
       340,
@@ -21670,7 +21650,7 @@
     "template": [
       "hq/skills/early_warning.png"
     ],
-    "roi": "WC4_GD_Anchor",
+    "roi": "WC4_GD_Start",
     "roi_offset": [
       434,
       340,
@@ -21691,7 +21671,7 @@
     "template": [
       "hq/skills/leadership.png"
     ],
-    "roi": "WC4_GD_Anchor",
+    "roi": "WC4_GD_Start",
     "roi_offset": [
       434,
       340,
@@ -21712,7 +21692,7 @@
     "template": [
       "hq/skills/veteran_general.png"
     ],
-    "roi": "WC4_GD_Anchor",
+    "roi": "WC4_GD_Start",
     "roi_offset": [
       434,
       340,
@@ -21733,7 +21713,7 @@
     "template": [
       "hq/skills/organisation.png"
     ],
-    "roi": "WC4_GD_Anchor",
+    "roi": "WC4_GD_Start",
     "roi_offset": [
       434,
       340,
@@ -21754,7 +21734,7 @@
     "template": [
       "hq/skills/strategic_attack.png"
     ],
-    "roi": "WC4_GD_Anchor",
+    "roi": "WC4_GD_Start",
     "roi_offset": [
       434,
       340,
@@ -21775,7 +21755,7 @@
     "template": [
       "hq/skills_blue/infantry_leader.png"
     ],
-    "roi": "WC4_GD_Anchor",
+    "roi": "WC4_GD_Start",
     "roi_offset": [
       434,
       340,
@@ -21796,7 +21776,7 @@
     "template": [
       "hq/skills_blue/guerrilla.png"
     ],
-    "roi": "WC4_GD_Anchor",
+    "roi": "WC4_GD_Start",
     "roi_offset": [
       434,
       340,
@@ -21817,7 +21797,7 @@
     "template": [
       "hq/skills/steel_maneuver.png"
     ],
-    "roi": "WC4_GD_Anchor",
+    "roi": "WC4_GD_Start",
     "roi_offset": [
       434,
       340,
@@ -21838,7 +21818,7 @@
     "template": [
       "hq/skills/sickle_cut.png"
     ],
-    "roi": "WC4_GD_Anchor",
+    "roi": "WC4_GD_Start",
     "roi_offset": [
       434,
       340,
@@ -21859,7 +21839,7 @@
     "template": [
       "hq/skills/armored_tactic_expert.png"
     ],
-    "roi": "WC4_GD_Anchor",
+    "roi": "WC4_GD_Start",
     "roi_offset": [
       434,
       340,
@@ -21899,7 +21879,7 @@
       255
     ],
     "count": 80,
-    "roi": "WC4_GD_Anchor",
+    "roi": "WC4_GD_Start",
     "roi_offset": [
       435,
       419,
@@ -21938,7 +21918,7 @@
       255
     ],
     "count": 60,
-    "roi": "WC4_GD_Anchor",
+    "roi": "WC4_GD_Start",
     "roi_offset": [
       490,
       419,
@@ -21973,7 +21953,7 @@
       "hq/skill_lv_bgr/lv_5_w.png",
       "hq/skill_lv_bgr/lv_5_g.png"
     ],
-    "roi": "WC4_GD_Anchor",
+    "roi": "WC4_GD_Start",
     "roi_offset": [
       461,
       423,
@@ -21995,7 +21975,7 @@
       "hq/skill_lv_bgr/lv_4_w.png",
       "hq/skill_lv_bgr/lv_4_g.png"
     ],
-    "roi": "WC4_GD_Anchor",
+    "roi": "WC4_GD_Start",
     "roi_offset": [
       461,
       423,
@@ -22017,7 +21997,7 @@
       "hq/skill_lv_bgr/lv_3_w.png",
       "hq/skill_lv_bgr/lv_3_g.png"
     ],
-    "roi": "WC4_GD_Anchor",
+    "roi": "WC4_GD_Start",
     "roi_offset": [
       461,
       423,
@@ -22039,7 +22019,7 @@
       "hq/skill_lv_bgr/lv_2_w.png",
       "hq/skill_lv_bgr/lv_2_g.png"
     ],
-    "roi": "WC4_GD_Anchor",
+    "roi": "WC4_GD_Start",
     "roi_offset": [
       461,
       423,
@@ -22061,7 +22041,7 @@
       "hq/skill_lv_bgr/lv_1_w.png",
       "hq/skill_lv_bgr/lv_1_g.png"
     ],
-    "roi": "WC4_GD_Anchor",
+    "roi": "WC4_GD_Start",
     "roi_offset": [
       461,
       423,
@@ -22080,7 +22060,7 @@
     "doc": "点击【将领信息】左上角红叉关闭弹窗（基于动态锚点，兼容非对称挖孔屏）",
     "recognition": "DirectHit",
     "action": "Click",
-    "target": "WC4_GD_Anchor",
+    "target": "WC4_GD_Start",
     "target_offset": [
       -385,
       2,

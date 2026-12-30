@@ -2,12 +2,12 @@
 
 from __future__ import annotations
 
-import json
 import time
-from typing import Any
 
 from maa.context import Context
 from maa.custom_action import CustomAction
+
+from agent.custom._common import parse_json_param
 
 # Swipe vectors in 1280x720 normalized coordinates.
 # Dragging finger DOWN-RIGHT pulls the map viewport toward the TOP-LEFT corner.
@@ -26,6 +26,25 @@ DIRECTION_SWIPES_720P: dict[str, tuple[int, int, int, int]] = {
 }
 
 
+def scale_swipe_from_720p(
+    vec: tuple[int, int, int, int],
+    width: int,
+    height: int,
+) -> tuple[int, int, int, int]:
+    """Scale a 1280x720 swipe vector to actual controller screenshot dimensions."""
+    if width <= 0 or height <= 0:
+        return vec
+    sx = width / 1280.0
+    sy = height / 720.0
+    x1, y1, x2, y2 = vec
+    return (
+        max(0, min(width - 1, int(round(x1 * sx)))),
+        max(0, min(height - 1, int(round(y1 * sy)))),
+        max(0, min(width - 1, int(round(x2 * sx)))),
+        max(0, min(height - 1, int(round(y2 * sy)))),
+    )
+
+
 class CameraControlAction(CustomAction):
     """Pans or resets the WC4 map camera with smooth ADB swipes."""
 
@@ -34,7 +53,7 @@ class CameraControlAction(CustomAction):
         context: Context,
         argv: CustomAction.RunArg,
     ) -> CustomAction.RunResult:
-        params = _parse_param(argv.custom_action_param)
+        params = parse_json_param(argv.custom_action_param)
         mode = str(params.get("mode", "pan_to_corner"))
         steps = max(1, min(10, int(params.get("steps", 3))))
         duration_ms = max(150, int(params.get("duration_ms", 420)))
@@ -51,20 +70,16 @@ class CameraControlAction(CustomAction):
         else:
             return CustomAction.RunResult(success=False)
 
-        # MaaFramework controller already accepts coordinates in the 720p normalized space.
-        x1, y1, x2, y2 = vec
+        # Defensively adapt to current screenshot coordinate space (works for both 720p and raw resolutions).
+        img = getattr(controller, "cached_image", None)
+        if img is not None and getattr(img, "ndim", 0) >= 2:
+            ih, iw = img.shape[:2]
+            x1, y1, x2, y2 = scale_swipe_from_720p(vec, iw, ih)
+        else:
+            x1, y1, x2, y2 = vec
+
         for _ in range(steps):
             controller.post_swipe(x1, y1, x2, y2, duration_ms).wait()
             time.sleep(interval_sec)
 
         return CustomAction.RunResult(success=True)
-
-
-def _parse_param(raw: str) -> dict[str, Any]:
-    if not raw:
-        return {}
-    try:
-        parsed = json.loads(raw)
-        return parsed if isinstance(parsed, dict) else {}
-    except json.JSONDecodeError:
-        return {}

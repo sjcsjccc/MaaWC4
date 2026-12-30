@@ -220,3 +220,84 @@ def test_general_detail_recognizer_returns_dict_detail() -> None:
     res = reco.analyze(None, SimpleNamespace(image=blank))  # type: ignore[arg-type]
     assert isinstance(res.detail, dict)
     assert res.detail["in_detail_modal"] is False
+
+
+def test_export_actions_fallback_to_log_details_and_scale_camera(tmp_path: Path) -> None:
+    import json
+    from types import SimpleNamespace
+
+    from agent.custom.actions.camera_control import CORNER_SWIPES_720P, scale_swipe_from_720p
+    from agent.custom.box_export import ExportAccountBoxAction
+    from agent.custom.general_details_scan import (
+        ExportGeneralDetailsAction,
+        clear_last_scanned_details,
+        get_last_scanned_details,
+    )
+
+    assert scale_swipe_from_720p(CORNER_SWIPES_720P["top_left"], 1280, 720) == (340, 200, 940, 520)
+    assert scale_swipe_from_720p(CORNER_SWIPES_720P["top_left"], 1920, 1080) == (510, 300, 1410, 780)
+
+    log_file = tmp_path / "maafw.log"
+    log_file.write_text(
+        "\n".join(
+            [
+                '[2026-12-30 12:00:00][INF][PipelineTask.cpp] PipelineTask node done [{"name":"WC4_ScanBoxStartMarker"}]',
+                '[2026-12-30 12:00:01][INF][PipelineTask.cpp] PipelineTask node done [{"name":"WC4_ScanGenAnchorRecruit"}]',
+                '[2026-12-30 12:00:02][INF][PipelineTask.cpp] PipelineTask node done [{"name":"WC4_ScanGen_guderian"}]',
+                '[2026-12-30 12:00:03][INF][PipelineTask.cpp] PipelineTask node done [{"name":"WC4_GD_Entry"}]',
+                '[2026-12-30 12:00:04][INF][PipelineTask.cpp] PipelineTask node done [{"name":"WC4_GD_Start"}]',
+                '[2026-12-30 12:00:04][INF][PipelineTask.cpp] PipelineTask node done [{"name":"WC4_GD_FaceT1_guderian"}]',
+                '[2026-12-30 12:00:05][INF][PipelineTask.cpp] PipelineTask node done [{"name":"WC4_GD_Star_armor_6"}]',
+                '[2026-12-30 12:00:05][INF][PipelineTask.cpp] PipelineTask node done [{"name":"WC4_GD_S1_Present"}]',
+                '[2026-12-30 12:00:05][INF][PipelineTask.cpp] PipelineTask node done [{"name":"WC4_GD_S1_SkB_armored_assault"}]',
+                '[2026-12-30 12:00:05][INF][PipelineTask.cpp] PipelineTask node done [{"name":"WC4_GD_S1_Lv_5"}]',
+                '[2026-12-30 12:00:06][INF][PipelineTask.cpp] PipelineTask node done [{"name":"WC4_GD_Done"}]',
+            ]
+        )
+        + "\n",
+        encoding="utf-8",
+    )
+
+    # 1. ExportGeneralDetailsAction merges into owned_generals.json and caches details in memory
+    roster = load_roster()
+    owned_path = tmp_path / "owned_generals.json"
+    owned_path.write_text(
+        json.dumps(build_owned_generals_payload({"guderian"}, roster), ensure_ascii=False, indent=2),
+        encoding="utf-8",
+    )
+    clear_last_scanned_details()
+    det_res = ExportGeneralDetailsAction().run(
+        None,
+        SimpleNamespace(
+            custom_action_param=json.dumps({"output_path": str(owned_path), "log_path": str(log_file)})
+        ),
+    )
+    assert det_res.success is True
+    assert "guderian" in get_last_scanned_details()
+    merged_owned = json.loads(owned_path.read_text(encoding="utf-8"))
+    assert merged_owned["actual_details_count"] == 1
+    assert merged_owned["generals"][0]["actual_stars"]["armor"]["current"] == 6
+
+    # 2. ExportAccountBoxAction recovers details from log even when in-memory cache was cleared
+    clear_last_scanned_details()
+    hit_counts = {
+        "WC4_ScanGen_guderian": 1,
+        "WC4_ScanElite_leopard2": 1,
+        "WC4_ScanElite_leopard2_Lv3": 1,
+        "WC4_ScanBoxHqD1_4": 1,
+        "WC4_ScanBoxHqD2_5": 1,
+    }
+    fake_ctx = SimpleNamespace(get_hit_count=lambda name: hit_counts.get(name, 0))
+    box_path = tmp_path / "account_box.json"
+    box_res = ExportAccountBoxAction().run(
+        fake_ctx,
+        SimpleNamespace(
+            custom_action_param=json.dumps({"output_path": str(box_path), "log_path": str(log_file)})
+        ),
+    )
+    assert box_res.success is True
+    exported_box = json.loads(box_path.read_text(encoding="utf-8"))
+    assert exported_box["account"]["hq_level"] == 45
+    assert exported_box["actual_details_count"] == 1
+    assert exported_box["generals"]["list"][0]["actual_stars"]["armor"]["current"] == 6
+    assert "装甲突袭 Lv.5(满级)" in box_path.with_suffix(".md").read_text(encoding="utf-8")

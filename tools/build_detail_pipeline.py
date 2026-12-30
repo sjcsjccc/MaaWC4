@@ -218,23 +218,9 @@ def build_pipeline() -> dict[str, Any]:
         ],
     }
 
-    # 2. Per-general modal scan loop (delimiter = WC4_GD_Start!)
+    # 2. Per-general modal scan loop (delimiter + dynamic anchor = WC4_GD_Start!)
     nodes["WC4_GD_Start"] = {
-        "doc": "单名将领详情扫描开始标记（供日志导出脚本切分记录）",
-        "recognition": "TemplateMatch",
-        "template": ["hq/title_general_info.png"],
-        "roi": [0, 95, 0, 80],
-        "threshold": 0.8,
-        "action": "DoNothing",
-        "pre_delay": 0,
-        "post_delay": 0,
-        "next": [
-            "WC4_GD_Anchor",
-        ],
-    }
-
-    nodes["WC4_GD_Anchor"] = {
-        "doc": "锚定【将领信息】顶部居中标题",
+        "doc": "单名将领详情扫描开始标记并锚定【将领信息】顶部居中标题（供日志导出脚本切分记录并省去重复模板匹配）",
         "recognition": "TemplateMatch",
         "template": ["hq/title_general_info.png"],
         "roi": [0, 95, 0, 80],
@@ -268,7 +254,7 @@ def build_pipeline() -> dict[str, Any]:
                 "doc": f"识别详情页将领头像(T{t_idx}≥{thr:.2f})：{g['name']} ({gid})",
                 "recognition": "TemplateMatch",
                 "template": [f"hq/detail_faces/{gid}.png"],
-                "roi": "WC4_GD_Anchor",
+                "roi": "WC4_GD_Start",
                 "roi_offset": face_roi_offset,
                 "threshold": thr,
                 "action": "DoNothing",
@@ -286,11 +272,6 @@ def build_pipeline() -> dict[str, Any]:
         )
         for star_num in range(6, 0, -1):
             cx = xs[star_num - 1]
-            next_targets = (
-                [f"WC4_GD_Star_{branch}_{star_num - 1}"] + next_branch_targets
-                if star_num > 1
-                else next_branch_targets
-            )
             # Check copper/gold/silver lit pixels inside tight 20x20 box
             # Use OR across the 3 HSV sub-ranges via MaaFramework `Or`!
             nodes[f"WC4_GD_Star_{branch}_{star_num}"] = {
@@ -303,7 +284,7 @@ def build_pipeline() -> dict[str, Any]:
                         "lower": lo,
                         "upper": hi,
                         "count": STAR_MIN_COUNT,
-                        "roi": "WC4_GD_Anchor",
+                        "roi": "WC4_GD_Start",
                         "roi_offset": rel_title(cx - 10, y - 10, 20, 20),
                     }
                     for lo, hi in STAR_LIT_RANGES
@@ -345,7 +326,7 @@ def build_pipeline() -> dict[str, Any]:
             for s in range(6, 0, -1):
                 nodes[f"WC4_GD_Star_{prev_b}_{s}"]["next"] = [f"WC4_GD_Star_{branch}_6", f"WC4_GD_Star_{branch}_6_Miss"]
             nodes[f"WC4_GD_Star_{prev_b}_1_Miss"]["next"] = [f"WC4_GD_Star_{branch}_6", f"WC4_GD_Star_{branch}_6_Miss"]
-    # WC4_GD_Anchor & FaceT* nodes already point directly to star_6 / star_6_Miss above.
+    # WC4_GD_Start & FaceT* nodes already point directly to star_6 / star_6_Miss above.
 
     # Split skill catalog into red-only (customizable) & blue-only (fixed or blue sibling)
     red_skills = [sk for sk in skills_catalog if sk.get("red_template")]
@@ -373,7 +354,7 @@ def build_pipeline() -> dict[str, Any]:
                     "lower": [95, 120, 110],
                     "upper": [122, 255, 255],
                     "count": 250,
-                    "roi": "WC4_GD_Anchor",
+                    "roi": "WC4_GD_Start",
                     "roi_offset": rel_title(cx - 48, 425, 96, 60),
                 },
                 {
@@ -382,7 +363,7 @@ def build_pipeline() -> dict[str, Any]:
                     "lower": [0, 120, 90],
                     "upper": [12, 255, 255],
                     "count": 250,
-                    "roi": "WC4_GD_Anchor",
+                    "roi": "WC4_GD_Start",
                     "roi_offset": rel_title(cx - 48, 425, 96, 60),
                 },
                 {
@@ -391,7 +372,7 @@ def build_pipeline() -> dict[str, Any]:
                     "lower": [168, 120, 90],
                     "upper": [179, 255, 255],
                     "count": 250,
-                    "roi": "WC4_GD_Anchor",
+                    "roi": "WC4_GD_Start",
                     "roi_offset": rel_title(cx - 48, 425, 96, 60),
                 },
             ],
@@ -411,7 +392,7 @@ def build_pipeline() -> dict[str, Any]:
                     "lower": [0, 120, 90],
                     "upper": [12, 255, 255],
                     "count": 250,
-                    "roi": "WC4_GD_Anchor",
+                    "roi": "WC4_GD_Start",
                     "roi_offset": rel_title(cx - 48, 425, 96, 60),
                 },
                 {
@@ -420,7 +401,7 @@ def build_pipeline() -> dict[str, Any]:
                     "lower": [168, 120, 90],
                     "upper": [179, 255, 255],
                     "count": 250,
-                    "roi": "WC4_GD_Anchor",
+                    "roi": "WC4_GD_Start",
                     "roi_offset": rel_title(cx - 48, 425, 96, 60),
                 },
             ],
@@ -436,7 +417,7 @@ def build_pipeline() -> dict[str, Any]:
                 "doc": f"技能槽 {s_idx}（红底）：{sk['name_cn']} ({sid})",
                 "recognition": "TemplateMatch",
                 "template": [sk["red_template"]],
-                "roi": "WC4_GD_Anchor",
+                "roi": "WC4_GD_Start",
                 "roi_offset": skill_roi_offset,
                 "threshold": SKILL_THRESHOLD,
                 "action": "DoNothing",
@@ -460,7 +441,7 @@ def build_pipeline() -> dict[str, Any]:
                 "doc": f"技能槽 {s_idx}（蓝底）：{sk['name_cn']} ({sid})",
                 "recognition": "TemplateMatch",
                 "template": [sk["blue_template"]],
-                "roi": "WC4_GD_Anchor",
+                "roi": "WC4_GD_Start",
                 "roi_offset": skill_roi_offset,
                 "threshold": SKILL_THRESHOLD,
                 "action": "DoNothing",
@@ -484,7 +465,7 @@ def build_pipeline() -> dict[str, Any]:
             "lower": [40, 130, 150],
             "upper": [80, 255, 255],
             "count": 80,
-            "roi": "WC4_GD_Anchor",
+            "roi": "WC4_GD_Start",
             "roi_offset": rel_title(cx - 25, 535, 50, 30),
             "action": "DoNothing",
             "pre_delay": 0,
@@ -507,7 +488,7 @@ def build_pipeline() -> dict[str, Any]:
             "lower": [40, 150, 150],
             "upper": [80, 255, 255],
             "count": 60,
-            "roi": "WC4_GD_Anchor",
+            "roi": "WC4_GD_Start",
             "roi_offset": rel_title(cx + 30, 535, 28, 25),
             "action": "DoNothing",
             "pre_delay": 0,
@@ -531,7 +512,7 @@ def build_pipeline() -> dict[str, Any]:
                     f"hq/skill_lv_bgr/lv_{lv}_w.png",
                     f"hq/skill_lv_bgr/lv_{lv}_g.png",
                 ],
-                "roi": "WC4_GD_Anchor",
+                "roi": "WC4_GD_Start",
                 "roi_offset": rel_title(cx + 1, 539, 26, 26),
                 "threshold": 0.80,
                 "action": "DoNothing",
@@ -540,12 +521,12 @@ def build_pipeline() -> dict[str, Any]:
                 "next": next_slot_miss,
             }
 
-    # 4. Close modal using dynamic WC4_GD_Anchor, check right portrait BEFORE clicking!
+    # 4. Close modal using dynamic WC4_GD_Start, check right portrait BEFORE clicking!
     nodes["WC4_GD_Close"] = {
         "doc": "点击【将领信息】左上角红叉关闭弹窗（基于动态锚点，兼容非对称挖孔屏）",
         "recognition": "DirectHit",
         "action": "Click",
-        "target": "WC4_GD_Anchor",
+        "target": "WC4_GD_Start",
         "target_offset": rel_title(190, 118, 26, 26),
         "post_delay": 450,
         "timeout": 3000,

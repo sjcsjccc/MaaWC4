@@ -4,6 +4,9 @@ from __future__ import annotations
 
 import json
 from pathlib import Path
+from typing import Any
+
+import pytest
 
 from agent.custom.box_export import (
     build_account_box_payload,
@@ -20,8 +23,34 @@ from tools.run_cli import load_wc4_resource
 PROJECT_ROOT = Path(__file__).resolve().parent.parent
 
 
-def test_resource_bundle_and_custom_handlers_load() -> None:
-    resource = load_wc4_resource(locale="zh_cn")
+@pytest.fixture(scope="module")
+def zh_resource():
+    """Load the full zh_cn MaaFramework Resource bundle once per test module."""
+    return load_wc4_resource(locale="zh_cn")
+
+
+def _zero_delay_override(
+    resource: Any,
+    extra: dict[str, dict[str, Any]] | None = None,
+    *,
+    prefixes: tuple[str, ...] = ("WC4_",),
+) -> dict[str, dict[str, Any]]:
+    """Zero out pre_delay / post_delay / rate_limit on matching nodes for fast in-memory mock tests."""
+    merged: dict[str, dict[str, Any]] = {}
+    for node in resource.node_list:
+        if any(node.startswith(p) for p in prefixes):
+            merged[node] = {"pre_delay": 0, "post_delay": 0, "rate_limit": 0}
+    if extra:
+        for k, v in extra.items():
+            if k in merged:
+                merged[k] = {**merged[k], **v}
+            else:
+                merged[k] = dict(v)
+    return merged
+
+
+def test_resource_bundle_and_custom_handlers_load(zh_resource) -> None:
+    resource = zh_resource
     nodes = set(resource.node_list)
 
     expected_entries = {
@@ -180,8 +209,8 @@ def test_en_us_overlay_loads() -> None:
     assert "WC4_TapToStart" in set(resource.node_list)
 
 
-def test_interface_json_entries_match_pipeline() -> None:
-    resource = load_wc4_resource(locale="zh_cn")
+def test_interface_json_entries_match_pipeline(zh_resource) -> None:
+    resource = zh_resource
     nodes = set(resource.node_list)
 
     for rel in ("assets/interface.json", "android/pi_assets/interface.json"):
@@ -211,7 +240,7 @@ def test_interface_json_entries_match_pipeline() -> None:
                     )
 
 
-def test_cuba_conquest_loop_count_max_hit() -> None:
+def test_cuba_conquest_loop_count_max_hit(zh_resource) -> None:
     import numpy as np
     from maa.controller import CustomController
     from maa.tasker import Tasker
@@ -235,17 +264,20 @@ def test_cuba_conquest_loop_count_max_hit() -> None:
         def touch_up(self, contact: int) -> bool:
             return True
 
-    resource = load_wc4_resource(locale="zh_cn")
+    resource = zh_resource
     ctrl = _DummyController()
     assert ctrl.post_connection().wait().succeeded
     tasker = Tasker()
     assert tasker.bind(resource, ctrl)
 
     # Short-circuit round body directly to WC4_CubaRoundComplete so we verify exact round counts & round-number logs.
-    stub_round = {
-        "WC4_CubaRoundBody": {"next": ["WC4_CubaRoundComplete"]},
-        "WC4_CubaRoundComplete": {"post_delay": 0},
-    }
+    stub_round = _zero_delay_override(
+        resource,
+        {
+            "WC4_CubaRoundBody": {"next": ["WC4_CubaRoundComplete"]},
+        },
+        prefixes=("WC4_Cuba", "WC4_Conquest"),
+    )
 
     # Default (1 round)
     job1 = tasker.post_task("WC4_Conquest1943Cuba", stub_round).wait()
@@ -257,11 +289,14 @@ def test_cuba_conquest_loop_count_max_hit() -> None:
     assert names1[-1] == "WC4_CubaLoopDone"
 
     # Custom 3 rounds
-    override3 = {
-        "WC4_CubaEnterRound": {"max_hit": 3},
-        "WC4_CubaRoundBody": {"next": ["WC4_CubaRoundComplete"]},
-        "WC4_CubaRoundComplete": {"post_delay": 0},
-    }
+    override3 = _zero_delay_override(
+        resource,
+        {
+            "WC4_CubaEnterRound": {"max_hit": 3},
+            "WC4_CubaRoundBody": {"next": ["WC4_CubaRoundComplete"]},
+        },
+        prefixes=("WC4_Cuba", "WC4_Conquest"),
+    )
     job3 = tasker.post_task("WC4_Conquest1943Cuba", override3).wait()
     assert job3.succeeded
     names3 = [n.name for n in job3.get().nodes]
@@ -273,11 +308,14 @@ def test_cuba_conquest_loop_count_max_hit() -> None:
     assert names3[-1] == "WC4_CubaLoopDone"
 
     # >50 rounds fallback (52 rounds -> 1..50 exact + 2x More)
-    override52 = {
-        "WC4_CubaEnterRound": {"max_hit": 52},
-        "WC4_CubaRoundBody": {"next": ["WC4_CubaRoundComplete"]},
-        "WC4_CubaRoundComplete": {"post_delay": 0},
-    }
+    override52 = _zero_delay_override(
+        resource,
+        {
+            "WC4_CubaEnterRound": {"max_hit": 52},
+            "WC4_CubaRoundBody": {"next": ["WC4_CubaRoundComplete"]},
+        },
+        prefixes=("WC4_Cuba", "WC4_Conquest"),
+    )
     job52 = tasker.post_task("WC4_Conquest1943Cuba", override52).wait()
     assert job52.succeeded
     names52 = [n.name for n in job52.get().nodes]
@@ -359,7 +397,7 @@ def test_elite_forces_templates_and_export_payload() -> None:
     assert king_tiger["unlocked"] is False and king_tiger["level"] == 0
 
 
-def test_invasion_defeat_retry_state_machine() -> None:
+def test_invasion_defeat_retry_state_machine(zh_resource) -> None:
     """Verify Auto-Invasion defeat recovery via real MaaFramework C++ Tasker:
     - Fail 1st attempt -> replenish -> retry once -> win -> reset to Attempt1 -> AllDone
     - Fail 1st attempt -> replenish -> retry once -> fail 2nd attempt -> replenish -> DefeatStop
@@ -471,33 +509,27 @@ def test_invasion_defeat_retry_state_machine() -> None:
                 self.click(getattr(self, "_down_x", 0), self._down_y)
             return True
 
-    resource = load_wc4_resource(locale="zh_cn")
+    resource = zh_resource
 
     # Fast-forward battle entry & zero delays while keeping real Attempt1/Attempt2/BattleLoop/Defeat logic intact.
-    base_override = {
-        "WC4_InvasionFindInDomination": {
-            "post_delay": 0,
-            "next": ["WC4_InvasionBattleLoop"],
+    base_override = _zero_delay_override(
+        resource,
+        {
+            "WC4_InvasionFindInDomination": {
+                "next": ["WC4_InvasionBattleLoop"],
+            },
+            "WC4_InvasionPostBattleReplenish": {"next": ["WC4_InvasionRoundDone"]},
+            "WC4_InvasionDefeatRetryReplenish": {"next": ["WC4_InvasionAttempt2"]},
+            "WC4_InvasionDefeatStopReplenish": {"next": ["WC4_InvasionDefeatStop"]},
+            "WC4_InvasionDomScroll1_A1": {"duration": 50, "end_hold": 0},
+            "WC4_InvasionDomScroll2_A1": {"duration": 50, "end_hold": 0},
+            "WC4_InvasionDomScroll3_A1": {"duration": 50, "end_hold": 0},
+            "WC4_InvasionDomScroll1_A2": {"duration": 50, "end_hold": 0},
+            "WC4_InvasionDomScroll2_A2": {"duration": 50, "end_hold": 0},
+            "WC4_InvasionDomScroll3_A2": {"duration": 50, "end_hold": 0},
         },
-        "WC4_InvasionDefeatSuspect": {"post_delay": 0},
-        "WC4_InvasionStillInBattle": {"post_delay": 0},
-        "WC4_InvasionVictory": {"post_delay": 0},
-        "WC4_InvasionVictoryAfterRetry": {"post_delay": 0},
-        "WC4_InvasionBackToDomination": {"post_delay": 0},
-        "WC4_InvasionPostBattleReplenish": {"next": ["WC4_InvasionRoundDone"]},
-        "WC4_InvasionDefeatFirst": {"post_delay": 0},
-        "WC4_InvasionDefeatRetryBackToDomination": {"post_delay": 0},
-        "WC4_InvasionDefeatRetryReplenish": {"next": ["WC4_InvasionAttempt2"]},
-        "WC4_InvasionDefeatRetryExhausted": {"post_delay": 0},
-        "WC4_InvasionDefeatStopBackToDomination": {"post_delay": 0},
-        "WC4_InvasionDefeatStopReplenish": {"next": ["WC4_InvasionDefeatStop"]},
-        "WC4_InvasionDomScroll1_A1": {"duration": 50, "end_hold": 0, "post_delay": 0},
-        "WC4_InvasionDomScroll2_A1": {"duration": 50, "end_hold": 0, "post_delay": 0},
-        "WC4_InvasionDomScroll3_A1": {"duration": 50, "end_hold": 0, "post_delay": 0},
-        "WC4_InvasionDomScroll1_A2": {"duration": 50, "end_hold": 0, "post_delay": 0},
-        "WC4_InvasionDomScroll2_A2": {"duration": 50, "end_hold": 0, "post_delay": 0},
-        "WC4_InvasionDomScroll3_A2": {"duration": 50, "end_hold": 0, "post_delay": 0},
-    }
+        prefixes=("WC4_Invasion", "WC4_Nav"),
+    )
 
     # Case A: Lose once -> Retry -> Win -> AllDone
     ctrl_a = _SimController(["defeat", "victory"])
@@ -576,7 +608,7 @@ def test_invasion_defeat_retry_state_machine() -> None:
     assert names_e[-1] == "WC4_InvasionDefeatStop"
 
 
-def test_account_box_templates_pipeline_and_export(tmp_path: Path) -> None:
+def test_account_box_templates_pipeline_and_export(tmp_path: Path, zh_resource) -> None:
     """Verify HQ level digits, Account Box payload/Markdown rendering, and PC interface sync."""
     import cv2
     import numpy as np
@@ -625,27 +657,28 @@ def test_account_box_templates_pipeline_and_export(tmp_path: Path) -> None:
         def touch_up(self, contact: int) -> bool:
             return True
 
-    resource = load_wc4_resource(locale="zh_cn")
+    resource = zh_resource
     ctrl = _BoxController()
     assert ctrl.post_connection().wait().succeeded
     tasker = Tasker()
     assert tasker.bind(resource, ctrl)
 
     out_json = tmp_path / "account_box.json"
-    override = {
-        "WC4_ScanBoxOnHQMain": {"post_delay": 0},
-        "WC4_ScanBoxStartGenerals": {
-            "post_delay": 0,
-            "next": [],
+    override = _zero_delay_override(
+        resource,
+        {
+            "WC4_ScanBoxStartGenerals": {
+                "next": [],
+            },
+            "WC4_ScanBoxStartElite": {
+                "next": [],
+            },
+            "WC4_ScanBoxExportJson": {
+                "custom_action_param": {"output_path": str(out_json)},
+            },
         },
-        "WC4_ScanBoxStartElite": {
-            "post_delay": 0,
-            "next": [],
-        },
-        "WC4_ScanBoxExportJson": {
-            "custom_action_param": {"output_path": str(out_json)},
-        },
-    }
+        prefixes=("WC4_ScanBox", "WC4_ScanAccountBox"),
+    )
     job = tasker.post_task("WC4_ScanAccountBox", override).wait()
     assert job.succeeded
     names = [n.name for n in job.get().nodes]
@@ -686,7 +719,7 @@ def test_account_box_templates_pipeline_and_export(tmp_path: Path) -> None:
     assert "Box扫描后返回主界面" in pc_iface["option"]
 
 
-def test_universal_any_screen_navigation_recovery() -> None:
+def test_universal_any_screen_navigation_recovery(zh_resource) -> None:
     """Verify common_nav.json multi-screen recovery & safety guards across all tasks via C++ Tasker."""
     import cv2
     import numpy as np
@@ -807,16 +840,11 @@ def test_universal_any_screen_navigation_recovery() -> None:
                 return True
             return self.click(getattr(self, "_dx", 0), getattr(self, "_dy", 0))
 
-    resource = load_wc4_resource(locale="zh_cn")
-    fast_nav = {
-        "WC4_NavTapTitleStart": {"post_delay": 0},
-        "WC4_NavDismissRewardPopup": {"post_delay": 0},
-        "WC4_NavCloseRecruitModal": {"post_delay": 0},
-        "WC4_NavCancelConfirmDialog": {"post_delay": 0},
-        "WC4_NavCloseGenericModal": {"post_delay": 0},
-        "WC4_NavExitDeployScreen": {"post_delay": 0},
-        "WC4_NavClickExitRed": {"post_delay": 0},
-    }
+    resource = zh_resource
+    fast_nav = _zero_delay_override(
+        resource,
+        prefixes=("WC4_Nav", "WC4_Daily", "WC4_Enter", "WC4_Scan", "WC4_Conquest", "WC4_Cuba", "WC4_Already", "WC4_Select", "WC4_Invasion"),
+    )
 
     # 1. DailyRoutine starting from Title -> EliteDetail -> Elite -> HQ -> Lobby -> Domination
     ctrl1 = _SeqController([frame_title, frame_elite_detail, frame_elite, frame_hq, frame_lobby, frame_dom])
@@ -939,7 +967,7 @@ def test_universal_any_screen_navigation_recovery() -> None:
         assert ctrl_b.clicks == [], f"{entry} clicked inside battle: {ctrl_b.clicks}"
 
 
-def test_cuba_conquest_failure_continues_loop() -> None:
+def test_cuba_conquest_failure_continues_loop(zh_resource) -> None:
     """Verify 1943 Cuba Conquest handles FAILURE banner & no-HUD defeat fallback and keeps looping."""
     import cv2
     import numpy as np
@@ -1023,29 +1051,25 @@ def test_cuba_conquest_failure_continues_loop() -> None:
         def touch_up(self, contact: int) -> bool:
             return self.click(getattr(self, "_dx", 0), getattr(self, "_dy", 0))
 
-    resource = load_wc4_resource(locale="zh_cn")
+    resource = zh_resource
     ctrl2 = _MultiRoundCubaCtrl()
     assert ctrl2.post_connection().wait().succeeded
     tasker2 = Tasker()
     assert tasker2.bind(resource, ctrl2)
 
-    override = {
-        "WC4_CubaEnterRound": {"max_hit": 3},
-        # RoundBody simulates entering battle (clicking conquest map starts next round)
-        "WC4_CubaRoundBody": {
-            "action": "Click",
-            "target": [100, 100, 10, 10],
-            "post_delay": 0,
-            "next": ["WC4_CubaSkipLoop"],
+    override = _zero_delay_override(
+        resource,
+        {
+            "WC4_CubaEnterRound": {"max_hit": 3},
+            # RoundBody simulates entering battle (clicking conquest map starts next round)
+            "WC4_CubaRoundBody": {
+                "action": "Click",
+                "target": [100, 100, 10, 10],
+                "next": ["WC4_CubaSkipLoop"],
+            },
         },
-        "WC4_CubaStillInBattle": {"post_delay": 0},
-        "WC4_CubaBattleEndedSuspect": {"post_delay": 0},
-        "WC4_CubaFailureBanner": {"post_delay": 0},
-        "WC4_CubaFallbackTapSettlement": {"post_delay": 0},
-        "WC4_CubaPostFailureTap1": {"post_delay": 0},
-        "WC4_CubaVictoryBanner": {"post_delay": 0},
-        "WC4_CubaRoundComplete": {"post_delay": 0},
-    }
+        prefixes=("WC4_Cuba", "WC4_Conquest", "WC4_Nav"),
+    )
     job = tasker2.post_task("WC4_Conquest1943Cuba", override).wait()
     assert job.succeeded
     names = [n.name for n in job.get().nodes]
@@ -1139,4 +1163,148 @@ def test_single_source_interface_configs_match() -> None:
     assert "扫描将领实际技能与星级" in pc["option"]
     assert "扫描将领实际技能与星级" in android["option"]
     assert pc["option"]["跳过回合节奏"]["cases"][0]["pipeline_override"]["WC4_CubaConfirmPopup"]["post_delay"] == 550
+
+
+def test_scan_general_details_pipeline_matches_generator() -> None:
+    from tools.build_detail_pipeline import build_pipeline
+
+    committed = json.loads(
+        (PROJECT_ROOT / "assets" / "resource" / "base" / "pipeline" / "scan_general_details.json").read_text(
+            encoding="utf-8"
+        )
+    )
+    assert committed == build_pipeline(), "Run: python tools/build_detail_pipeline.py"
+    assert "WC4_GD_Anchor" not in committed
+    assert committed["WC4_GD_Close"]["target"] == "WC4_GD_Start"
+
+
+def test_version_numbers_stay_synchronized() -> None:
+    import re
+
+    from tools.package_release import DEFAULT_VERSION
+
+    pyproject_text = (PROJECT_ROOT / "pyproject.toml").read_text(encoding="utf-8")
+    m = re.search(r'^version\s*=\s*"([^"]+)"', pyproject_text, flags=re.M)
+    assert m is not None, "version not found in pyproject.toml"
+    pyproject_ver = m.group(1)
+
+    assets_ver = json.loads((PROJECT_ROOT / "assets" / "interface.json").read_text(encoding="utf-8"))["version"]
+    android_ver = json.loads(
+        (PROJECT_ROOT / "android" / "pi_assets" / "interface.json").read_text(encoding="utf-8")
+    )["version"]
+
+    assert pyproject_ver == assets_ver == android_ver == DEFAULT_VERSION, (
+        f"Version mismatch: pyproject={pyproject_ver}, assets={assets_ver}, "
+        f"android={android_ver}, package_release={DEFAULT_VERSION}"
+    )
+
+
+def test_powershell_export_scripts_end_to_end(tmp_path: Path) -> None:
+    """Run all 4 Windows PowerShell export scripts against a synthetic log (including CommandAction noise)."""
+    import shutil
+    import subprocess
+
+    ps_exe = shutil.which("powershell.exe") or shutil.which("pwsh")
+    if not ps_exe:
+        return
+
+    # Mirror standalone release layout: <tmp>/resource/base/{scripts,image/...} + <tmp>/debug/maafw.log
+    res_base = tmp_path / "resource" / "base"
+    shutil.copytree(PROJECT_ROOT / "assets" / "resource" / "base" / "scripts", res_base / "scripts")
+    for rel in (
+        "image/generals/roster.json",
+        "image/elite/catalog.json",
+        "image/hq/skills/catalog.json",
+    ):
+        dst = res_base / rel
+        dst.parent.mkdir(parents=True, exist_ok=True)
+        shutil.copy2(PROJECT_ROOT / "assets" / "resource" / "base" / rel, dst)
+
+    log_path = tmp_path / "debug" / "maafw.log"
+    log_path.parent.mkdir(parents=True, exist_ok=True)
+    log_lines = [
+        # Poisoned earlier run that must be ignored
+        '[2026-12-29 00:00:01][INF][PipelineTask.cpp] PipelineTask node done [{"name":"WC4_ScanBoxStartMarker"}]',
+        '[2026-12-29 00:00:02][INF][PipelineTask.cpp] PipelineTask node done [{"name":"WC4_ScanBoxHqD1_1"}]',
+        '[2026-12-29 00:00:03][INF][PipelineTask.cpp] PipelineTask node done [{"name":"WC4_ScanGen_manstein"}]',
+        # Latest Box run
+        '[2026-12-30 10:00:00][INF][PipelineTask.cpp] PipelineTask node done [{"name":"WC4_ScanBoxStartMarker"}]',
+        '[2026-12-30 10:00:01][INF][CommandAction.cpp] PipelineTask node done [{"name":"WC4_ScanGen_manstein"}]',
+        '[2026-12-30 10:00:02][INF][PipelineTask.cpp] PipelineTask node done [{"name":"WC4_ScanBoxHqD2_9"}]',  # before D1: must be ignored
+        '[2026-12-30 10:00:03][INF][PipelineTask.cpp] PipelineTask node done [{"name":"WC4_ScanBoxHqD1_4"}]',
+        '[2026-12-30 10:00:03][INF][PipelineTask.cpp] PipelineTask node done [{"name":"WC4_ScanBoxHqD2_5"}]',
+        '[2026-12-30 10:00:05][INF][PipelineTask.cpp] PipelineTask node done [{"name":"WC4_ScanGenAnchorRecruit"}]',
+        '[2026-12-30 10:00:06][INF][PipelineTask.cpp] PipelineTask node done [{"name":"WC4_ScanGen_guderian"}]',
+        '[2026-12-30 10:00:10][INF][PipelineTask.cpp] PipelineTask node done [{"name":"WC4_GD_Entry"}]',
+        '[2026-12-30 10:00:11][INF][PipelineTask.cpp] PipelineTask node done [{"name":"WC4_GD_Start"}]',
+        '[2026-12-30 10:00:11][INF][PipelineTask.cpp] PipelineTask node done [{"name":"WC4_GD_FaceT1_guderian"}]',
+        '[2026-12-30 10:00:12][INF][PipelineTask.cpp] PipelineTask node done [{"name":"WC4_GD_Star_armor_6"}]',
+        '[2026-12-30 10:00:12][INF][PipelineTask.cpp] PipelineTask node done [{"name":"WC4_GD_S1_Present"}]',
+        '[2026-12-30 10:00:12][INF][PipelineTask.cpp] PipelineTask node done [{"name":"WC4_GD_S1_SkB_armored_assault"}]',
+        '[2026-12-30 10:00:12][INF][PipelineTask.cpp] PipelineTask node done [{"name":"WC4_GD_S1_Lv_5"}]',
+        '[2026-12-30 10:00:13][INF][PipelineTask.cpp] PipelineTask node done [{"name":"WC4_GD_S2_Present"}]',
+        '[2026-12-30 10:00:13][INF][PipelineTask.cpp] PipelineTask node done [{"name":"WC4_GD_S2_Custom"}]',
+        '[2026-12-30 10:00:13][INF][PipelineTask.cpp] PipelineTask node done [{"name":"WC4_GD_S2_SkR_inspiration"}]',
+        '[2026-12-30 10:00:13][INF][PipelineTask.cpp] PipelineTask node done [{"name":"WC4_GD_S2_Boost"}]',
+        '[2026-12-30 10:00:13][INF][PipelineTask.cpp] PipelineTask node done [{"name":"WC4_GD_S2_Upg"}]',
+        '[2026-12-30 10:00:13][INF][PipelineTask.cpp] PipelineTask node done [{"name":"WC4_GD_S2_Lv_5"}]',
+        '[2026-12-30 10:00:14][INF][PipelineTask.cpp] PipelineTask node done [{"name":"WC4_GD_Done"}]',
+        '[2026-12-30 10:00:20][INF][PipelineTask.cpp] PipelineTask node done [{"name":"WC4_ScanEliteAnchor"}]',
+        '[2026-12-30 10:00:21][INF][PipelineTask.cpp] PipelineTask node done [{"name":"WC4_ScanElite_leopard2_LvUnknown"}]',
+        '[2026-12-30 10:00:22][INF][PipelineTask.cpp] PipelineTask node done [{"name":"WC4_ScanElite_leopard2_Lv3"}]',
+    ]
+    log_path.write_text("\n".join(log_lines) + "\n", encoding="utf-8")
+
+    for script_name in (
+        "export_owned_generals.ps1",
+        "export_general_details.ps1",
+        "export_elite_forces.ps1",
+        "export_account_box.ps1",
+    ):
+        proc = subprocess.run(
+            [
+                ps_exe,
+                "-NoProfile",
+                "-ExecutionPolicy",
+                "Bypass",
+                "-File",
+                str(res_base / "scripts" / script_name),
+                str(res_base),
+            ],
+            capture_output=True,
+            text=True,
+            encoding="utf-8",
+            errors="replace",
+            check=False,
+        )
+        assert proc.returncode == 0, f"{script_name} failed:\nSTDOUT:{proc.stdout}\nSTDERR:{proc.stderr}"
+
+    owned = json.loads((tmp_path / "owned_generals.json").read_text(encoding="utf-8"))
+    assert owned["owned_count"] == 1
+    assert owned["actual_details_count"] == 1
+    assert owned["generals"][0]["id"] == "guderian"
+    assert owned["generals"][0]["actual_stars"]["armor"]["current"] == 6
+    assert len(owned["generals"][0]["actual_skills"]) == 2
+
+    elite = json.loads((tmp_path / "elite_forces.json").read_text(encoding="utf-8"))
+    assert elite["unlocked_count"] == 1
+    assert elite["unlocked_units"][0]["id"] == "leopard2"
+    assert elite["unlocked_units"][0]["level"] == 3
+
+    box = json.loads((tmp_path / "account_box.json").read_text(encoding="utf-8"))
+    assert box["account"]["hq_level"] == 45
+    assert box["summary"]["owned_generals"] == 1
+    assert box["actual_details_count"] == 1
+    box_gen = box["generals"]["list"][0]
+    assert box_gen["id"] == "guderian"
+    assert box_gen["actual_stars"]["armor"]["current"] == 6
+    assert box_gen["actual_skills"][0]["name_cn"] == "装甲突袭"
+    assert box_gen["actual_skills"][1]["upgradeable"] is True
+
+    md = (tmp_path / "account_box.md").read_text(encoding="utf-8")
+    assert "### 将领星级与技能明细（含实机扫描）" in md
+    assert "装甲突袭 Lv.5(满级)" in md
+    # Medal-boosted Lv.5 that is still upgradeable must NOT be marked 满级
+    assert "振奋 Lv.5(红/加成)" in md
+    assert "振奋 Lv.5(红/加成/满级)" not in md
 
