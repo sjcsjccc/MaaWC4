@@ -255,3 +255,35 @@ def test_build_native_agent_resolve_ndk_bin_missing(tmp_path: Path) -> None:
     assert "libwc4export.so" in proc.stdout
     assert "wc4export.exe" in proc.stdout
     assert "--target" in proc.stdout
+
+
+def test_build_windows_agent_vcvars_handles_spaces_in_path(tmp_path: Path, monkeypatch) -> None:
+    if os.name != "nt":
+        pytest.skip("Windows cmd.exe vcvars wrapper test")
+    import tools.build_native_agent as bna
+
+    # Simulate Visual Studio path containing spaces ("Microsoft Visual Studio\18\vcvars64.bat")
+    # and a mock cl.cmd on PATH that creates the requested /Fe: output file.
+    vs_dir = tmp_path / "Microsoft Visual Studio" / "18"
+    vs_dir.mkdir(parents=True)
+    mock_bin = tmp_path / "mock bin"
+    mock_bin.mkdir(parents=True)
+    mock_py = tmp_path / "mock_cl.py"
+    mock_py.write_text(
+        "import pathlib, sys\n"
+        "for a in sys.argv[1:]:\n"
+        "    if a.startswith('/Fe:'):\n"
+        "        pathlib.Path(a[4:]).write_bytes(b'MZ-mock')\n",
+        encoding="utf-8",
+    )
+    (mock_bin / "cl.cmd").write_text(
+        f'@echo off\r\n"{sys.executable}" "{mock_py}" %*\r\n',
+        encoding="utf-8",
+    )
+    vcvars = vs_dir / "vcvars64.bat"
+    vcvars.write_text(f'@echo off\r\nset "PATH={mock_bin};%PATH%"\r\n', encoding="utf-8")
+
+    monkeypatch.setattr(bna, "resolve_windows_compiler", lambda: ("vcvars", str(vcvars)))
+    out_exe = tmp_path / "out dir" / "wc4export.exe"
+    built = bna.build_windows_agent(source_cpp=CPP_SRC, out_exe=out_exe)
+    assert built.is_file() and built.stat().st_size > 0

@@ -18,6 +18,7 @@ import re
 import shutil
 import subprocess
 import sys
+import tempfile
 from pathlib import Path
 
 PROJECT_ROOT = Path(__file__).resolve().parent.parent
@@ -177,11 +178,13 @@ def build_windows_agent(
     cli_test: bool = False,
 ) -> Path:
     kind, tool = resolve_windows_compiler()
-    out_exe.parent.mkdir(parents=True, exist_ok=True)
-    print(f"[build-native-agent] Compiling Windows ({kind}) {source_cpp} -> {out_exe}")
+    source_abs = source_cpp.resolve()
+    out_abs = out_exe.resolve()
+    out_abs.parent.mkdir(parents=True, exist_ok=True)
+    print(f"[build-native-agent] Compiling Windows ({kind}) {source_abs} -> {out_abs}")
 
     if kind in ("msvc", "vcvars"):
-        obj_path = out_exe.with_suffix(".obj")
+        obj_path = out_abs.with_suffix(".obj")
         cl_flags = [
             "cl",
             "/nologo",
@@ -196,14 +199,19 @@ def build_windows_agent(
         ]
         if cli_test:
             cl_flags.append("/DWC4_EXPORT_CLI_TEST")
-        cl_flags.extend([str(source_cpp), f"/Fo:{obj_path}", f"/Fe:{out_exe}"])
+        cl_flags.extend([str(source_abs), f"/Fo:{obj_path}", f"/Fe:{out_abs}"])
         try:
             if kind == "msvc":
                 subprocess.run(cl_flags, check=True)
             else:
                 quoted_cl = " ".join(f'"{a}"' if " " in a else a for a in cl_flags)
-                batch = f'call "{tool}" >nul && {quoted_cl}'
-                subprocess.run(["cmd.exe", "/d", "/s", "/c", batch], check=True)
+                with tempfile.TemporaryDirectory(prefix="wc4_msvc_") as tmp_dir:
+                    bat_file = Path(tmp_dir) / "build_msvc.cmd"
+                    bat_file.write_text(
+                        f'@echo off\r\nchcp 65001 >nul\r\ncall "{tool}" >nul || exit /b 1\r\n{quoted_cl}\r\n',
+                        encoding="utf-8",
+                    )
+                    subprocess.run(["cmd.exe", "/d", "/c", str(bat_file)], check=True)
         finally:
             if obj_path.exists():
                 obj_path.unlink(missing_ok=True)
@@ -221,14 +229,14 @@ def build_windows_agent(
         ]
         if cli_test:
             cmd.append("-DWC4_EXPORT_CLI_TEST")
-        cmd.extend([str(source_cpp), "-o", str(out_exe)])
+        cmd.extend([str(source_abs), "-o", str(out_abs)])
         subprocess.run(cmd, check=True)
 
-    if not out_exe.is_file() or out_exe.stat().st_size == 0:
-        raise RuntimeError(f"Expected non-empty Windows binary at {out_exe}")
-    size_kb = out_exe.stat().st_size / 1024.0
-    print(f"[build-native-agent] Verified {out_exe} ({size_kb:.1f} KB)")
-    return out_exe
+    if not out_abs.is_file() or out_abs.stat().st_size == 0:
+        raise RuntimeError(f"Expected non-empty Windows binary at {out_abs}")
+    size_kb = out_abs.stat().st_size / 1024.0
+    print(f"[build-native-agent] Verified {out_abs} ({size_kb:.1f} KB)")
+    return out_abs
 
 
 def main() -> int:

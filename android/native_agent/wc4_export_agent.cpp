@@ -160,6 +160,7 @@ bool is_dir_path(const std::string& path) {
     return attr != INVALID_FILE_ATTRIBUTES && (attr & FILE_ATTRIBUTE_DIRECTORY) != 0;
 }
 
+#ifndef WC4_EXPORT_CLI_TEST
 bool get_file_mtime(const std::string& path, uint64_t& out_mtime) {
     WIN32_FILE_ATTRIBUTE_DATA fad {};
     if (!GetFileAttributesExW(utf8_to_wide(path).c_str(), GetFileExInfoStandard, &fad)) return false;
@@ -170,6 +171,7 @@ bool get_file_mtime(const std::string& path, uint64_t& out_mtime) {
     out_mtime = static_cast<uint64_t>(uli.QuadPart);
     return true;
 }
+#endif
 
 void ensure_dir(const std::string& path) {
     if (path.empty()) return;
@@ -1722,13 +1724,13 @@ struct WinAgentServerApi {
             return false;
         }
         register_custom_action = reinterpret_cast<FnMaaAgentServerRegisterCustomAction>(
-            GetProcAddress(module, "MaaAgentServerRegisterCustomAction"));
+            reinterpret_cast<void*>(GetProcAddress(module, "MaaAgentServerRegisterCustomAction")));
         start_up = reinterpret_cast<FnMaaAgentServerStartUp>(
-            GetProcAddress(module, "MaaAgentServerStartUp"));
+            reinterpret_cast<void*>(GetProcAddress(module, "MaaAgentServerStartUp")));
         join = reinterpret_cast<FnMaaAgentServerJoin>(
-            GetProcAddress(module, "MaaAgentServerJoin"));
+            reinterpret_cast<void*>(GetProcAddress(module, "MaaAgentServerJoin")));
         shut_down = reinterpret_cast<FnMaaAgentServerShutDown>(
-            GetProcAddress(module, "MaaAgentServerShutDown"));
+            reinterpret_cast<void*>(GetProcAddress(module, "MaaAgentServerShutDown")));
         if (!register_custom_action || !start_up || !join || !shut_down) {
             std::cerr << "[wc4-export] MaaAgentServer.dll missing required exports\n";
             return false;
