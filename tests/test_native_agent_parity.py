@@ -135,6 +135,44 @@ def test_native_agent_cpp_parity_with_python(tmp_path: Path, native_cli: Path) -
     assert "振奋 Lv.5(红/加成)" in md
     assert "振奋 Lv.5(红/加成/满级)" not in md
 
+    card_md = (out_dir / "MaaWC4_account_box_card.md").read_text(encoding="utf-8")
+    assert "【世征4 账号 Box 速览】指挥官 Lv.45" in card_md
+    assert "古德里安[6★装|装甲突袭5/振奋5*]" in card_md
+    assert "## 二、AI 配将顾问提示词" in card_md
+
+    # 1b. Cuba 1943 battle stats log parity between C++ CLI and Python parser
+    from agent.custom.cuba_stats import parse_cuba_stats_from_log
+
+    cuba_log = tmp_path / "cuba.log"
+    cuba_log_text = "\n".join(
+        [
+            '[2026-12-31 01:00:00.000][INF][PipelineTask.cpp] PipelineTask node done [{"name":"WC4_Conquest1943Cuba"}]',
+            '[2026-12-31 01:00:01.000][INF][PipelineTask.cpp] PipelineTask node done [{"name":"WC4_CubaEnterRound"}]',
+            '[2026-12-31 01:00:01.010][INF][PipelineTask.cpp] PipelineTask node done [{"name":"WC4_CubaLogStart1"}]',
+            '[2026-12-31 01:04:01.000][INF][PipelineTask.cpp] PipelineTask node done [{"name":"WC4_CubaVictoryBanner"}]',
+            '[2026-12-31 01:04:11.000][INF][PipelineTask.cpp] PipelineTask node done [{"name":"WC4_CubaRoundComplete"}]',
+            '[2026-12-31 01:04:12.000][INF][PipelineTask.cpp] PipelineTask node done [{"name":"WC4_CubaLogDone1"}]',
+            '[2026-12-31 01:04:13.000][INF][PipelineTask.cpp] PipelineTask node done [{"name":"WC4_CubaEnterRound"}]',
+            '[2026-12-31 01:04:13.010][INF][PipelineTask.cpp] PipelineTask node done [{"name":"WC4_CubaLogStart2"}]',
+            '[2026-12-31 01:05:00.000][INF][PipelineTask.cpp] PipelineTask node done [{"name":"WC4_CubaRecoverFromError"}]',
+            '[2026-12-31 01:09:23.000][INF][PipelineTask.cpp] PipelineTask node done [{"name":"WC4_CubaFailureBanner"}]',
+            '[2026-12-31 01:09:23.500][INF][PipelineTask.cpp] PipelineTask node done [{"name":"WC4_CubaRoundComplete"}]',
+            '[2026-12-31 01:09:24.000][INF][PipelineTask.cpp] PipelineTask node done [{"name":"WC4_CubaLoopDone"}]',
+        ]
+    ) + "\n"
+    cuba_log.write_text(cuba_log_text, encoding="utf-8")
+    cuba_out = tmp_path / "cuba_out"
+    subprocess.run([str(bin_path), str(cuba_log), str(cuba_out), "cuba"], cwd=str(PROJECT_ROOT), check=True)
+    cpp_cuba = json.loads((cuba_out / "MaaWC4_cuba_stats.json").read_text(encoding="utf-8"))
+    py_cuba = parse_cuba_stats_from_log(cuba_log_text)
+    assert cpp_cuba["status"] == py_cuba["status"] == "completed"
+    assert cpp_cuba["summary"]["total_rounds"] == py_cuba["summary"]["total_rounds"] == 2
+    assert cpp_cuba["summary"]["victories"] == py_cuba["summary"]["victories"] == 1
+    assert cpp_cuba["summary"]["failures"] == py_cuba["summary"]["failures"] == 1
+    assert cpp_cuba["summary"]["win_rate_pct"] == py_cuba["summary"]["win_rate_pct"] == 50.0
+    assert cpp_cuba["summary"]["recoveries"] == py_cuba["summary"]["recoveries"] == 1
+    assert (cuba_out / "MaaWC4_cuba_stats.md").read_text(encoding="utf-8").count("| 第 ") == 2
+
     # 2. Standalone details run preserves previously exported owned generals instead of dropping them
     subprocess.run([str(bin_path), str(log_path), str(out_dir), "generals"], cwd=str(PROJECT_ROOT), check=True)
     standalone_log = tmp_path / "standalone_details.log"

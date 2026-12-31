@@ -12,7 +12,8 @@
 //   - WC4_ExportOwnedGenerals   -> owned_generals.json / MaaWC4_owned_generals.json
 //   - WC4_ExportGeneralDetails  -> owned_generals.json (merged with actual stars & skills)
 //   - WC4_ExportEliteForces     -> elite_forces.json / MaaWC4_elite_forces.json
-//   - WC4_ExportAccountBox      -> account_box.json & account_box.md
+//   - WC4_ExportAccountBox      -> account_box.json, account_box.md & account_box_card.md
+//   - WC4_CubaStatsReport       -> cuba_stats.json, cuba_stats.md & dynamic focus battle report
 
 #ifdef _WIN32
 #ifndef WIN32_LEAN_AND_MEAN
@@ -31,6 +32,7 @@
 #include <algorithm>
 #include <array>
 #include <cctype>
+#include <chrono>
 #include <cstdint>
 #include <cstdio>
 #include <cstdlib>
@@ -38,6 +40,7 @@
 #include <fstream>
 #include <iostream>
 #include <map>
+#include <mutex>
 #include <set>
 #include <sstream>
 #include <string>
@@ -74,6 +77,13 @@ typedef MaaBool (*FnMaaAgentServerRegisterCustomAction)(
 typedef MaaBool (*FnMaaAgentServerStartUp)(const char* identifier);
 typedef void (*FnMaaAgentServerJoin)(void);
 typedef void (*FnMaaAgentServerShutDown)(void);
+typedef MaaBool (*FnMaaContextGetHitCount)(
+    MaaContext* context,
+    const char* node_name,
+    uint64_t* count);
+typedef MaaBool (*FnMaaContextOverridePipeline)(
+    MaaContext* context,
+    const char* pipeline_override);
 #else
 MaaBool MaaAgentServerRegisterCustomAction(
     const char* name,
@@ -82,6 +92,13 @@ MaaBool MaaAgentServerRegisterCustomAction(
 MaaBool MaaAgentServerStartUp(const char* identifier);
 void MaaAgentServerJoin(void);
 void MaaAgentServerShutDown(void);
+MaaBool MaaContextGetHitCount(
+    MaaContext* context,
+    const char* node_name,
+    uint64_t* count);
+MaaBool MaaContextOverridePipeline(
+    MaaContext* context,
+    const char* pipeline_override);
 #endif
 }
 #endif
@@ -1593,6 +1610,492 @@ std::string build_account_box_md(
     return ss.str();
 }
 
+int tier_rank(const std::string& t) {
+    if (t == "gold") return 0;
+    if (t == "silver") return 1;
+    if (t == "bronze") return 2;
+    return 9;
+}
+
+std::string role_star_key(const std::string& r) {
+    if (r == "tank") return "armor";
+    if (r == "artillery") return "artillery";
+    if (r == "infantry") return "infantry";
+    if (r == "navy") return "navy";
+    if (r == "air") return "air";
+    return "";
+}
+
+std::string role_star_cn(const std::string& k) {
+    if (k == "armor") return "装";
+    if (k == "artillery") return "炮";
+    if (k == "infantry") return "步";
+    if (k == "navy") return "海";
+    if (k == "air") return "空";
+    if (k == "marching") return "行";
+    return k;
+}
+
+std::string build_account_box_card_md(
+    const ParsedRun& run,
+    const std::vector<GeneralMeta>& roster,
+    const std::vector<EliteMeta>& catalog,
+    const std::map<std::string, SkillMeta>& skills_meta) {
+    std::map<std::string, std::vector<std::string>> g_tier;
+    std::map<std::string, std::vector<std::string>> g_role;
+    std::vector<GeneralMeta> fallback_generals;
+    std::vector<const GeneralMeta*> owned;
+    bool roster_fallback = false;
+    collect_owned_generals(run, roster, fallback_generals, owned, g_tier, g_role, roster_fallback);
+
+    std::map<std::string, std::vector<const EliteMeta*>> e_cat;
+    std::vector<EliteMeta> fallback_elite;
+    std::vector<const EliteMeta*> unlocked;
+    bool catalog_fallback = false;
+    collect_elite_units(run, catalog, fallback_elite, unlocked, e_cat, catalog_fallback);
+
+    const size_t total_generals = roster.empty() ? static_cast<size_t>(kTotalGenerals) : roster.size();
+    const size_t total_elite = catalog.empty() ? static_cast<size_t>(kTotalElite) : catalog.size();
+    const std::string ts = now_iso();
+    const std::string hq_str = (run.hq_level > 0) ? ("Lv." + std::to_string(run.hq_level)) : "未知";
+    const size_t g_gold = g_tier["gold"].size();
+    const size_t g_silver = g_tier["silver"].size();
+    const size_t g_bronze = g_tier["bronze"].size();
+
+    auto format_general_brief = [&](const GeneralMeta* g) {
+        std::vector<std::string> tags;
+        auto dit = run.details_by_id.find(g->id);
+        if (dit != run.details_by_id.end()) {
+            const auto& det = dit->second;
+            const std::string skey = role_star_key(g->role);
+            if (!skey.empty()) {
+                auto sit = det.stars.find(skey);
+                if (sit != det.stars.end() && sit->second > 0) {
+                    tags.push_back(std::to_string(sit->second) + "★" + role_star_cn(skey));
+                }
+            }
+            std::vector<std::string> sk_parts;
+            for (int s = 0; s < 5; ++s) {
+                const auto& sl = det.slots[s];
+                if (!sl.present) continue;
+                auto mit = skills_meta.find(sl.id);
+                if (mit == skills_meta.end() || mit->second.name_cn.empty()) continue;
+                std::string part = mit->second.name_cn;
+                if (sl.level > 0) part += std::to_string(sl.level);
+                if (sl.is_custom) part += "*";
+                sk_parts.push_back(part);
+            }
+            if (!sk_parts.empty()) {
+                std::string joined;
+                for (size_t i = 0; i < sk_parts.size(); ++i) {
+                    if (i > 0) joined += "/";
+                    joined += sk_parts[i];
+                }
+                tags.push_back(joined);
+            }
+        }
+        if (tags.empty()) return g->name;
+        std::string out = g->name + "[";
+        for (size_t i = 0; i < tags.size(); ++i) {
+            if (i > 0) out += "|";
+            out += tags[i];
+        }
+        out += "]";
+        return out;
+    };
+
+    std::ostringstream card;
+    card << "【世征4 账号 Box 速览】指挥官 " << hq_str << " | 将领 " << owned.size() << "/" << total_generals;
+    if (g_gold + g_silver + g_bronze > 0) {
+        card << "（金 " << g_gold << " / 银 " << g_silver << " / 铜 " << g_bronze << "）";
+    }
+    card << " | 精英部队 " << unlocked.size() << "/" << total_elite << "\n\n";
+    card << "■ 主力将领（按兵种，金将优先；* 表示自选技能格）\n";
+    if (owned.empty()) {
+        card << "- 暂无已识别将领\n";
+    } else {
+        std::map<std::string, std::vector<const GeneralMeta*>> by_role_ptr;
+        std::vector<const GeneralMeta*> other_ptr;
+        for (const auto* g : owned) {
+            if (g->role == "tank" || g->role == "artillery" || g->role == "infantry" ||
+                g->role == "navy" || g->role == "air") {
+                by_role_ptr[g->role].push_back(g);
+            } else {
+                other_ptr.push_back(g);
+            }
+        }
+        for (const char* rk : kRoles) {
+            auto& bucket = by_role_ptr[rk];
+            if (bucket.empty()) continue;
+            std::sort(bucket.begin(), bucket.end(), [](const GeneralMeta* a, const GeneralMeta* b) {
+                int ra = tier_rank(a->tier);
+                int rb = tier_rank(b->tier);
+                if (ra != rb) return ra < rb;
+                return a->name < b->name;
+            });
+            card << "- " << role_cn(rk) << "(" << bucket.size() << "): ";
+            for (size_t i = 0; i < bucket.size(); ++i) {
+                if (i > 0) card << "、";
+                card << format_general_brief(bucket[i]);
+            }
+            card << "\n";
+        }
+        if (!other_ptr.empty()) {
+            card << "- 其他(" << other_ptr.size() << "): ";
+            for (size_t i = 0; i < other_ptr.size(); ++i) {
+                if (i > 0) card << "、";
+                card << format_general_brief(other_ptr[i]);
+            }
+            card << "\n";
+        }
+    }
+
+    card << "\n■ 精英部队练度（按等级从高到低）\n";
+    if (unlocked.empty()) {
+        card << "- 暂无已解锁精英部队\n";
+    } else {
+        std::vector<const EliteMeta*> sorted_e = unlocked;
+        std::sort(sorted_e.begin(), sorted_e.end(), [&](const EliteMeta* a, const EliteMeta* b) {
+            int la = run.elite_levels.at(a->id);
+            int lb = run.elite_levels.at(b->id);
+            if (la != lb) return la > lb;
+            if (a->category != b->category) return a->category < b->category;
+            return a->name < b->name;
+        });
+        std::vector<const EliteMeta*> top_tier;
+        std::vector<const EliteMeta*> rest_tier;
+        for (const auto* u : sorted_e) {
+            if (run.elite_levels.at(u->id) >= 5) top_tier.push_back(u);
+            else rest_tier.push_back(u);
+        }
+        if (!top_tier.empty()) {
+            card << "- 高阶主力(Lv.5+, " << top_tier.size() << "): ";
+            for (size_t i = 0; i < top_tier.size(); ++i) {
+                if (i > 0) card << "、";
+                card << top_tier[i]->name << " Lv." << run.elite_levels.at(top_tier[i]->id);
+            }
+            card << "\n";
+        }
+        if (!rest_tier.empty()) {
+            card << "- " << (top_tier.empty() ? "已解锁部队" : "其余已解锁") << "(" << rest_tier.size() << "): ";
+            for (size_t i = 0; i < rest_tier.size(); ++i) {
+                if (i > 0) card << "、";
+                int lv = run.elite_levels.at(rest_tier[i]->id);
+                card << rest_tier[i]->name << " Lv." << (lv > 0 ? std::to_string(lv) : "?");
+            }
+            card << "\n";
+        }
+    }
+
+    const std::string card_text = card.str();
+    std::ostringstream ss;
+    ss << "# 《世界征服者4》社区求助卡片 & AI 配将提示词\n\n";
+    ss << "> 由 MaaWC4 自动生成（扫描时间：`" << ts
+       << "`）。可直接复制下方任意一块发贴吧 / NGA / B站 / 群聊，或粘贴给 DeepSeek / ChatGPT / Gemini / Claude 咨询配将与养成路线。\n\n";
+    ss << "## 一、贴吧 / NGA / 群聊求配将精简卡片（直接复制）\n\n";
+    ss << "```text\n" << card_text << "```\n\n";
+    ss << "## 二、AI 配将顾问提示词（直接粘贴给大模型）\n\n";
+    ss << "```text\n";
+    ss << "你是一位精通《世界征服者4》（World Conqueror 4）版本机制、将领技能协同与精英部队培养路线的资深顾问。\n";
+    ss << "请结合我下面由 MaaWC4 实机扫描导出的账号 Box 数据，围绕【综合提升（挑战征服 / 精英活动 / 入侵 / 前沿推图）】给出可执行建议：\n\n";
+    ss << card_text << "\n";
+    ss << "请按以下 5 点分条回答（尽量给出明确优先级，不要泛泛而谈）：\n";
+    ss << "1. **当前主力编队与兵种搭配**：各兵种一/二/三号将怎么搭，优先配哪些高阶精英部队？\n";
+    ss << "2. **技能洗练与勋章投入优先级**：现有将领中哪些自选技能格（带 *）最值得先改/先升满？\n";
+    ss << "3. **下一位最值得入手的将领**：补齐我当前 Box 的最大短板（给出 Top 3 顺序及理由）。\n";
+    ss << "4. **精英部队培养路线**：碎片/徽章资源优先倾斜给哪几支精英部队收益最高？\n";
+    ss << "5. **针对当前目标的实战思路**：具体到关键回合节奏、核心将领站位或容易踩坑的细节。\n";
+    ss << "```\n";
+    return ss.str();
+}
+
+// ---------- Cuba 1943 Battle Report Statistics ----------
+
+struct CubaRoundRec {
+    int round = 0;
+    std::string outcome;  // "victory", "failure", "unknown"
+    int duration_sec = 0;
+    std::string finished_at;
+};
+
+struct CubaStatsData {
+    std::string status = "running";
+    std::string started_at;
+    std::string updated_at;
+    std::string finished_at;
+    int total_duration_sec = 0;
+    int recoveries = 0;
+    std::vector<CubaRoundRec> rounds;
+};
+
+std::string format_duration_cn(int seconds) {
+    if (seconds < 0) seconds = 0;
+    int hours = seconds / 3600;
+    int rem = seconds % 3600;
+    int mins = rem / 60;
+    int secs = rem % 60;
+    char buf[48];
+    if (hours > 0) {
+        std::snprintf(buf, sizeof(buf), "%d小时%02d分%02d秒", hours, mins, secs);
+        return std::string(buf);
+    }
+    if (mins > 0) {
+        std::snprintf(buf, sizeof(buf), "%d分%02d秒", mins, secs);
+        return std::string(buf);
+    }
+    std::snprintf(buf, sizeof(buf), "%d秒", secs);
+    return std::string(buf);
+}
+
+std::string format_tenths_pct(int victories, int decided) {
+    int tenths = (victories * 1000 + decided / 2) / decided;
+    return std::to_string(tenths / 10) + "." + std::to_string(tenths % 10);
+}
+
+std::string format_wl_clause(int victories, int failures, int unknown) {
+    std::string out = "胜 " + std::to_string(victories) + " / 负 " + std::to_string(failures);
+    if (unknown > 0) out += " / 其他 " + std::to_string(unknown);
+    int decided = victories + failures;
+    if (decided > 0) {
+        out += "，胜率 " + format_tenths_pct(victories, decided) + "%";
+    }
+    return out;
+}
+
+std::string build_cuba_stats_json(const CubaStatsData& data) {
+    int total_rounds = static_cast<int>(data.rounds.size());
+    int victories = 0;
+    int failures = 0;
+    int sum_round_sec = 0;
+    for (const auto& r : data.rounds) {
+        if (r.outcome == "victory") ++victories;
+        else if (r.outcome == "failure") ++failures;
+        if (r.duration_sec > 0) sum_round_sec += r.duration_sec;
+    }
+    int unknown = total_rounds - victories - failures;
+    int decided = victories + failures;
+    int effective_total = std::max(data.total_duration_sec, sum_round_sec);
+    int avg_sec = (total_rounds > 0) ? ((sum_round_sec + total_rounds / 2) / total_rounds) : 0;
+
+    std::ostringstream ss;
+    ss << "{\n";
+    ss << "  \"schema_version\": 1,\n";
+    ss << "  \"task\": \"WC4_Conquest1943Cuba\",\n";
+    ss << "  \"status\": \"" << json_escape(data.status) << "\",\n";
+    ss << "  \"started_at\": \"" << json_escape(data.started_at) << "\",\n";
+    ss << "  \"updated_at\": \"" << json_escape(data.updated_at) << "\",\n";
+    if (data.finished_at.empty()) {
+        ss << "  \"finished_at\": null,\n";
+    } else {
+        ss << "  \"finished_at\": \"" << json_escape(data.finished_at) << "\",\n";
+    }
+    ss << "  \"summary\": {\n";
+    ss << "    \"total_rounds\": " << total_rounds << ",\n";
+    ss << "    \"victories\": " << victories << ",\n";
+    ss << "    \"failures\": " << failures << ",\n";
+    ss << "    \"unknown\": " << unknown << ",\n";
+    if (decided > 0) {
+        ss << "    \"win_rate_pct\": " << format_tenths_pct(victories, decided) << ",\n";
+    } else {
+        ss << "    \"win_rate_pct\": null,\n";
+    }
+    ss << "    \"recoveries\": " << std::max(0, data.recoveries) << ",\n";
+    ss << "    \"total_duration_sec\": " << effective_total << ",\n";
+    ss << "    \"avg_round_sec\": " << avg_sec << ",\n";
+    ss << "    \"total_duration_text\": \"" << json_escape(format_duration_cn(effective_total)) << "\",\n";
+    ss << "    \"avg_round_text\": \"" << json_escape(format_duration_cn(avg_sec)) << "\"\n";
+    ss << "  },\n";
+    ss << "  \"rounds\": [\n";
+    for (size_t i = 0; i < data.rounds.size(); ++i) {
+        if (i > 0) ss << ",\n";
+        const auto& r = data.rounds[i];
+        ss << "    {\"round\": " << r.round
+           << ", \"outcome\": \"" << json_escape(r.outcome) << "\""
+           << ", \"duration_sec\": " << std::max(0, r.duration_sec)
+           << ", \"finished_at\": \"" << json_escape(r.finished_at) << "\"}";
+    }
+    ss << "\n  ]\n}\n";
+    return ss.str();
+}
+
+std::string build_cuba_stats_md(const CubaStatsData& data) {
+    int total_rounds = static_cast<int>(data.rounds.size());
+    int victories = 0;
+    int failures = 0;
+    int sum_round_sec = 0;
+    for (const auto& r : data.rounds) {
+        if (r.outcome == "victory") ++victories;
+        else if (r.outcome == "failure") ++failures;
+        if (r.duration_sec > 0) sum_round_sec += r.duration_sec;
+    }
+    int unknown = total_rounds - victories - failures;
+    int decided = victories + failures;
+    int effective_total = std::max(data.total_duration_sec, sum_round_sec);
+    int avg_sec = (total_rounds > 0) ? ((sum_round_sec + total_rounds / 2) / total_rounds) : 0;
+
+    std::string status_cn = "挂机进行中";
+    if (data.status == "completed") status_cn = "已完成全部设定局数";
+    else if (data.status == "recover_exhausted") status_cn = "异常自愈达上限后安全停止";
+
+    std::ostringstream ss;
+    ss << "# 《世界征服者4》1943 挑战征服（古巴）挂机战报\n\n";
+    ss << "- **任务状态**: " << status_cn << "\n";
+    ss << "- **开始时间**: `" << data.started_at << "`\n";
+    ss << "- **更新时间**: `" << data.updated_at << "`\n";
+    ss << "- **完成局数**: " << total_rounds << " 把（" << format_wl_clause(victories, failures, unknown) << "）\n";
+    ss << "- **胜率**: " << (decided > 0 ? (format_tenths_pct(victories, decided) + "%") : "暂无") << "\n";
+    ss << "- **总耗时**: " << format_duration_cn(effective_total) << "\n";
+    ss << "- **平均每把耗时**: " << format_duration_cn(avg_sec) << "\n";
+    ss << "- **异常闪退自愈**: " << std::max(0, data.recoveries) << " 次\n\n";
+
+    if (!data.rounds.empty()) {
+        ss << "## 分局明细\n\n";
+        ss << "| 局数 | 结果 | 耗时 | 结算时间 |\n";
+        ss << "| --- | --- | --- | --- |\n";
+        for (const auto& r : data.rounds) {
+            std::string oc = "其他/未知";
+            if (r.outcome == "victory") oc = "胜利";
+            else if (r.outcome == "failure") oc = "失败";
+            ss << "| 第 " << r.round << " 把 | " << oc << " | "
+               << format_duration_cn(r.duration_sec) << " | `" << r.finished_at << "` |\n";
+        }
+    }
+    return ss.str();
+}
+
+#ifdef WC4_EXPORT_CLI_TEST
+bool parse_log_ts_epoch(const std::string& line, std::string& out_iso, int64_t& out_epoch) {
+    if (line.size() < 20 || line[0] != '[') return false;
+    int Y = 0, M = 0, D = 0, h = 0, m = 0, s = 0;
+    if (std::sscanf(line.c_str() + 1, "%4d-%2d-%2d %2d:%2d:%2d", &Y, &M, &D, &h, &m, &s) != 6) {
+        return false;
+    }
+    char iso[32];
+    std::snprintf(iso, sizeof(iso), "%04d-%02d-%02dT%02d:%02d:%02d", Y, M, D, h, m, s);
+    out_iso = iso;
+    struct tm tmv {};
+    tmv.tm_year = Y - 1900;
+    tmv.tm_mon = M - 1;
+    tmv.tm_mday = D;
+    tmv.tm_hour = h;
+    tmv.tm_min = m;
+    tmv.tm_sec = s;
+    tmv.tm_isdst = -1;
+    out_epoch = static_cast<int64_t>(std::mktime(&tmv));
+    return true;
+}
+
+bool export_cuba_log_stats(const std::string& log_path, const std::string& out_dir) {
+    std::ifstream ifs = open_ifstream_utf8(log_path);
+    if (!ifs) {
+        std::cerr << "[wc4-export] failed to open log: " << log_path << "\n";
+        return false;
+    }
+    std::vector<std::string> lines;
+    std::string line;
+    while (std::getline(ifs, line)) lines.push_back(line);
+
+    size_t run_start = 0;
+    bool seen_done = false;
+    for (size_t i = 0; i < lines.size(); ++i) {
+        if (lines[i].find("PipelineTask node done") == std::string::npos ||
+            lines[i].find("CommandAction") != std::string::npos) continue;
+        std::string node = extract_json_str(lines[i], "name");
+        if (node.empty()) continue;
+        if (node == "WC4_CubaLogStart1") {
+            run_start = i;
+            seen_done = false;
+        } else if (node == "WC4_Conquest1943Cuba" && !seen_done) {
+            run_start = i;
+        } else if (starts_with(node, "WC4_CubaLogDone")) {
+            seen_done = true;
+        } else if (node == "WC4_CubaLoopDone" || node == "WC4_CubaRecoverExhausted") {
+            seen_done = false;
+        }
+    }
+    if (run_start > 0) {
+        size_t back_limit = (run_start > 6) ? (run_start - 6) : 0;
+        for (size_t i = run_start; i > back_limit; --i) {
+            size_t idx = i - 1;
+            if (lines[idx].find("PipelineTask node done") == std::string::npos ||
+                lines[idx].find("CommandAction") != std::string::npos) continue;
+            std::string node = extract_json_str(lines[idx], "name");
+            if (node == "WC4_CubaEnterRound" || node == "WC4_Conquest1943Cuba") {
+                run_start = idx;
+            }
+        }
+    }
+
+    CubaStatsData data;
+    bool has_start = false;
+    int64_t start_epoch = 0;
+    int64_t last_epoch = 0;
+    std::string last_iso;
+    bool has_round_start = false;
+    int64_t round_start_epoch = 0;
+    std::string cur_outcome;
+
+    for (size_t i = run_start; i < lines.size(); ++i) {
+        if (lines[i].find("PipelineTask node done") == std::string::npos ||
+            lines[i].find("CommandAction") != std::string::npos) continue;
+        std::string node = extract_json_str(lines[i], "name");
+        if (!(starts_with(node, "WC4_Cuba") || node == "WC4_Conquest1943Cuba")) continue;
+
+        std::string ts_iso;
+        int64_t ep = 0;
+        bool has_ts = parse_log_ts_epoch(lines[i], ts_iso, ep);
+        if (has_ts) {
+            if (!has_start) {
+                has_start = true;
+                start_epoch = ep;
+                data.started_at = ts_iso;
+            }
+            last_epoch = ep;
+            last_iso = ts_iso;
+        }
+
+        if (node == "WC4_CubaEnterRound") {
+            has_round_start = has_ts;
+            round_start_epoch = ep;
+            cur_outcome.clear();
+        } else if (node == "WC4_CubaVictoryBanner") {
+            cur_outcome = "victory";
+        } else if (node == "WC4_CubaFailureBanner" || node == "WC4_CubaFallbackTapSettlement") {
+            if (cur_outcome != "victory") cur_outcome = "failure";
+        } else if (node == "WC4_CubaRecoverFromError") {
+            ++data.recoveries;
+        } else if (node == "WC4_CubaRoundComplete") {
+            CubaRoundRec rec;
+            rec.round = static_cast<int>(data.rounds.size()) + 1;
+            rec.outcome = cur_outcome.empty() ? "unknown" : cur_outcome;
+            rec.duration_sec = (has_round_start && has_ts && ep >= round_start_epoch)
+                ? static_cast<int>(ep - round_start_epoch)
+                : 0;
+            rec.finished_at = has_ts ? ts_iso : now_iso();
+            data.rounds.push_back(std::move(rec));
+            cur_outcome.clear();
+            has_round_start = false;
+        } else if (node == "WC4_CubaLoopDone") {
+            data.status = "completed";
+        } else if (node == "WC4_CubaRecoverExhausted") {
+            data.status = "recover_exhausted";
+        }
+    }
+
+    if (data.started_at.empty()) data.started_at = now_iso();
+    data.updated_at = last_iso.empty() ? now_iso() : last_iso;
+    if (data.status != "running") data.finished_at = data.updated_at;
+    if (has_start && last_epoch >= start_epoch) {
+        data.total_duration_sec = static_cast<int>(last_epoch - start_epoch);
+    }
+
+    const std::string j_name = report_filename("cuba_stats.json", out_dir);
+    const std::string m_name = report_filename("cuba_stats.md", out_dir);
+    std::string out_j, out_m;
+    return write_output_pair(j_name, build_cuba_stats_json(data), m_name, build_cuba_stats_md(data), out_dir, out_j, out_m);
+}
+#endif
+
 // Both AgentServer and the Linux regression CLI use the same write/error path.
 bool export_scan(const std::string& log_path, ParseMode mode, const std::string& out_dir) {
     if (log_path.empty()) {
@@ -1658,8 +2161,10 @@ bool export_scan(const std::string& log_path, ParseMode mode, const std::string&
     }
     const std::string box_json = build_account_box_json(run, roster, catalog, skills);
     const std::string box_md = build_account_box_md(run, roster, catalog, skills);
+    const std::string box_card = build_account_box_card_md(run, roster, catalog, skills);
     const std::string box_json_name = report_filename("account_box.json", out_dir);
     const std::string box_md_name = report_filename("account_box.md", out_dir);
+    const std::string box_card_name = report_filename("account_box_card.md", out_dir);
     std::string out_json;
     std::string out_md;
     if (!write_output_pair(
@@ -1668,6 +2173,10 @@ bool export_scan(const std::string& log_path, ParseMode mode, const std::string&
             out_dir, out_json, out_md)) {
         std::cerr << "[wc4-export] failed to write " << box_json_name << " / " << box_md_name << std::endl;
         return false;
+    }
+    const std::string out_card = write_output_file(box_card_name, box_card, out_dir);
+    if (out_card.empty()) {
+        std::cerr << "[wc4-export] WARNING: failed to write " << box_card_name << std::endl;
     }
     std::cout << "[wc4-export] " << out_json << " & " << out_md << std::endl;
     return true;
@@ -1687,6 +2196,8 @@ struct WinAgentServerApi {
     FnMaaAgentServerStartUp start_up = nullptr;
     FnMaaAgentServerJoin join = nullptr;
     FnMaaAgentServerShutDown shut_down = nullptr;
+    FnMaaContextGetHitCount get_hit_count = nullptr;
+    FnMaaContextOverridePipeline override_pipeline = nullptr;
 
     ~WinAgentServerApi() {
         if (module) FreeLibrary(module);
@@ -1731,6 +2242,10 @@ struct WinAgentServerApi {
             reinterpret_cast<void*>(GetProcAddress(module, "MaaAgentServerJoin")));
         shut_down = reinterpret_cast<FnMaaAgentServerShutDown>(
             reinterpret_cast<void*>(GetProcAddress(module, "MaaAgentServerShutDown")));
+        get_hit_count = reinterpret_cast<FnMaaContextGetHitCount>(
+            reinterpret_cast<void*>(GetProcAddress(module, "MaaContextGetHitCount")));
+        override_pipeline = reinterpret_cast<FnMaaContextOverridePipeline>(
+            reinterpret_cast<void*>(GetProcAddress(module, "MaaContextOverridePipeline")));
         if (!register_custom_action || !start_up || !join || !shut_down) {
             std::cerr << "[wc4-export] MaaAgentServer.dll missing required exports\n";
             return false;
@@ -1739,6 +2254,194 @@ struct WinAgentServerApi {
     }
 };
 #endif
+
+struct CubaLiveSession {
+    std::string started_at;
+    std::chrono::steady_clock::time_point session_start;
+    std::chrono::steady_clock::time_point round_start;
+    uint64_t prev_victory_hits = 0;
+    uint64_t prev_failure_hits = 0;
+    uint64_t prev_fallback_hits = 0;
+    int recoveries = 0;
+    std::vector<CubaRoundRec> rounds;
+};
+
+std::mutex g_cuba_mutex;
+std::map<int64_t, CubaLiveSession> g_cuba_sessions;
+
+uint64_t safe_ctx_hit_count(MaaContext* ctx, const char* node, void* trans_arg) {
+    if (!ctx || !node) return 0;
+    uint64_t cnt = 0;
+#ifdef _WIN32
+    auto* api = static_cast<WinAgentServerApi*>(trans_arg);
+    if (!api || !api->get_hit_count) return 0;
+    if (!api->get_hit_count(ctx, node, &cnt)) return 0;
+#else
+    (void)trans_arg;
+    if (!MaaContextGetHitCount(ctx, node, &cnt)) return 0;
+#endif
+    return cnt;
+}
+
+void override_ctx_focus(MaaContext* ctx, const char* node, const std::string& msg, void* trans_arg) {
+    if (!ctx || !node) return;
+    std::string payload = "{\"" + json_escape(node) +
+                          "\":{\"focus\":{\"Node.Action.Succeeded\":\"" +
+                          json_escape(msg) + "\"}}}";
+#ifdef _WIN32
+    auto* api = static_cast<WinAgentServerApi*>(trans_arg);
+    if (api && api->override_pipeline) {
+        api->override_pipeline(ctx, payload.c_str());
+    }
+#else
+    (void)trans_arg;
+    MaaContextOverridePipeline(ctx, payload.c_str());
+#endif
+}
+
+std::string format_cuba_round_toast(const CubaStatsData& data) {
+    int total_rounds = static_cast<int>(data.rounds.size());
+    int v = 0, f = 0, sum_sec = 0;
+    for (const auto& r : data.rounds) {
+        if (r.outcome == "victory") ++v;
+        else if (r.outcome == "failure") ++f;
+        if (r.duration_sec > 0) sum_sec += r.duration_sec;
+    }
+    int u = total_rounds - v - f;
+    int avg_sec = (total_rounds > 0) ? ((sum_sec + total_rounds / 2) / total_rounds) : 0;
+    int last_sec = data.rounds.empty() ? 0 : data.rounds.back().duration_sec;
+    return "📊 战报更新：已完成 " + std::to_string(total_rounds) + " 把（" +
+           format_wl_clause(v, f, u) + "） | 本把 " + format_duration_cn(last_sec) +
+           " | 均耗 " + format_duration_cn(avg_sec) +
+           " | 异常自愈 " + std::to_string(std::max(0, data.recoveries)) + " 次";
+}
+
+std::string format_cuba_final_toast(const CubaStatsData& data, bool exhausted) {
+    int total_rounds = static_cast<int>(data.rounds.size());
+    int v = 0, f = 0, sum_sec = 0;
+    for (const auto& r : data.rounds) {
+        if (r.outcome == "victory") ++v;
+        else if (r.outcome == "failure") ++f;
+        if (r.duration_sec > 0) sum_sec += r.duration_sec;
+    }
+    int u = total_rounds - v - f;
+    int total_sec = std::max(data.total_duration_sec, sum_sec);
+    int avg_sec = (total_rounds > 0) ? ((sum_sec + total_rounds / 2) / total_rounds) : 0;
+    if (exhausted) {
+        return "⚠️ 1943古巴异常自愈达上限（3次）已安全停止 | 已完成 " +
+               std::to_string(total_rounds) + " 把（" + format_wl_clause(v, f, u) +
+               "），总耗时 " + format_duration_cn(total_sec) +
+               "，均耗 " + format_duration_cn(avg_sec) + "（战报已保存至 cuba_stats.md）";
+    }
+    return "🏁 1943古巴挂机完成！共 " + std::to_string(total_rounds) + " 把（" +
+           format_wl_clause(v, f, u) + "），总耗时 " + format_duration_cn(total_sec) +
+           "，均耗 " + format_duration_cn(avg_sec) +
+           "，异常自愈 " + std::to_string(std::max(0, data.recoveries)) +
+           " 次（战报已保存至 cuba_stats.md）";
+}
+
+MaaBool run_cuba_stats(
+    MaaContext* context,
+    MaaTaskId task_id,
+    const char*,
+    const char*,
+    const char* custom_action_param,
+    MaaRecoId,
+    const MaaRect*,
+    void* trans_arg) {
+    std::string param = custom_action_param ? custom_action_param : "";
+    std::string event = extract_json_str(param, "event");
+    if (event.empty()) event = "finish";
+
+    const auto now_tp = std::chrono::steady_clock::now();
+    const uint64_t v_hits = safe_ctx_hit_count(context, "WC4_CubaVictoryBanner", trans_arg);
+    const uint64_t f_hits = safe_ctx_hit_count(context, "WC4_CubaFailureBanner", trans_arg);
+    const uint64_t fb_hits = safe_ctx_hit_count(context, "WC4_CubaFallbackTapSettlement", trans_arg);
+    const uint64_t rec_hits = safe_ctx_hit_count(context, "WC4_CubaRecoverFromError", trans_arg);
+
+    CubaStatsData snapshot;
+    bool is_round_end = (event == "round_end");
+    bool is_exhausted = (event == "exhausted");
+
+    {
+        std::lock_guard<std::mutex> lock(g_cuba_mutex);
+        auto it = g_cuba_sessions.find(task_id);
+        if (it == g_cuba_sessions.end()) {
+            CubaLiveSession fresh;
+            fresh.started_at = now_iso();
+            fresh.session_start = now_tp;
+            fresh.round_start = now_tp;
+            fresh.prev_victory_hits = v_hits;
+            fresh.prev_failure_hits = f_hits;
+            fresh.prev_fallback_hits = fb_hits;
+            fresh.recoveries = static_cast<int>(rec_hits);
+            it = g_cuba_sessions.emplace(task_id, std::move(fresh)).first;
+        }
+        CubaLiveSession& sess = it->second;
+
+        if (event == "round_start") {
+            sess.round_start = now_tp;
+            sess.prev_victory_hits = v_hits;
+            sess.prev_failure_hits = f_hits;
+            sess.prev_fallback_hits = fb_hits;
+            sess.recoveries = static_cast<int>(rec_hits);
+            return 1;
+        }
+
+        const int total_elapsed = static_cast<int>(
+            std::chrono::duration_cast<std::chrono::seconds>(now_tp - sess.session_start).count());
+        const std::string ts = now_iso();
+
+        if (is_round_end) {
+            uint64_t dv = (v_hits > sess.prev_victory_hits) ? (v_hits - sess.prev_victory_hits) : 0;
+            uint64_t df = ((f_hits > sess.prev_failure_hits) ? (f_hits - sess.prev_failure_hits) : 0) +
+                          ((fb_hits > sess.prev_fallback_hits) ? (fb_hits - sess.prev_fallback_hits) : 0);
+            CubaRoundRec rec;
+            rec.round = static_cast<int>(sess.rounds.size()) + 1;
+            if (dv > 0) rec.outcome = "victory";
+            else if (df > 0) rec.outcome = "failure";
+            else rec.outcome = "unknown";
+            rec.duration_sec = std::max(0, static_cast<int>(
+                std::chrono::duration_cast<std::chrono::seconds>(now_tp - sess.round_start).count()));
+            rec.finished_at = ts;
+            sess.rounds.push_back(std::move(rec));
+            sess.prev_victory_hits = v_hits;
+            sess.prev_failure_hits = f_hits;
+            sess.prev_fallback_hits = fb_hits;
+            sess.recoveries = static_cast<int>(rec_hits);
+
+            snapshot.status = "running";
+            snapshot.started_at = sess.started_at;
+            snapshot.updated_at = ts;
+            snapshot.total_duration_sec = std::max(0, total_elapsed);
+            snapshot.recoveries = sess.recoveries;
+            snapshot.rounds = sess.rounds;
+        } else {
+            sess.recoveries = static_cast<int>(rec_hits);
+            snapshot.status = is_exhausted ? "recover_exhausted" : "completed";
+            snapshot.started_at = sess.started_at;
+            snapshot.updated_at = ts;
+            snapshot.finished_at = ts;
+            snapshot.total_duration_sec = std::max(0, total_elapsed);
+            snapshot.recoveries = sess.recoveries;
+            snapshot.rounds = sess.rounds;
+            g_cuba_sessions.erase(it);
+        }
+    }
+
+    const std::string j_name = report_filename("cuba_stats.json", "");
+    const std::string m_name = report_filename("cuba_stats.md", "");
+    std::string out_j, out_m;
+    write_output_pair(j_name, build_cuba_stats_json(snapshot), m_name, build_cuba_stats_md(snapshot), "", out_j, out_m);
+
+    if (is_round_end) {
+        override_ctx_focus(context, "WC4_CubaRoundStatsToast", format_cuba_round_toast(snapshot), trans_arg);
+    } else {
+        const char* target = is_exhausted ? "WC4_CubaRecoverExhausted" : "WC4_CubaLoopDone";
+        override_ctx_focus(context, target, format_cuba_final_toast(snapshot, is_exhausted), trans_arg);
+    }
+    return 1;
+}
 #endif
 
 }  // namespace
@@ -1746,10 +2449,13 @@ struct WinAgentServerApi {
 #ifdef WC4_EXPORT_CLI_TEST
 int main(int argc, char** argv) {
     if (argc < 3) {
-        std::cerr << "Usage: wc4_export_cli <maafw.log> <out_dir> [box|generals|details|elite]\n";
+        std::cerr << "Usage: wc4_export_cli <maafw.log> <out_dir> [box|generals|details|elite|cuba]\n";
         return 2;
     }
     const std::string arg = (argc >= 4) ? argv[3] : "box";
+    if (arg == "cuba") {
+        return export_cuba_log_stats(argv[1], argv[2]) ? 0 : 1;
+    }
     ParseMode mode = ParseMode::kLatestAny;
     if (arg == "generals") mode = ParseMode::kOwnedGenerals;
     else if (arg == "details") mode = ParseMode::kGeneralDetails;
@@ -1771,6 +2477,7 @@ int main(int argc, char** argv) {
     api.register_custom_action("WC4_ExportGeneralDetails", &run_export<ParseMode::kGeneralDetails>, nullptr);
     api.register_custom_action("WC4_ExportEliteForces", &run_export<ParseMode::kEliteForces>, nullptr);
     api.register_custom_action("WC4_ExportAccountBox", &run_export<ParseMode::kLatestAny>, nullptr);
+    api.register_custom_action("WC4_CubaStatsReport", &run_cuba_stats, &api);
 
     if (!api.start_up(identifier)) {
         std::cerr << "[wc4-export] MaaAgentServerStartUp failed for identifier=" << identifier << "\n";
@@ -1784,6 +2491,7 @@ int main(int argc, char** argv) {
     MaaAgentServerRegisterCustomAction("WC4_ExportGeneralDetails", &run_export<ParseMode::kGeneralDetails>, nullptr);
     MaaAgentServerRegisterCustomAction("WC4_ExportEliteForces", &run_export<ParseMode::kEliteForces>, nullptr);
     MaaAgentServerRegisterCustomAction("WC4_ExportAccountBox", &run_export<ParseMode::kLatestAny>, nullptr);
+    MaaAgentServerRegisterCustomAction("WC4_CubaStatsReport", &run_cuba_stats, nullptr);
 
     if (!MaaAgentServerStartUp(identifier)) {
         std::cerr << "[wc4-export] MaaAgentServerStartUp failed for identifier=" << identifier << "\n";

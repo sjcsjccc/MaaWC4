@@ -4,7 +4,7 @@
     "action": "DoNothing",
     "next": [
       "WC4_CubaEnterRound",
-      "WC4_CubaLoopDone"
+      "WC4_CubaFinalSummary"
     ],
     "pre_delay": 0,
     "post_delay": 0
@@ -14,6 +14,22 @@
     "recognition": "DirectHit",
     "action": "DoNothing",
     "max_hit": 1,
+    "next": [
+      "WC4_CubaStatsRoundStart"
+    ],
+    "pre_delay": 0,
+    "post_delay": 0
+  },
+  "WC4_CubaStatsRoundStart": {
+    "doc": "记录本局开始时间与胜负基准计数（无 Agent 时通过 on_error 自动跳过，不影响正常挂机）",
+    "recognition": "DirectHit",
+    "action": "Custom",
+    "custom_action": "WC4_CubaStatsReport",
+    "custom_action_param": {
+      "event": "round_start"
+    },
+    "pre_delay": 0,
+    "post_delay": 0,
     "next": [
       "WC4_CubaLogStart1",
       "WC4_CubaLogStart2",
@@ -67,8 +83,59 @@
       "WC4_CubaLogStart50",
       "WC4_CubaLogStartMore"
     ],
-    "pre_delay": 0,
-    "post_delay": 0
+    "on_error": [
+      "WC4_CubaLogStart1",
+      "WC4_CubaLogStart2",
+      "WC4_CubaLogStart3",
+      "WC4_CubaLogStart4",
+      "WC4_CubaLogStart5",
+      "WC4_CubaLogStart6",
+      "WC4_CubaLogStart7",
+      "WC4_CubaLogStart8",
+      "WC4_CubaLogStart9",
+      "WC4_CubaLogStart10",
+      "WC4_CubaLogStart11",
+      "WC4_CubaLogStart12",
+      "WC4_CubaLogStart13",
+      "WC4_CubaLogStart14",
+      "WC4_CubaLogStart15",
+      "WC4_CubaLogStart16",
+      "WC4_CubaLogStart17",
+      "WC4_CubaLogStart18",
+      "WC4_CubaLogStart19",
+      "WC4_CubaLogStart20",
+      "WC4_CubaLogStart21",
+      "WC4_CubaLogStart22",
+      "WC4_CubaLogStart23",
+      "WC4_CubaLogStart24",
+      "WC4_CubaLogStart25",
+      "WC4_CubaLogStart26",
+      "WC4_CubaLogStart27",
+      "WC4_CubaLogStart28",
+      "WC4_CubaLogStart29",
+      "WC4_CubaLogStart30",
+      "WC4_CubaLogStart31",
+      "WC4_CubaLogStart32",
+      "WC4_CubaLogStart33",
+      "WC4_CubaLogStart34",
+      "WC4_CubaLogStart35",
+      "WC4_CubaLogStart36",
+      "WC4_CubaLogStart37",
+      "WC4_CubaLogStart38",
+      "WC4_CubaLogStart39",
+      "WC4_CubaLogStart40",
+      "WC4_CubaLogStart41",
+      "WC4_CubaLogStart42",
+      "WC4_CubaLogStart43",
+      "WC4_CubaLogStart44",
+      "WC4_CubaLogStart45",
+      "WC4_CubaLogStart46",
+      "WC4_CubaLogStart47",
+      "WC4_CubaLogStart48",
+      "WC4_CubaLogStart49",
+      "WC4_CubaLogStart50",
+      "WC4_CubaLogStartMore"
+    ]
   },
   "WC4_CubaRoundBody": {
     "doc": "单局 1943 挑战征服古巴主入口分发节点（支持从开屏/大厅/征服/战场或任意弹窗与子界面自动清障碍并归位，胜负结算均可无缝续跑；识别超时自动拉起游戏自愈）",
@@ -96,7 +163,7 @@
     ],
     "on_error": [
       "WC4_CubaRecoverFromError",
-      "WC4_CubaRecoverExhausted"
+      "WC4_CubaRecoverExhaustedSummary"
     ],
     "pre_delay": 0,
     "post_delay": 0
@@ -199,7 +266,7 @@
     ],
     "on_error": [
       "WC4_CubaRecoverFromError",
-      "WC4_CubaRecoverExhausted"
+      "WC4_CubaRecoverExhaustedSummary"
     ]
   },
   "WC4_SwitchToChallenge": {
@@ -522,7 +589,7 @@
     ],
     "on_error": [
       "WC4_CubaRecoverFromError",
-      "WC4_CubaRecoverExhausted"
+      "WC4_CubaRecoverExhaustedSummary"
     ]
   },
   "WC4_CubaBattleEntered": {
@@ -586,7 +653,7 @@
     ],
     "on_error": [
       "WC4_CubaRecoverFromError",
-      "WC4_CubaRecoverExhausted"
+      "WC4_CubaRecoverExhaustedSummary"
     ]
   },
   "WC4_CubaVictoryBanner": {
@@ -715,7 +782,7 @@
     ],
     "on_error": [
       "WC4_CubaRecoverFromError",
-      "WC4_CubaRecoverExhausted"
+      "WC4_CubaRecoverExhaustedSummary"
     ]
   },
   "WC4_CubaPostFailureLoop": {
@@ -734,7 +801,7 @@
     ],
     "on_error": [
       "WC4_CubaRecoverFromError",
-      "WC4_CubaRecoverExhausted"
+      "WC4_CubaRecoverExhaustedSummary"
     ]
   },
   "WC4_CubaPostFailureTap1": {
@@ -830,7 +897,7 @@
     ],
     "on_error": [
       "WC4_CubaRecoverFromError",
-      "WC4_CubaRecoverExhausted"
+      "WC4_CubaRecoverExhaustedSummary"
     ]
   },
   "WC4_CubaRecoverFromError": {
@@ -846,6 +913,23 @@
     },
     "next": [
       "WC4_CubaRoundBody"
+    ]
+  },
+  "WC4_CubaRecoverExhaustedSummary": {
+    "doc": "异常自愈达到上限前汇总当前已完成的战报统计并写入 cuba_stats.json/.md，同时覆盖停止节点 focus 提示",
+    "recognition": "DirectHit",
+    "action": "Custom",
+    "custom_action": "WC4_CubaStatsReport",
+    "custom_action_param": {
+      "event": "exhausted"
+    },
+    "pre_delay": 0,
+    "post_delay": 0,
+    "next": [
+      "WC4_CubaRecoverExhausted"
+    ],
+    "on_error": [
+      "WC4_CubaRecoverExhausted"
     ]
   },
   "WC4_CubaRecoverExhausted": {
@@ -974,9 +1058,86 @@
     ]
   },
   "WC4_CubaRoundComplete": {
-    "doc": "单局 1943 挑战征服古巴结算完成收尾节点：打印当前已打完第几把，再回到入口由 WC4_CubaEnterRound 的 max_hit 决定是否继续下一局",
+    "doc": "单局 1943 挑战征服古巴结算完成收尾节点：汇总本局胜负与耗时并写入战报，再回到入口由 WC4_CubaEnterRound 的 max_hit 决定是否继续下一局",
     "action": "DoNothing",
     "post_delay": 800,
+    "next": [
+      "WC4_CubaStatsRoundEnd"
+    ]
+  },
+  "WC4_CubaStatsRoundEnd": {
+    "doc": "单局结算后实时更新胜负、均耗与本地战报文件（无 Agent 时通过 on_error 跳过）",
+    "recognition": "DirectHit",
+    "action": "Custom",
+    "custom_action": "WC4_CubaStatsReport",
+    "custom_action_param": {
+      "event": "round_end"
+    },
+    "pre_delay": 0,
+    "post_delay": 0,
+    "next": [
+      "WC4_CubaRoundStatsToast"
+    ],
+    "on_error": [
+      "WC4_CubaLogDone1",
+      "WC4_CubaLogDone2",
+      "WC4_CubaLogDone3",
+      "WC4_CubaLogDone4",
+      "WC4_CubaLogDone5",
+      "WC4_CubaLogDone6",
+      "WC4_CubaLogDone7",
+      "WC4_CubaLogDone8",
+      "WC4_CubaLogDone9",
+      "WC4_CubaLogDone10",
+      "WC4_CubaLogDone11",
+      "WC4_CubaLogDone12",
+      "WC4_CubaLogDone13",
+      "WC4_CubaLogDone14",
+      "WC4_CubaLogDone15",
+      "WC4_CubaLogDone16",
+      "WC4_CubaLogDone17",
+      "WC4_CubaLogDone18",
+      "WC4_CubaLogDone19",
+      "WC4_CubaLogDone20",
+      "WC4_CubaLogDone21",
+      "WC4_CubaLogDone22",
+      "WC4_CubaLogDone23",
+      "WC4_CubaLogDone24",
+      "WC4_CubaLogDone25",
+      "WC4_CubaLogDone26",
+      "WC4_CubaLogDone27",
+      "WC4_CubaLogDone28",
+      "WC4_CubaLogDone29",
+      "WC4_CubaLogDone30",
+      "WC4_CubaLogDone31",
+      "WC4_CubaLogDone32",
+      "WC4_CubaLogDone33",
+      "WC4_CubaLogDone34",
+      "WC4_CubaLogDone35",
+      "WC4_CubaLogDone36",
+      "WC4_CubaLogDone37",
+      "WC4_CubaLogDone38",
+      "WC4_CubaLogDone39",
+      "WC4_CubaLogDone40",
+      "WC4_CubaLogDone41",
+      "WC4_CubaLogDone42",
+      "WC4_CubaLogDone43",
+      "WC4_CubaLogDone44",
+      "WC4_CubaLogDone45",
+      "WC4_CubaLogDone46",
+      "WC4_CubaLogDone47",
+      "WC4_CubaLogDone48",
+      "WC4_CubaLogDone49",
+      "WC4_CubaLogDone50",
+      "WC4_CubaLogDoneMore"
+    ]
+  },
+  "WC4_CubaRoundStatsToast": {
+    "doc": "由 WC4_CubaStatsReport 动态覆盖 focus 以在界面实时推送累计胜负与平均耗时",
+    "recognition": "DirectHit",
+    "action": "DoNothing",
+    "pre_delay": 0,
+    "post_delay": 0,
     "next": [
       "WC4_CubaLogDone1",
       "WC4_CubaLogDone2",
@@ -1029,6 +1190,23 @@
       "WC4_CubaLogDone49",
       "WC4_CubaLogDone50",
       "WC4_CubaLogDoneMore"
+    ]
+  },
+  "WC4_CubaFinalSummary": {
+    "doc": "全部设定局数完成后汇总最终战报并写入 cuba_stats.json/.md，同时覆盖 WC4_CubaLoopDone 的 focus 推送总战绩",
+    "recognition": "DirectHit",
+    "action": "Custom",
+    "custom_action": "WC4_CubaStatsReport",
+    "custom_action_param": {
+      "event": "finish"
+    },
+    "pre_delay": 0,
+    "post_delay": 0,
+    "next": [
+      "WC4_CubaLoopDone"
+    ],
+    "on_error": [
+      "WC4_CubaLoopDone"
     ]
   },
   "WC4_CubaLoopDone": {

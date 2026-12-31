@@ -810,7 +810,7 @@
     "action": "Custom",
     "custom_action": "WC4_ExportAccountBox",
     "focus": {
-      "Node.Action.Succeeded": "已导出完整账号 Box：account_box.json 与 account_box.md"
+      "Node.Action.Succeeded": "已导出完整账号 Box：account_box.json、account_box.md 与社区配将卡片 account_box_card.md"
     },
     "next": [
       "WC4_ScanBoxExitHQ"
@@ -852,7 +852,7 @@
       "{RESOURCE_DIR}"
     ],
     "focus": {
-      "Node.Action.Succeeded": "已导出完整账号 Box：account_box.json 与 account_box.md"
+      "Node.Action.Succeeded": "已导出完整账号 Box：account_box.json、account_box.md 与社区配将卡片 account_box_card.md"
     },
     "next": [
       "WC4_ScanBoxExitHQ"

@@ -15,6 +15,7 @@ from maa.custom_recognition import CustomRecognition
 
 from agent.custom.actions import CameraControlAction, TacticalStepAction
 from agent.custom.box_export import CaptureTopBarResourcesAction, ExportAccountBoxAction
+from agent.custom.cuba_stats import CubaStatsReportAction
 from agent.custom.elite_export import ExportEliteForcesAction
 from agent.custom.general_details_scan import (
     ExportGeneralDetailsAction,
@@ -45,6 +46,7 @@ CUSTOM_ACTIONS: dict[str, type[CustomAction]] = {
     "WC4_ExportEliteForces": ExportEliteForcesAction,
     "WC4_CaptureTopBarResources": CaptureTopBarResourcesAction,
     "WC4_ExportAccountBox": ExportAccountBoxAction,
+    "WC4_CubaStatsReport": CubaStatsReportAction,
 }
 
 

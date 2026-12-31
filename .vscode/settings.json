@@ -1,0 +1,37 @@
+{
+  "files.encoding": "utf8",
+  "files.eol": "\n",
+  "[json]": {
+    "editor.tabSize": 2,
+    "editor.insertSpaces": true
+  },
+  "[jsonc]": {
+    "editor.tabSize": 2,
+    "editor.insertSpaces": true
+  },
+  "search.exclude": {
+    "**/.venv": true,
+    "**/__pycache__": true,
+    "android/sdk": true,
+    "android/.gradle": true,
+    "android/MaaFwApp": true,
+    "android/agent-dist": true,
+    "android/pi_assets/resource": true,
+    "debug": true,
+    "gui": true,
+    "release": true
+  },
+  "files.watcherExclude": {
+    "**/.venv/**": true,
+    "android/sdk/**": true,
+    "android/.gradle/**": true,
+    "android/MaaFwApp/**": true,
+    "gui/**": true,
+    "release/**": true
+  },
+  "python.defaultInterpreterPath": "${workspaceFolder}/.venv/Scripts/python.exe",
+  "python.testing.pytestEnabled": true,
+  "python.testing.pytestArgs": [
+    "tests"
+  ]
+}

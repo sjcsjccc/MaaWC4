@@ -26,6 +26,7 @@ except ImportError:  # pragma: no cover - allow offline tools without maafw
 from agent.custom._common import (
     PROJECT_ROOT,
     atomic_write_pair,
+    atomic_write_text,
     find_existing_path,
     find_maafw_log,
     imread_unicode,
@@ -33,6 +34,7 @@ from agent.custom._common import (
     resolve_output_targets,
     scan_task_id,
 )
+from agent.custom.box_advisor import render_community_card_markdown
 from agent.custom.elite_export import build_elite_forces_payload, load_elite_catalog
 from agent.custom.game_data import (
     enrich_account_box,
@@ -561,9 +563,15 @@ class ExportAccountBoxAction(CustomAction):
             merge_general_details_into_payload(payload, details)
         raw_json = json.dumps(payload, ensure_ascii=False, indent=2) + "\n"
         raw_md = render_account_box_markdown(payload)
+        raw_card = render_community_card_markdown(payload)
 
         json_targets = resolve_output_targets("account_box.json", params, project_root=PROJECT_ROOT)
         for out_path in json_targets:
             atomic_write_pair(out_path, raw_json, out_path.with_suffix(".md"), raw_md)
+            card_path = out_path.with_name(f"{out_path.stem}_card.md")
+            try:
+                atomic_write_text(card_path, raw_card)
+            except Exception as exc:
+                print(f"[WC4_ExportAccountBox] 写入社区配将卡片失败 ({card_path}): {exc}", file=sys.stderr)
 
         return CustomAction.RunResult(success=True)
