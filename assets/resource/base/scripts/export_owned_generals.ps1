@@ -27,7 +27,7 @@ $doneLines = Read-DoneLinesSinceMarker -LogPath $logPath -MarkerName 'WC4_ScanGe
 $ids = [System.Collections.Generic.HashSet[string]]::new()
 foreach ($ln in $doneLines) {
     if ($ln -notlike '*PipelineTask node done*' -or $ln -like '*CommandAction*') { continue }
-    if ($ln -match '"name":"WC4_ScanGen_([a-z0-9_]+)"') {
+    if ($ln -cmatch '"name":"WC4_ScanGen_([a-z0-9_]+)"') {
         $gid = $Matches[1]
         if ($validIds.Count -eq 0 -or $validIds.Contains($gid)) {
             [void]$ids.Add($gid)
@@ -52,7 +52,7 @@ foreach ($e in $roster) {
     }
 }
 
-if ($gens.Count -eq 0 -and -not ($doneLines -match '"name":"WC4_ScanGenFinish"')) {
+if ($gens.Count -eq 0 -and -not ($doneLines -cmatch '"name":"WC4_ScanGenFinish"')) {
     throw 'No completed general scan. Previous report kept.'
 }
 $payload = [ordered]@{

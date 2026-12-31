@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import json
+import sys
 from datetime import datetime
 from pathlib import Path
 from typing import Any
@@ -113,6 +114,13 @@ class ExportEliteForcesAction(CustomAction):
                     detected_lvl = lvl
                     break
             unlocked_levels[uid] = detected_lvl
+
+        if not unlocked_levels and context.get_hit_count("WC4_ScanEliteFinish") <= 0:
+            print(
+                "[WC4_ExportEliteForces] 未检测到已完成的精英部队扫描结果，保留原有 elite_forces.json",
+                file=sys.stderr,
+            )
+            return CustomAction.RunResult(success=False)
 
         payload = build_elite_forces_payload(unlocked_levels, catalog)
         raw_json = json.dumps(payload, ensure_ascii=False, indent=2) + "\n"

@@ -25,7 +25,7 @@ except ImportError:  # pragma: no cover - allow offline tools without maafw
 
 from agent.custom._common import (
     PROJECT_ROOT,
-    atomic_write_text,
+    atomic_write_pair,
     find_existing_path,
     find_maafw_log,
     imread_unicode,
@@ -546,6 +546,14 @@ class ExportAccountBoxAction(CustomAction):
             hq_level=hq_level,
             resources=resources,
         )
+        summary = payload["summary"]
+        if not (summary["hq_level"] or summary["owned_generals"] or summary["unlocked_elite_forces"]):
+            print(
+                "[WC4_ExportAccountBox] 本次扫描未识别到有效等级、将领或精英部队，保留原有报告",
+                file=sys.stderr,
+            )
+            return CustomAction.RunResult(success=False)
+
         payload = enrich_account_box(payload)
         if not details and (task_id is None or context.get_hit_count("WC4_GD_Entry") > 0):
             details = _load_details_fallback(params)
@@ -556,7 +564,6 @@ class ExportAccountBoxAction(CustomAction):
 
         json_targets = resolve_output_targets("account_box.json", params, project_root=PROJECT_ROOT)
         for out_path in json_targets:
-            atomic_write_text(out_path, raw_json)
-            atomic_write_text(out_path.with_suffix(".md"), raw_md)
+            atomic_write_pair(out_path, raw_json, out_path.with_suffix(".md"), raw_md)
 
         return CustomAction.RunResult(success=True)

@@ -27,7 +27,7 @@ $doneLines = Read-DoneLinesSinceMarker -LogPath $logPath -MarkerName 'WC4_ScanEl
 $levels = @{}
 foreach ($ln in $doneLines) {
     if ($ln -notlike '*PipelineTask node done*' -or $ln -like '*CommandAction*') { continue }
-    if ($ln -match '"name":"WC4_ScanElite_([a-z0-9_]+)_Lv([0-9]+|Unknown)"') {
+    if ($ln -cmatch '"name":"WC4_ScanElite_([a-z0-9_]+)_Lv([1-9]|1[0-2]|Unknown)"') {
         $u = $Matches[1]
         if ($validIds.Count -gt 0 -and -not $validIds.Contains($u)) { continue }
         $lv = if ($Matches[2] -eq 'Unknown') { -1 } else { [int]$Matches[2] }
@@ -70,7 +70,7 @@ foreach ($e in $cat) {
     }
 }
 
-if ($unlocked.Count -eq 0 -and -not ($doneLines -match '"name":"WC4_ScanEliteFinish"')) {
+if ($unlocked.Count -eq 0 -and -not ($doneLines -cmatch '"name":"WC4_ScanEliteFinish"')) {
     throw 'No completed elite scan. Previous report kept.'
 }
 $payload = [ordered]@{

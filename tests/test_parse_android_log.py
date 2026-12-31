@@ -257,3 +257,16 @@ def test_standalone_details_still_export_without_hq_or_recruit(tmp_path):
     log.write_text(_nodes("GD_Entry", "GD_Start", "GD_FaceT1_guderian", "GD_Done"))
     _, _, result = export_box_from_log(log, tmp_path)
     assert result["actual_details_count"] == result["summary"]["owned_generals"] == 1
+
+
+def test_details_skipped_isolates_later_standalone_details_scan():
+    text = _nodes(
+        "ScanOwnedGenerals", "ScanGenAnchorRecruit", "ScanGen_manstein",
+        "ScanGenFinish", "ScanGenDetailsSkipped",
+        "GD_Entry", "GD_Start", "GD_FaceT1_guderian", "GD_Done",
+    )
+    for mode in ("latest_any", "general_details"):
+        parsed = parse_maafw_log(text, mode=mode)
+        assert parsed["start_marker"] == "WC4_GD_Entry"
+        assert parsed["owned_ids"] == set()
+        assert set(parsed["details_by_id"]) == {"guderian"}

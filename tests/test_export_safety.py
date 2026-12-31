@@ -123,3 +123,56 @@ def test_detail_action_requires_a_real_merge_and_write(scan, failure, monkeypatc
     assert not result.success
     assert not detail.get_last_scanned_details()
     assert (owned.read_bytes() if owned.exists() else None) == previous
+
+
+def test_python_export_actions_preserve_reports_on_empty_scans(tmp_path):
+    from agent.custom.elite_export import ExportEliteForcesAction
+    from agent.custom.generals_export import ExportOwnedGeneralsAction
+
+    empty_ctx = SimpleNamespace(get_hit_count=lambda _: 0)
+
+    # 1. AccountBoxAction refuses empty scan and preserves both JSON & MD
+    box_json = tmp_path / "account_box.json"
+    box_md = tmp_path / "account_box.md"
+    box_json.write_bytes(b"old box json")
+    box_md.write_bytes(b"old box md")
+    res_box = ExportAccountBoxAction().run(
+        empty_ctx,
+        SimpleNamespace(
+            task_detail=SimpleNamespace(task_id=10),
+            custom_action_param=json.dumps({"output_path": str(box_json)}),
+        ),
+    )
+    assert not res_box.success
+    assert box_json.read_bytes() == b"old box json"
+    assert box_md.read_bytes() == b"old box md"
+
+    # 2. ExportOwnedGeneralsAction refuses incomplete empty scan, allows completed 0-general scan
+    owned_json = tmp_path / "owned_generals.json"
+    owned_json.write_bytes(b"old owned")
+    assert not ExportOwnedGeneralsAction().run(
+        empty_ctx,
+        SimpleNamespace(custom_action_param=json.dumps({"output_path": str(owned_json)})),
+    ).success
+    assert owned_json.read_bytes() == b"old owned"
+    finished_gen_ctx = SimpleNamespace(get_hit_count=lambda name: int(name == "WC4_ScanGenFinish"))
+    assert ExportOwnedGeneralsAction().run(
+        finished_gen_ctx,
+        SimpleNamespace(custom_action_param=json.dumps({"output_path": str(owned_json)})),
+    ).success
+    assert json.loads(owned_json.read_text(encoding="utf-8"))["owned_count"] == 0
+
+    # 3. ExportEliteForcesAction refuses incomplete empty scan, allows completed 0-elite scan
+    elite_json = tmp_path / "elite_forces.json"
+    elite_json.write_bytes(b"old elite")
+    assert not ExportEliteForcesAction().run(
+        empty_ctx,
+        SimpleNamespace(custom_action_param=json.dumps({"output_path": str(elite_json)})),
+    ).success
+    assert elite_json.read_bytes() == b"old elite"
+    finished_elite_ctx = SimpleNamespace(get_hit_count=lambda name: int(name == "WC4_ScanEliteFinish"))
+    assert ExportEliteForcesAction().run(
+        finished_elite_ctx,
+        SimpleNamespace(custom_action_param=json.dumps({"output_path": str(elite_json)})),
+    ).success
+    assert json.loads(elite_json.read_text(encoding="utf-8"))["unlocked_count"] == 0

@@ -249,10 +249,18 @@ std::string resolve_log_path() {
         "debug/maafw.log",
         "debug/debug/maafw.log",
     };
+    std::string best_path;
+    std::time_t best_mtime = 0;
     for (const auto& p : candidates) {
-        if (file_exists(p)) return p;
+        struct stat st {};
+        if (stat(p.c_str(), &st) == 0 && S_ISREG(st.st_mode)) {
+            if (best_path.empty() || st.st_mtime > best_mtime) {
+                best_path = p;
+                best_mtime = st.st_mtime;
+            }
+        }
     }
-    return "";
+    return best_path;
 }
 #endif
 
@@ -355,6 +363,36 @@ bool is_valid_id_chars(const std::string& s) {
     return true;
 }
 
+bool parse_gen_node(const std::string& node, std::string& out_gid) {
+    if (!starts_with(node, "WC4_ScanGen_")) return false;
+    std::string gid = node.substr(12);
+    if (is_excluded_gen_id(gid) || !is_valid_id_chars(gid)) return false;
+    out_gid = std::move(gid);
+    return true;
+}
+
+bool parse_elite_node(const std::string& node, std::string& out_uid, int& out_lv) {
+    if (!starts_with(node, "WC4_ScanElite_")) return false;
+    std::string rest = node.substr(14);
+    size_t lv_pos = rest.rfind("_Lv");
+    if (lv_pos == std::string::npos) return false;
+    std::string uid = rest.substr(0, lv_pos);
+    std::string lv_str = rest.substr(lv_pos + 3);
+    if (!is_valid_id_chars(uid)) return false;
+    int lv_val = -2;
+    if (lv_str == "Unknown") {
+        lv_val = -1;
+    } else if (!lv_str.empty() && lv_str.size() <= 2 &&
+               std::all_of(lv_str.begin(), lv_str.end(),
+                           [](unsigned char c) { return std::isdigit(c); })) {
+        lv_val = std::stoi(lv_str);
+    }
+    if (lv_val != -1 && (lv_val < 1 || lv_val > 12)) return false;
+    out_uid = std::move(uid);
+    out_lv = lv_val;
+    return true;
+}
+
 void flush_detail(
     GeneralDetail& cur,
     std::map<std::string, GeneralDetail>& details_by_id) {
@@ -404,13 +442,19 @@ ParsedRun parse_log(
             phase = 0;
             continue;
         }
+        if (node == "WC4_ScanGenDetailsSkipped") {
+            phase = in_box ? 2 : 0;
+            continue;
+        }
         int next_phase = 0;
         if (node == "WC4_ScanGenAnchorRecruit") next_phase = 1;
         else if (node == "WC4_GD_Entry") next_phase = 2;
         else if (node == "WC4_ScanEliteAnchor") next_phase = 3;
         else {
-            if (phase == 0 && starts_with(node, "WC4_ScanGen_")) phase = 1;
-            if (starts_with(node, "WC4_ScanElite_") && node.find("_Lv") != std::string::npos) phase = 3;
+            std::string tmp_id;
+            int tmp_lv = 0;
+            if (phase == 0 && parse_gen_node(node, tmp_id)) phase = 1;
+            else if (parse_elite_node(node, tmp_id, tmp_lv)) phase = 3;
             continue;
         }
 
@@ -455,38 +499,24 @@ ParsedRun parse_log(
             continue;
         }
 
-        if (starts_with(node, "WC4_ScanGen_")) {
-            std::string gid = node.substr(12);
-            if (!is_excluded_gen_id(gid) && is_valid_id_chars(gid)) {
-                res.owned_ids.insert(gid);
+        {
+            std::string gid;
+            if (parse_gen_node(node, gid)) {
+                res.owned_ids.insert(std::move(gid));
+                continue;
             }
-            continue;
         }
 
-        if (starts_with(node, "WC4_ScanElite_")) {
-            std::string rest = node.substr(14);
-            size_t lv_pos = rest.rfind("_Lv");
-            if (lv_pos != std::string::npos) {
-                std::string uid = rest.substr(0, lv_pos);
-                std::string lv_str = rest.substr(lv_pos + 3);
-                if (is_valid_id_chars(uid)) {
-                    int lv_val = -2;
-                    if (lv_str == "Unknown") {
-                        lv_val = -1;
-                    } else if (!lv_str.empty() && lv_str.size() <= 2 &&
-                               std::all_of(lv_str.begin(), lv_str.end(),
-                                           [](unsigned char c) { return std::isdigit(c); })) {
-                        lv_val = std::stoi(lv_str);
-                    }
-                    if (lv_val == -1 || (lv_val >= 1 && lv_val <= 12)) {
-                        auto it = res.elite_levels.find(uid);
-                        if (it == res.elite_levels.end() || lv_val > it->second) {
-                            res.elite_levels[uid] = lv_val;
-                        }
-                    }
+        {
+            std::string uid;
+            int lv_val = -2;
+            if (parse_elite_node(node, uid, lv_val)) {
+                auto it = res.elite_levels.find(uid);
+                if (it == res.elite_levels.end() || lv_val > it->second) {
+                    res.elite_levels[uid] = lv_val;
                 }
+                continue;
             }
-            continue;
         }
 
         if (node == "WC4_GD_Start") {
@@ -554,6 +584,11 @@ ParsedRun parse_log(
     return res;
 }
 
+bool is_dir_path(const std::string& path) {
+    struct stat st {};
+    return stat(path.c_str(), &st) == 0 && S_ISDIR(st.st_mode);
+}
+
 std::string write_output_file(
     const std::string& filename,
     const std::string& content,
@@ -569,6 +604,7 @@ std::string write_output_file(
     for (const auto& dir : dirs) {
         ensure_dir(dir);
         const std::string full = dir + "/" + filename;
+        if (is_dir_path(full)) continue;
         const std::string tmp = full + "." + std::to_string(pid) + ".tmp";
         std::ofstream ofs(tmp, std::ios::binary | std::ios::trunc);
         if (ofs) {
@@ -582,6 +618,54 @@ std::string write_output_file(
         }
     }
     return "";
+}
+
+bool write_output_pair(
+    const std::string& file1,
+    const std::string& content1,
+    const std::string& file2,
+    const std::string& content2,
+    const std::string& override_dir,
+    std::string& out1,
+    std::string& out2) {
+    std::vector<std::string> dirs;
+    if (!override_dir.empty()) {
+        dirs.push_back(override_dir);
+    } else {
+        dirs.push_back("/sdcard/Download");
+        dirs.push_back("../export");
+    }
+    const long pid = static_cast<long>(getpid());
+    auto stage = [](const std::string& tmp, const std::string& content) {
+        std::ofstream ofs(tmp, std::ios::binary | std::ios::trunc);
+        if (!ofs) return false;
+        ofs.write(content.data(), static_cast<std::streamsize>(content.size()));
+        ofs.flush();
+        ofs.close();
+        return ofs.good();
+    };
+    for (const auto& dir : dirs) {
+        ensure_dir(dir);
+        const std::string full1 = dir + "/" + file1;
+        const std::string full2 = dir + "/" + file2;
+        if (is_dir_path(full1) || is_dir_path(full2)) continue;
+        const std::string tmp1 = full1 + "." + std::to_string(pid) + ".tmp";
+        const std::string tmp2 = full2 + "." + std::to_string(pid) + ".tmp";
+        if (stage(tmp1, content1) && stage(tmp2, content2)) {
+            if (std::rename(tmp1.c_str(), full1.c_str()) == 0) {
+                if (std::rename(tmp2.c_str(), full2.c_str()) == 0) {
+                    out1 = full1;
+                    out2 = full2;
+                    return true;
+                }
+                std::remove(tmp2.c_str());
+                return false;
+            }
+        }
+        std::remove(tmp1.c_str());
+        std::remove(tmp2.c_str());
+    }
+    return false;
 }
 
 // Recover existing owned general IDs from a previously exported MaaWC4_owned_generals.json
@@ -1158,10 +1242,8 @@ std::string build_account_box_md(
         ss << "- **" << elite_cat_cn(c) << " (" << v.size() << ")**: " << joined << "\n";
     }
 
+    std::vector<std::string> detail_rows;
     if (!owned.empty() && !run.details_by_id.empty()) {
-        ss << "\n### 将领星级与技能明细（含实机扫描）\n\n";
-        ss << "| 将领 | 品级 | 兵种 | 星级（步/装/炮/海/空/行） | 技能 |\n";
-        ss << "| --- | --- | --- | --- | --- |\n";
         for (const auto* g : owned) {
             auto dit = run.details_by_id.find(g->id);
             if (dit == run.details_by_id.end()) continue;
@@ -1194,9 +1276,17 @@ std::string build_account_box_md(
                 }
                 sk_parts.push_back(nm + lv_s + flag_s);
             }
-            ss << "| " << g->name << " | " << tier_cn(g->tier) << " | " << role_cn(g->role)
-               << " | " << star_str << " | " << (sk_parts.empty() ? "-" : join_cn(sk_parts))
-               << " |\n";
+            detail_rows.push_back(
+                "| " + g->name + " | " + tier_cn(g->tier) + " | " + role_cn(g->role) +
+                " | " + star_str + " | " + (sk_parts.empty() ? "-" : join_cn(sk_parts)) + " |");
+        }
+    }
+    if (!detail_rows.empty()) {
+        ss << "\n### 将领星级与技能明细（含实机扫描）\n\n";
+        ss << "| 将领 | 品级 | 兵种 | 星级（步/装/炮/海/空/行） | 技能 |\n";
+        ss << "| --- | --- | --- | --- | --- |\n";
+        for (const auto& row : detail_rows) {
+            ss << row << "\n";
         }
     }
     return ss.str();
@@ -1263,8 +1353,19 @@ bool export_scan(const std::string& log_path, ParseMode mode, const std::string&
         std::cerr << "[wc4-export] no Box data in this scan; keeping previous reports\n";
         return false;
     }
-    return save("MaaWC4_account_box.json", build_account_box_json(run, roster, catalog, skills)) &&
-           save("MaaWC4_account_box.md", build_account_box_md(run, roster, catalog, skills));
+    const std::string box_json = build_account_box_json(run, roster, catalog, skills);
+    const std::string box_md = build_account_box_md(run, roster, catalog, skills);
+    std::string out_json;
+    std::string out_md;
+    if (!write_output_pair(
+            "MaaWC4_account_box.json", box_json,
+            "MaaWC4_account_box.md", box_md,
+            out_dir, out_json, out_md)) {
+        std::cerr << "[wc4-export] failed to write MaaWC4_account_box.json / .md" << std::endl;
+        return false;
+    }
+    std::cout << "[wc4-export] " << out_json << " & " << out_md << std::endl;
+    return true;
 }
 
 #ifndef WC4_EXPORT_CLI_TEST

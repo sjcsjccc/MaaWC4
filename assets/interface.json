@@ -1496,7 +1496,9 @@
           "name": "跳过",
           "pipeline_override": {
             "WC4_ScanGenCloseRecruit": {
-              "next": []
+              "next": [
+                "WC4_ScanGenDetailsSkipped"
+              ]
             }
           }
         }

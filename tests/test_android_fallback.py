@@ -45,3 +45,26 @@ def test_shell_preserves_reports_on_invalid_or_superseded_run(tmp_path, pipeline
     for invalid in ([], nodes[:1], nodes + ["ScanOwnedGenerals"]):
         assert _run(tmp_path, pipeline, invalid).returncode != 0
         assert report.read_bytes() == previous
+
+
+def test_shell_filters_catalog_ids_and_invalid_elite_levels(tmp_path):
+    res_root = tmp_path / "sdcard/Android/data/com.aliothmoon.maafw.wc4/files/pi/resource/base/image"
+    src_img = Path(__file__).resolve().parents[1] / "assets/resource/base/image"
+    for rel in ("generals/roster.json", "elite/catalog.json"):
+        dst = res_root / rel
+        dst.parent.mkdir(parents=True, exist_ok=True)
+        shutil.copy2(src_img / rel, dst)
+
+    # Seed valid Box report first
+    valid_nodes = ["ScanBoxStartMarker", "ScanGenAnchorRecruit", "ScanGen_guderian"]
+    assert _run(tmp_path, "scan_account_box", valid_nodes).returncode == 0
+    report = tmp_path / "sdcard/Download/MaaWC4_account_box.json"
+    previous = report.read_bytes()
+
+    # Unknown general ID and out-of-range elite level (Lv99) must fail and preserve previous report
+    bad_nodes = [
+        "ScanBoxStartMarker", "ScanGenAnchorRecruit", "ScanGen_invalid_id",
+        "ScanEliteAnchor", "ScanElite_leopard2_Lv99", "ScanElite_invalid_unit_Lv3",
+    ]
+    assert _run(tmp_path, "scan_account_box", bad_nodes).returncode != 0
+    assert report.read_bytes() == previous

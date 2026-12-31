@@ -601,12 +601,12 @@ def build_pipeline() -> dict[str, Any]:
     }
 
     nodes["WC4_GD_ExportJson"] = {
-        "doc": "优先通过 Android 内置原生导出组件（libwc4export.so）直接合并写出 MaaWC4_owned_generals.json；PC 端自动回退至 PowerShell 导出脚本",
+        "doc": "优先通过 Android 内置原生导出组件（libwc4export.so）或 PC Python Agent 合并写出已有将领清单；免 Python 独立版自动回退至外部导出脚本",
         "recognition": "DirectHit",
         "action": "Custom",
         "custom_action": "WC4_ExportGeneralDetails",
         "focus": {
-            "Node.Action.Succeeded": "已合并将领实际星级与技能至 /sdcard/Download/MaaWC4_owned_generals.json"
+            "Node.Action.Succeeded": "已合并将领实际星级与技能至已有将领清单"
         },
         "next": [],
         "on_error": [
@@ -620,7 +620,7 @@ def build_pipeline() -> dict[str, Any]:
         "exec": "/system/bin/sh",
         "args": [
             "-c",
-            "LOG=\"\"; for p in /sdcard/Android/data/com.aliothmoon.maafw.wc4/files/log/maafw.log /sdcard/Android/data/*/files/log/maafw.log; do [ -f \"$p\" ] && LOG=\"$p\" && break; done; [ -z \"$LOG\" ] && { echo 'maafw.log not found' >&2; exit 1; }; OUT=\"/sdcard/Download/MaaWC4_owned_general_details.txt\"; mkdir -p /sdcard/Download; START=$(grep -n 'PipelineTask node done.*\"name\":\"WC4_GD_Entry\"' \"$LOG\" | grep -v 'CommandAction' | tail -n 1 | cut -d: -f1); [ -n \"$START\" ] || exit 1; SLICE=$(tail -n +\"$START\" \"$LOG\" | grep \"PipelineTask node done\" | grep -v 'CommandAction'); if printf \"%s\\n\" \"$SLICE\" | grep -qE '\"name\":\"WC4_(ScanAccountBox|ScanOwnedGenerals|ScanEliteForces|ScanBoxStartMarker)\"'; then exit 1; fi; printf \"%s\\n\" \"$SLICE\" | grep -qE '\"name\":\"WC4_GD_Face(T[1-3])?_[a-z0-9_]+\"' || exit 1; printf \"%s\\n\" \"$SLICE\" | grep -oE '\"name\":\"WC4_GD_(Start|Face(T[1-3])?_[a-z0-9_]+|Star_[a-z]+_[1-6]|S[1-5]_(Present|Custom|Boost|Upg|Lv_[1-5]|Sk[RB]_[a-z0-9_]+))\"' | sed 's/\"name\":\"//;s/\"$//' > \"$OUT\"",
+            "LOG=\"\"; for p in /sdcard/Android/data/com.aliothmoon.maafw.wc4/files/log/maafw.log /sdcard/Android/data/*/files/log/maafw.log; do [ -f \"$p\" ] && LOG=\"$p\" && break; done; [ -z \"$LOG\" ] && { echo 'maafw.log not found' >&2; exit 1; }; OUT=\"/sdcard/Download/MaaWC4_owned_general_details.txt\"; TMP=\"${OUT}.tmp.$$\"; mkdir -p /sdcard/Download; START=$(grep -n 'PipelineTask node done.*\"name\":\"WC4_GD_Entry\"' \"$LOG\" | grep -v 'CommandAction' | tail -n 1 | cut -d: -f1); [ -n \"$START\" ] || exit 1; SLICE=$(tail -n +\"$START\" \"$LOG\" | grep \"PipelineTask node done\" | grep -v 'CommandAction'); if printf \"%s\\n\" \"$SLICE\" | grep -qE '\"name\":\"WC4_(ScanAccountBox|ScanOwnedGenerals|ScanEliteForces|ScanBoxStartMarker)\"'; then exit 1; fi; printf \"%s\\n\" \"$SLICE\" | grep -qE '\"name\":\"WC4_GD_Face(T[1-3])?_[a-z0-9_]+\"' || exit 1; rm -f \"$TMP\"; printf \"%s\\n\" \"$SLICE\" | grep -oE '\"name\":\"WC4_GD_(Start|Face(T[1-3])?_[a-z0-9_]+|Star_[a-z]+_[1-6]|S[1-5]_(Present|Custom|Boost|Upg|Lv_[1-5]|Sk[RB]_[a-z0-9_]+))\"' | sed 's/\"name\":\"//;s/\"$//' > \"$TMP\" && mv -f \"$TMP\" \"$OUT\" || { rm -f \"$TMP\"; exit 1; }",
         ],
         "focus": {
             "Node.Action.Succeeded": "已导出将领详情扫描记录：/sdcard/Download/MaaWC4_owned_general_details.txt"

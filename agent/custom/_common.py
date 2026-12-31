@@ -93,6 +93,35 @@ def atomic_write_text(path: Path, content: str, encoding: str = "utf-8") -> None
         raise
 
 
+def atomic_write_pair(
+    first_path: Path,
+    first_content: str,
+    second_path: Path,
+    second_content: str,
+    encoding: str = "utf-8",
+) -> None:
+    """Stage two sibling temp files before replacing either target to minimize partial writes."""
+    first_path.parent.mkdir(parents=True, exist_ok=True)
+    second_path.parent.mkdir(parents=True, exist_ok=True)
+    tmp_paths: list[Path] = []
+    try:
+        for target, content in ((first_path, first_content), (second_path, second_content)):
+            fd, tmp_name = tempfile.mkstemp(prefix=f".{target.name}.", suffix=".tmp", dir=str(target.parent))
+            tmp_path = Path(tmp_name)
+            tmp_paths.append(tmp_path)
+            with os.fdopen(fd, "w", encoding=encoding, newline="\n") as fh:
+                fh.write(content)
+        os.replace(str(tmp_paths[0]), str(first_path))
+        os.replace(str(tmp_paths[1]), str(second_path))
+    except Exception:
+        for tmp_path in tmp_paths:
+            try:
+                tmp_path.unlink(missing_ok=True)
+            except OSError:
+                pass
+        raise
+
+
 def find_maafw_log(project_root: Path | None = None) -> Path | None:
     """Locate the most recently modified `maafw.log` across standard PC/CLI/GUI locations."""
     root = project_root or PROJECT_ROOT

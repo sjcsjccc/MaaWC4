@@ -2,7 +2,7 @@
 
 function Resolve-MaaDirs {
     param([string]$InputResDir)
-    $resolvedRes = if ($InputResDir) { $InputResDir -replace '/', '\' } else { '' }
+    $resolvedRes = if ($InputResDir) { ($InputResDir -replace '/', '\').TrimEnd('\') } else { '' }
     if (-not $resolvedRes) {
         if ($PSScriptRoot) {
             $resolvedRes = Split-Path -Path $PSScriptRoot -Parent
@@ -10,16 +10,23 @@ function Resolve-MaaDirs {
     }
     $outDir = $null
     if ($resolvedRes) {
-        $resRoot = Split-Path -Path $resolvedRes -Parent
-        $baseRes = Join-Path $resRoot 'base'
-        if (Test-Path -LiteralPath $baseRes) {
-            $resolvedRes = $baseRes
+        if (-not [System.IO.Path]::IsPathRooted($resolvedRes)) {
+            $resolvedRes = [System.IO.Path]::GetFullPath((Join-Path (Get-Location).Path $resolvedRes))
         }
-        $parent = Split-Path -Path $resRoot -Parent
-        if ((Split-Path -Path $parent -Leaf) -eq 'assets') {
-            $outDir = Split-Path -Path $parent -Parent
-        } else {
-            $outDir = $parent
+        $resRoot = Split-Path -Path $resolvedRes -Parent
+        if ($resRoot) {
+            $baseRes = Join-Path $resRoot 'base'
+            if (Test-Path -LiteralPath $baseRes) {
+                $resolvedRes = $baseRes
+            }
+            $parent = Split-Path -Path $resRoot -Parent
+            if ($parent) {
+                if ((Split-Path -Path $parent -Leaf) -eq 'assets') {
+                    $outDir = Split-Path -Path $parent -Parent
+                } else {
+                    $outDir = $parent
+                }
+            }
         }
     }
     if (-not $outDir) {
@@ -67,6 +74,40 @@ function Write-Utf8NoBom {
     }
 }
 
+function Write-Utf8NoBomPair {
+    param(
+        [string]$FirstPath,
+        [string]$FirstContent,
+        [string]$SecondPath,
+        [string]$SecondContent
+    )
+    foreach ($p in @($FirstPath, $SecondPath)) {
+        if (Test-Path -LiteralPath $p -PathType Container) {
+            throw "Output target is a directory: $p"
+        }
+        $parent = Split-Path -Path $p -Parent
+        if ($parent -and -not (Test-Path -LiteralPath $parent)) {
+            [void](New-Item -ItemType Directory -Path $parent -Force)
+        }
+    }
+    $enc = New-Object System.Text.UTF8Encoding($false)
+    $tmp1 = "$FirstPath.$PID.tmp"
+    $tmp2 = "$SecondPath.$PID.tmp"
+    try {
+        [System.IO.File]::WriteAllText($tmp1, $FirstContent, $enc)
+        [System.IO.File]::WriteAllText($tmp2, $SecondContent, $enc)
+        Move-Item -LiteralPath $tmp1 -Destination $FirstPath -Force
+        Move-Item -LiteralPath $tmp2 -Destination $SecondPath -Force
+    } catch {
+        foreach ($tmp in @($tmp1, $tmp2)) {
+            if (Test-Path -LiteralPath $tmp) {
+                Remove-Item -LiteralPath $tmp -Force -ErrorAction SilentlyContinue
+            }
+        }
+        throw
+    }
+}
+
 function Read-DoneLinesSinceMarker {
     param(
         [string]$LogPath,
@@ -101,6 +142,8 @@ function Read-DoneLinesSinceMarker {
                     } elseif ($node -eq 'WC4_ScanBoxFinish') {
                         $inBox = $false
                         $phase = 0
+                    } elseif ($node -eq 'WC4_ScanGenDetailsSkipped') {
+                        $phase = if ($inBox) { 2 } else { 0 }
                     } elseif ($phases.ContainsKey($node)) {
                         $nextPhase = $phases[$node]
                         if (-not ($inBox -and $nextPhase -gt $phase) -and -not ($phase -eq 1 -and $nextPhase -eq 2)) {
@@ -108,9 +151,9 @@ function Read-DoneLinesSinceMarker {
                             $inBox = $false
                         }
                         $phase = $nextPhase
-                    } elseif ($phase -eq 0 -and $node.StartsWith('WC4_ScanGen_')) {
+                    } elseif ($phase -eq 0 -and $node -cmatch '^WC4_ScanGen_([a-z0-9_]+)$') {
                         $phase = 1
-                    } elseif ($node.StartsWith('WC4_ScanElite_') -and $node.Contains('_Lv')) {
+                    } elseif ($node -cmatch '^WC4_ScanElite_([a-z0-9_]+)_Lv([1-9]|1[0-2]|Unknown)$') {
                         $phase = 3
                     }
                     if ($node -eq $MarkerName) { $startLine = $idx }
@@ -211,10 +254,10 @@ function Parse-GeneralDetailsFromLines {
 
     foreach ($ln in $DoneLines) {
         if ($ln -notlike '*PipelineTask node done*' -or $ln -like '*CommandAction*') { continue }
-        if ($ln -notmatch '"name":"(WC4_GD_[A-Za-z0-9_]+)"') { continue }
+        if ($ln -cnotmatch '"name":"(WC4_GD_[A-Za-z0-9_]+)"') { continue }
         $node = $Matches[1]
 
-        if ($node -eq 'WC4_GD_Start') {
+        if ($node -ceq 'WC4_GD_Start') {
             Flush-GDRecord $cur
             $slotsMap = @{}
             foreach ($s in 1..5) {
@@ -234,32 +277,32 @@ function Parse-GeneralDetailsFromLines {
             }
             continue
         }
-        if ($node -eq 'WC4_GD_Done') {
+        if ($node -ceq 'WC4_GD_Done') {
             Flush-GDRecord $cur
             $cur = $null
             continue
         }
         if (-not $cur) { continue }
 
-        if ($node -match '^WC4_GD_Face(?:T[1-3])?_([a-z0-9_]+)$') {
+        if ($node -cmatch '^WC4_GD_Face(?:T[1-3])?_([a-z0-9_]+)$') {
             $cur.id = $Matches[1]
-        } elseif ($node -match '^WC4_GD_Star_(infantry|armor|artillery|navy|air|marching)_([1-6])$') {
+        } elseif ($node -cmatch '^WC4_GD_Star_(infantry|armor|artillery|navy|air|marching)_([1-6])$') {
             $br = $Matches[1]
             $lv = [int]$Matches[2]
             if ($lv -gt $cur.stars[$br].current) {
                 $cur.stars[$br].current = $lv
             }
-        } elseif ($node -match '^WC4_GD_S([1-5])_Present$') {
+        } elseif ($node -cmatch '^WC4_GD_S([1-5])_Present$') {
             $cur.slots[[int]$Matches[1]].present = $true
-        } elseif ($node -match '^WC4_GD_S([1-5])_Custom$') {
+        } elseif ($node -cmatch '^WC4_GD_S([1-5])_Custom$') {
             $cur.slots[[int]$Matches[1]].custom = $true
-        } elseif ($node -match '^WC4_GD_S([1-5])_Boost$') {
+        } elseif ($node -cmatch '^WC4_GD_S([1-5])_Boost$') {
             $cur.slots[[int]$Matches[1]].boost = $true
-        } elseif ($node -match '^WC4_GD_S([1-5])_Upg$') {
+        } elseif ($node -cmatch '^WC4_GD_S([1-5])_Upg$') {
             $cur.slots[[int]$Matches[1]].upg = $true
-        } elseif ($node -match '^WC4_GD_S([1-5])_Lv_([1-5])$') {
+        } elseif ($node -cmatch '^WC4_GD_S([1-5])_Lv_([1-5])$') {
             $cur.slots[[int]$Matches[1]].level = [int]$Matches[2]
-        } elseif ($node -match '^WC4_GD_S([1-5])_Sk[RB]_([a-z0-9_]+)$') {
+        } elseif ($node -cmatch '^WC4_GD_S([1-5])_Sk[RB]_([a-z0-9_]+)$') {
             $cur.slots[[int]$Matches[1]].id = $Matches[2]
         }
     }

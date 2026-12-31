@@ -1132,6 +1132,15 @@ def test_export_fallback_scripts_avoid_self_match_and_relative_cwd() -> None:
             assert "awk" not in sh_cmd, f"{android_node} must not rely on awk (absent on Toybox Android)"
             assert 'PREV_U=' in sh_cmd and 'sort -u' in sh_cmd, f"{android_node} must dedup elite units in pure sh"
 
+    # All PowerShell scripts (including _common.ps1 & export_general_details.ps1) must carry UTF-8 BOM for PS 5.1
+    scripts_dir = PROJECT_ROOT / "assets" / "resource" / "base" / "scripts"
+    ps1_files = sorted(scripts_dir.glob("*.ps1"))
+    assert len(ps1_files) >= 5
+    for ps1_file in ps1_files:
+        assert ps1_file.read_bytes().startswith(b"\xef\xbb\xbf"), (
+            f"{ps1_file.name} must be saved as UTF-8 with BOM for Windows PowerShell 5.1"
+        )
+
 
 def test_find_bluestacks_adb_prefers_env_var(tmp_path: Path, monkeypatch) -> None:
     """MAAWC4_ADB_PATH must take precedence over hard-coded default BlueStacks paths."""
@@ -1252,10 +1261,11 @@ def test_powershell_export_scripts_end_to_end(tmp_path: Path) -> None:
         '[2026-12-30 10:00:20][INF][PipelineTask.cpp] PipelineTask node done [{"name":"WC4_ScanEliteAnchor"}]',
         '[2026-12-30 10:00:21][INF][PipelineTask.cpp] PipelineTask node done [{"name":"WC4_ScanElite_leopard2_LvUnknown"}]',
         '[2026-12-30 10:00:22][INF][PipelineTask.cpp] PipelineTask node done [{"name":"WC4_ScanElite_leopard2_Lv3"}]',
+        '[2026-12-30 10:00:23][INF][PipelineTask.cpp] PipelineTask node done [{"name":"WC4_ScanElite_leopard2_Lv99"}]',
     ]
     log_path.write_text("\n".join(log_lines) + "\n", encoding="utf-8")
 
-    def run_script(script_name):
+    def run_script(script_name, res_arg=None, cwd=None):
         return subprocess.run(
             [
                 ps_exe,
@@ -1264,8 +1274,9 @@ def test_powershell_export_scripts_end_to_end(tmp_path: Path) -> None:
                 "Bypass",
                 "-File",
                 str(res_base / "scripts" / script_name),
-                str(res_base),
+                str(res_base if res_arg is None else res_arg),
             ],
+            cwd=cwd,
             capture_output=True,
             text=True,
             encoding="utf-8",
@@ -1310,6 +1321,12 @@ def test_powershell_export_scripts_end_to_end(tmp_path: Path) -> None:
     # Medal-boosted Lv.5 that is still upgradeable must NOT be marked 满级
     assert "振奋 Lv.5(红/加成)" in md
     assert "振奋 Lv.5(红/加成/满级)" not in md
+
+    # Relative ResDir argument (e.g. 'resource/base') must resolve cleanly without crashing Split-Path.
+    rel_proc = run_script("export_account_box.ps1", res_arg="resource/base", cwd=str(tmp_path))
+    assert rel_proc.returncode == 0, f"Relative ResDir failed:\nSTDOUT:{rel_proc.stdout}\nSTDERR:{rel_proc.stderr}"
+    box = json.loads((tmp_path / "account_box.json").read_text(encoding="utf-8"))
+    md = (tmp_path / "account_box.md").read_text(encoding="utf-8")
 
     # Missing merge target and a newer standalone scan must not report Box success.
     (tmp_path / "owned_generals.json").unlink()

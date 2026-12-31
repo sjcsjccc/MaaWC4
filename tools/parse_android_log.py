@@ -24,7 +24,7 @@ PROJECT_ROOT = Path(__file__).resolve().parent.parent
 if str(PROJECT_ROOT) not in sys.path:
     sys.path.insert(0, str(PROJECT_ROOT))
 
-from agent.custom._common import atomic_write_text
+from agent.custom._common import atomic_write_pair
 from agent.custom.box_export import build_account_box_payload, render_account_box_markdown
 from agent.custom.elite_export import load_elite_catalog
 from agent.custom.game_data import enrich_account_box
@@ -87,8 +87,7 @@ def export_box_from_log(input_path: Path, out_dir: Path) -> tuple[Path, Path, di
     out_dir.mkdir(parents=True, exist_ok=True)
     json_path = out_dir / "account_box.json"
     md_path = out_dir / "account_box.md"
-    atomic_write_text(json_path, raw_json)
-    atomic_write_text(md_path, raw_md)
+    atomic_write_pair(json_path, raw_json, md_path, raw_md)
     return json_path, md_path, payload
 
 

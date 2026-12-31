@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import json
+import sys
 from datetime import datetime
 from pathlib import Path
 from typing import Any
@@ -87,6 +88,13 @@ class ExportOwnedGeneralsAction(CustomAction):
             gid = entry.get("id", "")
             if gid and context.get_hit_count(f"WC4_ScanGen_{gid}") > 0:
                 owned_ids.add(gid)
+
+        if not owned_ids and context.get_hit_count("WC4_ScanGenFinish") <= 0:
+            print(
+                "[WC4_ExportOwnedGenerals] 未检测到已完成的将领扫描结果，保留原有 owned_generals.json",
+                file=sys.stderr,
+            )
+            return CustomAction.RunResult(success=False)
 
         payload = build_owned_generals_payload(owned_ids, roster)
         raw_json = json.dumps(payload, ensure_ascii=False, indent=2) + "\n"

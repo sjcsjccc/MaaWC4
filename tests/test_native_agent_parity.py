@@ -184,10 +184,49 @@ def test_native_export_failures(tmp_path, native_cli):
     log.write_text('PipelineTask node done [{"name":"WC4_ScanGen_invalid_id"}]\n')
     assert subprocess.run(command, cwd=PROJECT_ROOT).returncode != 0
     assert report.read_text() == "previous report"
-    # A directory in the way of the final rename simulates an unwritable Markdown target.
+    # A directory in the way of the final rename simulates an unwritable Markdown target:
+    # must fail AND preserve the previously written JSON report!
     log.write_text(_sample_mixed_log(), encoding="utf-8")
     (tmp_path / "MaaWC4_account_box.md").mkdir()
     assert subprocess.run(command, cwd=PROJECT_ROOT).returncode != 0
+    assert report.read_text() == "previous report"
+
+
+def test_native_details_skipped_and_disjoint_md_table(tmp_path, native_cli):
+    # 1. WC4_ScanGenDetailsSkipped resets phase so a later standalone GD_Entry won't absorb old recruit IDs.
+    log = tmp_path / "skipped.log"
+    log.write_text(
+        "".join(
+            f'PipelineTask node done [{{"name":"WC4_{n}"}}]\n'
+            for n in (
+                "ScanOwnedGenerals", "ScanGenAnchorRecruit", "ScanGen_manstein",
+                "ScanGenFinish", "ScanGenDetailsSkipped",
+                "GD_Entry", "GD_Start", "GD_FaceT1_guderian", "GD_Done",
+            )
+        ),
+        encoding="utf-8",
+    )
+    out1 = tmp_path / "out1"
+    subprocess.run([str(native_cli), str(log), str(out1), "box"], cwd=PROJECT_ROOT, check=True)
+    box1 = json.loads((out1 / "MaaWC4_account_box.json").read_text(encoding="utf-8"))
+    assert {g["id"] for g in box1["generals"]["list"]} == {"guderian"}
+
+    # 2. Disjoint owned_ids vs details_by_id must not render an empty Markdown detail table header.
+    log2 = tmp_path / "disjoint.log"
+    log2.write_text(
+        "".join(
+            f'PipelineTask node done [{{"name":"WC4_{n}"}}]\n'
+            for n in (
+                "ScanBoxStartMarker", "ScanGenAnchorRecruit", "ScanGen_konev",
+                "GD_Entry", "GD_Start", "GD_FaceT1_guderian", "GD_Done", "ScanBoxFinish",
+            )
+        ),
+        encoding="utf-8",
+    )
+    out2 = tmp_path / "out2"
+    subprocess.run([str(native_cli), str(log2), str(out2), "box"], cwd=PROJECT_ROOT, check=True)
+    md2 = (out2 / "MaaWC4_account_box.md").read_text(encoding="utf-8")
+    assert "### 将领星级与技能明细" not in md2
 
 
 def test_build_native_agent_resolve_ndk_bin_missing(tmp_path: Path) -> None:

@@ -47,22 +47,22 @@ $d2 = $null
 
 foreach ($ln in $doneLines) {
     if ($ln -notlike '*PipelineTask node done*' -or $ln -like '*CommandAction*') { continue }
-    if ($null -eq $d1 -and $ln -match '"name":"WC4_ScanBoxHqD1_([1-9])"') {
+    if ($null -eq $d1 -and $ln -cmatch '"name":"WC4_ScanBoxHqD1_([1-9])"') {
         $d1 = [int]$Matches[1]
         continue
     }
-    if ($null -ne $d1 -and $null -eq $d2 -and $ln -match '"name":"WC4_ScanBoxHqD2_([0-9])"') {
+    if ($null -ne $d1 -and $null -eq $d2 -and $ln -cmatch '"name":"WC4_ScanBoxHqD2_([0-9])"') {
         $d2 = [int]$Matches[1]
         continue
     }
-    if ($ln -match '"name":"WC4_ScanGen_([a-z0-9_]+)"') {
+    if ($ln -cmatch '"name":"WC4_ScanGen_([a-z0-9_]+)"') {
         $gid = $Matches[1]
         if ($validGenIds.Count -eq 0 -or $validGenIds.Contains($gid)) {
             [void]$gIds.Add($gid)
         }
         continue
     }
-    if ($ln -match '"name":"WC4_ScanElite_([a-z0-9_]+)_Lv([0-9]+|Unknown)"') {
+    if ($ln -cmatch '"name":"WC4_ScanElite_([a-z0-9_]+)_Lv([1-9]|1[0-2]|Unknown)"') {
         $u = $Matches[1]
         if ($validEliteIds.Count -gt 0 -and -not $validEliteIds.Contains($u)) { continue }
         $lv = if ($Matches[2] -eq 'Unknown') { -1 } else { [int]$Matches[2] }
@@ -177,8 +177,7 @@ if ($mergedDetails -gt 0) {
     $payload['actual_details_count'] = $mergedDetails
 }
 
-$jsonOut = Join-Path $dirs.OutDir 'account_box.json'
-Write-Utf8NoBom -Path $jsonOut -Content (($payload | ConvertTo-Json -Depth 12) + "`n")
+$jsonContent = ($payload | ConvertTo-Json -Depth 12) + "`n"
 
 $hqText = if ($null -ne $hqLv) { 'Lv.' + $hqLv } else { '未知' }
 $roleMap = [ordered]@{ tank = '坦克'; artillery = '火炮'; infantry = '步兵'; navy = '海军'; air = '空军' }
@@ -249,5 +248,6 @@ if ($mergedDetails -gt 0) {
     }
 }
 
+$jsonOut = Join-Path $dirs.OutDir 'account_box.json'
 $mdOut = Join-Path $dirs.OutDir 'account_box.md'
-Write-Utf8NoBom -Path $mdOut -Content (($md -join "`n") + "`n")
+Write-Utf8NoBomPair -FirstPath $jsonOut -FirstContent $jsonContent -SecondPath $mdOut -SecondContent (($md -join "`n") + "`n")

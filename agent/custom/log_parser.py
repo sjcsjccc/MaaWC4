@@ -81,6 +81,10 @@ def find_latest_run_start(lines: list[str], *, mode: str = "latest_any") -> tupl
         elif node == "WC4_ScanBoxFinish":
             in_box = False
             phase = 0
+        elif node == "WC4_ScanGenDetailsSkipped":
+            # Details were intentionally skipped: a later standalone WC4_GD_Entry must not
+            # attach to this finished recruit scan, while an active Box still advances to elite.
+            phase = 2 if in_box else 0
         elif node in _PHASES:
             next_phase = _PHASES[node]
             follows_recruit = phase == 1 and next_phase == 2
