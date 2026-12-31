@@ -15,7 +15,7 @@ if str(PROJECT_ROOT) not in sys.path:
 
 from maa.toolkit import Toolkit
 
-from tools.bluestacks import connect_bluestacks, discover_targets
+from tools.emulator import SUPPORTED_EMULATORS, connect_emulator, discover_targets
 
 
 def read_image_unicode(path: Path) -> np.ndarray | None:
@@ -70,10 +70,16 @@ def crop_template(source_path: Path, roi_str: str, save_rel: str) -> Path:
 
 
 def main() -> int:
-    parser = argparse.ArgumentParser(description="MaaWC4 蓝叠截屏与模板切图工具")
-    parser.add_argument("--list", action="store_true", help="仅列出检测到的蓝叠/ADB 设备")
-    parser.add_argument("--adb", type=str, default=None, help="手动指定 HD-Adb.exe 路径")
-    parser.add_argument("--address", type=str, default=None, help="手动指定设备地址，如 127.0.0.1:5555")
+    parser = argparse.ArgumentParser(description="MaaWC4 多模拟器截屏与模板切图工具")
+    parser.add_argument("--list", action="store_true", help="仅列出检测到的模拟器/ADB 设备")
+    parser.add_argument("--adb", type=str, default=None, help="手动指定 adb.exe / HD-Adb.exe 路径")
+    parser.add_argument("--address", type=str, default=None, help="手动指定设备地址，如 127.0.0.1:16384 或 127.0.0.1:5555")
+    parser.add_argument(
+        "--emulator",
+        choices=SUPPORTED_EMULATORS,
+        default=None,
+        help="按模拟器类型筛选（mumu / ldplayer / bluestacks / nox / memu）",
+    )
     parser.add_argument("--index", type=int, default=0, help="多实例时的设备序号")
     parser.add_argument("--out", type=str, default="debug/captures/screen_720p.png", help="截屏保存路径")
     parser.add_argument("--raw", action="store_true", help="保存原始分辨率而不缩放到 720p")
@@ -93,15 +99,20 @@ def main() -> int:
     Toolkit.init_option(PROJECT_ROOT / "debug")
 
     if args.list:
-        targets = discover_targets(explicit_adb=args.adb, explicit_address=args.address)
+        targets = discover_targets(
+            explicit_adb=args.adb, explicit_address=args.address, emulator=args.emulator
+        )
         if not targets:
-            print("未检测到可用的蓝叠/ADB 设备。")
+            print("未检测到可用的模拟器/ADB 设备。")
             return 1
         for idx, t in enumerate(targets):
-            print(f"[{idx}] {t.name} | addr={t.address} | adb={t.adb_path}")
+            extras_tag = f" | extras={t.extras_summary}" if t.extras_summary else ""
+            print(f"[{idx}] {t.name} ({t.emulator}) | addr={t.address}{extras_tag} | adb={t.adb_path}")
         return 0
 
-    controller, target = connect_bluestacks(adb_path=args.adb, address=args.address, index=args.index)
+    controller, target = connect_emulator(
+        adb_path=args.adb, address=args.address, index=args.index, emulator=args.emulator
+    )
 
     controller.post_screencap().wait()
     image = controller.cached_image

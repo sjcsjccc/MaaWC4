@@ -6,6 +6,7 @@
 
   "ctrl.pc_adb": "安卓模拟器 (ADB)",
   "ctrl.android_adb": "Android (Shizuku / ADB)",
+  "ctrl.playcover": "macOS PlayCover (iOS)",
 
   "res.zh_cn": "谷歌国际服 (中文)",
   "res.en_us": "Global (English)",

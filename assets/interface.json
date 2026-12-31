@@ -11,7 +11,7 @@
   },
   "controller": [
     {
-      "name": "BlueStacks-ADB",
+      "name": "Android-ADB",
       "label": "$ctrl.pc_adb",
       "type": "Adb",
       "display_short_side": 720

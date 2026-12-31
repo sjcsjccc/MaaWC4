@@ -31,9 +31,9 @@
 ### 一、Windows 电脑版（模拟器挂机，解压即用）
 
 1. 下载 `MaaWC4-win-x64-v*.zip` 并解压到**不含特殊字符的目录**。
-2. 在安卓模拟器（推荐蓝叠 BlueStacks / MuMu / 雷电）中：
+2. 在安卓模拟器（支持 **MuMu 12 / 雷电 9 / 蓝叠 5 / 夜神 / 逍遥**，其中 MuMu 12 与雷电自动支持高速内存截图）中：
    - 设置 **16:9 横屏分辨率**（如 `1920×1080` 或 `1280×720`）；
-   - 在模拟器设置中开启 **ADB 调试**。
+   - 在模拟器设置中开启 **ADB 调试**（MuMu 12 默认开启）。
 3. 双击 `MFAAvalonia.exe` 打开图形界面（需系统已安装 [.NET 10 Runtime](https://dotnet.microsoft.com/download/dotnet/10.0)）：
    - 刷新并选中你的模拟器设备；
    - 勾选 **「1943挑战征服-古巴挂机跳过」**（右侧可设置重复次数或开启无限循环）；
@@ -68,12 +68,14 @@ python -m venv .venv
 # 2. 运行工程自检与 Pipeline 校验
 .\.venv\Scripts\python.exe -m pytest -v
 
-# 3. 蓝叠截屏与 720p 模板裁切工具
+# 3. 多模拟器截屏与 720p 模板裁切工具（支持 --emulator mumu|ldplayer|bluestacks|nox|memu）
+.\.venv\Scripts\python.exe tools\capture.py --list
 .\.venv\Scripts\python.exe tools\capture.py --out debug\captures\screen.png --grid
 .\.venv\Scripts\python.exe tools\capture.py --crop debug\captures\screen.png --roi 1202,646,68,68 --save battle\btn_next_turn.png
 
-# 4. 本地命令行调试单个 Pipeline 节点
-.\.venv\Scripts\python.exe tools\run_cli.py --task WC4_Conquest1943Cuba
+# 4. 本地命令行调试单个 Pipeline 节点（支持多模拟器筛选与设备列表）
+.\.venv\Scripts\python.exe tools\run_cli.py --list-devices
+.\.venv\Scripts\python.exe tools\run_cli.py --task WC4_Conquest1943Cuba --emulator mumu
 ```
 
 - 打包 PC / 纯资源包 / Android 发布包：`.\.venv\Scripts\python.exe tools\package_release.py`（仅打跨平台纯资源包 `MaaWC4-resource-v*.zip` 加 `--resource-only`）

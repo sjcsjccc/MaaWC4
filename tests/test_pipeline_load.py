@@ -1766,5 +1766,84 @@ def test_i18n_languages_global_option_and_ocr_setup(tmp_path: Path, zh_resource)
     assert not dest_ocr.exists()
 
 
+def test_multi_emulator_discovery_and_controllers(tmp_path: Path, monkeypatch) -> None:
+    """Verify multi-emulator classification, Toolkit all-emulator discovery, filtering, and PlayCover resource spec."""
+    from types import SimpleNamespace
+
+    from maa.define import MaaAdbInputMethodEnum
+    import tools.emulator as emu
+    from tools.package_release import build_resource_interface
+
+    # 1. Classification across major emulators
+    assert emu.detect_emulator_kind("MuMuPlayer12", Path("adb.exe"), "127.0.0.1:16384", {"extras": {"mumu": {"enable": True}}}) == "mumu"
+    assert emu.detect_emulator_kind("LDPlayer9", Path("adb.exe"), "127.0.0.1:5555", {"extras": {"ld": {"enable": True}}}) == "ldplayer"
+    assert emu.detect_emulator_kind("Android", Path(r"C:\Program Files\BlueStacks_nxt\HD-Adb.exe"), "127.0.0.1:5565", {}) == "bluestacks"
+    assert emu.detect_emulator_kind("Android", Path("adb.exe"), "127.0.0.1:62001", {}) == "nox"
+    assert emu.detect_emulator_kind("Android", Path("adb.exe"), "127.0.0.1:21503", {}) == "memu"
+    assert emu.detect_emulator_kind("Pixel 8", Path("adb.exe"), "192.168.1.10:5555", {}) == "adb"
+
+    # 2. discover_targets() without explicit_adb calls Toolkit.find_adb_devices() with NO args first
+    # so MuMu & LDPlayer are discovered with EmulatorExtras even if BlueStacks is installed.
+    fake_mumu_adb = tmp_path / "mumu_adb.exe"
+    fake_ld_adb = tmp_path / "ld_adb.exe"
+    fake_mumu_adb.write_bytes(b"")
+    fake_ld_adb.write_bytes(b"")
+
+    toolkit_calls: list[Any] = []
+
+    def _fake_find(adb_path=None):
+        toolkit_calls.append(adb_path)
+        if adb_path is None:
+            return [
+                SimpleNamespace(
+                    name="MuMuPlayer12",
+                    adb_path=fake_mumu_adb,
+                    address="127.0.0.1:16384",
+                    screencap_methods=1,
+                    input_methods=2,
+                    config={"extras": {"mumu": {"enable": True}}},
+                ),
+                SimpleNamespace(
+                    name="LDPlayer9",
+                    adb_path=fake_ld_adb,
+                    address="127.0.0.1:5555",
+                    screencap_methods=1,
+                    input_methods=2,
+                    config={"extras": {"ld": {"enable": True}}},
+                ),
+            ]
+        return []
+
+    monkeypatch.setattr(emu.Toolkit, "find_adb_devices", staticmethod(_fake_find))
+    monkeypatch.setattr(emu, "parse_bluestacks_ports", lambda conf_path=None: [])
+    monkeypatch.setattr(emu, "EMULATOR_PROFILES", ())
+
+    all_targets = emu.discover_targets(probe_local_ports=False)
+    assert toolkit_calls == [None]
+    assert [t.emulator for t in all_targets] == ["mumu", "ldplayer"]
+    assert all_targets[0].extras_summary == "mumu"
+    assert all_targets[1].extras_summary == "ld"
+
+    only_mumu = emu.discover_targets(emulator="mumu", probe_local_ports=False)
+    assert len(only_mumu) == 1 and only_mumu[0].address == "127.0.0.1:16384"
+
+    # 3. Manual --address uses Default (fast MaaTouch/MiniTouch) instead of slow AdbShell
+    manual = emu.discover_targets(
+        explicit_adb=str(fake_mumu_adb),
+        explicit_address="127.0.0.1:16384",
+        probe_local_ports=False,
+    )
+    assert len(manual) == 1
+    assert manual[0].emulator == "mumu"
+    assert manual[0].input_methods == int(MaaAdbInputMethodEnum.Default)
+
+    # 4. Cross-platform resource-only interface exposes both Adb and PlayCover; PC zip stays ADB-only
+    pc_ctrls = [c["type"] for c in build_pc_interface("0.3.0")["controller"]]
+    res_ctrls = [c["type"] for c in build_resource_interface("0.3.0")["controller"]]
+    assert pc_ctrls == ["Adb"]
+    assert res_ctrls == ["Adb", "PlayCover"]
+
+
+
 
 

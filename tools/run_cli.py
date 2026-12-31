@@ -16,8 +16,8 @@ from maa.tasker import Tasker
 from maa.toolkit import Toolkit
 
 from agent.registry import register_to_resource
-from tools.bluestacks import connect_bluestacks, discover_targets
 from tools.capture import normalize_to_720p, write_image_unicode
+from tools.emulator import SUPPORTED_EMULATORS, connect_emulator, discover_targets
 
 
 def load_wc4_resource(locale: str = "zh_cn") -> Resource:
@@ -41,12 +41,18 @@ def main() -> int:
     parser = argparse.ArgumentParser(description="MaaWC4 命令行任务执行与调试工具")
     parser.add_argument("--task", type=str, default="WC4_BattleProbe", help="要运行的 Pipeline 入口节点名")
     parser.add_argument("--locale", choices=["zh_cn", "en_us"], default="zh_cn", help="资源语言覆盖")
-    parser.add_argument("--adb", type=str, default=None, help="手动指定 HD-Adb.exe 路径")
-    parser.add_argument("--address", type=str, default=None, help="手动指定设备地址，如 127.0.0.1:5555")
+    parser.add_argument("--adb", type=str, default=None, help="手动指定 adb.exe / HD-Adb.exe 路径")
+    parser.add_argument("--address", type=str, default=None, help="手动指定设备地址，如 127.0.0.1:16384 或 127.0.0.1:5555")
+    parser.add_argument(
+        "--emulator",
+        choices=SUPPORTED_EMULATORS,
+        default=None,
+        help="按模拟器类型筛选（mumu / ldplayer / bluestacks / nox / memu）",
+    )
     parser.add_argument("--index", type=int, default=0, help="多实例时的设备序号")
     parser.add_argument("--override", type=str, default=None, help="可选的 JSON 格式 pipeline_override")
     parser.add_argument("--save-after", type=str, default=None, help="任务结束后保存一张 720p 截屏")
-    parser.add_argument("--list-devices", action="store_true", help="仅列出检测到的蓝叠设备")
+    parser.add_argument("--list-devices", action="store_true", help="仅列出检测到的模拟器/ADB 设备")
     parser.add_argument("--list-nodes", action="store_true", help="仅加载资源并打印全部 Pipeline 节点")
     args = parser.parse_args()
 
@@ -63,14 +69,20 @@ def main() -> int:
         return 0
 
     if args.list_devices:
-        targets = discover_targets(explicit_adb=args.adb, explicit_address=args.address)
+        targets = discover_targets(
+            explicit_adb=args.adb, explicit_address=args.address, emulator=args.emulator
+        )
         for idx, t in enumerate(targets):
-            print(f"[{idx}] {t.name} | addr={t.address} | adb={t.adb_path}")
+            extras_tag = f" | extras={t.extras_summary}" if t.extras_summary else ""
+            print(f"[{idx}] {t.name} ({t.emulator}) | addr={t.address}{extras_tag} | adb={t.adb_path}")
         return 0 if targets else 1
 
     resource = load_wc4_resource(args.locale)
-    controller, target = connect_bluestacks(adb_path=args.adb, address=args.address, index=args.index)
-    print(f"已连接蓝叠: {target.name} ({target.address})")
+    controller, target = connect_emulator(
+        adb_path=args.adb, address=args.address, index=args.index, emulator=args.emulator
+    )
+    extras_note = f", extras={target.extras_summary}" if target.extras_summary else ""
+    print(f"已连接设备: {target.name} [{target.emulator}] ({target.address}{extras_note})")
 
     tasker = Tasker()
     if not tasker.bind(resource, controller) or not tasker.inited:

@@ -246,7 +246,20 @@ def build_pc_interface(version: str, *, include_native_agent: bool = False) -> d
 
 def build_resource_interface(version: str) -> dict:
     """Build cross-platform resource-only interface.json (compatible with MFAAvalonia / MXU / MaaFwApp)."""
-    return build_pc_interface(version, include_native_agent=False)
+    iface = build_pc_interface(version, include_native_agent=False)
+    iface["controller"] = [
+        *iface["controller"],
+        {
+            "name": "PlayCover",
+            "label": "$ctrl.playcover",
+            "type": "PlayCover",
+            "display_short_side": 720,
+            "playcover": {
+                "uuid": "com.easytech.wc4.ios",
+            },
+        },
+    ]
+    return iface
 
 
 def build_android_interface(version: str) -> dict:

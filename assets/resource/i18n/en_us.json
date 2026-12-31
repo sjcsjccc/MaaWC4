@@ -6,6 +6,7 @@
 
   "ctrl.pc_adb": "Android Emulator (ADB)",
   "ctrl.android_adb": "Android (Shizuku / ADB)",
+  "ctrl.playcover": "macOS PlayCover (iOS)",
 
   "res.zh_cn": "Global (Chinese)",
   "res.en_us": "Global (English)",
