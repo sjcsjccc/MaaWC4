@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import os
+import platform
 import sys
 from pathlib import Path
 
@@ -10,11 +11,26 @@ PROJECT_ROOT = Path(__file__).resolve().parent.parent
 if str(PROJECT_ROOT) not in sys.path:
     sys.path.insert(0, str(PROJECT_ROOT))
 
+
+def _resolve_host_native_dir(base_dir: Path) -> Path | None:
+    """Locate MFAAvalonia's bundled MaaAgentServer native library directory across OS/arch."""
+    arch = platform.machine().lower()
+    rid_arch = "arm64" if arch in {"arm64", "aarch64"} else "x64"
+    if sys.platform == "win32":
+        rid, lib_name = f"win-{rid_arch}", "MaaAgentServer.dll"
+    elif sys.platform == "darwin":
+        rid, lib_name = f"osx-{rid_arch}", "libMaaAgentServer.dylib"
+    else:
+        rid, lib_name = f"linux-{rid_arch}", "libMaaAgentServer.so"
+    native_dir = base_dir / "runtimes" / rid / "native"
+    return native_dir if (native_dir / lib_name).is_file() else None
+
+
 # When launched by MFAAvalonia (or another PI v2 host), prefer the host's bundled
 # MaaAgentServer binary so AgentClient & AgentServer protocol versions always match.
 if not os.environ.get("MAAFW_BINARY_PATH"):
-    cwd_native = Path.cwd() / "runtimes" / "win-x64" / "native"
-    if (cwd_native / "MaaAgentServer.dll").exists():
+    cwd_native = _resolve_host_native_dir(Path.cwd())
+    if cwd_native is not None:
         os.environ["MAAFW_BINARY_PATH"] = str(cwd_native)
 
 from maa.agent.agent_server import AgentServer

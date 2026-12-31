@@ -2,6 +2,10 @@
 setlocal
 chcp 65001 >nul
 cd /d "%~dp0"
+if not exist ".venv\Scripts\python.exe" (
+    echo 未找到虚拟环境 .venv\Scripts\python.exe，请先执行: python -m venv .venv ^&^& .\.venv\Scripts\python.exe -m pip install -r requirements.txt
+    goto :fail
+)
 echo [1/4] 同步最新资源到 Android 打包目录...
 .\.venv\Scripts\python.exe -c "import shutil; from pathlib import Path; dst=Path('android/pi_assets/resource'); shutil.rmtree(dst, ignore_errors=True); shutil.copytree('assets/resource', dst, ignore=shutil.ignore_patterns('__pycache__','*.pyc'))"
 if errorlevel 1 goto :fail
@@ -36,7 +40,7 @@ if errorlevel 1 goto :fail
 
 echo 编译 arm64-v8a 正式签名版 MaaWC4 APK...
 pushd "%SUBST_DRIVE%\MaaFwApp"
-call .\gradlew.bat :app:assembleRelease --no-daemon
+call .\gradlew.bat :app:assembleRelease --no-daemon -Pbuild.versionName=%BUILD_VERSION_NAME%
 set "BUILD_ERR=%ERRORLEVEL%"
 popd
 subst %SUBST_DRIVE% /D >nul 2>&1

@@ -15,11 +15,17 @@ if (-not $logPath) {
 $rosterCandidates = @()
 $catCandidates = @()
 if ($dirs.ResDir) {
-    $rosterCandidates += Join-Path $dirs.ResDir 'image\generals\roster.json'
-    $catCandidates += Join-Path $dirs.ResDir 'image\elite\catalog.json'
+    $rosterCandidates += Join-PathSegments @($dirs.ResDir, 'image', 'generals', 'roster.json')
+    $catCandidates += Join-PathSegments @($dirs.ResDir, 'image', 'elite', 'catalog.json')
 }
-$rosterCandidates += @('resource\base\image\generals\roster.json', 'assets\resource\base\image\generals\roster.json')
-$catCandidates += @('resource\base\image\elite\catalog.json', 'assets\resource\base\image\elite\catalog.json')
+$rosterCandidates += @(
+    (Join-PathSegments @('resource', 'base', 'image', 'generals', 'roster.json')),
+    (Join-PathSegments @('assets', 'resource', 'base', 'image', 'generals', 'roster.json'))
+)
+$catCandidates += @(
+    (Join-PathSegments @('resource', 'base', 'image', 'elite', 'catalog.json')),
+    (Join-PathSegments @('assets', 'resource', 'base', 'image', 'elite', 'catalog.json'))
+)
 
 $rp = $rosterCandidates | Where-Object { $_ -and (Test-Path -LiteralPath $_) } | Select-Object -First 1
 $cp = $catCandidates | Where-Object { $_ -and (Test-Path -LiteralPath $_) } | Select-Object -First 1

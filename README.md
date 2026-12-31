@@ -20,6 +20,7 @@
   - 纯 JSON Pipeline 零 Python 依赖识别指挥官等级、103 位将领拥有情况、每位已拥有将领的实机星级与 49 种技能/等级，以及 47 种精英部队解锁与等级（Lv.1~Lv.12）
   - Windows 独立版通过 PowerShell 自动流式导出 `account_box.json` 与可读清单 `account_box.md`；Android 版通过内置轻量原生组件 `libwc4export.so` 直接机端写出 `/sdcard/Download/MaaWC4_account_box.json` 与 `.md`
   - 同时提供离线工具 `tools/parse_android_log.py`，可将手机端导出的 `maafw_logs_*.zip` 在电脑端结合 `agent/data/` 社区属性表生成增强版 Box 报告
+- **语言与资源包说明**：默认资源包面向中文界面（`谷歌国际服 (中文)`）；`Global (English)`（`assets/resource/en_us/`）目前为轻量叠加层，核心流程主要复用纯图标/徽章等语言无关模板，部分含中文文字的弹窗或标题锚点（如将领详情、招募/通行证标题）仍以中文界面实测为准。
 
 ---
 

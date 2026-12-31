@@ -13,8 +13,11 @@ if (-not $logPath) {
 }
 
 $rosterPath = @()
-if ($dirs.ResDir) { $rosterPath += Join-Path $dirs.ResDir 'image\generals\roster.json' }
-$rosterPath += @('resource\base\image\generals\roster.json', 'assets\resource\base\image\generals\roster.json')
+if ($dirs.ResDir) { $rosterPath += Join-PathSegments @($dirs.ResDir, 'image', 'generals', 'roster.json') }
+$rosterPath += @(
+    (Join-PathSegments @('resource', 'base', 'image', 'generals', 'roster.json')),
+    (Join-PathSegments @('assets', 'resource', 'base', 'image', 'generals', 'roster.json'))
+)
 $rp = $rosterPath | Where-Object { $_ -and (Test-Path -LiteralPath $_) } | Select-Object -First 1
 
 $roster = if ($rp) { @(Get-Content -LiteralPath $rp -Raw -Encoding UTF8 | ConvertFrom-Json) } else { @() }

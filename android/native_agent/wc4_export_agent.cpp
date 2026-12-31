@@ -135,37 +135,119 @@ std::string json_escape(const std::string& s) {
     return out;
 }
 
+bool parse_hex4(const std::string& src, size_t pos, uint32_t& out) {
+    if (pos + 4 > src.size()) return false;
+    uint32_t v = 0;
+    for (size_t i = 0; i < 4; ++i) {
+        unsigned char c = static_cast<unsigned char>(src[pos + i]);
+        v <<= 4;
+        if (c >= '0' && c <= '9') v |= static_cast<uint32_t>(c - '0');
+        else if (c >= 'a' && c <= 'f') v |= static_cast<uint32_t>(10 + (c - 'a'));
+        else if (c >= 'A' && c <= 'F') v |= static_cast<uint32_t>(10 + (c - 'A'));
+        else return false;
+    }
+    out = v;
+    return true;
+}
+
+void append_utf8(std::string& out, uint32_t cp) {
+    if (cp <= 0x7Fu) {
+        out.push_back(static_cast<char>(cp));
+    } else if (cp <= 0x7FFu) {
+        out.push_back(static_cast<char>(0xC0u | (cp >> 6)));
+        out.push_back(static_cast<char>(0x80u | (cp & 0x3Fu)));
+    } else if (cp <= 0xFFFFu) {
+        out.push_back(static_cast<char>(0xE0u | (cp >> 12)));
+        out.push_back(static_cast<char>(0x80u | ((cp >> 6) & 0x3Fu)));
+        out.push_back(static_cast<char>(0x80u | (cp & 0x3Fu)));
+    } else if (cp <= 0x10FFFFu) {
+        out.push_back(static_cast<char>(0xF0u | (cp >> 18)));
+        out.push_back(static_cast<char>(0x80u | ((cp >> 12) & 0x3Fu)));
+        out.push_back(static_cast<char>(0x80u | ((cp >> 6) & 0x3Fu)));
+        out.push_back(static_cast<char>(0x80u | (cp & 0x3Fu)));
+    }
+}
+
 // Extract string value for `"key": "value"` or `"key":"value"` from a JSON object snippet.
+// Loops over candidate matches so `"key"` inside an earlier string value without a trailing `:`
+// is skipped, and decodes standard JSON escapes including `\uXXXX` (and UTF-16 surrogate pairs).
 std::string extract_json_str(const std::string& src, const std::string& key) {
     const std::string token = "\"" + key + "\"";
-    size_t pos = src.find(token);
-    if (pos == std::string::npos) return "";
-    pos = src.find(':', pos + token.size());
-    if (pos == std::string::npos) return "";
-    ++pos;
-    while (pos < src.size() && std::isspace(static_cast<unsigned char>(src[pos]))) ++pos;
-    if (pos >= src.size() || src[pos] != '"') return "";
-    ++pos;
-    std::string val;
-    while (pos < src.size() && src[pos] != '"') {
-        if (src[pos] == '\\' && pos + 1 < src.size()) {
-            char next = src[pos + 1];
-            if (next == '"' || next == '\\' || next == '/') {
-                val.push_back(next);
-            } else if (next == 'n') {
-                val.push_back('\n');
-            } else if (next == 't') {
-                val.push_back('\t');
-            } else {
-                val.push_back(next);
-            }
-            pos += 2;
-        } else {
-            val.push_back(src[pos]);
-            ++pos;
+    size_t search_from = 0;
+    while (search_from < src.size()) {
+        size_t pos = src.find(token, search_from);
+        if (pos == std::string::npos) return "";
+        // Skip escaped quotes such as `\"name\"` embedded in another string value.
+        size_t bs = 0;
+        while (pos > bs && src[pos - 1 - bs] == '\\') ++bs;
+        if ((bs & 1u) != 0) {
+            search_from = pos + 1;
+            continue;
         }
+        size_t colon = pos + token.size();
+        while (colon < src.size() && std::isspace(static_cast<unsigned char>(src[colon]))) ++colon;
+        if (colon >= src.size() || src[colon] != ':') {
+            search_from = pos + 1;
+            continue;
+        }
+        size_t cur = colon + 1;
+        while (cur < src.size() && std::isspace(static_cast<unsigned char>(src[cur]))) ++cur;
+        if (cur >= src.size() || src[cur] != '"') {
+            search_from = cur;
+            continue;
+        }
+        ++cur;
+        std::string val;
+        while (cur < src.size() && src[cur] != '"') {
+            if (src[cur] == '\\' && cur + 1 < src.size()) {
+                char next = src[cur + 1];
+                if (next == '"' || next == '\\' || next == '/') {
+                    val.push_back(next);
+                    cur += 2;
+                } else if (next == 'b') {
+                    val.push_back('\b');
+                    cur += 2;
+                } else if (next == 'f') {
+                    val.push_back('\f');
+                    cur += 2;
+                } else if (next == 'n') {
+                    val.push_back('\n');
+                    cur += 2;
+                } else if (next == 'r') {
+                    val.push_back('\r');
+                    cur += 2;
+                } else if (next == 't') {
+                    val.push_back('\t');
+                    cur += 2;
+                } else if (next == 'u') {
+                    uint32_t cp = 0;
+                    if (parse_hex4(src, cur + 2, cp)) {
+                        cur += 6;
+                        if (cp >= 0xD800u && cp <= 0xDBFFu &&
+                            cur + 6 <= src.size() && src[cur] == '\\' && src[cur + 1] == 'u') {
+                            uint32_t low = 0;
+                            if (parse_hex4(src, cur + 2, low) && low >= 0xDC00u && low <= 0xDFFFu) {
+                                cp = 0x10000u + (((cp - 0xD800u) << 10) | (low - 0xDC00u));
+                                cur += 6;
+                            }
+                        }
+                        append_utf8(val, cp);
+                    } else {
+                        val.push_back(next);
+                        cur += 2;
+                    }
+                } else {
+                    val.push_back(next);
+                    cur += 2;
+                }
+            } else {
+                val.push_back(src[cur]);
+                ++cur;
+            }
+        }
+        return val;
     }
-    return val;
+    return "";
 }
 
 std::vector<std::string> split_json_objects(const std::string& path) {
@@ -651,15 +733,40 @@ bool write_output_pair(
         if (is_dir_path(full1) || is_dir_path(full2)) continue;
         const std::string tmp1 = full1 + "." + std::to_string(pid) + ".tmp";
         const std::string tmp2 = full2 + "." + std::to_string(pid) + ".tmp";
+        const std::string bak1 = full1 + "." + std::to_string(pid) + ".bak";
         if (stage(tmp1, content1) && stage(tmp2, content2)) {
+            bool had_first = false;
+            if (file_exists(full1)) {
+                if (std::rename(full1.c_str(), bak1.c_str()) != 0) {
+                    std::remove(tmp1.c_str());
+                    std::remove(tmp2.c_str());
+                    continue;
+                }
+                had_first = true;
+            }
             if (std::rename(tmp1.c_str(), full1.c_str()) == 0) {
                 if (std::rename(tmp2.c_str(), full2.c_str()) == 0) {
+                    if (had_first) std::remove(bak1.c_str());
                     out1 = full1;
                     out2 = full2;
                     return true;
                 }
                 std::remove(tmp2.c_str());
-                return false;
+                if (had_first) {
+                    if (std::rename(bak1.c_str(), full1.c_str()) != 0) {
+                        std::cerr << "[wc4-export] WARNING: partial write rollback failed for "
+                                  << full1 << std::endl;
+                    }
+                } else {
+                    std::remove(full1.c_str());
+                }
+                continue;
+            }
+            if (had_first) {
+                if (std::rename(bak1.c_str(), full1.c_str()) != 0) {
+                    std::cerr << "[wc4-export] WARNING: restore backup failed for "
+                              << full1 << std::endl;
+                }
             }
         }
         std::remove(tmp1.c_str());

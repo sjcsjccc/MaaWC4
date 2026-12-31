@@ -1,0 +1,110 @@
+[
+  {
+    "id": "full_box_after_poisoned_run",
+    "mode": "latest_any",
+    "ps1_script": "export_account_box.ps1",
+    "lines": [
+      "[2026-12-28 09:00:00][INF][PipelineTask.cpp] PipelineTask node done [{\"name\":\"WC4_ScanBoxStartMarker\"}]",
+      "[2026-12-28 09:00:01][INF][PipelineTask.cpp] PipelineTask node done [{\"name\":\"WC4_ScanBoxHqD1_2\"}]",
+      "[2026-12-28 09:00:02][INF][PipelineTask.cpp] PipelineTask node done [{\"name\":\"WC4_ScanGen_manstein\"}]",
+      "[2026-12-30 12:00:00][INF][PipelineTask.cpp] PipelineTask node done [{\"name\":\"WC4_ScanAccountBox\"}]",
+      "[2026-12-30 12:00:01][INF][PipelineTask.cpp] PipelineTask node done [{\"name\":\"WC4_ScanBoxStartMarker\"}]",
+      "[2026-12-30 12:00:01][INF][CommandAction.cpp] PipelineTask node done [{\"name\":\"WC4_ScanGen_manstein\"}]",
+      "[2026-12-30 12:00:02][INF][PipelineTask.cpp] PipelineTask node done [{\"name\":\"WC4_ScanBoxHqD2_9\"}]",
+      "[2026-12-30 12:00:02][INF][PipelineTask.cpp] PipelineTask node done [{\"name\":\"WC4_ScanBoxHqD1_4\"}]",
+      "[2026-12-30 12:00:02][INF][PipelineTask.cpp] PipelineTask node done [{\"name\":\"WC4_ScanBoxHqD2_5\"}]",
+      "[2026-12-30 12:00:04][INF][PipelineTask.cpp] PipelineTask node done [{\"name\":\"WC4_ScanGenAnchorRecruit\"}]",
+      "[2026-12-30 12:00:05][INF][PipelineTask.cpp] PipelineTask node done [{\"detail\":\"quoted \\\"name\\\" noise\",\"name\":\"WC4_ScanGen_guderian\"}]",
+      "[2026-12-30 12:00:05][INF][PipelineTask.cpp] PipelineTask node done [{\"name\":\"WC4_ScanGen_konev\"}]",
+      "[2026-12-30 12:00:10][INF][PipelineTask.cpp] PipelineTask node done [{\"name\":\"WC4_GD_Entry\"}]",
+      "[2026-12-30 12:00:11][INF][PipelineTask.cpp] PipelineTask node done [{\"name\":\"WC4_GD_Start\"}]",
+      "[2026-12-30 12:00:11][INF][PipelineTask.cpp] PipelineTask node done [{\"name\":\"WC4_GD_FaceT1_guderian\"}]",
+      "[2026-12-30 12:00:12][INF][PipelineTask.cpp] PipelineTask node done [{\"name\":\"WC4_GD_Star_armor_6\"}]",
+      "[2026-12-30 12:00:12][INF][PipelineTask.cpp] PipelineTask node done [{\"name\":\"WC4_GD_S1_Present\"}]",
+      "[2026-12-30 12:00:12][INF][PipelineTask.cpp] PipelineTask node done [{\"name\":\"WC4_GD_S1_SkB_armored_assault\"}]",
+      "[2026-12-30 12:00:12][INF][PipelineTask.cpp] PipelineTask node done [{\"name\":\"WC4_GD_S1_Lv_5\"}]",
+      "[2026-12-30 12:00:14][INF][PipelineTask.cpp] PipelineTask node done [{\"name\":\"WC4_GD_Done\"}]",
+      "[2026-12-30 12:00:20][INF][PipelineTask.cpp] PipelineTask node done [{\"name\":\"WC4_ScanEliteAnchor\"}]",
+      "[2026-12-30 12:00:21][INF][PipelineTask.cpp] PipelineTask node done [{\"name\":\"WC4_ScanElite_leopard2_LvUnknown\"}]",
+      "[2026-12-30 12:00:22][INF][PipelineTask.cpp] PipelineTask node done [{\"name\":\"WC4_ScanElite_leopard2_Lv3\"}]",
+      "[2026-12-30 12:00:23][INF][PipelineTask.cpp] PipelineTask node done [{\"name\":\"WC4_ScanElite_leopard2_Lv99\"}]",
+      "[2026-12-30 12:00:24][INF][PipelineTask.cpp] PipelineTask node done [{\"name\":\"WC4_ScanElite_spitfire_LvUnknown\"}]",
+      "[2026-12-30 12:00:25][INF][PipelineTask.cpp] PipelineTask node done [{\"name\":\"WC4_ScanBoxFinish\"}]"
+    ],
+    "expected": {
+      "start_marker": "WC4_ScanBoxStartMarker",
+      "hq_level": 45,
+      "owned_ids": ["guderian", "konev"],
+      "elite_levels": {"leopard2": 3, "spitfire": -1},
+      "details_ids": ["guderian"]
+    }
+  },
+  {
+    "id": "aborted_box_then_standalone_generals",
+    "mode": "latest_any",
+    "ps1_script": "export_owned_generals.ps1",
+    "lines": [
+      "[2026-12-30 10:00:00][INF][PipelineTask.cpp] PipelineTask node done [{\"name\":\"WC4_ScanBoxStartMarker\"}]",
+      "[2026-12-30 10:00:01][INF][PipelineTask.cpp] PipelineTask node done [{\"name\":\"WC4_ScanBoxHqD1_4\"}]",
+      "[2026-12-30 10:00:02][INF][PipelineTask.cpp] PipelineTask node done [{\"name\":\"WC4_ScanGenAnchorRecruit\"}]",
+      "[2026-12-30 10:00:03][INF][PipelineTask.cpp] PipelineTask node done [{\"name\":\"WC4_ScanGen_manstein\"}]",
+      "[2026-12-30 10:05:00][INF][PipelineTask.cpp] PipelineTask node done [{\"name\":\"WC4_ScanOwnedGenerals\"}]",
+      "[2026-12-30 10:05:01][INF][PipelineTask.cpp] PipelineTask node done [{\"name\":\"WC4_ScanGenAnchorRecruit\"}]",
+      "[2026-12-30 10:05:02][INF][PipelineTask.cpp] PipelineTask node done [{\"name\":\"WC4_ScanGen_guderian\"}]",
+      "[2026-12-30 10:05:03][INF][PipelineTask.cpp] PipelineTask node done [{\"name\":\"WC4_ScanGenFinish\"}]"
+    ],
+    "expected": {
+      "start_marker": "WC4_ScanGenAnchorRecruit",
+      "hq_level": null,
+      "owned_ids": ["guderian"],
+      "elite_levels": {},
+      "details_ids": []
+    }
+  },
+  {
+    "id": "aborted_box_then_standalone_elite",
+    "mode": "latest_any",
+    "ps1_script": "export_elite_forces.ps1",
+    "lines": [
+      "[2026-12-30 10:00:00][INF][PipelineTask.cpp] PipelineTask node done [{\"name\":\"WC4_ScanBoxStartMarker\"}]",
+      "[2026-12-30 10:00:01][INF][PipelineTask.cpp] PipelineTask node done [{\"name\":\"WC4_ScanBoxHqD1_4\"}]",
+      "[2026-12-30 10:00:02][INF][PipelineTask.cpp] PipelineTask node done [{\"name\":\"WC4_ScanGenAnchorRecruit\"}]",
+      "[2026-12-30 10:00:03][INF][PipelineTask.cpp] PipelineTask node done [{\"name\":\"WC4_ScanGen_manstein\"}]",
+      "[2026-12-30 10:05:00][INF][PipelineTask.cpp] PipelineTask node done [{\"name\":\"WC4_ScanEliteForces\"}]",
+      "[2026-12-30 10:05:01][INF][PipelineTask.cpp] PipelineTask node done [{\"name\":\"WC4_ScanEliteAnchor\"}]",
+      "[2026-12-30 10:05:02][INF][PipelineTask.cpp] PipelineTask node done [{\"name\":\"WC4_ScanElite_spitfire_Lv5\"}]",
+      "[2026-12-30 10:05:03][INF][PipelineTask.cpp] PipelineTask node done [{\"name\":\"WC4_ScanEliteFinish\"}]"
+    ],
+    "expected": {
+      "start_marker": "WC4_ScanEliteAnchor",
+      "hq_level": null,
+      "owned_ids": [],
+      "elite_levels": {"spitfire": 5},
+      "details_ids": []
+    }
+  },
+  {
+    "id": "details_skipped_then_standalone_details",
+    "mode": "latest_any",
+    "ps1_script": null,
+    "lines": [
+      "[2026-12-30 11:00:00][INF][PipelineTask.cpp] PipelineTask node done [{\"name\":\"WC4_ScanOwnedGenerals\"}]",
+      "[2026-12-30 11:00:01][INF][PipelineTask.cpp] PipelineTask node done [{\"name\":\"WC4_ScanGenAnchorRecruit\"}]",
+      "[2026-12-30 11:00:02][INF][PipelineTask.cpp] PipelineTask node done [{\"name\":\"WC4_ScanGen_manstein\"}]",
+      "[2026-12-30 11:00:03][INF][PipelineTask.cpp] PipelineTask node done [{\"name\":\"WC4_ScanGenFinish\"}]",
+      "[2026-12-30 11:00:04][INF][PipelineTask.cpp] PipelineTask node done [{\"name\":\"WC4_ScanGenDetailsSkipped\"}]",
+      "[2026-12-30 11:10:00][INF][PipelineTask.cpp] PipelineTask node done [{\"name\":\"WC4_GD_Entry\"}]",
+      "[2026-12-30 11:10:01][INF][PipelineTask.cpp] PipelineTask node done [{\"name\":\"WC4_GD_Start\"}]",
+      "[2026-12-30 11:10:01][INF][PipelineTask.cpp] PipelineTask node done [{\"name\":\"WC4_GD_FaceT1_guderian\"}]",
+      "[2026-12-30 11:10:02][INF][PipelineTask.cpp] PipelineTask node done [{\"name\":\"WC4_GD_Star_armor_6\"}]",
+      "[2026-12-30 11:10:03][INF][PipelineTask.cpp] PipelineTask node done [{\"name\":\"WC4_GD_Done\"}]"
+    ],
+    "expected": {
+      "start_marker": "WC4_GD_Entry",
+      "hq_level": null,
+      "owned_ids": [],
+      "elite_levels": {},
+      "details_ids": ["guderian"]
+    }
+  }
+]

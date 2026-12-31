@@ -9,6 +9,7 @@ from __future__ import annotations
 
 import json
 import os
+import sys
 import tempfile
 from pathlib import Path
 from typing import Any, Iterable
@@ -100,10 +101,13 @@ def atomic_write_pair(
     second_content: str,
     encoding: str = "utf-8",
 ) -> None:
-    """Stage two sibling temp files before replacing either target to minimize partial writes."""
+    """Stage two sibling temp files and roll back the first target if the second replace fails."""
     first_path.parent.mkdir(parents=True, exist_ok=True)
     second_path.parent.mkdir(parents=True, exist_ok=True)
     tmp_paths: list[Path] = []
+    bak_path = first_path.parent / f".{first_path.name}.{os.getpid()}.bak"
+    had_first = False
+    replaced_first = False
     try:
         for target, content in ((first_path, first_content), (second_path, second_content)):
             fd, tmp_name = tempfile.mkstemp(prefix=f".{target.name}.", suffix=".tmp", dir=str(target.parent))
@@ -111,12 +115,34 @@ def atomic_write_pair(
             tmp_paths.append(tmp_path)
             with os.fdopen(fd, "w", encoding=encoding, newline="\n") as fh:
                 fh.write(content)
+        if first_path.is_file():
+            os.replace(str(first_path), str(bak_path))
+            had_first = True
         os.replace(str(tmp_paths[0]), str(first_path))
+        replaced_first = True
         os.replace(str(tmp_paths[1]), str(second_path))
+        if had_first:
+            try:
+                bak_path.unlink(missing_ok=True)
+            except OSError:
+                pass
     except Exception:
         for tmp_path in tmp_paths:
             try:
                 tmp_path.unlink(missing_ok=True)
+            except OSError:
+                pass
+        if had_first and bak_path.exists():
+            try:
+                os.replace(str(bak_path), str(first_path))
+            except OSError as rb_exc:
+                print(
+                    f"[atomic_write_pair] WARNING: partial write rollback failed for {first_path}: {rb_exc}",
+                    file=sys.stderr,
+                )
+        elif replaced_first:
+            try:
+                first_path.unlink(missing_ok=True)
             except OSError:
                 pass
         raise

@@ -39,15 +39,20 @@ function Resolve-MaaDirs {
     }
 }
 
+function Join-PathSegments {
+    param([string[]]$Parts)
+    return [System.IO.Path]::Combine($Parts)
+}
+
 function Find-MaafwLog {
     param([string]$OutDir)
     $candidates = @(
-        (Join-Path $OutDir 'debug\maafw.log'),
-        (Join-Path $OutDir 'debug\debug\maafw.log'),
-        (Join-Path $OutDir 'gui\debug\maafw.log'),
-        'debug\maafw.log',
-        'debug\debug\maafw.log',
-        '..\debug\maafw.log'
+        (Join-PathSegments @($OutDir, 'debug', 'maafw.log')),
+        (Join-PathSegments @($OutDir, 'debug', 'debug', 'maafw.log')),
+        (Join-PathSegments @($OutDir, 'gui', 'debug', 'maafw.log')),
+        (Join-PathSegments @('debug', 'maafw.log')),
+        (Join-PathSegments @('debug', 'debug', 'maafw.log')),
+        (Join-PathSegments @('..', 'debug', 'maafw.log'))
     )
     return $candidates |
         Where-Object { $_ -and (Test-Path -LiteralPath $_) } |
@@ -94,16 +99,36 @@ function Write-Utf8NoBomPair {
     $enc = New-Object System.Text.UTF8Encoding($false)
     $tmp1 = "$FirstPath.$PID.tmp"
     $tmp2 = "$SecondPath.$PID.tmp"
+    $bak1 = "$FirstPath.$PID.bak"
+    $hadFirst = $false
+    $replacedFirst = $false
     try {
         [System.IO.File]::WriteAllText($tmp1, $FirstContent, $enc)
         [System.IO.File]::WriteAllText($tmp2, $SecondContent, $enc)
+        if (Test-Path -LiteralPath $FirstPath -PathType Leaf) {
+            Move-Item -LiteralPath $FirstPath -Destination $bak1 -Force
+            $hadFirst = $true
+        }
         Move-Item -LiteralPath $tmp1 -Destination $FirstPath -Force
+        $replacedFirst = $true
         Move-Item -LiteralPath $tmp2 -Destination $SecondPath -Force
+        if ($hadFirst -and (Test-Path -LiteralPath $bak1)) {
+            Remove-Item -LiteralPath $bak1 -Force -ErrorAction SilentlyContinue
+        }
     } catch {
         foreach ($tmp in @($tmp1, $tmp2)) {
             if (Test-Path -LiteralPath $tmp) {
                 Remove-Item -LiteralPath $tmp -Force -ErrorAction SilentlyContinue
             }
+        }
+        if ($hadFirst -and (Test-Path -LiteralPath $bak1)) {
+            try {
+                Move-Item -LiteralPath $bak1 -Destination $FirstPath -Force
+            } catch {
+                [Console]::Error.WriteLine("WARNING: partial write rollback failed for $FirstPath")
+            }
+        } elseif ($replacedFirst -and (Test-Path -LiteralPath $FirstPath)) {
+            Remove-Item -LiteralPath $FirstPath -Force -ErrorAction SilentlyContinue
         }
         throw
     }
@@ -201,8 +226,11 @@ function Read-DoneLinesSinceMarker {
 function Load-SkillMeta {
     param([string]$ResDir)
     $candidates = @()
-    if ($ResDir) { $candidates += Join-Path $ResDir 'image\hq\skills\catalog.json' }
-    $candidates += @('resource\base\image\hq\skills\catalog.json', 'assets\resource\base\image\hq\skills\catalog.json')
+    if ($ResDir) { $candidates += Join-PathSegments @($ResDir, 'image', 'hq', 'skills', 'catalog.json') }
+    $candidates += @(
+        (Join-PathSegments @('resource', 'base', 'image', 'hq', 'skills', 'catalog.json')),
+        (Join-PathSegments @('assets', 'resource', 'base', 'image', 'hq', 'skills', 'catalog.json'))
+    )
     $skPath = $candidates | Where-Object { $_ -and (Test-Path -LiteralPath $_) } | Select-Object -First 1
     $skillMeta = @{}
     if ($skPath) {

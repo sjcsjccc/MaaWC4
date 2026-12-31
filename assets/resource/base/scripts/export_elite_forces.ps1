@@ -13,8 +13,11 @@ if (-not $logPath) {
 }
 
 $catCandidates = @()
-if ($dirs.ResDir) { $catCandidates += Join-Path $dirs.ResDir 'image\elite\catalog.json' }
-$catCandidates += @('resource\base\image\elite\catalog.json', 'assets\resource\base\image\elite\catalog.json')
+if ($dirs.ResDir) { $catCandidates += Join-PathSegments @($dirs.ResDir, 'image', 'elite', 'catalog.json') }
+$catCandidates += @(
+    (Join-PathSegments @('resource', 'base', 'image', 'elite', 'catalog.json')),
+    (Join-PathSegments @('assets', 'resource', 'base', 'image', 'elite', 'catalog.json'))
+)
 $cp = $catCandidates | Where-Object { $_ -and (Test-Path -LiteralPath $_) } | Select-Object -First 1
 
 $cat = if ($cp) { @(Get-Content -LiteralPath $cp -Raw -Encoding UTF8 | ConvertFrom-Json) } else { @() }

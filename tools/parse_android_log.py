@@ -110,9 +110,11 @@ def main() -> int:
         parser.error(str(exc))
     hq = payload["account"]["hq_level"]
     gen_cnt = payload["generals"]["owned_count"]
+    gen_total = payload["generals"]["total_catalog"]
     det_cnt = payload.get("actual_details_count", 0)
     el_cnt = payload["elite_forces"]["unlocked_count"]
-    print(f"解析完成: HQ Lv.{hq or '未知'} | 将领 {gen_cnt}/103 (含详情 {det_cnt}) | 精英部队 {el_cnt}/47")
+    el_total = payload["elite_forces"]["total_catalog"]
+    print(f"解析完成: HQ Lv.{hq or '未知'} | 将领 {gen_cnt}/{gen_total} (含详情 {det_cnt}) | 精英部队 {el_cnt}/{el_total}")
     print(f"已写入: {json_path}")
     print(f"已写入: {md_path}")
     return 0
