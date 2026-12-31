@@ -2,6 +2,21 @@
 
 本文档记录 **MaaWC4** 的版本变更，发布新版本时 GitHub Actions 会自动提取对应版本号段落作为 GitHub Release 与客户端（手机端 MaaFwApp / 电脑端 MFAAvalonia）的更新说明。
 
+## [v0.3.1] - 2026-12-31
+
+### 新增功能
+- **1943 挑战征服（古巴）双端实时挂机战报统计**：
+  - Windows 原生组件（`wc4export.exe`）、Android 原生组件（`libwc4export.so`）与 Python Agent 统一新增 `WC4_CubaStatsReport`，每局结算及任务结束（或异常自愈达上限）时通过 `MaaContextOverridePipeline` 动态刷新 `focus` 推送实时累计战报（完成局数 / 胜负场次 / 胜率 / 单局与平均耗时 / 异常自愈次数），同步原子写出 `cuba_stats.json` 与 `cuba_stats.md`（Android 写出 `/sdcard/Download/MaaWC4_cuba_stats.json` 与 `.md`）。
+  - 离线日志解析工具 `tools/parse_android_log.py` 新增 `--cuba` 参数，可直接从手机端导出的 `maafw_logs_*.zip` 生成古巴挂机战报。
+- **账号 Box 社区求助卡片、AI 配将提示词与 MaaMCP 紧凑导出**：
+  - 执行「账号 Box 完整导出」时，Windows / Android / Python 与离线日志解析同步自动生成 `account_box_card.md`（Android：`MaaWC4_account_box_card.md`），内置可直接复制发贴吧 / NGA / B站 / 群聊的精简卡片（按兵种金将优先、自动附注扫描主星与技能简写、精英部队按等级划分 `Lv.5+` 主力梯队）及可直接粘贴给 DeepSeek / ChatGPT / Gemini / Claude 的 AI 配将顾问提示词。
+  - 新增离线 CLI 工具 `tools/box_advisor.py`，支持从已有 `account_box.json` 一键生成社区卡片、自定义目标 AI 提示词（`--goal`）、低 Token 紧凑 JSON（`--format compact-json`，便于大模型 / MaaMCP 接入）及零依赖暗色军事风矢量 SVG 战力卡片（`--format svg`）。
+- **多模拟器统一 ADB 适配与跨平台 PlayCover 控制器**：
+  - 新增统一发现模块 `tools/emulator.py`，支持 **MuMu 12、雷电 9/5/4、蓝叠 5、夜神、逍遥** 与通用 ADB 设备自动发现，优先保留 MaaFramework 原生 `EmulatorExtras` 高速内存截图通道；`tools/run_cli.py` 与 `tools/capture.py` 新增 `--emulator` 筛选与多开列表；原 `tools/bluestacks.py` 保留为兼容层。
+  - 跨平台纯资源包（`MaaWC4-resource-v0.3.1.zip`）新增 macOS **PlayCover** 控制器条目，同步更新公告与中英双语配置文案。
+- **可视化 Pipeline 维护配置**：
+  - 新增 `.vscode/extensions.json` 与 `.vscode/settings.json`，推荐使用官方 **Maa Pipeline Support (`nekosu.maa-support`)** 与内置 **MaaPipelineEditor (MPE)** 可视化浏览/编辑节点拓扑、跳转与 ROI 预览。
+
 ## [v0.3.0] - 2026-12-31
 
 ### 新增功能
