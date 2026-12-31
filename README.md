@@ -9,18 +9,18 @@
 ## 已实测可用功能
 
 - **1943 挑战征服 · 古巴挂机跳过至结算**（纯 JSON Pipeline，零 Python 依赖，支持从主大厅 / 征服页 / 战场内 / 结算页任意位置启动）：
-  - 自动切「挑战」模式、选「1943」、定位并双重校验选中 **古巴（哈瓦那）** 开局
+  - 自动切「挑战」模式、选「1943」、定位并双重校验选中 **古巴（哈瓦那）** 开局（古巴国旗与快进按钮启用 `green_mask` 掩码抗干扰）
   - 自动清理开局简报、各国参战、历史事件与「是否结束当前回合？」等全部弹窗
   - AI 回合自动点击左下角 **`>>` 加速按钮**，大幅缩短每回合耗时（实测单局约 10 分钟躺赢）
-  - 自动识别 `VICTORY` / `FAILURE` 结算并退回征服地图（可选单局停止、指定局数或无限循环）
+  - 自动识别 `VICTORY` / `FAILURE` 结算并退回征服地图（可选单局停止、指定局数或无限循环），内置 `on_error` 闪退/超时自动拉起续跑（最多连续自愈 3 次）
   - 已适配 **16:9 模拟器** 与 **20:9 全面屏手机**
-- **启动游戏 / 日常收菜**：自动启动游戏清弹窗、进入统治领取奇观与已完成派遣奖励、领商店每日免费精英礼包、一键自动派遣空闲任务，并按开关自动领取每日任务/精英战令、成就、战争与挑战征服通行证奖励。
-- **自动入侵**：自动遍历统治界面的入侵关卡，按步/坦/炮/海兵种部署最高级部队、识别头像上对应兵种主将，开启 AI 自动战斗与加速直至结算，支持战后自动补兵与失败自动重试 1 次。
+- **启动游戏 / 日常收菜**：自动启动游戏清弹窗、进入统治领取奇观与已完成派遣奖励、一键自动派遣空闲任务，并可通过多选框自由勾选商店每日免费精英礼包、每日任务/精英战令、成就、战争与挑战征服通行证奖励。
+- **自动入侵**：自动遍历统治界面的入侵关卡，按步/坦/炮/海兵种部署最高级部队、识别头像上对应兵种主将，开启 AI 自动战斗与加速直至结算，支持战后自动补兵、失败自动重试 1 次及异常超时/闪退自愈。
 - **账号 Box 全量盘点（103 将领 + 实机星级技能 + 47 精英部队）**：
   - 纯 JSON Pipeline 零 Python 依赖识别指挥官等级、103 位将领拥有情况、每位已拥有将领的实机星级与 49 种技能/等级，以及 47 种精英部队解锁与等级（Lv.1~Lv.12）
-  - Windows 独立版通过 PowerShell 自动流式导出 `account_box.json` 与可读清单 `account_box.md`；Android 版通过内置轻量原生组件 `libwc4export.so` 直接机端写出 `/sdcard/Download/MaaWC4_account_box.json` 与 `.md`
+  - Windows 独立版内置原生 C++ 导出组件 `wc4export.exe`（自动回退 PowerShell）写出 `account_box.json` 与可读清单 `account_box.md`；Android 版通过内置轻量原生组件 `libwc4export.so` 直接机端写出 `/sdcard/Download/MaaWC4_account_box.json` 与 `.md`
   - 同时提供离线工具 `tools/parse_android_log.py`，可将手机端导出的 `maafw_logs_*.zip` 在电脑端结合 `agent/data/` 社区属性表生成增强版 Box 报告
-- **语言与资源包说明**：默认资源包面向中文界面（`谷歌国际服 (中文)`）；`Global (English)`（`assets/resource/en_us/`）目前为轻量叠加层，核心流程主要复用纯图标/徽章等语言无关模板，部分含中文文字的弹窗或标题锚点（如将领详情、招募/通行证标题）仍以中文界面实测为准。
+- **客户端体验与多语言**：支持 PI v2 **任务分组（`group`）**、**一键预设（`preset`：每日一条龙 / 古巴通宵挂机 / 单局挂机 / Box 全量盘点）**、**全局切页节奏（`global_option`）**、MFAAvalonia 内置使用公告及 **中英双语界面（`languages`）**；默认资源包面向中文界面（`谷歌国际服 (中文)`），`Global (English)`（`assets/resource/en_us/`）为轻量叠加层，核心流程主要复用语言无关模板。
 
 ---
 
@@ -76,8 +76,9 @@ python -m venv .venv
 .\.venv\Scripts\python.exe tools\run_cli.py --task WC4_Conquest1943Cuba
 ```
 
-- 打包 PC / Android 发布包：`.\.venv\Scripts\python.exe tools\package_release.py`
-- 单独编译并校验 Android 原生导出组件 `libwc4export.so`：`.\.venv\Scripts\python.exe tools\build_native_agent.py`
+- 打包 PC / 纯资源包 / Android 发布包：`.\.venv\Scripts\python.exe tools\package_release.py`（仅打跨平台纯资源包 `MaaWC4-resource-v*.zip` 加 `--resource-only`）
+- 单独编译原生导出组件：`.\.venv\Scripts\python.exe tools\build_native_agent.py`（Android `libwc4export.so`）或 `--target windows`（Windows `wc4export.exe`）
+- 按需一键安装/清理官方 PP-OCRv4 模型：`.\.venv\Scripts\python.exe tools\setup_ocr.py`（支持 `--locale en_us` / `--status` / `--clean`）
 - 离线解析手机端日志生成带完整属性表的账号 Box：`.\.venv\Scripts\python.exe tools\parse_android_log.py <maafw_logs_*.zip>`
 - 本地重新编译 Android APK：双击 [build_android_apk.bat](build_android_apk.bat)（需预先准备好 `android\sdk`、`android\MaaFwApp` 与对应版本的 MaaFramework 原生库，推荐直接通过 GitHub Actions 工作流构建）
 

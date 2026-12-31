@@ -1,0 +1,20 @@
+name: 功能建议 / 新剧本适配
+description: 提出新功能需求、新征服/活动关卡适配或体验优化建议
+title: "[Feature]: "
+labels: ["enhancement"]
+body:
+  - type: textarea
+    id: summary
+    attributes:
+      label: 期望新增的功能或优化
+      placeholder: 简要描述你希望 MaaWC4 支持什么功能或优化哪一步体验。
+    validations:
+      required: true
+
+  - type: textarea
+    id: details
+    attributes:
+      label: 使用场景与补充说明
+      description: 如果是新关卡/新界面自动化，欢迎附带关键界面截图（16:9 720p/1080p 最佳）。
+    validations:
+      required: false

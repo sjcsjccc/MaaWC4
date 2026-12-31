@@ -1,0 +1,83 @@
+name: Bug 反馈（识别异常 / 挂机卡死 / 导出问题）
+description: 反馈脚本识别失败、流程卡死、双端导出异常或闪退问题
+title: "[Bug]: "
+labels: ["bug"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        感谢反馈！请尽量补充运行环境与 `maafw.log` 日志（推荐使用 **MaaLogAnalyzer** 先定位异常节点），以便快速复现和修复。
+
+  - type: dropdown
+    id: platform
+    attributes:
+      label: 运行平台
+      options:
+        - Windows 桌面版 (MFAAvalonia)
+        - Android 手机版 - 后台 720P 虚拟屏 (MaaFwApp + Shizuku)
+        - Android 手机版 - 前台模式 (MaaFwApp + Shizuku)
+        - 本地源码 / CLI 调试 (Python)
+    validations:
+      required: true
+
+  - type: input
+    id: version
+    attributes:
+      label: MaaWC4 版本号
+      placeholder: 例如 v0.3.0
+    validations:
+      required: true
+
+  - type: input
+    id: device
+    attributes:
+      label: 模拟器 / 手机型号与分辨率
+      placeholder: 例如 MuMu 12 (1280x720) / 红米 K70 澎湃 OS 20:9
+    validations:
+      required: true
+
+  - type: dropdown
+    id: game_locale
+    attributes:
+      label: 游戏语言
+      options:
+        - 谷歌国际服 (简体中文)
+        - Global (English)
+        - 其他语言
+    validations:
+      required: true
+
+  - type: dropdown
+    id: task
+    attributes:
+      label: 触发问题的任务
+      options:
+        - 1943挑战征服-古巴挂机跳过
+        - 启动游戏
+        - 日常收菜
+        - 自动入侵
+        - 识别已有将领 / 精英部队 / 账号Box完整导出
+        - 客户端更新 / 打包 / 安装问题
+    validations:
+      required: true
+
+  - type: textarea
+    id: description
+    attributes:
+      label: 问题描述与复现步骤
+      description: 请说明当时游戏停在哪个界面、脚本做了什么操作或哪里卡住了。
+      placeholder: |
+        1. 使用预设 / 勾选任务：...
+        2. 运行到某一步时：...
+        3. 实际表现 vs 预期表现：...
+    validations:
+      required: true
+
+  - type: textarea
+    id: logs
+    attributes:
+      label: 日志与现场截图
+      description: 请直接拖入 `debug/maafw.log`、手机端 `maafw_logs_*.zip` 或卡死时的游戏画面截图。
+      placeholder: 将日志文件或截图拖放到此处（注意打码个人隐私信息）
+    validations:
+      required: false

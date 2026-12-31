@@ -1,14 +1,19 @@
 {
   "interface_version": 2,
   "name": "MaaWC4",
-  "label": "MaaWC4 - 世界征服者4助手",
+  "label": "$app.label_android",
   "version": "0.2.27",
   "github": "https://github.com/sjcsjccc/MaaWC4",
-  "description": "基于 MaaFramework 的《世界征服者4》(World Conqueror 4) 谷歌国际服安卓端自动化助手，支持 1943 挑战征服古巴全自动加速跳过至结算。",
+  "description": "$app.description_android",
   "welcome": "使用说明（红米/澎湃 OS）：\n1. 先安装并激活 Shizuku（开发者选项开启 USB 调试、无线调试、USB 调试安全设置）。\n2. 推荐使用【后台模式 720P 虚拟屏】，并同时勾选「启动游戏」与「1943挑战征服-古巴挂机跳过」。\n3. 前台模式也已兼容 20:9 全面屏，可直接从大厅/征服页/战场内任意位置启动。",
+  "languages": {
+    "zh_cn": "resource/i18n/zh_cn.json",
+    "en_us": "resource/i18n/en_us.json"
+  },
   "controller": [
     {
       "name": "Android",
+      "label": "$ctrl.android_adb",
       "type": "Adb",
       "display_short_side": 720
     }
@@ -20,55 +25,204 @@
   "resource": [
     {
       "name": "谷歌国际服 (中文)",
+      "label": "$res.zh_cn",
       "path": [
         "resource/base"
       ]
     },
     {
       "name": "Global (English)",
+      "label": "$res.en_us",
       "path": [
         "resource/base",
         "resource/en_us"
       ]
     }
   ],
+  "global_option": [
+    "全局切页节奏"
+  ],
+  "group": [
+    {
+      "name": "farm",
+      "label": "$group.farm.label",
+      "description": "$group.farm.desc",
+      "default_expand": true
+    },
+    {
+      "name": "daily",
+      "label": "$group.daily.label",
+      "description": "$group.daily.desc",
+      "default_expand": true
+    },
+    {
+      "name": "box",
+      "label": "$group.box.label",
+      "description": "$group.box.desc",
+      "default_expand": true
+    }
+  ],
+  "preset": [
+    {
+      "name": "daily_all_in_one",
+      "label": "$preset.daily_all_in_one.label",
+      "description": "$preset.daily_all_in_one.desc",
+      "task": [
+        {
+          "name": "启动游戏",
+          "enabled": true
+        },
+        {
+          "name": "日常收菜",
+          "enabled": true,
+          "option": {
+            "日常额外领奖": [
+              "商店免费每日礼包",
+              "每日任务与精英战令",
+              "成就奖励",
+              "战争与挑战征服通行证"
+            ],
+            "领奖后返回主界面": "否"
+          }
+        },
+        {
+          "name": "自动入侵",
+          "enabled": true,
+          "option": {
+            "入侵执行模式": "连续清空全部入侵",
+            "战后自动补兵": "开启",
+            "入侵失败处理": "失败后重试1次"
+          }
+        }
+      ]
+    },
+    {
+      "name": "cuba_1943_overnight",
+      "label": "$preset.cuba_overnight.label",
+      "description": "$preset.cuba_overnight.desc",
+      "task": [
+        {
+          "name": "启动游戏",
+          "enabled": true
+        },
+        {
+          "name": "1943挑战征服-古巴挂机跳过",
+          "enabled": true,
+          "option": {
+            "古巴结算后动作": "自动循环开下一把",
+            "已有征服存档处理": "自动覆盖开始新局",
+            "跳过回合节奏": "标准稳定"
+          }
+        }
+      ]
+    },
+    {
+      "name": "cuba_1943_single",
+      "label": "$preset.cuba_single.label",
+      "description": "$preset.cuba_single.desc",
+      "task": [
+        {
+          "name": "1943挑战征服-古巴挂机跳过",
+          "enabled": true,
+          "option": {
+            "古巴结算后动作": "单局结算后停止",
+            "已有征服存档处理": "自动覆盖开始新局",
+            "跳过回合节奏": "标准稳定"
+          }
+        }
+      ]
+    },
+    {
+      "name": "account_box_export",
+      "label": "$preset.account_box.label",
+      "description": "$preset.account_box.desc",
+      "task": [
+        {
+          "name": "账号Box完整导出",
+          "enabled": true,
+          "option": {
+            "Box扫描后返回主界面": "是"
+          }
+        }
+      ]
+    }
+  ],
   "task": [
     {
       "name": "启动游戏",
+      "label": "$task.startup.label",
       "entry": "WC4_StartUp",
-      "doc": "在虚拟屏或前台启动谷歌国际服《世界征服者4》(com.easytech.wc4.android) 并等待主界面就绪（后台虚拟屏模式必选）。",
-      "check": true
+      "group": [
+        "daily"
+      ],
+      "description": "$task.startup.desc_android",
+      "doc": "$task.startup.desc_android",
+      "default_check": true
     },
     {
       "name": "1943挑战征服-古巴挂机跳过",
+      "label": "$task.cuba.label",
       "entry": "WC4_Conquest1943Cuba",
-      "doc": "自动选 1943 挑战征服古巴开局，自动清参战/事件/确认弹窗、点左下角加速并一直跳过回合直至 VICTORY 结算。",
+      "group": [
+        "farm"
+      ],
+      "description": "$task.cuba.desc",
+      "doc": "$task.cuba.desc",
       "option": [
         "古巴结算后动作",
         "已有征服存档处理",
         "跳过回合节奏"
       ],
-      "check": true,
+      "default_check": true,
       "repeatable": true,
       "repeat_count": 1
     },
     {
       "name": "日常收菜",
+      "label": "$task.daily.label",
       "entry": "WC4_DailyRoutine",
-      "doc": "进入统治自动领取奇观奖励、收完 00:00:00 派遣奖励、领商店每日免费精英礼包并一键自动派遣空闲绿色任务，可按开关自动领取每日任务/精英战令、成就及战争与挑战征服通行证奖励。",
+      "group": [
+        "daily"
+      ],
+      "description": "$task.daily.desc",
+      "doc": "$task.daily.desc",
+      "pipeline_override": {
+        "WC4_DailyShopStep": {
+          "next": [
+            "WC4_DailySlot1"
+          ]
+        },
+        "WC4_DailyElitePassStep": {
+          "next": [
+            "WC4_DailyAchievementsStep"
+          ]
+        },
+        "WC4_DailyAchievementsStep": {
+          "next": [
+            "WC4_DailyConquestPassStep"
+          ]
+        },
+        "WC4_DailyConquestPassStep": {
+          "next": [
+            "WC4_DailyFinish"
+          ]
+        }
+      },
       "option": [
-        "商店免费每日礼包",
-        "领每日任务与精英战令",
-        "领成就奖励",
-        "领挑战征服通行证",
+        "日常额外领奖",
         "领奖后返回主界面"
       ],
-      "check": false
+      "default_check": false
     },
     {
       "name": "自动入侵",
+      "label": "$task.invasion.label",
       "entry": "WC4_InvasionAuto",
-      "doc": "自动扫描统治界面的入侵关卡，按兵种部署最高级部队、识别头像自动上对应兵种将领，并开启 AI 自动战斗与加速直至结算，支持战后自动补兵与失败自动重试 1 次。",
+      "group": [
+        "daily"
+      ],
+      "description": "$task.invasion.desc",
+      "doc": "$task.invasion.desc",
       "option": [
         "入侵执行模式",
         "战后自动补兵",
@@ -78,43 +232,120 @@
         "步兵入侵主将",
         "海军入侵主将"
       ],
-      "check": false
+      "default_check": false
     },
     {
       "name": "识别已有将领",
+      "label": "$task.scan_generals.label",
       "entry": "WC4_ScanOwnedGenerals",
-      "doc": "自动进入 HQ 招募列表依次遍历金、银、铜全部 103 位将领，在日志中逐条输出名单并自动导出 JSON 文件（电脑端 owned_generals.json / 手机端 /sdcard/Download/MaaWC4_owned_generals.json）。",
+      "group": [
+        "box"
+      ],
+      "description": "$task.scan_generals.desc",
+      "doc": "$task.scan_generals.desc",
       "option": [
         "扫描后关闭招募窗口",
         "扫描将领实际技能与星级"
       ],
-      "check": false
+      "default_check": false
     },
     {
       "name": "识别精英部队",
+      "label": "$task.scan_elite.label",
       "entry": "WC4_ScanEliteForces",
-      "doc": "自动进入 HQ 精英部队界面依次遍历步兵、装甲、火炮、舰船、空军全部 47 种精英部队，识别解锁状态与等级（Lv.1~Lv.12），在日志逐条输出并导出 JSON 文件（电脑端 elite_forces.json / 手机端 /sdcard/Download/MaaWC4_elite_forces.json）。",
+      "group": [
+        "box"
+      ],
+      "description": "$task.scan_elite.desc",
+      "doc": "$task.scan_elite.desc",
       "option": [
         "扫描精英部队后退出"
       ],
-      "check": false
+      "default_check": false
     },
     {
       "name": "账号Box完整导出",
+      "label": "$task.scan_box.label",
       "entry": "WC4_ScanAccountBox",
-      "doc": "一键完成账号全量盘点：采集指挥官等级、遍历全部 103 位将领（含实机星级与技能）与 47 种精英部队等级，通过内置轻量原生导出组件直接生成 /sdcard/Download/MaaWC4_account_box.json 与 .md。",
+      "group": [
+        "box"
+      ],
+      "description": "$task.scan_box.desc",
+      "doc": "$task.scan_box.desc",
       "option": [
         "Box扫描后返回主界面"
       ],
-      "check": false
+      "default_check": false
     }
   ],
   "option": {
+    "全局切页节奏": {
+      "label": "$opt.global_pace.label",
+      "description": "$opt.global_pace.desc",
+      "default_case": "标准（默认）",
+      "cases": [
+        {
+          "name": "标准（默认）",
+          "label": "$opt.global_pace.standard",
+          "pipeline_override": {}
+        },
+        {
+          "name": "稳健兼容（慢机推荐）",
+          "label": "$opt.global_pace.safe",
+          "pipeline_override": {
+            "WC4_EnterConquest": {
+              "post_delay": 2400
+            },
+            "WC4_EnterDomination": {
+              "post_delay": 1800
+            },
+            "WC4_InvasionEnterDomination": {
+              "post_delay": 1800
+            },
+            "WC4_InvasionConfirmStart": {
+              "post_delay": 2400
+            },
+            "WC4_NavClickExitRed": {
+              "post_delay": 1200
+            },
+            "WC4_ScanBoxEnterHQFromLobby": {
+              "post_delay": 1400
+            }
+          }
+        },
+        {
+          "name": "疾速响应（高性能机）",
+          "label": "$opt.global_pace.fast",
+          "pipeline_override": {
+            "WC4_EnterConquest": {
+              "post_delay": 700
+            },
+            "WC4_EnterDomination": {
+              "post_delay": 500
+            },
+            "WC4_InvasionEnterDomination": {
+              "post_delay": 500
+            },
+            "WC4_InvasionConfirmStart": {
+              "post_delay": 700
+            },
+            "WC4_NavClickExitRed": {
+              "post_delay": 350
+            },
+            "WC4_ScanBoxEnterHQFromLobby": {
+              "post_delay": 400
+            }
+          }
+        }
+      ]
+    },
     "古巴结算后动作": {
+      "label": "$opt.cuba_after.label",
       "default_case": "单局结算后停止",
       "cases": [
         {
           "name": "单局结算后停止",
+          "label": "$opt.cuba_after.stop",
           "pipeline_override": {
             "WC4_CubaEnterRound": {
               "max_hit": 1
@@ -123,13 +354,14 @@
         },
         {
           "name": "循环指定次数",
+          "label": "$opt.cuba_after.count",
           "option": [
             "古巴循环次数"
           ]
         },
         {
           "name": "自动循环开下一把",
-          "label": "无限循环开下一把",
+          "label": "$opt.cuba_after.infinite",
           "pipeline_override": {
             "WC4_CubaEnterRound": {
               "max_hit": 999999
@@ -139,16 +371,17 @@
       ]
     },
     "古巴循环次数": {
+      "label": "$opt.cuba_rounds.label",
       "type": "input",
       "inputs": [
         {
           "name": "rounds",
-          "label": "运行局数",
+          "label": "$opt.cuba_rounds.input_label",
           "default": "3",
           "pipeline_type": "int",
           "verify": "^[1-9]\\d{0,2}$",
-          "pattern_msg": "请输入 1~999 的正整数",
-          "description": "包含当前这一局在内，总共连续打完的局数（例如填 3 即打满 3 局后自动停止）。"
+          "pattern_msg": "$opt.cuba_rounds.pattern_msg",
+          "description": "$opt.cuba_rounds.input_desc"
         }
       ],
       "pipeline_override": {
@@ -163,10 +396,12 @@
       }
     },
     "已有征服存档处理": {
+      "label": "$opt.cuba_save.label",
       "default_case": "自动覆盖开始新局",
       "cases": [
         {
           "name": "自动覆盖开始新局",
+          "label": "$opt.cuba_save.overwrite",
           "pipeline_override": {
             "WC4_ConfirmOverwriteSave": {
               "action": "Click",
@@ -178,6 +413,7 @@
         },
         {
           "name": "保留存档并停止",
+          "label": "$opt.cuba_save.keep",
           "pipeline_override": {
             "WC4_ConfirmOverwriteSave": {
               "action": "DoNothing",
@@ -191,10 +427,12 @@
       ]
     },
     "跳过回合节奏": {
+      "label": "$opt.cuba_pace.label",
       "default_case": "标准稳定",
       "cases": [
         {
           "name": "标准稳定",
+          "label": "$opt.cuba_pace.standard",
           "pipeline_override": {
             "WC4_CubaConfirmPopup": {
               "post_delay": 550
@@ -206,6 +444,7 @@
         },
         {
           "name": "极速连点",
+          "label": "$opt.cuba_pace.fast",
           "pipeline_override": {
             "WC4_CubaConfirmPopup": {
               "post_delay": 300
@@ -217,11 +456,20 @@
         }
       ]
     },
-    "商店免费每日礼包": {
-      "default_case": "领取",
+    "日常额外领奖": {
+      "type": "checkbox",
+      "label": "$opt.daily_rewards.label",
+      "description": "$opt.daily_rewards.desc",
+      "default_case": [
+        "商店免费每日礼包",
+        "每日任务与精英战令",
+        "成就奖励",
+        "战争与挑战征服通行证"
+      ],
       "cases": [
         {
-          "name": "领取",
+          "name": "商店免费每日礼包",
+          "label": "$opt.daily_rewards.shop",
           "pipeline_override": {
             "WC4_DailyShopStep": {
               "next": [
@@ -232,22 +480,8 @@
           }
         },
         {
-          "name": "跳过",
-          "pipeline_override": {
-            "WC4_DailyShopStep": {
-              "next": [
-                "WC4_DailySlot1"
-              ]
-            }
-          }
-        }
-      ]
-    },
-    "领每日任务与精英战令": {
-      "default_case": "领取",
-      "cases": [
-        {
-          "name": "领取",
+          "name": "每日任务与精英战令",
+          "label": "$opt.daily_rewards.elite_pass",
           "pipeline_override": {
             "WC4_DailyElitePassStep": {
               "next": [
@@ -258,22 +492,8 @@
           }
         },
         {
-          "name": "跳过",
-          "pipeline_override": {
-            "WC4_DailyElitePassStep": {
-              "next": [
-                "WC4_DailyAchievementsStep"
-              ]
-            }
-          }
-        }
-      ]
-    },
-    "领成就奖励": {
-      "default_case": "领取",
-      "cases": [
-        {
-          "name": "领取",
+          "name": "成就奖励",
+          "label": "$opt.daily_rewards.achievements",
           "pipeline_override": {
             "WC4_DailyAchievementsStep": {
               "next": [
@@ -284,22 +504,8 @@
           }
         },
         {
-          "name": "跳过",
-          "pipeline_override": {
-            "WC4_DailyAchievementsStep": {
-              "next": [
-                "WC4_DailyConquestPassStep"
-              ]
-            }
-          }
-        }
-      ]
-    },
-    "领挑战征服通行证": {
-      "default_case": "领取",
-      "cases": [
-        {
-          "name": "领取",
+          "name": "战争与挑战征服通行证",
+          "label": "$opt.daily_rewards.conquest_pass",
           "pipeline_override": {
             "WC4_DailyConquestPassStep": {
               "next": [
@@ -309,24 +515,16 @@
               ]
             }
           }
-        },
-        {
-          "name": "跳过",
-          "pipeline_override": {
-            "WC4_DailyConquestPassStep": {
-              "next": [
-                "WC4_DailyFinish"
-              ]
-            }
-          }
         }
       ]
     },
     "领奖后返回主界面": {
+      "label": "$opt.daily_return.label",
       "default_case": "是",
       "cases": [
         {
           "name": "是",
+          "label": "$common.yes",
           "pipeline_override": {
             "WC4_DailyFinish": {
               "next": [
@@ -337,6 +535,7 @@
         },
         {
           "name": "否",
+          "label": "$common.no",
           "pipeline_override": {
             "WC4_DailyFinish": {
               "next": []
@@ -346,10 +545,12 @@
       ]
     },
     "入侵执行模式": {
+      "label": "$opt.invasion_mode.label",
       "default_case": "连续清空全部入侵",
       "cases": [
         {
           "name": "连续清空全部入侵",
+          "label": "$opt.invasion_mode.all",
           "pipeline_override": {
             "WC4_InvasionRoundDone": {
               "next": [
@@ -360,6 +561,7 @@
         },
         {
           "name": "仅打完当前一场",
+          "label": "$opt.invasion_mode.single",
           "pipeline_override": {
             "WC4_InvasionRoundDone": {
               "next": []
@@ -369,6 +571,7 @@
       ]
     },
     "坦克入侵主将": {
+      "label": "$opt.invasion_tank_gen.label",
       "default_case": "曼施坦因",
       "cases": [
         {
@@ -644,6 +847,7 @@
       ]
     },
     "火炮入侵主将": {
+      "label": "$opt.invasion_art_gen.label",
       "default_case": "科涅夫",
       "cases": [
         {
@@ -829,6 +1033,7 @@
       ]
     },
     "步兵入侵主将": {
+      "label": "$opt.invasion_inf_gen.label",
       "default_case": "梅列茨科夫",
       "cases": [
         {
@@ -1214,6 +1419,7 @@
       ]
     },
     "海军入侵主将": {
+      "label": "$opt.invasion_navy_gen.label",
       "default_case": "山口多闻",
       "cases": [
         {
@@ -1399,10 +1605,12 @@
       ]
     },
     "战后自动补兵": {
+      "label": "$opt.invasion_replenish.label",
       "default_case": "开启",
       "cases": [
         {
           "name": "开启",
+          "label": "$common.on",
           "pipeline_override": {
             "WC4_InvasionPostBattleReplenish": {
               "next": [
@@ -1426,6 +1634,7 @@
         },
         {
           "name": "关闭",
+          "label": "$common.off",
           "pipeline_override": {
             "WC4_InvasionPostBattleReplenish": {
               "next": [
@@ -1447,14 +1656,17 @@
       ]
     },
     "入侵失败处理": {
+      "label": "$opt.invasion_fail.label",
       "default_case": "失败后重试1次",
       "cases": [
         {
           "name": "失败后重试1次",
+          "label": "$opt.invasion_fail.retry",
           "pipeline_override": {}
         },
         {
           "name": "失败后直接停止",
+          "label": "$opt.invasion_fail.stop",
           "pipeline_override": {
             "WC4_InvasionDefeatFirst": {
               "action": "DoNothing",
@@ -1472,14 +1684,17 @@
       ]
     },
     "扫描后关闭招募窗口": {
+      "label": "$opt.scan_gen_close.label",
       "default_case": "是",
       "cases": [
         {
           "name": "是",
+          "label": "$common.yes",
           "pipeline_override": {}
         },
         {
           "name": "否",
+          "label": "$common.no",
           "pipeline_override": {
             "WC4_ScanGenCloseRecruit": {
               "action": "DoNothing"
@@ -1489,14 +1704,17 @@
       ]
     },
     "扫描将领实际技能与星级": {
+      "label": "$opt.scan_gen_details.label",
       "default_case": "扫描",
       "cases": [
         {
           "name": "扫描",
+          "label": "$common.scan",
           "pipeline_override": {}
         },
         {
           "name": "跳过",
+          "label": "$common.skip",
           "pipeline_override": {
             "WC4_ScanGenCloseRecruit": {
               "next": [
@@ -1508,14 +1726,17 @@
       ]
     },
     "扫描精英部队后退出": {
+      "label": "$opt.scan_elite_exit.label",
       "default_case": "是",
       "cases": [
         {
           "name": "是",
+          "label": "$common.yes",
           "pipeline_override": {}
         },
         {
           "name": "否",
+          "label": "$common.no",
           "pipeline_override": {
             "WC4_ScanEliteExit": {
               "recognition": "DirectHit",
@@ -1526,14 +1747,17 @@
       ]
     },
     "Box扫描后返回主界面": {
+      "label": "$opt.scan_box_exit.label",
       "default_case": "否",
       "cases": [
         {
           "name": "否",
+          "label": "$common.no",
           "pipeline_override": {}
         },
         {
           "name": "是",
+          "label": "$common.yes",
           "pipeline_override": {
             "WC4_ScanBoxExitHQ": {
               "next": [
