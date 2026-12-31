@@ -2,6 +2,29 @@
 
 本文档记录 **MaaWC4** 的版本变更，发布新版本时 GitHub Actions 会自动提取对应版本号段落作为 GitHub Release 与客户端（手机端 MaaFwApp / 电脑端 MFAAvalonia）的更新说明。
 
+## [v0.3.0] - 2026-12-31
+
+### 新增功能
+- **Project Interface V2 交互体验全面升级（Windows MFAAvalonia / Android MaaFwApp 双端原生支持）**：
+  - **任务分组（`group`）**：按「挂机刷资源」「日常与战备」「账号盘点工具」分组展示，结构更清晰。
+  - **一键场景预设（`preset`）**：内置「每日一条龙（收菜 + 入侵）」「1943 古巴通宵无限挂机」「1943 古巴单局挂机」「账号 Box 全量盘点」4 套常用预设，开箱即用。
+  - **多选框（`checkbox`）与全局选项（`global_option`）**：将日常收菜的 4 项额外领奖合并为直观的「额外领奖项目」多选框，并新增「全局切页节奏」（标准 / 稳健兼容慢机 / 疾速响应）。
+  - **中英双语国际化（`languages`）与内置公告**：新增 `resource/i18n/zh_cn.json` 与 `en_us.json` 全量界面翻译（保留内部任务/选项 ID 兼容旧配置）；新增 MFAAvalonia 客户端内置《使用说明与避坑指南》公告与 GitHub Issue 反馈表单模板。
+- **Windows 独立版内置跨平台原生 C++ 导出 Agent（`wc4export.exe`）**：
+  - 将原 Android 专用 `wc4_export_agent.cpp` 升级为跨平台实现（UTF-8 中文路径安全读写、`MoveFileExW` 原子替换、动态加载 `MaaAgentServer.dll`），与 Android 端 `libwc4export.so` 共用同一套零 Python 依赖 C++17 导出引擎；`tools/build_native_agent.py` 新增 `--target windows`，CI 自动编译随 PC 包发布（原有 PowerShell 脚本保留作为 `on_error` 兜底）。
+- **跨平台纯资源包（`MaaWC4-resource-v0.3.0.zip`）**：
+  - `tools/package_release.py` 新增 `--resource-only` 与纯资源包构建，GitHub Releases 同步发布仅含 `interface.json` 与 `resource/` 的轻量资源包，便于快速资源更新及 macOS / Linux / MXU / MaaFwApp 直接导入。
+- **PP-OCRv4 一键配置工具与可选 OCR 战场探测**：
+  - 新增 `tools/setup_ocr.py` 支持一键下载、校验与清理官方 `MaaCommonAssets` PP-OCRv4 模型（临时目录原子写入防残缺目录报错），并在 `battle_probe.json` 新增可选 `WC4_ProbeBattleTurnOcr` 节点。
+
+### 优化与稳定性加固
+- **挂机主循环 `on_error` 闪退/超时自愈**：为 1943 挑战征服古巴与自动入侵主循环接入 `on_error` 自动拉起游戏与归位续跑（最多连续恢复 3 次后安全停机），并将入侵胜/负结算收尾与古巴战败复核改为有限步补点，消除游戏闪退回桌面后的无限空点隐患。
+- **全局默认配置、`green_mask` 掩码与 `post_wait_freezes`**：
+  - 新增 `assets/resource/base/default_pipeline.json` 将未显式指定轮询间隔的节点提速至 `rate_limit: 500ms`；
+  - 为 `conquest/flag_cuba.png` 与 `battle/btn_ai_speedup.png` 制作纯绿背景掩码并启用 `green_mask: true`，彻底屏蔽海洋/城名残字与战场兵种血圈干扰；
+  - 将 11 处关键切页长固定等待升级为短延迟 + `post_wait_freezes`，快机提速、慢机不抢跑。
+- **导出安全与 CI 进一步收紧**：合并前期跨平台共享黄金样本测试、PowerShell 统一路径分隔符与 JSON/双文件原子写加固，并收紧 CI 权限配置；修复 PC 端默认任务勾选键统一为 PI v2 标准 `default_check`。
+
 ## [v0.2.27] - 2026-12-31
 
 ### 修复与加固
