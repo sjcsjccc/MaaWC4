@@ -31,6 +31,7 @@ from agent.custom._common import (
     imread_unicode,
     parse_json_param,
     resolve_output_targets,
+    scan_task_id,
 )
 from agent.custom.elite_export import build_elite_forces_payload, load_elite_catalog
 from agent.custom.game_data import (
@@ -40,8 +41,8 @@ from agent.custom.game_data import (
 )
 from agent.custom.general_details_scan import (
     clear_last_scanned_details,
-    get_last_scanned_details,
     merge_general_details_into_payload,
+    take_scanned_details,
 )
 from agent.custom.generals_export import build_owned_generals_payload, load_roster
 from agent.custom.log_parser import parse_maafw_log
@@ -56,8 +57,7 @@ HQ_ANCHOR_CANDIDATES = [
 ]
 
 # In-memory cache shared between WC4_CaptureTopBarResources and WC4_ExportAccountBox in the same run.
-_LAST_TOPBAR_SNAPSHOT: dict[str, Any] = {}
-_LAST_TOPBAR_CAPTURED_AT: float = 0.0
+_LAST_TOPBAR_SNAPSHOT: tuple[int | None, float, dict[str, Any]] | None = None
 _TOPBAR_SNAPSHOT_MAX_AGE_SEC = 1800.0
 
 TIER_CN = {"gold": "金将", "silver": "银将", "bronze": "铜将"}
@@ -445,7 +445,7 @@ def _load_details_fallback(params: dict[str, Any]) -> dict[str, dict[str, Any]]:
                 log_path.read_text(encoding="utf-8", errors="replace"),
                 mode="latest_any",
             )
-            if parsed["details_by_id"]:
+            if parsed["start_marker"] == "WC4_ScanBoxStartMarker":
                 return parsed["details_by_id"]
         except Exception as exc:
             print(f"[WC4_ExportAccountBox] 警告：解析日志实机详情失败: {exc}", file=sys.stderr)
@@ -456,9 +456,9 @@ class CaptureTopBarResourcesAction(CustomAction):
     """Capture HQ level and top-bar resources from the live screenshot while on clean HQ screen."""
 
     def run(self, context: Context, argv: CustomAction.RunArg) -> CustomAction.RunResult:
-        global _LAST_TOPBAR_CAPTURED_AT
-        _LAST_TOPBAR_SNAPSHOT.clear()
-        _LAST_TOPBAR_CAPTURED_AT = 0.0
+        global _LAST_TOPBAR_SNAPSHOT
+        clear_last_scanned_details()
+        _LAST_TOPBAR_SNAPSHOT = None
         try:
             controller = context.tasker.controller
             image = None
@@ -471,8 +471,7 @@ class CaptureTopBarResourcesAction(CustomAction):
                 image = getattr(controller, "cached_image", None)
             if image is not None:
                 parsed = parse_topbar_from_image(image)
-                _LAST_TOPBAR_SNAPSHOT.update(parsed)
-                _LAST_TOPBAR_CAPTURED_AT = time.monotonic()
+                _LAST_TOPBAR_SNAPSHOT = (scan_task_id(argv), time.monotonic(), parsed)
         except Exception as exc:
             print(f"[WC4_CaptureTopBarResources] 解析顶栏资源失败（已跳过）: {exc}", file=sys.stderr)
         return CustomAction.RunResult(success=True)
@@ -482,8 +481,12 @@ class ExportAccountBoxAction(CustomAction):
     """Collect HQ level, resources, 103 generals, and 47 elite forces into account_box.json & .md."""
 
     def run(self, context: Context, argv: CustomAction.RunArg) -> CustomAction.RunResult:
-        global _LAST_TOPBAR_CAPTURED_AT
+        global _LAST_TOPBAR_SNAPSHOT
         params = parse_json_param(getattr(argv, "custom_action_param", None))
+        task_id = scan_task_id(argv)
+        details = take_scanned_details(argv)
+        snapshot = _LAST_TOPBAR_SNAPSHOT
+        _LAST_TOPBAR_SNAPSHOT = None
 
         roster = load_roster()
         owned_ids: set[str] = set()
@@ -519,11 +522,11 @@ class ExportAccountBoxAction(CustomAction):
                 hq_d2 = d
                 break
 
-        snapshot_fresh = (
-            _LAST_TOPBAR_CAPTURED_AT > 0.0
-            and (time.monotonic() - _LAST_TOPBAR_CAPTURED_AT) <= _TOPBAR_SNAPSHOT_MAX_AGE_SEC
-        )
-        topbar_snapshot = dict(_LAST_TOPBAR_SNAPSHOT) if snapshot_fresh else {}
+        topbar_snapshot = {}
+        if snapshot is not None and task_id is not None:
+            source_task, captured_at, values = snapshot
+            if source_task == task_id and time.monotonic() - captured_at <= _TOPBAR_SNAPSHOT_MAX_AGE_SEC:
+                topbar_snapshot = values
 
         hq_level: int | None = None
         if hq_d1 is not None:
@@ -544,7 +547,8 @@ class ExportAccountBoxAction(CustomAction):
             resources=resources,
         )
         payload = enrich_account_box(payload)
-        details = get_last_scanned_details() or _load_details_fallback(params)
+        if not details and (task_id is None or context.get_hit_count("WC4_GD_Entry") > 0):
+            details = _load_details_fallback(params)
         if details:
             merge_general_details_into_payload(payload, details)
         raw_json = json.dumps(payload, ensure_ascii=False, indent=2) + "\n"
@@ -555,7 +559,4 @@ class ExportAccountBoxAction(CustomAction):
             atomic_write_text(out_path, raw_json)
             atomic_write_text(out_path.with_suffix(".md"), raw_md)
 
-        _LAST_TOPBAR_SNAPSHOT.clear()
-        _LAST_TOPBAR_CAPTURED_AT = 0.0
-        clear_last_scanned_details()
         return CustomAction.RunResult(success=True)

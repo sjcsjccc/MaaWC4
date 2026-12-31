@@ -23,6 +23,11 @@ except ImportError:  # pragma: no cover - allow offline tools without opencv/num
 PROJECT_ROOT = Path(__file__).resolve().parent.parent.parent
 
 
+def scan_task_id(argv: Any) -> int | None:
+    """MaaFramework passes a new task_detail to each action in the same scan."""
+    return getattr(getattr(argv, "task_detail", None), "task_id", None)
+
+
 def parse_json_param(raw: Any) -> dict[str, Any]:
     """Safely parse MaaFramework `custom_action_param` / `custom_recognition_param`."""
     if not raw:

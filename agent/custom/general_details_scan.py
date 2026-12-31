@@ -41,6 +41,7 @@ from agent.custom._common import (
     find_maafw_log,
     parse_json_param,
     resolve_output_targets,
+    scan_task_id,
 )
 from agent.custom.generals_export import load_roster
 from agent.custom.log_parser import parse_maafw_log
@@ -62,16 +63,24 @@ IMG_ROOT_CANDIDATES = [
     Path.cwd() / "resource" / "base" / "image",
 ]
 
-# In-memory cache shared between WC4_ScanOwnedGeneralDetails and WC4_ExportAccountBox.
-_LAST_SCANNED_DETAILS: dict[str, dict[str, Any]] = {}
+# Keep at most one snapshot, tagged with its originating Maa task. Never reuse
+# untagged data across actions (e.g. offline callers without a task_detail).
+_LAST_SCANNED_DETAILS: tuple[int | None, dict[str, dict[str, Any]]] = (None, {})
 
 
 def get_last_scanned_details() -> dict[str, dict[str, Any]]:
-    return dict(_LAST_SCANNED_DETAILS)
+    return dict(_LAST_SCANNED_DETAILS[1])
 
 
 def clear_last_scanned_details() -> None:
-    _LAST_SCANNED_DETAILS.clear()
+    global _LAST_SCANNED_DETAILS
+    _LAST_SCANNED_DETAILS = (None, {})
+
+
+def take_scanned_details(argv: CustomAction.RunArg) -> dict[str, dict[str, Any]]:
+    task_id, details = _LAST_SCANNED_DETAILS
+    clear_last_scanned_details()
+    return details if task_id is not None and task_id == scan_task_id(argv) else {}
 
 
 def _find_img_root() -> Path | None:
@@ -371,6 +380,7 @@ class ScanOwnedGeneralDetailsAction(CustomAction):
     """
 
     def run(self, context: Context, argv: CustomAction.RunArg) -> CustomAction.RunResult:
+        global _LAST_SCANNED_DETAILS
         clear_last_scanned_details()
         params = parse_json_param(getattr(argv, "custom_action_param", None))
 
@@ -507,7 +517,7 @@ class ScanOwnedGeneralDetailsAction(CustomAction):
             )
 
         if details_by_id:
-            _LAST_SCANNED_DETAILS.update(details_by_id)
+            _LAST_SCANNED_DETAILS = (scan_task_id(argv), details_by_id)
             if payload:
                 merge_general_details_into_payload(payload, details_by_id)
                 raw_json = json.dumps(payload, ensure_ascii=False, indent=2) + "\n"
@@ -519,17 +529,19 @@ class ScanOwnedGeneralDetailsAction(CustomAction):
 
 
 class ExportGeneralDetailsAction(CustomAction):
-    """Hook for `WC4_GD_ExportJson`: on Android `libwc4export.so` writes on-device; in Python Agent
-    mode parses the latest `WC4_GD_*` nodes from `maafw.log`, caches them for `WC4_ExportAccountBox`,
-    and merges into `owned_generals.json` (returning False only if no log/details are available so
-    the pipeline safely falls back to `export_general_details.ps1`)."""
+    """Merge matching log details into owned_generals.json.
+
+    Only a successful write may populate the Box cache or suppress the fallback.
+    """
 
     def run(
         self,
         context: Context,
         argv: CustomAction.RunArg,
     ) -> CustomAction.RunResult:
+        global _LAST_SCANNED_DETAILS
         del context
+        clear_last_scanned_details()
         params = parse_json_param(getattr(argv, "custom_action_param", None))
         log_override = params.get("log_path")
         log_path = Path(log_override) if log_override else find_maafw_log(PROJECT_ROOT)
@@ -549,9 +561,6 @@ class ExportGeneralDetailsAction(CustomAction):
         if not details_by_id:
             return CustomAction.RunResult(success=False)
 
-        clear_last_scanned_details()
-        _LAST_SCANNED_DETAILS.update(details_by_id)
-
         targets = _resolve_owned_json_targets(params)
         merged_any = False
         for t in targets:
@@ -559,10 +568,18 @@ class ExportGeneralDetailsAction(CustomAction):
                 continue
             try:
                 payload = json.loads(t.read_text(encoding="utf-8"))
+                if not isinstance(payload, dict) or not isinstance(payload.get("generals"), list):
+                    continue
                 merge_general_details_into_payload(payload, details_by_id)
+                if not payload.get("actual_details_count"):
+                    continue
                 atomic_write_text(t, json.dumps(payload, ensure_ascii=False, indent=2) + "\n")
                 merged_any = True
             except Exception as exc:
                 print(f"[WC4_ExportGeneralDetails] 合并写入 {t} 失败: {exc}", file=sys.stderr)
 
-        return CustomAction.RunResult(success=merged_any or bool(details_by_id))
+        if merged_any:
+            _LAST_SCANNED_DETAILS = (scan_task_id(argv), details_by_id)
+        else:
+            print("[WC4_ExportGeneralDetails] 未能将实机详情写入已有将领清单", file=sys.stderr)
+        return CustomAction.RunResult(success=merged_any)

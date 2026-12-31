@@ -18,8 +18,7 @@ $detailsById = Parse-GeneralDetailsFromLines -DoneLines $doneLines -SkillMeta $s
 
 $ownedPath = Join-Path $dirs.OutDir 'owned_generals.json'
 if (-not (Test-Path -LiteralPath $ownedPath)) {
-    Write-Output "owned_generals.json not found at $ownedPath; skipped merge."
-    exit 0
+    throw "owned_generals.json not found at $ownedPath"
 }
 $payload = Get-Content -LiteralPath $ownedPath -Raw -Encoding UTF8 | ConvertFrom-Json
 $merged = 0
@@ -40,6 +39,7 @@ foreach ($g in @($payload.generals)) {
         $merged++
     }
 }
+if ($merged -eq 0) { throw 'No matching details. Previous report kept.' }
 $nowIso = (Get-Date).ToString('yyyy-MM-ddTHH:mm:sszzz')
 if ($payload.PSObject.Properties['actual_details_scanned_at']) {
     $payload.actual_details_scanned_at = $nowIso

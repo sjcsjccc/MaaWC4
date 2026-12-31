@@ -14,11 +14,24 @@ def test_pc_release_seeds_github_without_shipping_user_settings(tmp_path, monkey
     gui = tmp_path / "gui"
     (gui / "config").mkdir(parents=True)
     (gui / "config/config.json").write_text('{"DownloadSourceIndex": 1}')
+    private_files = [
+        "account_box.json", "account_box.md", "owned_generals.json", "elite_forces.json",
+        "backup/ACCOUNT_BOX.JSON", "backup/.owned_generals.json.123.tmp",
+        "MaaWC4_account_box.md", "MaaWC4_owned_general_details.txt", "export/old-report.json",
+    ]
+    for name in private_files:
+        (gui / name).parent.mkdir(exist_ok=True)
+        (gui / name).write_text("private")
+    (gui / "libs").mkdir()
+    (gui / "libs/runtime.dll").touch()
     (gui / "MFAAvalonia.exe").touch()
     monkeypatch.setattr(package_release, "PROJECT_ROOT", tmp_path)
     with ZipFile(package_release.package_pc_zip("1.2.3", tmp_path)) as package:
         root = "MaaWC4-win-x64-v1.2.3/"
         assert root + "config/config.json" not in package.namelist()
+        assert not set(package.namelist()).intersection(root + name for name in private_files)
+        assert root + "libs/runtime.dll" in package.namelist()
+        assert (gui / "account_box.json").read_text() == "private"
         config = json.loads(package.read(root + "config/config.template.json"))
         assert config["DownloadSourceIndex"] == 0
         assert config["EnableCheckVersion"] is True

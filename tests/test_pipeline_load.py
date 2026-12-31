@@ -1255,13 +1255,8 @@ def test_powershell_export_scripts_end_to_end(tmp_path: Path) -> None:
     ]
     log_path.write_text("\n".join(log_lines) + "\n", encoding="utf-8")
 
-    for script_name in (
-        "export_owned_generals.ps1",
-        "export_general_details.ps1",
-        "export_elite_forces.ps1",
-        "export_account_box.ps1",
-    ):
-        proc = subprocess.run(
+    def run_script(script_name):
+        return subprocess.run(
             [
                 ps_exe,
                 "-NoProfile",
@@ -1277,6 +1272,14 @@ def test_powershell_export_scripts_end_to_end(tmp_path: Path) -> None:
             errors="replace",
             check=False,
         )
+
+    for script_name in (
+        "export_owned_generals.ps1",
+        "export_general_details.ps1",
+        "export_elite_forces.ps1",
+        "export_account_box.ps1",
+    ):
+        proc = run_script(script_name)
         assert proc.returncode == 0, f"{script_name} failed:\nSTDOUT:{proc.stdout}\nSTDERR:{proc.stderr}"
 
     owned = json.loads((tmp_path / "owned_generals.json").read_text(encoding="utf-8"))
@@ -1307,4 +1310,17 @@ def test_powershell_export_scripts_end_to_end(tmp_path: Path) -> None:
     # Medal-boosted Lv.5 that is still upgradeable must NOT be marked 满级
     assert "振奋 Lv.5(红/加成)" in md
     assert "振奋 Lv.5(红/加成/满级)" not in md
+
+    # Missing merge target and a newer standalone scan must not report Box success.
+    (tmp_path / "owned_generals.json").unlink()
+    assert run_script("export_general_details.ps1").returncode != 0
+    with log_path.open("a", encoding="utf-8") as f:
+        f.write('PipelineTask node done [{"name":"WC4_ScanOwnedGenerals"}]\n')
+        f.write('PipelineTask node done [{"name":"WC4_ScanGenAnchorRecruit"}]\n')
+        f.write('PipelineTask node done [{"name":"WC4_ScanGen_manstein"}]\n')
+    assert run_script("export_account_box.ps1").returncode != 0
+    log_path.write_text("no scans here", encoding="utf-8")
+    assert run_script("export_account_box.ps1").returncode != 0
+    assert json.loads((tmp_path / "account_box.json").read_text(encoding="utf-8")) == box
+    assert (tmp_path / "account_box.md").read_text(encoding="utf-8") == md
 

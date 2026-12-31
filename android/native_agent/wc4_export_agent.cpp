@@ -329,6 +329,8 @@ struct GeneralDetail {
 
 struct ParsedRun {
     std::string start_marker = "FULL_LOG";
+    bool generals_finished = false;
+    bool elite_finished = false;
     int hq_level = 0;  // 0 = unknown
     std::set<std::string> owned_ids;
     std::map<std::string, int> elite_levels;  // -1 = Unknown, >=1 = level
@@ -361,12 +363,12 @@ void flush_detail(
     cur = GeneralDetail{};
 }
 
-// Fast single-pass streaming marker search + scoped parse (handles 100MB+ logs in ~100ms).
+// Streaming marker search followed by parsing only the selected run.
 enum class ParseMode {
-    kLatestAny,       // Box run unless a standalone run started after WC4_ScanBoxFinish
-    kOwnedGenerals,   // Latest WC4_ScanGenAnchorRecruit (fallback: WC4_ScanBoxStartMarker)
-    kGeneralDetails,  // Latest Generals+Details run, or standalone WC4_GD_Entry after prior export
-    kEliteForces,     // Latest WC4_ScanEliteAnchor (fallback: WC4_ScanBoxStartMarker)
+    kLatestAny,
+    kOwnedGenerals,
+    kGeneralDetails,
+    kEliteForces,
 };
 
 ParsedRun parse_log(
@@ -376,110 +378,54 @@ ParsedRun parse_log(
     std::ifstream ifs(log_path, std::ios::binary);
     if (!ifs) return res;
 
-    static const std::array<const char*, 9> kTracked = {
-        "WC4_ScanBoxStartMarker",
-        "WC4_ScanBoxFinish",
-        "WC4_ScanGenAnchorRecruit",
-        "WC4_GD_Entry",
-        "WC4_GD_ExportJson",
-        "WC4_GD_ExportSkipped",
-        "WC4_ScanEliteAnchor",
-        "WC4_ScanEliteExportJson",
-        "WC4_ScanEliteExit",
-    };
-    std::map<std::string, std::streamoff> last_pos;
-    for (const char* mk : kTracked) last_pos[mk] = -1;
-
+    // Same boundaries as agent/custom/log_parser.py. A Box invokes phases in
+    // order, never through a standalone task entry. An abort may omit Finish.
+    std::streamoff start_off = 0;
+    bool in_box = false;
+    int phase = 0;
     std::string line;
     line.reserve(2048);
     while (true) {
-        std::streamoff pos = ifs.tellg();
+        const std::streamoff pos = ifs.tellg();
         if (!std::getline(ifs, line)) break;
         if (line.find("PipelineTask node done") == std::string::npos) continue;
         if (line.find("CommandAction") != std::string::npos) continue;
-        for (const char* mk : kTracked) {
-            const std::string needle = std::string("\"name\":\"") + mk + "\"";
-            if (line.find(needle) != std::string::npos) {
-                last_pos[mk] = pos;
-            }
+        const std::string node = extract_json_str(line, "name");
+        if (node == "WC4_ScanAccountBox" || node == "WC4_ScanOwnedGenerals" ||
+            node == "WC4_ScanEliteForces" || node == "WC4_ScanBoxStartMarker") {
+            start_off = pos;
+            res.start_marker = node;
+            in_box = node == "WC4_ScanBoxStartMarker";
+            phase = 0;
+            continue;
         }
-    }
+        if (node == "WC4_ScanBoxFinish") {
+            in_box = false;
+            phase = 0;
+            continue;
+        }
+        int next_phase = 0;
+        if (node == "WC4_ScanGenAnchorRecruit") next_phase = 1;
+        else if (node == "WC4_GD_Entry") next_phase = 2;
+        else if (node == "WC4_ScanEliteAnchor") next_phase = 3;
+        else {
+            if (phase == 0 && starts_with(node, "WC4_ScanGen_")) phase = 1;
+            if (starts_with(node, "WC4_ScanElite_") && node.find("_Lv") != std::string::npos) phase = 3;
+            continue;
+        }
 
-    const std::streamoff box_start = last_pos["WC4_ScanBoxStartMarker"];
-    const std::streamoff box_end = last_pos["WC4_ScanBoxFinish"];
-    const std::streamoff gen_start = last_pos["WC4_ScanGenAnchorRecruit"];
-    const std::streamoff gd_start = last_pos["WC4_GD_Entry"];
-    const std::streamoff gd_end = std::max(last_pos["WC4_GD_ExportJson"], last_pos["WC4_GD_ExportSkipped"]);
-    const std::streamoff elite_start = last_pos["WC4_ScanEliteAnchor"];
-    const std::streamoff elite_end = std::max(last_pos["WC4_ScanEliteExportJson"], last_pos["WC4_ScanEliteExit"]);
-
-    std::streamoff start_off = 0;
-    auto pick_marker = [&](std::streamoff off, const char* name) {
-        start_off = off;
-        res.start_marker = name;
-    };
-
-    if (mode == ParseMode::kOwnedGenerals) {
-        if (gen_start >= 0) {
-            pick_marker(gen_start, "WC4_ScanGenAnchorRecruit");
-        } else if (box_start >= 0) {
-            pick_marker(box_start, "WC4_ScanBoxStartMarker");
+        const bool follows_recruit = phase == 1 && next_phase == 2;
+        const bool new_run = !(in_box && next_phase > phase) && !follows_recruit;
+        if (new_run) in_box = false;
+        if (new_run ||
+            (mode == ParseMode::kOwnedGenerals && next_phase == 1) ||
+            (mode == ParseMode::kEliteForces && next_phase == 3) ||
+            (mode == ParseMode::kGeneralDetails &&
+             (next_phase == 1 || (next_phase == 2 && !follows_recruit)))) {
+            start_off = pos;
+            res.start_marker = node;
         }
-    } else if (mode == ParseMode::kEliteForces) {
-        if (elite_start >= 0) {
-            pick_marker(elite_start, "WC4_ScanEliteAnchor");
-        } else if (box_start >= 0) {
-            pick_marker(box_start, "WC4_ScanBoxStartMarker");
-        }
-    } else if (mode == ParseMode::kGeneralDetails) {
-        if (gd_start >= 0 && gen_start >= 0) {
-            // If a standalone WC4_GD_Entry happened after a completed Box/Generals export,
-            // don't rewind into the earlier Recruit list.
-            if ((gd_end >= gen_start && gd_start > gd_end) ||
-                (box_end >= gen_start && gd_start > box_end)) {
-                pick_marker(gd_start, "WC4_GD_Entry");
-            } else {
-                pick_marker(gen_start, "WC4_ScanGenAnchorRecruit");
-            }
-        } else if (gen_start >= 0) {
-            pick_marker(gen_start, "WC4_ScanGenAnchorRecruit");
-        } else if (gd_start >= 0) {
-            pick_marker(gd_start, "WC4_GD_Entry");
-        } else if (box_start >= 0) {
-            pick_marker(box_start, "WC4_ScanBoxStartMarker");
-        }
-    } else {
-        std::streamoff min_after = 0;
-        bool decided = false;
-        if (box_start >= 0) {
-            const std::streamoff latest_other = std::max(gen_start, std::max(gd_start, elite_start));
-            if (box_end < box_start || latest_other <= box_end) {
-                pick_marker(box_start, "WC4_ScanBoxStartMarker");
-                decided = true;
-            } else {
-                min_after = box_end + 1;
-            }
-        }
-        if (!decided) {
-            const bool has_gen = (gen_start >= min_after);
-            const bool has_gd = (gd_start >= min_after);
-            const bool has_elite = (elite_start >= min_after);
-            if (has_gen && (!has_elite || gen_start > elite_start)) {
-                if (has_gd && gd_end >= gen_start && gd_start > gd_end) {
-                    pick_marker(gd_start, "WC4_GD_Entry");
-                } else {
-                    pick_marker(gen_start, "WC4_ScanGenAnchorRecruit");
-                }
-            } else if (has_elite) {
-                if (has_gd && elite_end >= elite_start && gd_start > elite_end) {
-                    pick_marker(gd_start, "WC4_GD_Entry");
-                } else {
-                    pick_marker(elite_start, "WC4_ScanEliteAnchor");
-                }
-            } else if (has_gd) {
-                pick_marker(gd_start, "WC4_GD_Entry");
-            }
-        }
+        phase = next_phase;
     }
 
     ifs.clear();
@@ -495,6 +441,8 @@ ParsedRun parse_log(
         if (line.find("CommandAction") != std::string::npos) continue;
         const std::string node = extract_json_str(line, "name");
         if (node.empty()) continue;
+        if (node == "WC4_ScanGenFinish") res.generals_finished = true;
+        if (node == "WC4_ScanEliteFinish") res.elite_finished = true;
 
         if (d1 < 0 && starts_with(node, "WC4_ScanBoxHqD1_") && node.size() == 17 &&
             node[16] >= '1' && node[16] <= '9') {
@@ -525,12 +473,12 @@ ParsedRun parse_log(
                     int lv_val = -2;
                     if (lv_str == "Unknown") {
                         lv_val = -1;
-                    } else if (!lv_str.empty() &&
+                    } else if (!lv_str.empty() && lv_str.size() <= 2 &&
                                std::all_of(lv_str.begin(), lv_str.end(),
                                            [](unsigned char c) { return std::isdigit(c); })) {
                         lv_val = std::stoi(lv_str);
                     }
-                    if (lv_val >= -1) {
+                    if (lv_val == -1 || (lv_val >= 1 && lv_val <= 12)) {
                         auto it = res.elite_levels.find(uid);
                         if (it == res.elite_levels.end() || lv_val > it->second) {
                             res.elite_levels[uid] = lv_val;
@@ -626,9 +574,8 @@ std::string write_output_file(
         if (ofs) {
             ofs.write(content.data(), static_cast<std::streamsize>(content.size()));
             ofs.flush();
-            const bool ok = ofs.good();
             ofs.close();
-            if (ok && std::rename(tmp.c_str(), full.c_str()) == 0) {
+            if (ofs.good() && std::rename(tmp.c_str(), full.c_str()) == 0) {
                 return full;
             }
             std::remove(tmp.c_str());
@@ -1255,117 +1202,76 @@ std::string build_account_box_md(
     return ss.str();
 }
 
+// Both AgentServer and the Linux regression CLI use the same write/error path.
+bool export_scan(const std::string& log_path, ParseMode mode, const std::string& out_dir) {
+    if (log_path.empty()) {
+        std::cerr << "[wc4-export] maafw.log not found\n";
+        return false;
+    }
+    auto run = parse_log(log_path, mode);
+    // Match the renderer's raw-ID fallback only when the catalog itself is unavailable.
+    auto has_hits = [](const auto& catalog, const auto& hits) {
+        if (catalog.empty()) return !hits.empty();
+        return std::any_of(catalog.begin(), catalog.end(),
+                           [&](const auto& item) { return hits.count(item.id) != 0; });
+    };
+    auto save = [&](const std::string& name, const std::string& text) {
+        const auto path = write_output_file(name, text, out_dir);
+        if (path.empty()) {
+            std::cerr << "[wc4-export] failed to write " << name << std::endl;
+            return false;
+        }
+        std::cout << "[wc4-export] " << path << std::endl;
+        return true;
+    };
+
+    if (mode == ParseMode::kEliteForces) {
+        auto catalog = load_elite_catalog();
+        if (!run.elite_finished && !has_hits(catalog, run.elite_levels)) return false;
+        return save("MaaWC4_elite_forces.json", build_elite_forces_json(run, catalog));
+    }
+
+    auto roster = load_roster();
+    if (mode == ParseMode::kGeneralDetails && !has_hits(roster, run.details_by_id)) {
+        std::cerr << "[wc4-export] no general details in this scan\n";
+        return false;
+    }
+    if (run.owned_ids.empty() && !run.details_by_id.empty() && mode != ParseMode::kOwnedGenerals) {
+        // Only a standalone carousel scan may reuse a previous roster.
+        if (mode == ParseMode::kGeneralDetails && run.start_marker == "WC4_GD_Entry") {
+            merge_existing_owned_ids(run.owned_ids, roster, out_dir);
+        }
+        for (const auto& kv : run.details_by_id) run.owned_ids.insert(kv.first);
+    }
+    if (roster.empty() && !run.owned_ids.empty()) {
+        std::cerr << "[wc4-export] WARNING: roster.json not found; falling back to raw general IDs\n";
+    }
+    auto skills = load_skills_meta();
+    if (mode == ParseMode::kOwnedGenerals || mode == ParseMode::kGeneralDetails) {
+        if (!run.generals_finished && !has_hits(roster, run.owned_ids)) return false;
+        if (mode == ParseMode::kGeneralDetails &&
+            std::none_of(run.owned_ids.begin(), run.owned_ids.end(),
+                         [&](const auto& id) { return run.details_by_id.count(id) != 0; })) return false;
+        return save("MaaWC4_owned_generals.json", build_owned_generals_json(run, roster, skills));
+    }
+
+    auto catalog = load_elite_catalog();
+    if (catalog.empty() && !run.elite_levels.empty()) {
+        std::cerr << "[wc4-export] WARNING: catalog.json not found; falling back to raw elite unit IDs\n";
+    }
+    if (!run.hq_level && !has_hits(roster, run.owned_ids) && !has_hits(catalog, run.elite_levels)) {
+        std::cerr << "[wc4-export] no Box data in this scan; keeping previous reports\n";
+        return false;
+    }
+    return save("MaaWC4_account_box.json", build_account_box_json(run, roster, catalog, skills)) &&
+           save("MaaWC4_account_box.md", build_account_box_md(run, roster, catalog, skills));
+}
+
 #ifndef WC4_EXPORT_CLI_TEST
-MaaBool run_export_owned_generals(
+template <ParseMode Mode>
+MaaBool run_export(
     MaaContext*, MaaTaskId, const char*, const char*, const char*, MaaRecoId, const MaaRect*, void*) {
-    const std::string log_path = resolve_log_path();
-    if (log_path.empty()) {
-        std::cerr << "[wc4-export] maafw.log not found\n";
-        return 0;
-    }
-    auto run = parse_log(log_path, ParseMode::kOwnedGenerals);
-    auto roster = load_roster();
-    if (roster.empty() && !run.owned_ids.empty()) {
-        std::cerr << "[wc4-export] WARNING: roster.json not found; falling back to raw general IDs ("
-                  << run.owned_ids.size() << ")\n";
-    }
-    auto skills = load_skills_meta();
-    const std::string out = write_output_file(
-        "MaaWC4_owned_generals.json", build_owned_generals_json(run, roster, skills));
-    if (out.empty()) {
-        std::cerr << "[wc4-export] failed to write MaaWC4_owned_generals.json\n";
-        return 0;
-    }
-    std::cout << "[wc4-export] 已导出已有将领 (" << run.owned_ids.size() << "): " << out << std::endl;
-    return 1;
-}
-
-MaaBool run_export_general_details(
-    MaaContext*, MaaTaskId, const char*, const char*, const char*, MaaRecoId, const MaaRect*, void*) {
-    const std::string log_path = resolve_log_path();
-    if (log_path.empty()) {
-        std::cerr << "[wc4-export] maafw.log not found\n";
-        return 0;
-    }
-    auto run = parse_log(log_path, ParseMode::kGeneralDetails);
-    auto roster = load_roster();
-    if (run.owned_ids.empty()) {
-        merge_existing_owned_ids(run.owned_ids, roster);
-        for (const auto& kv : run.details_by_id) run.owned_ids.insert(kv.first);
-    }
-    if (roster.empty() && !run.owned_ids.empty()) {
-        std::cerr << "[wc4-export] WARNING: roster.json not found; falling back to raw general IDs ("
-                  << run.owned_ids.size() << ")\n";
-    }
-    auto skills = load_skills_meta();
-    const std::string out = write_output_file(
-        "MaaWC4_owned_generals.json", build_owned_generals_json(run, roster, skills));
-    if (out.empty()) {
-        std::cerr << "[wc4-export] failed to write MaaWC4_owned_generals.json\n";
-        return 0;
-    }
-    std::cout << "[wc4-export] 已合并实机星级与技能 (" << run.details_by_id.size() << "): " << out
-              << std::endl;
-    return 1;
-}
-
-MaaBool run_export_elite_forces(
-    MaaContext*, MaaTaskId, const char*, const char*, const char*, MaaRecoId, const MaaRect*, void*) {
-    const std::string log_path = resolve_log_path();
-    if (log_path.empty()) {
-        std::cerr << "[wc4-export] maafw.log not found\n";
-        return 0;
-    }
-    auto run = parse_log(log_path, ParseMode::kEliteForces);
-    auto catalog = load_elite_catalog();
-    if (catalog.empty() && !run.elite_levels.empty()) {
-        std::cerr << "[wc4-export] WARNING: catalog.json not found; falling back to raw elite unit IDs ("
-                  << run.elite_levels.size() << ")\n";
-    }
-    const std::string out = write_output_file(
-        "MaaWC4_elite_forces.json", build_elite_forces_json(run, catalog));
-    if (out.empty()) {
-        std::cerr << "[wc4-export] failed to write MaaWC4_elite_forces.json\n";
-        return 0;
-    }
-    std::cout << "[wc4-export] 已导出精英部队 (" << run.elite_levels.size() << "): " << out
-              << std::endl;
-    return 1;
-}
-
-MaaBool run_export_account_box(
-    MaaContext*, MaaTaskId, const char*, const char*, const char*, MaaRecoId, const MaaRect*, void*) {
-    const std::string log_path = resolve_log_path();
-    if (log_path.empty()) {
-        std::cerr << "[wc4-export] maafw.log not found\n";
-        return 0;
-    }
-    auto run = parse_log(log_path, ParseMode::kLatestAny);
-    if (run.owned_ids.empty()) {
-        for (const auto& kv : run.details_by_id) run.owned_ids.insert(kv.first);
-    }
-    auto roster = load_roster();
-    auto catalog = load_elite_catalog();
-    if (roster.empty() && !run.owned_ids.empty()) {
-        std::cerr << "[wc4-export] WARNING: roster.json not found; falling back to raw general IDs ("
-                  << run.owned_ids.size() << ")\n";
-    }
-    if (catalog.empty() && !run.elite_levels.empty()) {
-        std::cerr << "[wc4-export] WARNING: catalog.json not found; falling back to raw elite unit IDs ("
-                  << run.elite_levels.size() << ")\n";
-    }
-    auto skills = load_skills_meta();
-    const std::string out_j = write_output_file(
-        "MaaWC4_account_box.json", build_account_box_json(run, roster, catalog, skills));
-    const std::string out_m = write_output_file(
-        "MaaWC4_account_box.md", build_account_box_md(run, roster, catalog, skills));
-    if (out_j.empty()) {
-        std::cerr << "[wc4-export] failed to write MaaWC4_account_box.json\n";
-        return 0;
-    }
-    std::cout << "[wc4-export] 已导出账号 Box: " << out_j
-              << (out_m.empty() ? "" : (" & " + out_m)) << std::endl;
-    return 1;
+    return export_scan(resolve_log_path(), Mode, "");
 }
 #endif
 
@@ -1377,39 +1283,13 @@ int main(int argc, char** argv) {
         std::cerr << "Usage: wc4_export_cli <maafw.log> <out_dir> [box|generals|details|elite]\n";
         return 2;
     }
-    const std::string mode_arg = (argc >= 4) ? argv[3] : "box";
-    auto roster = load_roster();
-    auto catalog = load_elite_catalog();
-    auto skills = load_skills_meta();
-
-    if (mode_arg == "generals") {
-        auto run = parse_log(argv[1], ParseMode::kOwnedGenerals);
-        write_output_file("MaaWC4_owned_generals.json", build_owned_generals_json(run, roster, skills), argv[2]);
-        std::cout << "owned=" << run.owned_ids.size() << std::endl;
-    } else if (mode_arg == "details") {
-        auto run = parse_log(argv[1], ParseMode::kGeneralDetails);
-        if (run.owned_ids.empty()) {
-            merge_existing_owned_ids(run.owned_ids, roster, argv[2]);
-            for (const auto& kv : run.details_by_id) run.owned_ids.insert(kv.first);
-        }
-        write_output_file("MaaWC4_owned_generals.json", build_owned_generals_json(run, roster, skills), argv[2]);
-        std::cout << "owned=" << run.owned_ids.size() << " details=" << run.details_by_id.size() << std::endl;
-    } else if (mode_arg == "elite") {
-        auto run = parse_log(argv[1], ParseMode::kEliteForces);
-        write_output_file("MaaWC4_elite_forces.json", build_elite_forces_json(run, catalog), argv[2]);
-        std::cout << "elite=" << run.elite_levels.size() << std::endl;
-    } else {
-        auto run = parse_log(argv[1], ParseMode::kLatestAny);
-        if (run.owned_ids.empty()) {
-            for (const auto& kv : run.details_by_id) run.owned_ids.insert(kv.first);
-        }
-        write_output_file("MaaWC4_account_box.json", build_account_box_json(run, roster, catalog, skills), argv[2]);
-        write_output_file("MaaWC4_account_box.md", build_account_box_md(run, roster, catalog, skills), argv[2]);
-        std::cout << "HQ=" << run.hq_level << " owned=" << run.owned_ids.size()
-                  << " details=" << run.details_by_id.size() << " elite=" << run.elite_levels.size()
-                  << std::endl;
-    }
-    return 0;
+    const std::string arg = (argc >= 4) ? argv[3] : "box";
+    ParseMode mode = ParseMode::kLatestAny;
+    if (arg == "generals") mode = ParseMode::kOwnedGenerals;
+    else if (arg == "details") mode = ParseMode::kGeneralDetails;
+    else if (arg == "elite") mode = ParseMode::kEliteForces;
+    else if (arg != "box") return 2;
+    return export_scan(argv[1], mode, argv[2]) ? 0 : 1;
 }
 #else
 int main(int argc, char** argv) {
@@ -1418,10 +1298,10 @@ int main(int argc, char** argv) {
         return 2;
     }
     const char* identifier = argv[argc - 1];
-    MaaAgentServerRegisterCustomAction("WC4_ExportOwnedGenerals", &run_export_owned_generals, nullptr);
-    MaaAgentServerRegisterCustomAction("WC4_ExportGeneralDetails", &run_export_general_details, nullptr);
-    MaaAgentServerRegisterCustomAction("WC4_ExportEliteForces", &run_export_elite_forces, nullptr);
-    MaaAgentServerRegisterCustomAction("WC4_ExportAccountBox", &run_export_account_box, nullptr);
+    MaaAgentServerRegisterCustomAction("WC4_ExportOwnedGenerals", &run_export<ParseMode::kOwnedGenerals>, nullptr);
+    MaaAgentServerRegisterCustomAction("WC4_ExportGeneralDetails", &run_export<ParseMode::kGeneralDetails>, nullptr);
+    MaaAgentServerRegisterCustomAction("WC4_ExportEliteForces", &run_export<ParseMode::kEliteForces>, nullptr);
+    MaaAgentServerRegisterCustomAction("WC4_ExportAccountBox", &run_export<ParseMode::kLatestAny>, nullptr);
 
     if (!MaaAgentServerStartUp(identifier)) {
         std::cerr << "[wc4-export] MaaAgentServerStartUp failed for identifier=" << identifier << "\n";

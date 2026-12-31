@@ -52,6 +52,9 @@ foreach ($e in $roster) {
     }
 }
 
+if ($gens.Count -eq 0 -and -not ($doneLines -match '"name":"WC4_ScanGenFinish"')) {
+    throw 'No completed general scan. Previous report kept.'
+}
 $payload = [ordered]@{
     scanned_at    = (Get-Date -Format 'yyyy-MM-ddTHH:mm:ssK')
     total_catalog = $roster.Count

@@ -66,12 +66,13 @@ def _sample_mixed_log() -> str:
     ) + "\n"
 
 
-def test_native_agent_cpp_parity_with_python(tmp_path: Path) -> None:
+@pytest.fixture(scope="module")
+def native_cli(tmp_path_factory) -> Path:
     compiler = _find_posix_cpp_compiler()
     if compiler is None:
         pytest.skip("Native POSIX C++17 compiler not available on this host")
 
-    bin_path = tmp_path / "wc4_export_cli"
+    bin_path = tmp_path_factory.mktemp("bin") / "wc4_export_cli"
     subprocess.run(
         [
             compiler,
@@ -87,6 +88,11 @@ def test_native_agent_cpp_parity_with_python(tmp_path: Path) -> None:
         ],
         check=True,
     )
+    return bin_path
+
+
+def test_native_agent_cpp_parity_with_python(tmp_path: Path, native_cli: Path) -> None:
+    bin_path = native_cli
 
     log_text = _sample_mixed_log()
     log_path = tmp_path / "maafw.log"
@@ -145,6 +151,43 @@ def test_native_agent_cpp_parity_with_python(tmp_path: Path) -> None:
     assert fb_box["generals"]["roster_missing_fallback"] is True
     assert fb_box["elite_forces"]["catalog_missing_fallback"] is True
     assert {g["id"] for g in fb_box["generals"]["list"]} == {"guderian", "konev"}
+
+
+@pytest.mark.parametrize("nodes, expected_ids, expected_elite", [
+    (["ScanOwnedGenerals", "ScanGenAnchorRecruit", "ScanGen_manstein"], {"manstein"}, {}),
+    (["ScanGenAnchorRecruit", "ScanGen_manstein"], {"manstein"}, {}),
+    (["ScanEliteForces", "ScanEliteAnchor", "ScanElite_spitfire_Lv2"], set(), {"spitfire": 2}),
+    (["GD_Entry", "GD_Start", "GD_FaceT1_manstein", "GD_Done"], {"manstein"}, {}),
+])
+def test_native_interrupted_run(tmp_path, native_cli, nodes, expected_ids, expected_elite):
+    log = tmp_path / "maafw.log"
+    text = _sample_mixed_log() + "".join(
+        'PipelineTask node done [{"name":"WC4_' + node + '"}]\n' for node in nodes
+    )
+    log.write_text(text, encoding="utf-8")
+    subprocess.run([str(native_cli), str(log), str(tmp_path), "box"], cwd=PROJECT_ROOT, check=True)
+    box = json.loads((tmp_path / "MaaWC4_account_box.json").read_text(encoding="utf-8"))
+    assert box["account"]["hq_level"] is None
+    assert {g["id"] for g in box["generals"]["list"]} == expected_ids
+    assert {e["id"]: e["level"] for e in box["elite_forces"]["unlocked_units"]} == expected_elite
+
+
+def test_native_export_failures(tmp_path, native_cli):
+    log = tmp_path / "maafw.log"
+    log.write_text("no scan", encoding="utf-8")
+    report = tmp_path / "MaaWC4_account_box.json"
+    report.write_text("previous report")
+    command = [str(native_cli), str(log), str(tmp_path), "box"]
+    assert subprocess.run(command, cwd=PROJECT_ROOT).returncode != 0
+    assert report.read_text() == "previous report"
+    # A node-shaped line with no matching catalog entry is not a scan result.
+    log.write_text('PipelineTask node done [{"name":"WC4_ScanGen_invalid_id"}]\n')
+    assert subprocess.run(command, cwd=PROJECT_ROOT).returncode != 0
+    assert report.read_text() == "previous report"
+    # A directory in the way of the final rename simulates an unwritable Markdown target.
+    log.write_text(_sample_mixed_log(), encoding="utf-8")
+    (tmp_path / "MaaWC4_account_box.md").mkdir()
+    assert subprocess.run(command, cwd=PROJECT_ROOT).returncode != 0
 
 
 def test_build_native_agent_resolve_ndk_bin_missing(tmp_path: Path) -> None:

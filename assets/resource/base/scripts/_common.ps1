@@ -72,9 +72,11 @@ function Read-DoneLinesSinceMarker {
         [string]$LogPath,
         [string]$MarkerName
     )
-    $needle = '"name":"' + $MarkerName + '"'
     $enc = [System.Text.Encoding]::UTF8
-    $startLine = 0
+    $startLine = -1
+    $inBox = $false
+    $phase = 0
+    $phases = @{ WC4_ScanGenAnchorRecruit = 1; WC4_GD_Entry = 2; WC4_ScanEliteAnchor = 3 }
 
     # Pass 1: streaming scan (FileShare.ReadWrite so active maafw.log locks never fail)
     $fs = [System.IO.FileStream]::new(
@@ -88,8 +90,30 @@ function Read-DoneLinesSinceMarker {
         try {
             $idx = 0
             while ($null -ne ($ln = $sr.ReadLine())) {
-                if ($ln.Contains('PipelineTask node done') -and -not $ln.Contains('CommandAction') -and $ln.Contains($needle)) {
-                    $startLine = $idx
+                if ($ln.Contains('PipelineTask node done') -and -not $ln.Contains('CommandAction') -and
+                    $ln -cmatch '"name":"(WC4_[^"]+)"') {
+                    $node = $Matches[1]
+                    # Task entry nodes and out-of-order phases supersede even an unfinished Box.
+                    if ($node -in @('WC4_ScanAccountBox','WC4_ScanOwnedGenerals','WC4_ScanEliteForces','WC4_ScanBoxStartMarker')) {
+                        $inBox = $node -eq 'WC4_ScanBoxStartMarker'
+                        $phase = 0
+                        $startLine = -1
+                    } elseif ($node -eq 'WC4_ScanBoxFinish') {
+                        $inBox = $false
+                        $phase = 0
+                    } elseif ($phases.ContainsKey($node)) {
+                        $nextPhase = $phases[$node]
+                        if (-not ($inBox -and $nextPhase -gt $phase) -and -not ($phase -eq 1 -and $nextPhase -eq 2)) {
+                            $startLine = -1
+                            $inBox = $false
+                        }
+                        $phase = $nextPhase
+                    } elseif ($phase -eq 0 -and $node.StartsWith('WC4_ScanGen_')) {
+                        $phase = 1
+                    } elseif ($node.StartsWith('WC4_ScanElite_') -and $node.Contains('_Lv')) {
+                        $phase = 3
+                    }
+                    if ($node -eq $MarkerName) { $startLine = $idx }
                 }
                 $idx++
             }
@@ -100,7 +124,9 @@ function Read-DoneLinesSinceMarker {
         $fs.Dispose()
     }
 
-    # Pass 2: collect only PipelineTask node-done lines from $startLine onward
+    if ($startLine -lt 0) { throw "No $MarkerName in the latest scan. Previous reports kept." }
+    $endLine = $idx
+    # Only read the range seen in pass 1, even if another task has since started.
     $result = [System.Collections.Generic.List[string]]::new()
     $fs2 = [System.IO.FileStream]::new(
         $LogPath,
@@ -112,7 +138,7 @@ function Read-DoneLinesSinceMarker {
         $sr2 = [System.IO.StreamReader]::new($fs2, $enc, $true)
         try {
             $idx = 0
-            while ($null -ne ($ln = $sr2.ReadLine())) {
+            while ($idx -lt $endLine -and $null -ne ($ln = $sr2.ReadLine())) {
                 if ($idx -ge $startLine -and $ln.Contains('PipelineTask node done') -and -not $ln.Contains('CommandAction')) {
                     $result.Add($ln)
                 }

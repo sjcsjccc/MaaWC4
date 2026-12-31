@@ -75,14 +75,20 @@ def export_box_from_log(input_path: Path, out_dir: Path) -> tuple[Path, Path, di
         catalog,
         hq_level=parsed["hq_level"],
     )
+    # Check catalog matches, not just raw node strings or the presence of a start marker.
+    summary = payload["summary"]
+    if not (summary["hq_level"] or summary["owned_generals"] or summary["unlocked_elite_forces"]):
+        raise ValueError("最近一次扫描没有可识别的等级、将领或精英部队，已保留原有报告")
     payload = enrich_account_box(payload)
     merge_general_details_into_payload(payload, parsed["details_by_id"])
 
+    raw_json = json.dumps(payload, ensure_ascii=False, indent=2) + "\n"
+    raw_md = render_account_box_markdown(payload)
     out_dir.mkdir(parents=True, exist_ok=True)
     json_path = out_dir / "account_box.json"
     md_path = out_dir / "account_box.md"
-    atomic_write_text(json_path, json.dumps(payload, ensure_ascii=False, indent=2) + "\n")
-    atomic_write_text(md_path, render_account_box_markdown(payload))
+    atomic_write_text(json_path, raw_json)
+    atomic_write_text(md_path, raw_md)
     return json_path, md_path, payload
 
 
@@ -99,7 +105,10 @@ def main() -> int:
     )
     args = parser.parse_args()
 
-    json_path, md_path, payload = export_box_from_log(args.input, args.out_dir)
+    try:
+        json_path, md_path, payload = export_box_from_log(args.input, args.out_dir)
+    except (ValueError, OSError, zipfile.BadZipFile) as exc:
+        parser.error(str(exc))
     hq = payload["account"]["hq_level"]
     gen_cnt = payload["generals"]["owned_count"]
     det_cnt = payload.get("actual_details_count", 0)

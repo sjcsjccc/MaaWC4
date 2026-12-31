@@ -137,6 +137,9 @@ foreach ($e in $cat) {
     }
 }
 
+if ($null -eq $hqLv -and $gens.Count -eq 0 -and $unlocked.Count -eq 0) {
+    throw 'No valid Box data. Previous reports kept.'
+}
 $ts = Get-Date -Format 'yyyy-MM-ddTHH:mm:ssK'
 $payload = [ordered]@{
     schema_version = 1

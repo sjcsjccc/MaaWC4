@@ -28,7 +28,7 @@ _RE_NAME = re.compile(r'"name":"([^"]+)"')
 _RE_D1 = re.compile(r"^WC4_ScanBoxHqD1_([1-9])$")
 _RE_D2 = re.compile(r"^WC4_ScanBoxHqD2_([0-9])$")
 _RE_GEN = re.compile(r"^WC4_ScanGen_([a-z0-9_]+)$")
-_RE_ELITE = re.compile(r"^WC4_ScanElite_([a-z0-9_]+)_Lv([0-9]+|Unknown)$")
+_RE_ELITE = re.compile(r"^WC4_ScanElite_([a-z0-9_]+)_Lv([1-9]|1[0-2]|Unknown)$")
 _RE_GD_FACE = re.compile(r"^WC4_GD_Face(?:T[1-3])?_([a-z0-9_]+)$")
 _RE_GD_STAR = re.compile(r"^WC4_GD_Star_(infantry|armor|artillery|navy|air|marching)_([1-6])$")
 _RE_GD_SLOT = re.compile(r"^WC4_GD_S([1-5])_(Present|Custom|Boost|Upg|Lv_[1-5]|Sk[RB]_[a-z0-9_]+)$")
@@ -52,97 +52,54 @@ def load_skills_meta(skills_catalog_path: Path | None = None) -> dict[str, dict[
     }
 
 
+_TASK_ENTRIES = {"WC4_ScanAccountBox", "WC4_ScanOwnedGenerals", "WC4_ScanEliteForces"}
+_PHASES = {"WC4_ScanGenAnchorRecruit": 1, "WC4_GD_Entry": 2, "WC4_ScanEliteAnchor": 3}
+
+
 def find_latest_run_start(lines: list[str], *, mode: str = "latest_any") -> tuple[int, str]:
-    """Locate the start line index of the latest scan run.
+    """Bound all modes to one run, including when an earlier Box was interrupted.
 
-    `mode`:
-      - `"latest_any"`: Box run unless a standalone run started after `WC4_ScanBoxFinish`.
-      - `"owned_generals"`: Latest `WC4_ScanGenAnchorRecruit` (fallback: `WC4_ScanBoxStartMarker`).
-      - `"general_details"`: Latest Generals+Details run, or standalone `WC4_GD_Entry` after export.
-      - `"elite_forces"`: Latest `WC4_ScanEliteAnchor` (fallback: `WC4_ScanBoxStartMarker`).
+    Box reuses the three phases in order, without the standalone task entry nodes.
+    A standalone recruit scan may likewise continue into details. Repeated or
+    reversed anchors are new runs even on older logs without explicit entries.
+    Keep this selection in sync with parse_log() in wc4_export_agent.cpp.
     """
-    tracked = (
-        "WC4_ScanBoxStartMarker",
-        "WC4_ScanBoxFinish",
-        "WC4_ScanGenAnchorRecruit",
-        "WC4_GD_Entry",
-        "WC4_GD_ExportJson",
-        "WC4_GD_ExportSkipped",
-        "WC4_ScanEliteAnchor",
-        "WC4_ScanEliteExportJson",
-        "WC4_ScanEliteExit",
-    )
-    needles = {m: f'"name":"{m}"' for m in tracked}
-    last_idx: dict[str, int] = {m: -1 for m in tracked}
-
-    for i, ln in enumerate(lines):
-        if "PipelineTask node done" not in ln or "CommandAction" in ln:
+    start = (0, "FULL_LOG")
+    in_box = False
+    phase = 0
+    for i, line in enumerate(lines):
+        if "PipelineTask node done" not in line or "CommandAction" in line:
             continue
-        for m, nd in needles.items():
-            if nd in ln:
-                last_idx[m] = i
-
-    box_start = last_idx["WC4_ScanBoxStartMarker"]
-    box_end = last_idx["WC4_ScanBoxFinish"]
-    gen_start = last_idx["WC4_ScanGenAnchorRecruit"]
-    gd_start = last_idx["WC4_GD_Entry"]
-    gd_end = max(last_idx["WC4_GD_ExportJson"], last_idx["WC4_GD_ExportSkipped"])
-    elite_start = last_idx["WC4_ScanEliteAnchor"]
-    elite_end = max(last_idx["WC4_ScanEliteExportJson"], last_idx["WC4_ScanEliteExit"])
-
-    if mode == "owned_generals":
-        if gen_start >= 0:
-            return gen_start, "WC4_ScanGenAnchorRecruit"
-        if box_start >= 0:
-            return box_start, "WC4_ScanBoxStartMarker"
-        return 0, "FULL_LOG"
-
-    if mode == "elite_forces":
-        if elite_start >= 0:
-            return elite_start, "WC4_ScanEliteAnchor"
-        if box_start >= 0:
-            return box_start, "WC4_ScanBoxStartMarker"
-        return 0, "FULL_LOG"
-
-    if mode == "general_details":
-        if gd_start >= 0 and gen_start >= 0:
-            if (gd_end >= gen_start and gd_start > gd_end) or (
-                box_end >= gen_start and gd_start > box_end
+        match = _RE_NAME.search(line)
+        if not match:
+            continue
+        node = match.group(1)
+        if node in _TASK_ENTRIES or node == "WC4_ScanBoxStartMarker":
+            start = (i, node)
+            in_box = node == "WC4_ScanBoxStartMarker"
+            phase = 0
+        elif node == "WC4_ScanBoxFinish":
+            in_box = False
+            phase = 0
+        elif node in _PHASES:
+            next_phase = _PHASES[node]
+            follows_recruit = phase == 1 and next_phase == 2
+            if not (in_box and next_phase > phase) and not follows_recruit:
+                start = (i, node)
+                in_box = False
+            if (
+                (mode == "owned_generals" and next_phase == 1)
+                or (mode == "elite_forces" and next_phase == 3)
+                or (mode == "general_details" and (next_phase == 1 or (next_phase == 2 and not follows_recruit)))
             ):
-                return gd_start, "WC4_GD_Entry"
-            return gen_start, "WC4_ScanGenAnchorRecruit"
-        if gen_start >= 0:
-            return gen_start, "WC4_ScanGenAnchorRecruit"
-        if gd_start >= 0:
-            return gd_start, "WC4_GD_Entry"
-        if box_start >= 0:
-            return box_start, "WC4_ScanBoxStartMarker"
-        return 0, "FULL_LOG"
-
-    min_after = 0
-    if box_start >= 0:
-        if box_end < box_start or max(gen_start, gd_start, elite_start) <= box_end:
-            return box_start, "WC4_ScanBoxStartMarker"
-        min_after = box_end + 1
-
-    has_gen = gen_start >= min_after
-    has_gd = gd_start >= min_after
-    has_elite = elite_start >= min_after
-
-    if has_gen and (not has_elite or gen_start > elite_start):
-        if has_gd and gd_start > gd_end >= gen_start:
-            return gd_start, "WC4_GD_Entry"
-        return gen_start, "WC4_ScanGenAnchorRecruit"
-
-    if has_elite:
-        if has_gd and gd_start > elite_end >= elite_start:
-            return gd_start, "WC4_GD_Entry"
-        return elite_start, "WC4_ScanEliteAnchor"
-
-    if has_gd:
-        return gd_start, "WC4_GD_Entry"
-
-    return 0, "FULL_LOG"
+                start = (i, node)
+            phase = next_phase
+        elif phase == 0 and _RE_GEN.match(node):
+            # Truncated logs can retain roster hits without their original anchor.
+            phase = 1
+        elif _RE_ELITE.match(node):
+            phase = 3
+    return start
 
 
 def _flush_gd_record(

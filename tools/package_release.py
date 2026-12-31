@@ -84,12 +84,20 @@ GUI_EXCLUDE_TOP = {
     "appsettings.json",
     "config",
     "debug",
+    "export",
+    "exports",
     "logs",
     "agent",
     "resource",
     "interface.json",
     "temp",
 }
+
+
+def _is_account_report(path: Path) -> bool:
+    # The exporters may leave backups or atomic-write temp files next to the GUI.
+    name = path.name.casefold().lstrip(".").removeprefix("maawc4_")
+    return name.startswith(("account_box.", "owned_generals.", "owned_general_details.", "elite_forces."))
 
 
 def sha256_file(path: Path) -> str:
@@ -257,13 +265,13 @@ def package_pc_zip(version: str, release_dir: Path) -> Path:
     with zipfile.ZipFile(zip_path, "w", compression=zipfile.ZIP_DEFLATED, compresslevel=6) as zf:
         # 1. MFAAvalonia runtime binaries & libs
         for item in sorted(gui_dir.iterdir()):
-            if item.name in GUI_EXCLUDE_TOP:
+            if item.name.casefold() in GUI_EXCLUDE_TOP or _is_account_report(item) or item.is_symlink():
                 continue
             if item.is_file():
                 zf.write(item, f"{root_folder}/{item.name}")
             elif item.is_dir():
                 for sub in sorted(item.rglob("*")):
-                    if sub.is_file():
+                    if sub.is_file() and not sub.is_symlink() and not _is_account_report(sub):
                         rel = sub.relative_to(gui_dir).as_posix()
                         zf.write(sub, f"{root_folder}/{rel}")
 
@@ -284,7 +292,7 @@ def package_pc_zip(version: str, release_dir: Path) -> Path:
         # 3. MaaWC4 resource bundle (from source of truth: assets/resource)
         res_root = PROJECT_ROOT / "assets" / "resource"
         for sub in sorted(res_root.rglob("*")):
-            if not sub.is_file():
+            if not sub.is_file() or sub.is_symlink() or _is_account_report(sub):
                 continue
             if sub.name in {"README.md", "OCR_GUIDE.md"}:
                 continue

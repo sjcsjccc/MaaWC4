@@ -70,6 +70,9 @@ foreach ($e in $cat) {
     }
 }
 
+if ($unlocked.Count -eq 0 -and -not ($doneLines -match '"name":"WC4_ScanEliteFinish"')) {
+    throw 'No completed elite scan. Previous report kept.'
+}
 $payload = [ordered]@{
     scanned_at     = (Get-Date -Format 'yyyy-MM-ddTHH:mm:ssK')
     total_catalog  = $cat.Count

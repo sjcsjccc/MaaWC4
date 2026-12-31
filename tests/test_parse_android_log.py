@@ -3,8 +3,12 @@
 from __future__ import annotations
 
 import json
+import subprocess
+import sys
 import zipfile
 from pathlib import Path
+
+import pytest
 
 from tools.parse_android_log import export_box_from_log, parse_maafw_log
 
@@ -164,3 +168,92 @@ def test_parse_maafw_log_explicit_modes() -> None:
     assert "guderian" in det_only["details_by_id"]
     el_only = parse_maafw_log(log_text, mode="elite_forces")
     assert el_only["elite_levels"] == {"leopard2": 3, "spitfire": -1}
+
+
+def _nodes(*names: str) -> str:
+    return "".join('PipelineTask node done [{"name":"WC4_' + name + '"}]\n' for name in names)
+
+
+@pytest.mark.parametrize(
+    "next_run, marker, owned, elite, details",
+    [
+        (("ScanOwnedGenerals", "ScanGenAnchorRecruit", "ScanGen_guderian"),
+         "ScanGenAnchorRecruit", {"guderian"}, {}, set()),
+        # Older logs may only contain the repeated phase anchor.
+        (("ScanGenAnchorRecruit", "ScanGen_guderian"),
+         "ScanGenAnchorRecruit", {"guderian"}, {}, set()),
+        (("ScanEliteForces", "ScanEliteAnchor", "ScanElite_spitfire_Lv2"),
+         "ScanEliteAnchor", set(), {"spitfire": 2}, set()),
+        (("GD_Entry", "GD_Start", "GD_FaceT1_guderian", "GD_Done"),
+         "GD_Entry", set(), {}, {"guderian"}),
+    ],
+)
+def test_aborted_box_cannot_absorb_new_scan(next_run, marker, owned, elite, details):
+    text = _nodes(
+        "ScanBoxStartMarker", "ScanBoxHqD1_4", "ScanBoxHqD2_5",
+        "ScanGenAnchorRecruit", "ScanGen_manstein", "GD_Entry", "GD_Start",
+        "GD_FaceT1_manstein", "GD_Done", *next_run,
+    )
+    parsed = parse_maafw_log(text)
+    assert parsed["start_marker"] == "WC4_" + marker
+    assert parsed["hq_level"] is None
+    assert parsed["owned_ids"] == owned
+    assert parsed["elite_levels"] == elite
+    assert set(parsed["details_by_id"]) == details
+
+
+def test_new_task_starts_before_anchor_and_bounds_explicit_modes():
+    text = _sample_log() + _nodes("ScanOwnedGenerals")
+    for mode in ("latest_any", "general_details", "owned_generals", "elite_forces"):
+        parsed = parse_maafw_log(text, mode=mode)
+        assert not any(parsed[key] for key in ("owned_ids", "elite_levels", "details_by_id", "hq_level"))
+
+
+def test_recruit_details_and_elite_in_one_box_remain_together():
+    text = _nodes(
+        "ScanAccountBox", "ScanBoxStartMarker", "ScanBoxHqD1_4", "ScanBoxStartGenerals",
+        "ScanGenAnchorRecruit", "ScanGen_guderian", "GD_Entry", "GD_Start",
+        "GD_FaceT1_guderian", "GD_Done", "ScanBoxStartElite", "ScanEliteAnchor",
+        "ScanElite_spitfire_Lv2", "ScanBoxFinish",
+    )
+    parsed = parse_maafw_log(text + '[CommandAction] ' + _nodes("ScanOwnedGenerals"))
+    assert parsed["start_marker"] == "WC4_ScanBoxStartMarker"
+    assert parsed["hq_level"] == 4
+    assert parsed["owned_ids"] == set(parsed["details_by_id"]) == {"guderian"}
+    assert parsed["elite_levels"] == {"spitfire": 2}
+
+
+@pytest.mark.parametrize("raw", [
+    "", "unrelated log", _nodes("ScanGenAnchorRecruit", "ScanGen_invalid_id"),
+    _sample_log() + _nodes("ScanBoxStartMarker"),
+])
+def test_invalid_log_preserves_reports(tmp_path, raw):
+    log = tmp_path / "maafw.log"
+    log.write_text(raw, encoding="utf-8")
+    reports = [tmp_path / "account_box.json", tmp_path / "account_box.md"]
+    for path in reports:
+        path.write_bytes(b"previous report")
+    with pytest.raises(ValueError):
+        export_box_from_log(log, tmp_path)
+    assert all(path.read_bytes() == b"previous report" for path in reports)
+
+
+def test_invalid_zip_cli_returns_failure_without_creating_reports(tmp_path):
+    log = tmp_path / "invalid.zip"
+    with zipfile.ZipFile(log, "w") as zf:
+        zf.writestr("log/maafw.log", "no scan")
+    script = Path(__file__).resolve().parents[1] / "tools" / "parse_android_log.py"
+    result = subprocess.run(
+        [sys.executable, "-S", str(script), str(log), "--out-dir", str(tmp_path)],
+        capture_output=True,
+    )
+    assert result.returncode != 0 and result.stderr
+    assert b"Traceback" not in result.stderr
+    assert not list(tmp_path.glob("account_box.*"))
+
+
+def test_standalone_details_still_export_without_hq_or_recruit(tmp_path):
+    log = tmp_path / "maafw.log"
+    log.write_text(_nodes("GD_Entry", "GD_Start", "GD_FaceT1_guderian", "GD_Done"))
+    _, _, result = export_box_from_log(log, tmp_path)
+    assert result["actual_details_count"] == result["summary"]["owned_generals"] == 1
