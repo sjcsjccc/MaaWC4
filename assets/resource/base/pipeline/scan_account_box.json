@@ -131,7 +131,13 @@
     ],
     "threshold": 0.8,
     "action": "Click",
-    "post_delay": 1600,
+    "post_delay": 700,
+    "post_wait_freezes": {
+      "time": 300,
+      "threshold": 0.98,
+      "rate_limit": 150,
+      "timeout": 5000
+    },
     "next": [
       "WC4_ScanAccountBox"
     ]
@@ -150,7 +156,13 @@
     ],
     "threshold": 0.78,
     "action": "Click",
-    "post_delay": 1600,
+    "post_delay": 700,
+    "post_wait_freezes": {
+      "time": 300,
+      "threshold": 0.98,
+      "rate_limit": 150,
+      "timeout": 5000
+    },
     "next": [
       "WC4_ScanAccountBox"
     ]

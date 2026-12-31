@@ -71,9 +71,10 @@
     "post_delay": 0
   },
   "WC4_CubaRoundBody": {
-    "doc": "单局 1943 挑战征服古巴主入口分发节点（支持从开屏/大厅/征服/战场或任意弹窗与子界面自动清障碍并归位，胜负结算均可无缝续跑）",
+    "doc": "单局 1943 挑战征服古巴主入口分发节点（支持从开屏/大厅/征服/战场或任意弹窗与子界面自动清障碍并归位，胜负结算均可无缝续跑；识别超时自动拉起游戏自愈）",
     "recognition": "DirectHit",
     "action": "DoNothing",
+    "timeout": 25000,
     "next": [
       "WC4_CubaVictoryBanner",
       "WC4_CubaFailureBanner",
@@ -92,6 +93,10 @@
       "WC4_SwitchToChallenge",
       "WC4_EnterConquest",
       "[JumpBack]WC4_NavClickExitRed"
+    ],
+    "on_error": [
+      "WC4_CubaRecoverFromError",
+      "WC4_CubaRecoverExhausted"
     ],
     "pre_delay": 0,
     "post_delay": 0
@@ -179,12 +184,22 @@
     ],
     "threshold": 0.8,
     "action": "Click",
-    "post_delay": 3500,
+    "post_delay": 1200,
+    "post_wait_freezes": {
+      "time": 350,
+      "threshold": 0.98,
+      "rate_limit": 150,
+      "timeout": 8000
+    },
     "timeout": 30000,
     "next": [
       "WC4_AlreadyInChallengeMode",
       "WC4_SwitchToChallenge",
       "WC4_ClickCubaFlag"
+    ],
+    "on_error": [
+      "WC4_CubaRecoverFromError",
+      "WC4_CubaRecoverExhausted"
     ]
   },
   "WC4_SwitchToChallenge": {
@@ -201,7 +216,13 @@
     ],
     "threshold": 0.82,
     "action": "Click",
-    "post_delay": 1200,
+    "post_delay": 600,
+    "post_wait_freezes": {
+      "time": 300,
+      "threshold": 0.98,
+      "rate_limit": 150,
+      "timeout": 5000
+    },
     "next": [
       "WC4_SelectYear1943"
     ]
@@ -314,11 +335,12 @@
     ]
   },
   "WC4_NudgeCubaUpFromBottom": {
-    "doc": "古巴国旗刚从底边露头贴近底部栏时，先纯垂直向上微调至屏幕中央安全区再点击，避免误触底栏或滑出右侧",
+    "doc": "古巴国旗刚从底边露头贴近底部栏时，先纯垂直向上微调至屏幕中央安全区再点击，避免误触底栏或滑出右侧（启用 green_mask 屏蔽四角海洋/城名干扰）",
     "recognition": "TemplateMatch",
     "template": [
       "conquest/flag_cuba.png"
     ],
+    "green_mask": true,
     "roi": [
       80,
       560,
@@ -354,11 +376,12 @@
     ]
   },
   "WC4_ClickCubaFlag": {
-    "doc": "在中央安全区（避开顶栏、左侧栏与底栏）识别并点击古巴国旗，未弹出确认框时自动重试或关闭误选国家",
+    "doc": "在中央安全区（避开顶栏、左侧栏与底栏）识别并点击古巴国旗（启用 green_mask 屏蔽四角海洋/城名干扰），未弹出确认框时自动重试或关闭误选国家",
     "recognition": "TemplateMatch",
     "template": [
       "conquest/flag_cuba.png"
     ],
+    "green_mask": true,
     "roi": [
       120,
       95,
@@ -496,6 +519,10 @@
       "WC4_CubaSkipTurn",
       "WC4_CubaSpeedupAi",
       "WC4_CubaBattleEntered"
+    ],
+    "on_error": [
+      "WC4_CubaRecoverFromError",
+      "WC4_CubaRecoverExhausted"
     ]
   },
   "WC4_CubaBattleEntered": {
@@ -541,7 +568,7 @@
     ]
   },
   "WC4_CubaSkipLoop": {
-    "doc": "1943 古巴挂机主循环：优先检测胜利/战败结算或退回菜单，其次清弹窗、AI 回合自动点左下角加速、点沙漏跳过回合；若所有战斗按钮与右上角暂停键均消失则经 3.5s 复核自动点过战败结算继续循环",
+    "doc": "1943 古巴挂机主循环：优先检测胜利/战败结算或退回菜单，其次清弹窗、AI 回合自动点左下角加速、点沙漏跳过回合；若所有战斗按钮与右上角暂停键均消失则经 3.5s 复核自动点过战败结算继续循环；识别超时自动拉起游戏自愈",
     "action": "DoNothing",
     "timeout": 300000,
     "rate_limit": 500,
@@ -556,6 +583,10 @@
       "WC4_CubaSkipTurn",
       "WC4_CubaStillInBattle",
       "WC4_CubaBattleEndedSuspect"
+    ],
+    "on_error": [
+      "WC4_CubaRecoverFromError",
+      "WC4_CubaRecoverExhausted"
     ]
   },
   "WC4_CubaVictoryBanner": {
@@ -681,6 +712,10 @@
       "WC4_CubaFailureBanner",
       "WC4_CubaConfirmPopup",
       "WC4_CubaClosePopup"
+    ],
+    "on_error": [
+      "WC4_CubaRecoverFromError",
+      "WC4_CubaRecoverExhausted"
     ]
   },
   "WC4_CubaPostFailureLoop": {
@@ -696,6 +731,10 @@
       "WC4_CubaConfirmPopup",
       "WC4_CubaClosePopup",
       "WC4_CubaPostFailureTap1"
+    ],
+    "on_error": [
+      "WC4_CubaRecoverFromError",
+      "WC4_CubaRecoverExhausted"
     ]
   },
   "WC4_CubaPostFailureTap1": {
@@ -756,7 +795,7 @@
     ]
   },
   "WC4_CubaPostFailureTap4": {
-    "doc": "战败结算推进第 4 次点击屏幕中央后返回主循环复核",
+    "doc": "战败结算推进第 4 次点击屏幕中央后进入复核：若回到菜单/战场则继续，否则判定游戏疑似闪退并交由 on_error 自动拉起恢复",
     "recognition": "DirectHit",
     "action": "Click",
     "target": [
@@ -769,8 +808,56 @@
     "next": [
       "WC4_CubaFinishedBackToConquest",
       "WC4_CubaFinishedBackToLobby",
-      "WC4_CubaSkipLoop"
+      "WC4_CubaPostFailureVerify"
     ]
+  },
+  "WC4_CubaPostFailureVerify": {
+    "doc": "连续 4 次点击结算无响应后的状态校验：若既未退回菜单也不在战场中，等待 6s 后触发 on_error 闪退自愈，避免在手机桌面死循环空点",
+    "recognition": "DirectHit",
+    "action": "DoNothing",
+    "pre_delay": 0,
+    "post_delay": 0,
+    "timeout": 6000,
+    "rate_limit": 500,
+    "next": [
+      "WC4_CubaFinishedBackToConquest",
+      "WC4_CubaFinishedBackToLobby",
+      "WC4_CubaVictoryBanner",
+      "WC4_CubaFailureBanner",
+      "WC4_CubaStillInBattle",
+      "WC4_CubaConfirmPopup",
+      "WC4_CubaClosePopup"
+    ],
+    "on_error": [
+      "WC4_CubaRecoverFromError",
+      "WC4_CubaRecoverExhausted"
+    ]
+  },
+  "WC4_CubaRecoverFromError": {
+    "doc": "1943 古巴挂机异常自愈节点（单次任务最多触发 3 次）：识别超时或疑似游戏闪退时自动重新拉起游戏并交回 WC4_CubaRoundBody 归位续跑",
+    "recognition": "DirectHit",
+    "action": "StartApp",
+    "package": "com.easytech.wc4.android",
+    "pre_delay": 0,
+    "post_delay": 4000,
+    "max_hit": 3,
+    "focus": {
+      "Node.Action.Succeeded": "检测到 1943 古巴挂机超时或疑似游戏闪退，正在自动重新拉起游戏并尝试归位续跑（最多恢复 3 次）..."
+    },
+    "next": [
+      "WC4_CubaRoundBody"
+    ]
+  },
+  "WC4_CubaRecoverExhausted": {
+    "doc": "1943 古巴异常自愈达到 3 次上限后的安全停止节点，防止设备异常或长期断线时死循环",
+    "recognition": "DirectHit",
+    "action": "DoNothing",
+    "pre_delay": 0,
+    "post_delay": 0,
+    "focus": {
+      "Node.Action.Succeeded": "1943 古巴自动异常恢复已达上限（3 次），已安全停止任务，请检查游戏画面或日志"
+    },
+    "next": []
   },
   "WC4_CubaConfirmPopup": {
     "doc": "自动点击开局简报、各国参战/宣战/历史事件提示、【是否结束当前回合?】确认框及结算界面底部的红色对勾按钮",
@@ -812,11 +899,12 @@
     ]
   },
   "WC4_CubaSpeedupAi": {
-    "doc": "AI 行动回合时点击左下角快进按钮加速/跳过 AI 动画",
+    "doc": "AI 行动回合时点击左下角快进按钮加速/跳过 AI 动画（启用 green_mask 屏蔽四角与右下单位圈背景）",
     "recognition": "TemplateMatch",
     "template": [
       "battle/btn_ai_speedup.png"
     ],
+    "green_mask": true,
     "roi": [
       0,
       -110,

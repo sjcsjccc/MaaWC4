@@ -12,6 +12,7 @@ android/agent-dist/
 android/.gradle/
 android/*.jks
 android/pi_assets/resource/
+assets/resource/base/model/ocr/
 *.log
 owned_generals.json
 elite_forces.json

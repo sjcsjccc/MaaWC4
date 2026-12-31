@@ -191,7 +191,13 @@
     ],
     "threshold": 0.8,
     "action": "Click",
-    "post_delay": 1400,
+    "post_delay": 600,
+    "post_wait_freezes": {
+      "time": 300,
+      "threshold": 0.98,
+      "rate_limit": 150,
+      "timeout": 5000
+    },
     "max_hit": 8,
     "focus": {
       "Node.Action.Succeeded": "通用归位：点击 EXIT 返回上一级界面..."

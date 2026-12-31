@@ -32,7 +32,22 @@
       "min_area": 60,
       "max_area": 8000
     },
-    "action": "DoNothing"
+    "action": "DoNothing",
+    "next": [
+      "WC4_ProbeBattleTurnOcr"
+    ],
+    "on_error": []
+  },
+  "WC4_ProbeBattleTurnOcr": {
+    "doc": "可选 OCR 调试节点：在已通过 tools/setup_ocr.py 安装 PP-OCRv4 模型后，识别战场顶部回合数与资源数值（未安装模型时自动跳过）",
+    "recognition": "OCR",
+    "roi": [0, 0, 0, 75],
+    "expected": ["\\d+"],
+    "threshold": 0.3,
+    "timeout": 3000,
+    "action": "DoNothing",
+    "next": [],
+    "on_error": []
   },
   "WC4_ResetCamera": {
     "doc": "将战场地图拖动归位到左上角或指定锚点区域",

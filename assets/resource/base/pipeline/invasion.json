@@ -73,7 +73,13 @@
     ],
     "threshold": 0.8,
     "action": "Click",
-    "post_delay": 2500,
+    "post_delay": 900,
+    "post_wait_freezes": {
+      "time": 350,
+      "threshold": 0.98,
+      "rate_limit": 150,
+      "timeout": 6000
+    },
     "next": []
   },
   "WC4_InvasionDismissWonderReward": {
@@ -151,9 +157,18 @@
     ],
     "box_index": 1,
     "action": "Click",
-    "post_delay": 3200,
+    "post_delay": 1200,
+    "post_wait_freezes": {
+      "time": 400,
+      "threshold": 0.98,
+      "rate_limit": 150,
+      "timeout": 8000
+    },
     "next": [
       "WC4_InvasionAnchorPanel"
+    ],
+    "on_error": [
+      "WC4_InvasionRecoverInSub"
     ]
   },
   "WC4_InvasionAnchorPanel": {
@@ -183,6 +198,9 @@
       "WC4_InvasionSelectArtilleryFallback",
       "WC4_InvasionSelectInfantryFallback",
       "WC4_InvasionSelectNavyFallback"
+    ],
+    "on_error": [
+      "WC4_InvasionRecoverInSub"
     ]
   },
   "WC4_InvasionAlreadyInBattle": {
@@ -314,7 +332,7 @@
     ]
   },
   "WC4_InvasionBattleLoop": {
-    "doc": "AI 自动战斗监控循环：检测真正 VICTORY 横幅、退回统治、战斗内弹窗、左下角快进加速；当暂停/沙漏按钮均消失超过 3.5s 且非胜利/非统治时判定战败并交由上层调度重试",
+    "doc": "AI 自动战斗监控循环：检测真正 VICTORY 横幅、退回统治、战斗内弹窗、左下角快进加速；当暂停/沙漏按钮均消失超过 3.5s 且非胜利/非统治时判定战败并交由上层调度重试；识别超时自动拉起游戏自愈",
     "action": "DoNothing",
     "timeout": 300000,
     "rate_limit": 500,
@@ -326,6 +344,9 @@
       "WC4_InvasionStillInBattle",
       "WC4_InvasionStillInBattleTurn",
       "WC4_InvasionDefeatSuspect"
+    ],
+    "on_error": [
+      "WC4_InvasionRecoverInSub"
     ]
   },
   "WC4_InvasionBattleEndedVictory": {
@@ -432,11 +453,12 @@
     "next": []
   },
   "WC4_InvasionSpeedupAi": {
-    "doc": "点击左下角快进按钮加速跳过敌方动画",
+    "doc": "点击左下角快进按钮加速跳过敌方动画（启用 green_mask 屏蔽四角与右下单位圈背景）",
     "recognition": "TemplateMatch",
     "template": [
       "battle/btn_ai_speedup.png"
     ],
+    "green_mask": true,
     "roi": [
       0,
       -110,
@@ -507,17 +529,21 @@
     ]
   },
   "WC4_InvasionPostVictory": {
-    "doc": "胜利结算收尾：静默补点结算页直至回到统治界面（不再重复打印入侵胜利日志）",
+    "doc": "胜利结算收尾：有限步静默补点结算页直至回到统治界面（若连续补点后仍未返回统治则触发闪退自愈）",
     "action": "DoNothing",
     "timeout": 30000,
     "rate_limit": 600,
     "next": [
       "WC4_InvasionBackToDomination",
       "WC4_InvasionPostVictoryTap"
+    ],
+    "on_error": [
+      "WC4_InvasionRecoverFromError",
+      "WC4_InvasionRecoverExhausted"
     ]
   },
   "WC4_InvasionPostVictoryTap": {
-    "doc": "补点屏幕中央跳过结算动画返回统治界面",
+    "doc": "补点屏幕中央跳过结算动画返回统治界面（第 1 次）",
     "action": "Click",
     "target": [
       640,
@@ -528,7 +554,68 @@
     "post_delay": 1800,
     "next": [
       "WC4_InvasionBackToDomination",
-      "WC4_InvasionPostVictory"
+      "WC4_InvasionPostVictoryTap2"
+    ]
+  },
+  "WC4_InvasionPostVictoryTap2": {
+    "doc": "补点屏幕中央跳过结算动画返回统治界面（第 2 次）",
+    "action": "Click",
+    "target": [
+      640,
+      360,
+      40,
+      40
+    ],
+    "post_delay": 1800,
+    "next": [
+      "WC4_InvasionBackToDomination",
+      "WC4_InvasionPostVictoryTap3"
+    ]
+  },
+  "WC4_InvasionPostVictoryTap3": {
+    "doc": "补点屏幕中央跳过结算动画返回统治界面（第 3 次）",
+    "action": "Click",
+    "target": [
+      640,
+      360,
+      40,
+      40
+    ],
+    "post_delay": 1800,
+    "next": [
+      "WC4_InvasionBackToDomination",
+      "WC4_InvasionPostVictoryTap4"
+    ]
+  },
+  "WC4_InvasionPostVictoryTap4": {
+    "doc": "补点屏幕中央跳过结算动画返回统治界面（第 4 次）",
+    "action": "Click",
+    "target": [
+      640,
+      360,
+      40,
+      40
+    ],
+    "post_delay": 1800,
+    "next": [
+      "WC4_InvasionBackToDomination",
+      "WC4_InvasionPostVictoryWaitDom"
+    ]
+  },
+  "WC4_InvasionPostVictoryWaitDom": {
+    "doc": "胜利结算连续 4 次点击后复核统治界面：若超时仍未返回则触发闪退自愈",
+    "recognition": "DirectHit",
+    "action": "DoNothing",
+    "pre_delay": 0,
+    "post_delay": 0,
+    "timeout": 6000,
+    "rate_limit": 500,
+    "next": [
+      "WC4_InvasionBackToDomination"
+    ],
+    "on_error": [
+      "WC4_InvasionRecoverFromError",
+      "WC4_InvasionRecoverExhausted"
     ]
   },
   "WC4_InvasionBackToDomination": {
@@ -606,7 +693,7 @@
     ]
   },
   "WC4_InvasionPostDefeatRetry": {
-    "doc": "首次战败结算收尾：优先点击确认按钮或补点屏幕中央直至回到统治界面",
+    "doc": "首次战败结算收尾：有限步点击确认按钮或屏幕中央直至回到统治界面（若游戏闪退在桌面则自动拉起恢复）",
     "action": "DoNothing",
     "timeout": 30000,
     "rate_limit": 600,
@@ -614,6 +701,10 @@
       "WC4_InvasionDefeatRetryBackToDomination",
       "WC4_InvasionDefeatRetryConfirmBtn",
       "WC4_InvasionDefeatRetryTap"
+    ],
+    "on_error": [
+      "WC4_InvasionRecoverFromError",
+      "WC4_InvasionRecoverExhausted"
     ]
   },
   "WC4_InvasionDefeatRetryConfirmBtn": {
@@ -638,7 +729,7 @@
     ]
   },
   "WC4_InvasionDefeatRetryTap": {
-    "doc": "补点屏幕中央跳过战败结算动画返回统治界面",
+    "doc": "补点屏幕中央跳过战败结算动画返回统治界面（第 1 次）",
     "action": "Click",
     "target": [
       640,
@@ -649,7 +740,73 @@
     "post_delay": 1800,
     "next": [
       "WC4_InvasionDefeatRetryBackToDomination",
-      "WC4_InvasionPostDefeatRetry"
+      "WC4_InvasionDefeatRetryConfirmBtn",
+      "WC4_InvasionDefeatRetryTap2"
+    ]
+  },
+  "WC4_InvasionDefeatRetryTap2": {
+    "doc": "补点屏幕中央跳过战败结算动画返回统治界面（第 2 次）",
+    "action": "Click",
+    "target": [
+      640,
+      360,
+      40,
+      40
+    ],
+    "post_delay": 1800,
+    "next": [
+      "WC4_InvasionDefeatRetryBackToDomination",
+      "WC4_InvasionDefeatRetryConfirmBtn",
+      "WC4_InvasionDefeatRetryTap3"
+    ]
+  },
+  "WC4_InvasionDefeatRetryTap3": {
+    "doc": "补点屏幕中央跳过战败结算动画返回统治界面（第 3 次）",
+    "action": "Click",
+    "target": [
+      640,
+      360,
+      40,
+      40
+    ],
+    "post_delay": 1800,
+    "next": [
+      "WC4_InvasionDefeatRetryBackToDomination",
+      "WC4_InvasionDefeatRetryConfirmBtn",
+      "WC4_InvasionDefeatRetryTap4"
+    ]
+  },
+  "WC4_InvasionDefeatRetryTap4": {
+    "doc": "补点屏幕中央跳过战败结算动画返回统治界面（第 4 次）",
+    "action": "Click",
+    "target": [
+      640,
+      360,
+      40,
+      40
+    ],
+    "post_delay": 1800,
+    "next": [
+      "WC4_InvasionDefeatRetryBackToDomination",
+      "WC4_InvasionDefeatRetryConfirmBtn",
+      "WC4_InvasionDefeatRetryWaitDom"
+    ]
+  },
+  "WC4_InvasionDefeatRetryWaitDom": {
+    "doc": "战败结算连续 4 次点击仍未回到统治界面：等待 6s 复核，若超时说明游戏可能闪退至桌面，触发 on_error 自愈",
+    "recognition": "DirectHit",
+    "action": "DoNothing",
+    "pre_delay": 0,
+    "post_delay": 0,
+    "timeout": 6000,
+    "rate_limit": 500,
+    "next": [
+      "WC4_InvasionDefeatRetryBackToDomination",
+      "WC4_InvasionDefeatRetryConfirmBtn"
+    ],
+    "on_error": [
+      "WC4_InvasionRecoverFromError",
+      "WC4_InvasionRecoverExhausted"
     ]
   },
   "WC4_InvasionDefeatRetryBackToDomination": {
@@ -727,7 +884,7 @@
     ]
   },
   "WC4_InvasionPostDefeatStop": {
-    "doc": "最终战败结算收尾：退出结算回到统治界面",
+    "doc": "最终战败结算收尾：有限步退出结算回到统治界面，超时则直接安全结束",
     "action": "DoNothing",
     "timeout": 30000,
     "rate_limit": 600,
@@ -735,6 +892,9 @@
       "WC4_InvasionDefeatStopBackToDomination",
       "WC4_InvasionDefeatStopConfirmBtn",
       "WC4_InvasionDefeatStopTap"
+    ],
+    "on_error": [
+      "WC4_InvasionDefeatStop"
     ]
   },
   "WC4_InvasionDefeatStopConfirmBtn": {
@@ -759,7 +919,7 @@
     ]
   },
   "WC4_InvasionDefeatStopTap": {
-    "doc": "补点屏幕中央跳过最终战败结算回到统治界面",
+    "doc": "补点屏幕中央跳过最终战败结算回到统治界面（第 1 次）",
     "action": "Click",
     "target": [
       640,
@@ -770,8 +930,112 @@
     "post_delay": 1800,
     "next": [
       "WC4_InvasionDefeatStopBackToDomination",
-      "WC4_InvasionPostDefeatStop"
+      "WC4_InvasionDefeatStopConfirmBtn",
+      "WC4_InvasionDefeatStopTap2"
     ]
+  },
+  "WC4_InvasionDefeatStopTap2": {
+    "doc": "补点屏幕中央跳过最终战败结算回到统治界面（第 2 次）",
+    "action": "Click",
+    "target": [
+      640,
+      360,
+      40,
+      40
+    ],
+    "post_delay": 1800,
+    "next": [
+      "WC4_InvasionDefeatStopBackToDomination",
+      "WC4_InvasionDefeatStopConfirmBtn",
+      "WC4_InvasionDefeatStopTap3"
+    ]
+  },
+  "WC4_InvasionDefeatStopTap3": {
+    "doc": "补点屏幕中央跳过最终战败结算回到统治界面（第 3 次）",
+    "action": "Click",
+    "target": [
+      640,
+      360,
+      40,
+      40
+    ],
+    "post_delay": 1800,
+    "next": [
+      "WC4_InvasionDefeatStopBackToDomination",
+      "WC4_InvasionDefeatStopConfirmBtn",
+      "WC4_InvasionDefeatStopTap4"
+    ]
+  },
+  "WC4_InvasionDefeatStopTap4": {
+    "doc": "补点屏幕中央跳过最终战败结算回到统治界面（第 4 次）",
+    "action": "Click",
+    "target": [
+      640,
+      360,
+      40,
+      40
+    ],
+    "post_delay": 1800,
+    "next": [
+      "WC4_InvasionDefeatStopBackToDomination",
+      "WC4_InvasionDefeatStopConfirmBtn",
+      "WC4_InvasionDefeatStopWaitDom"
+    ]
+  },
+  "WC4_InvasionDefeatStopWaitDom": {
+    "doc": "最终战败结算连续 4 次点击后复核统治界面，超时则直接安全停止",
+    "recognition": "DirectHit",
+    "action": "DoNothing",
+    "pre_delay": 0,
+    "post_delay": 0,
+    "timeout": 6000,
+    "rate_limit": 500,
+    "next": [
+      "WC4_InvasionDefeatStopBackToDomination",
+      "WC4_InvasionDefeatStopConfirmBtn"
+    ],
+    "on_error": [
+      "WC4_InvasionDefeatStop"
+    ]
+  },
+  "WC4_InvasionRecoverInSub": {
+    "doc": "入侵 [JumpBack] 子流程内的异常自愈节点（单次任务最多触发 2 次）：重新拉起游戏后直接结束子流程，交回上层调度节点归位续跑",
+    "recognition": "DirectHit",
+    "action": "StartApp",
+    "package": "com.easytech.wc4.android",
+    "pre_delay": 0,
+    "post_delay": 4000,
+    "max_hit": 2,
+    "focus": {
+      "Node.Action.Succeeded": "检测到入侵部署/战斗阶段超时或疑似闪退，正在自动重新拉起游戏并返回主调度续跑..."
+    },
+    "next": []
+  },
+  "WC4_InvasionRecoverFromError": {
+    "doc": "自动入侵异常自愈节点（单次任务最多触发 3 次）：识别超时或疑似游戏闪退至桌面时重新拉起游戏并交回 WC4_InvasionAuto 归位续跑",
+    "recognition": "DirectHit",
+    "action": "StartApp",
+    "package": "com.easytech.wc4.android",
+    "pre_delay": 0,
+    "post_delay": 4000,
+    "max_hit": 3,
+    "focus": {
+      "Node.Action.Succeeded": "检测到自动入侵超时或疑似游戏闪退，正在自动重新拉起游戏并尝试归位续跑（最多恢复 3 次）..."
+    },
+    "next": [
+      "WC4_InvasionAuto"
+    ]
+  },
+  "WC4_InvasionRecoverExhausted": {
+    "doc": "自动入侵异常自愈达到 3 次上限后的安全停止节点，防止设备异常或游戏无法启动时死循环",
+    "recognition": "DirectHit",
+    "action": "DoNothing",
+    "pre_delay": 0,
+    "post_delay": 0,
+    "focus": {
+      "Node.Action.Succeeded": "自动入侵自动异常恢复已达上限（3 次），已安全停止任务，请检查游戏画面或日志"
+    },
+    "next": []
   },
   "WC4_InvasionDefeatStopBackToDomination": {
     "doc": "最终战败后已回到统治界面，执行战后补兵并结束自动入侵",

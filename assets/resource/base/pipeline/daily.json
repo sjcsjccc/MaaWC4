@@ -47,7 +47,13 @@
     ],
     "threshold": 0.8,
     "action": "Click",
-    "post_delay": 2500,
+    "post_delay": 900,
+    "post_wait_freezes": {
+      "time": 350,
+      "threshold": 0.98,
+      "rate_limit": 150,
+      "timeout": 6000
+    },
     "next": [
       "WC4_DailyDominationStart"
     ]
@@ -161,7 +167,13 @@
     ],
     "threshold": 0.8,
     "action": "Click",
-    "post_delay": 1500,
+    "post_delay": 600,
+    "post_wait_freezes": {
+      "time": 300,
+      "threshold": 0.98,
+      "rate_limit": 150,
+      "timeout": 5000
+    },
     "next": [
       "WC4_DailyShopSelectElite",
       "WC4_DailyShopExit"
@@ -235,7 +247,13 @@
     ],
     "threshold": 0.8,
     "action": "Click",
-    "post_delay": 1500,
+    "post_delay": 600,
+    "post_wait_freezes": {
+      "time": 300,
+      "threshold": 0.98,
+      "rate_limit": 150,
+      "timeout": 5000
+    },
     "next": [
       "WC4_DailySlot1"
     ]
@@ -2680,7 +2698,13 @@
     ],
     "threshold": 0.8,
     "action": "Click",
-    "post_delay": 1600,
+    "post_delay": 700,
+    "post_wait_freezes": {
+      "time": 300,
+      "threshold": 0.98,
+      "rate_limit": 150,
+      "timeout": 5000
+    },
     "next": [
       "WC4_DailyEnterConquest",
       "WC4_DailyFinish"
@@ -2700,7 +2724,13 @@
     ],
     "threshold": 0.8,
     "action": "Click",
-    "post_delay": 2800,
+    "post_delay": 1000,
+    "post_wait_freezes": {
+      "time": 350,
+      "threshold": 0.98,
+      "rate_limit": 150,
+      "timeout": 8000
+    },
     "next": [
       "WC4_DailyOpenConquestPass",
       "WC4_DailySwitchConquestChallenge",
