@@ -2,7 +2,8 @@
 
 function Resolve-MaaDirs {
     param([string]$InputResDir)
-    $resolvedRes = if ($InputResDir) { ($InputResDir -replace '/', '\').TrimEnd('\') } else { '' }
+    $sep = [System.IO.Path]::DirectorySeparatorChar
+    $resolvedRes = if ($InputResDir) { ($InputResDir -replace '[/\\]', $sep).TrimEnd($sep) } else { '' }
     if (-not $resolvedRes) {
         if ($PSScriptRoot) {
             $resolvedRes = Split-Path -Path $PSScriptRoot -Parent
