@@ -2,6 +2,15 @@
 
 本文档记录 **MaaWC4** 的版本变更，发布新版本时 GitHub Actions 会自动提取对应版本号段落作为 GitHub Release 与客户端（手机端 MaaFwApp / 电脑端 MFAAvalonia）的更新说明。
 
+## [v0.2.27] - 2026-12-31
+
+### 修复与加固
+- **Python Agent 补齐空报告保护与双文件原子暂存**：`ExportAccountBoxAction`、`ExportOwnedGeneralsAction`、`ExportEliteForcesAction` 在未识别到有效数据且未完成扫描时拒绝覆盖原有报告；新增 `atomic_write_pair()` 供账号 Box JSON/Markdown 同步落盘。
+- **修复「跳过将领详情」后独立详情扫描串入旧招募数据**：`扫描将领实际技能与星级 = 跳过` 显式跳转至 `WC4_ScanGenDetailsSkipped`，Python / Android C++ / PowerShell 三端日志状态机同步重置阶段状态，并对齐截断日志的合法 ID 与 `Lv.1~12` 校验。
+- **修复 Windows PowerShell 相对路径导出崩溃并统一大小写敏感匹配**：`Resolve-MaaDirs` 自动规范化相对路径，全部导出脚本统一 `-cmatch`、收紧精英等级为 `1~12`，并在内存中同时构造 JSON 与 Markdown 后成对原子落盘。
+- **加固 Android 原生导出组件（`libwc4export.so`）与 Shell 兜底脚本**：`resolve_log_path()` 改为按修改时间选取最新日志、`build_account_box_md()` 消除无交集时的空明细表头、`export_scan()` 改为双文件暂存写盘（Markdown 失败时保留旧 JSON）；4 个 Android Shell 兜底脚本升级为临时文件原子替换并过滤无效目录 ID 与越界等级；统一 `WC4_GD_ExportJson` 跨平台成功提示。
+- **补充回归测试**：新增空报告保护、`WC4_ScanGenDetailsSkipped` 隔离、相对路径 `Resolve-MaaDirs`、非法等级/无效 ID 拦截及全量 `.ps1` UTF-8 BOM 校验。
+
 ## [v0.2.26] - 2026-12-31
 
 ### 账号扫描与导出
