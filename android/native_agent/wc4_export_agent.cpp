@@ -1,21 +1,39 @@
-// Ultra-lightweight native MaaFramework AgentServer for MaaWC4 on Android.
+// Ultra-lightweight cross-platform native MaaFramework AgentServer for MaaWC4
+// (Android `libwc4export.so` + Windows `wc4export.exe` + POSIX CLI test).
 //
-// Runs inside MaaFwApp via `agent.runtimes[].location: nativeLibs` (`libwc4export.so`)
-// under the privileged Shizuku shell UID, so it can read `../log/maafw.log` and write
-// structured JSON + Markdown reports directly to `/sdcard/Download/` with zero Python
-// bundle and zero Boost.Process dependency (falls back to `../export/` if Download fails).
+// Android: runs inside MaaFwApp via `agent.runtimes[].location: nativeLibs` under Shizuku,
+//          reading `../log/maafw.log` and writing `/sdcard/Download/MaaWC4_*.json/.md`
+//          (falls back to `../export/` if Download fails).
+// Windows: runs alongside MFAAvalonia.exe with zero Python and zero PowerShell dependency,
+//          dynamically loading `MaaAgentServer.dll` and writing `account_box.json/.md`,
+//          `owned_generals.json`, and `elite_forces.json` next to the GUI directory.
 //
 // Registered custom actions:
-//   - WC4_ExportOwnedGenerals   -> MaaWC4_owned_generals.json
-//   - WC4_ExportGeneralDetails  -> MaaWC4_owned_generals.json (merged with actual stars & skills)
-//   - WC4_ExportEliteForces     -> MaaWC4_elite_forces.json
-//   - WC4_ExportAccountBox      -> MaaWC4_account_box.json & MaaWC4_account_box.md
+//   - WC4_ExportOwnedGenerals   -> owned_generals.json / MaaWC4_owned_generals.json
+//   - WC4_ExportGeneralDetails  -> owned_generals.json (merged with actual stars & skills)
+//   - WC4_ExportEliteForces     -> elite_forces.json / MaaWC4_elite_forces.json
+//   - WC4_ExportAccountBox      -> account_box.json & account_box.md
+
+#ifdef _WIN32
+#ifndef WIN32_LEAN_AND_MEAN
+#define WIN32_LEAN_AND_MEAN
+#endif
+#ifndef NOMINMAX
+#define NOMINMAX
+#endif
+#include <windows.h>
+#include <filesystem>
+#else
+#include <sys/stat.h>
+#include <unistd.h>
+#endif
 
 #include <algorithm>
 #include <array>
 #include <cctype>
 #include <cstdint>
 #include <cstdio>
+#include <cstdlib>
 #include <ctime>
 #include <fstream>
 #include <iostream>
@@ -23,8 +41,6 @@
 #include <set>
 #include <sstream>
 #include <string>
-#include <sys/stat.h>
-#include <unistd.h>
 #include <vector>
 
 #ifndef WC4_EXPORT_CLI_TEST
@@ -50,6 +66,15 @@ typedef MaaBool (*MaaCustomActionCallback)(
     const MaaRect* box,
     void* trans_arg);
 
+#ifdef _WIN32
+typedef MaaBool (*FnMaaAgentServerRegisterCustomAction)(
+    const char* name,
+    MaaCustomActionCallback action,
+    void* trans_arg);
+typedef MaaBool (*FnMaaAgentServerStartUp)(const char* identifier);
+typedef void (*FnMaaAgentServerJoin)(void);
+typedef void (*FnMaaAgentServerShutDown)(void);
+#else
 MaaBool MaaAgentServerRegisterCustomAction(
     const char* name,
     MaaCustomActionCallback action,
@@ -57,6 +82,7 @@ MaaBool MaaAgentServerRegisterCustomAction(
 MaaBool MaaAgentServerStartUp(const char* identifier);
 void MaaAgentServerJoin(void);
 void MaaAgentServerShutDown(void);
+#endif
 }
 #endif
 
@@ -76,10 +102,138 @@ bool starts_with(const std::string& s, const std::string& prefix) {
     return s.size() >= prefix.size() && s.compare(0, prefix.size(), prefix) == 0;
 }
 
+#ifdef _WIN32
+std::wstring utf8_to_wide(const std::string& s) {
+    if (s.empty()) return std::wstring();
+    const int n = MultiByteToWideChar(CP_UTF8, 0, s.data(), static_cast<int>(s.size()), nullptr, 0);
+    if (n <= 0) return std::wstring();
+    std::wstring w(static_cast<size_t>(n), L'\0');
+    MultiByteToWideChar(CP_UTF8, 0, s.data(), static_cast<int>(s.size()), &w[0], n);
+    return w;
+}
+
+std::string wide_to_utf8(const std::wstring& w) {
+    if (w.empty()) return std::string();
+    const int n = WideCharToMultiByte(
+        CP_UTF8, 0, w.data(), static_cast<int>(w.size()), nullptr, 0, nullptr, nullptr);
+    if (n <= 0) return std::string();
+    std::string s(static_cast<size_t>(n), '\0');
+    WideCharToMultiByte(
+        CP_UTF8, 0, w.data(), static_cast<int>(w.size()), &s[0], n, nullptr, nullptr);
+    return s;
+}
+
+std::string exe_dir_utf8() {
+    std::wstring buf(1024, L'\0');
+    for (;;) {
+        const DWORD len = GetModuleFileNameW(nullptr, &buf[0], static_cast<DWORD>(buf.size()));
+        if (len == 0) return ".";
+        if (len < buf.size() - 1) {
+            buf.resize(len);
+            break;
+        }
+        buf.resize(buf.size() * 2);
+    }
+    std::string utf8 = wide_to_utf8(buf);
+    for (char& c : utf8) {
+        if (c == '\\') c = '/';
+    }
+    const size_t slash = utf8.rfind('/');
+    return (slash != std::string::npos) ? utf8.substr(0, slash) : ".";
+}
+
+std::ifstream open_ifstream_utf8(const std::string& path, std::ios::openmode mode = std::ios::in) {
+    return std::ifstream(std::filesystem::u8path(path), mode);
+}
+
+std::ofstream open_ofstream_utf8(const std::string& path, std::ios::openmode mode = std::ios::out) {
+    return std::ofstream(std::filesystem::u8path(path), mode);
+}
+
+bool file_exists(const std::string& path) {
+    const DWORD attr = GetFileAttributesW(utf8_to_wide(path).c_str());
+    return attr != INVALID_FILE_ATTRIBUTES && (attr & FILE_ATTRIBUTE_DIRECTORY) == 0;
+}
+
+bool is_dir_path(const std::string& path) {
+    const DWORD attr = GetFileAttributesW(utf8_to_wide(path).c_str());
+    return attr != INVALID_FILE_ATTRIBUTES && (attr & FILE_ATTRIBUTE_DIRECTORY) != 0;
+}
+
+bool get_file_mtime(const std::string& path, uint64_t& out_mtime) {
+    WIN32_FILE_ATTRIBUTE_DATA fad {};
+    if (!GetFileAttributesExW(utf8_to_wide(path).c_str(), GetFileExInfoStandard, &fad)) return false;
+    if ((fad.dwFileAttributes & FILE_ATTRIBUTE_DIRECTORY) != 0) return false;
+    ULARGE_INTEGER uli {};
+    uli.LowPart = fad.ftLastWriteTime.dwLowDateTime;
+    uli.HighPart = fad.ftLastWriteTime.dwHighDateTime;
+    out_mtime = static_cast<uint64_t>(uli.QuadPart);
+    return true;
+}
+
+void ensure_dir(const std::string& path) {
+    if (path.empty()) return;
+    std::string norm = path;
+    for (char& c : norm) {
+        if (c == '\\') c = '/';
+    }
+    std::string cur;
+    cur.reserve(norm.size());
+    for (size_t i = 0; i < norm.size(); ++i) {
+        char c = norm[i];
+        cur.push_back(c);
+        if (c == '/' && i > 0) {
+            // Skip drive prefix such as "C:/"
+            if (i == 2 && norm[1] == ':') continue;
+            CreateDirectoryW(utf8_to_wide(cur).c_str(), nullptr);
+        }
+    }
+    if (!(norm.size() == 2 && norm[1] == ':')) {
+        CreateDirectoryW(utf8_to_wide(cur).c_str(), nullptr);
+    }
+}
+
+bool atomic_replace_file(const std::string& src, const std::string& dst) {
+    return MoveFileExW(
+               utf8_to_wide(src).c_str(),
+               utf8_to_wide(dst).c_str(),
+               MOVEFILE_REPLACE_EXISTING | MOVEFILE_WRITE_THROUGH) != 0;
+}
+
+void remove_file_utf8(const std::string& path) {
+    DeleteFileW(utf8_to_wide(path).c_str());
+}
+
+long current_pid() {
+    return static_cast<long>(GetCurrentProcessId());
+}
+#else
+std::ifstream open_ifstream_utf8(const std::string& path, std::ios::openmode mode = std::ios::in) {
+    return std::ifstream(path, mode);
+}
+
+std::ofstream open_ofstream_utf8(const std::string& path, std::ios::openmode mode = std::ios::out) {
+    return std::ofstream(path, mode);
+}
+
 bool file_exists(const std::string& path) {
     struct stat st {};
     return stat(path.c_str(), &st) == 0 && S_ISREG(st.st_mode);
 }
+
+bool is_dir_path(const std::string& path) {
+    struct stat st {};
+    return stat(path.c_str(), &st) == 0 && S_ISDIR(st.st_mode);
+}
+
+#ifndef WC4_EXPORT_CLI_TEST
+bool get_file_mtime(const std::string& path, uint64_t& out_mtime) {
+    struct stat st {};
+    if (stat(path.c_str(), &st) != 0 || !S_ISREG(st.st_mode)) return false;
+    out_mtime = static_cast<uint64_t>(st.st_mtime);
+    return true;
+}
+#endif
 
 void ensure_dir(const std::string& path) {
     if (path.empty()) return;
@@ -95,10 +249,27 @@ void ensure_dir(const std::string& path) {
     mkdir(cur.c_str(), 0755);
 }
 
+bool atomic_replace_file(const std::string& src, const std::string& dst) {
+    return std::rename(src.c_str(), dst.c_str()) == 0;
+}
+
+void remove_file_utf8(const std::string& path) {
+    std::remove(path.c_str());
+}
+
+long current_pid() {
+    return static_cast<long>(getpid());
+}
+#endif
+
 std::string now_iso() {
     std::time_t t = std::time(nullptr);
     struct tm tm_buf {};
+#ifdef _WIN32
+    localtime_s(&tm_buf, &t);
+#else
     localtime_r(&t, &tm_buf);
+#endif
     char base[32];
     std::strftime(base, sizeof(base), "%Y-%m-%dT%H:%M:%S", &tm_buf);
     char tz[16];
@@ -108,6 +279,28 @@ std::string now_iso() {
         return std::string(base) + tz_str.substr(0, 3) + ":" + tz_str.substr(3, 2);
     }
     return std::string(base);
+}
+
+std::string report_filename(const char* base_name, const std::string& override_dir) {
+#ifdef _WIN32
+    if (override_dir.empty()) return std::string(base_name);
+#else
+    (void)override_dir;
+#endif
+    return std::string("MaaWC4_") + base_name;
+}
+
+std::vector<std::string> default_output_dirs(const std::string& override_dir) {
+    if (!override_dir.empty()) return {override_dir};
+#ifdef _WIN32
+    std::vector<std::string> dirs;
+    const std::string exe_dir = exe_dir_utf8();
+    if (!exe_dir.empty()) dirs.push_back(exe_dir);
+    if (exe_dir != ".") dirs.push_back(".");
+    return dirs;
+#else
+    return {"/sdcard/Download", "../export"};
+#endif
 }
 
 std::string json_escape(const std::string& s) {
@@ -252,7 +445,7 @@ std::string extract_json_str(const std::string& src, const std::string& key) {
 
 std::vector<std::string> split_json_objects(const std::string& path) {
     std::vector<std::string> objs;
-    std::ifstream ifs(path);
+    std::ifstream ifs = open_ifstream_utf8(path);
     if (!ifs) return objs;
     std::ostringstream ss;
     ss << ifs.rdbuf();
@@ -312,11 +505,18 @@ struct SkillMeta {
 };
 
 std::string resolve_resource_path(const std::string& rel) {
-    const std::array<std::string, 3> prefixes = {
-        "resource/base/",
-        "/sdcard/Android/data/com.aliothmoon.maafw.wc4/files/pi/resource/base/",
-        "assets/resource/base/",
-    };
+    std::vector<std::string> prefixes;
+#ifdef _WIN32
+    const std::string exe_dir = exe_dir_utf8();
+    if (!exe_dir.empty()) {
+        prefixes.push_back(exe_dir + "/resource/base/");
+    }
+#endif
+    prefixes.push_back("resource/base/");
+#ifndef _WIN32
+    prefixes.push_back("/sdcard/Android/data/com.aliothmoon.maafw.wc4/files/pi/resource/base/");
+#endif
+    prefixes.push_back("assets/resource/base/");
     for (const auto& p : prefixes) {
         if (file_exists(p + rel)) return p + rel;
     }
@@ -325,20 +525,31 @@ std::string resolve_resource_path(const std::string& rel) {
 
 #ifndef WC4_EXPORT_CLI_TEST
 std::string resolve_log_path() {
-    const std::array<std::string, 4> candidates = {
+    std::vector<std::string> candidates;
+#ifdef _WIN32
+    const std::string exe_dir = exe_dir_utf8();
+    if (!exe_dir.empty()) {
+        candidates.push_back(exe_dir + "/debug/maafw.log");
+        candidates.push_back(exe_dir + "/debug/debug/maafw.log");
+    }
+    candidates.push_back("debug/maafw.log");
+    candidates.push_back("debug/debug/maafw.log");
+#else
+    candidates = {
         "../log/maafw.log",
         "/sdcard/Android/data/com.aliothmoon.maafw.wc4/files/log/maafw.log",
         "debug/maafw.log",
         "debug/debug/maafw.log",
     };
+#endif
     std::string best_path;
-    std::time_t best_mtime = 0;
+    uint64_t best_mtime = 0;
     for (const auto& p : candidates) {
-        struct stat st {};
-        if (stat(p.c_str(), &st) == 0 && S_ISREG(st.st_mode)) {
-            if (best_path.empty() || st.st_mtime > best_mtime) {
+        uint64_t mt = 0;
+        if (get_file_mtime(p, mt)) {
+            if (best_path.empty() || mt > best_mtime) {
                 best_path = p;
-                best_mtime = st.st_mtime;
+                best_mtime = mt;
             }
         }
     }
@@ -495,7 +706,7 @@ ParsedRun parse_log(
     const std::string& log_path,
     ParseMode mode = ParseMode::kLatestAny) {
     ParsedRun res;
-    std::ifstream ifs(log_path, std::ios::binary);
+    std::ifstream ifs = open_ifstream_utf8(log_path, std::ios::binary);
     if (!ifs) return res;
 
     // Same boundaries as agent/custom/log_parser.py. A Box invokes phases in
@@ -666,37 +877,26 @@ ParsedRun parse_log(
     return res;
 }
 
-bool is_dir_path(const std::string& path) {
-    struct stat st {};
-    return stat(path.c_str(), &st) == 0 && S_ISDIR(st.st_mode);
-}
-
 std::string write_output_file(
     const std::string& filename,
     const std::string& content,
     const std::string& override_dir = "") {
-    std::vector<std::string> dirs;
-    if (!override_dir.empty()) {
-        dirs.push_back(override_dir);
-    } else {
-        dirs.push_back("/sdcard/Download");
-        dirs.push_back("../export");
-    }
-    const long pid = static_cast<long>(getpid());
+    const std::vector<std::string> dirs = default_output_dirs(override_dir);
+    const long pid = current_pid();
     for (const auto& dir : dirs) {
         ensure_dir(dir);
         const std::string full = dir + "/" + filename;
         if (is_dir_path(full)) continue;
         const std::string tmp = full + "." + std::to_string(pid) + ".tmp";
-        std::ofstream ofs(tmp, std::ios::binary | std::ios::trunc);
+        std::ofstream ofs = open_ofstream_utf8(tmp, std::ios::binary | std::ios::trunc);
         if (ofs) {
             ofs.write(content.data(), static_cast<std::streamsize>(content.size()));
             ofs.flush();
             ofs.close();
-            if (ofs.good() && std::rename(tmp.c_str(), full.c_str()) == 0) {
+            if (ofs.good() && atomic_replace_file(tmp, full)) {
                 return full;
             }
-            std::remove(tmp.c_str());
+            remove_file_utf8(tmp);
         }
     }
     return "";
@@ -710,16 +910,10 @@ bool write_output_pair(
     const std::string& override_dir,
     std::string& out1,
     std::string& out2) {
-    std::vector<std::string> dirs;
-    if (!override_dir.empty()) {
-        dirs.push_back(override_dir);
-    } else {
-        dirs.push_back("/sdcard/Download");
-        dirs.push_back("../export");
-    }
-    const long pid = static_cast<long>(getpid());
+    const std::vector<std::string> dirs = default_output_dirs(override_dir);
+    const long pid = current_pid();
     auto stage = [](const std::string& tmp, const std::string& content) {
-        std::ofstream ofs(tmp, std::ios::binary | std::ios::trunc);
+        std::ofstream ofs = open_ofstream_utf8(tmp, std::ios::binary | std::ios::trunc);
         if (!ofs) return false;
         ofs.write(content.data(), static_cast<std::streamsize>(content.size()));
         ofs.flush();
@@ -737,45 +931,45 @@ bool write_output_pair(
         if (stage(tmp1, content1) && stage(tmp2, content2)) {
             bool had_first = false;
             if (file_exists(full1)) {
-                if (std::rename(full1.c_str(), bak1.c_str()) != 0) {
-                    std::remove(tmp1.c_str());
-                    std::remove(tmp2.c_str());
+                if (!atomic_replace_file(full1, bak1)) {
+                    remove_file_utf8(tmp1);
+                    remove_file_utf8(tmp2);
                     continue;
                 }
                 had_first = true;
             }
-            if (std::rename(tmp1.c_str(), full1.c_str()) == 0) {
-                if (std::rename(tmp2.c_str(), full2.c_str()) == 0) {
-                    if (had_first) std::remove(bak1.c_str());
+            if (atomic_replace_file(tmp1, full1)) {
+                if (atomic_replace_file(tmp2, full2)) {
+                    if (had_first) remove_file_utf8(bak1);
                     out1 = full1;
                     out2 = full2;
                     return true;
                 }
-                std::remove(tmp2.c_str());
+                remove_file_utf8(tmp2);
                 if (had_first) {
-                    if (std::rename(bak1.c_str(), full1.c_str()) != 0) {
+                    if (!atomic_replace_file(bak1, full1)) {
                         std::cerr << "[wc4-export] WARNING: partial write rollback failed for "
                                   << full1 << std::endl;
                     }
                 } else {
-                    std::remove(full1.c_str());
+                    remove_file_utf8(full1);
                 }
                 continue;
             }
             if (had_first) {
-                if (std::rename(bak1.c_str(), full1.c_str()) != 0) {
+                if (!atomic_replace_file(bak1, full1)) {
                     std::cerr << "[wc4-export] WARNING: restore backup failed for "
                               << full1 << std::endl;
                 }
             }
         }
-        std::remove(tmp1.c_str());
-        std::remove(tmp2.c_str());
+        remove_file_utf8(tmp1);
+        remove_file_utf8(tmp2);
     }
     return false;
 }
 
-// Recover existing owned general IDs from a previously exported MaaWC4_owned_generals.json
+// Recover existing owned general IDs from a previously exported owned_generals.json
 // when a standalone details scan runs without a preceding Recruit-tab scan.
 void merge_existing_owned_ids(
     std::set<std::string>& owned_ids,
@@ -784,16 +978,14 @@ void merge_existing_owned_ids(
     std::set<std::string> valid_roster_ids;
     for (const auto& g : roster) valid_roster_ids.insert(g.id);
 
+    const std::string fname = report_filename("owned_generals.json", override_dir);
     std::vector<std::string> candidates;
-    if (!override_dir.empty()) {
-        candidates.push_back(override_dir + "/MaaWC4_owned_generals.json");
-    } else {
-        candidates.push_back("/sdcard/Download/MaaWC4_owned_generals.json");
-        candidates.push_back("../export/MaaWC4_owned_generals.json");
+    for (const auto& dir : default_output_dirs(override_dir)) {
+        candidates.push_back(dir + "/" + fname);
     }
     for (const auto& path : candidates) {
         if (!file_exists(path)) continue;
-        std::ifstream ifs(path);
+        std::ifstream ifs = open_ifstream_utf8(path);
         if (!ifs) continue;
         std::ostringstream ss;
         ss << ifs.rdbuf();
@@ -1425,7 +1617,7 @@ bool export_scan(const std::string& log_path, ParseMode mode, const std::string&
     if (mode == ParseMode::kEliteForces) {
         auto catalog = load_elite_catalog();
         if (!run.elite_finished && !has_hits(catalog, run.elite_levels)) return false;
-        return save("MaaWC4_elite_forces.json", build_elite_forces_json(run, catalog));
+        return save(report_filename("elite_forces.json", out_dir), build_elite_forces_json(run, catalog));
     }
 
     auto roster = load_roster();
@@ -1449,7 +1641,9 @@ bool export_scan(const std::string& log_path, ParseMode mode, const std::string&
         if (mode == ParseMode::kGeneralDetails &&
             std::none_of(run.owned_ids.begin(), run.owned_ids.end(),
                          [&](const auto& id) { return run.details_by_id.count(id) != 0; })) return false;
-        return save("MaaWC4_owned_generals.json", build_owned_generals_json(run, roster, skills));
+        return save(
+            report_filename("owned_generals.json", out_dir),
+            build_owned_generals_json(run, roster, skills));
     }
 
     auto catalog = load_elite_catalog();
@@ -1462,13 +1656,15 @@ bool export_scan(const std::string& log_path, ParseMode mode, const std::string&
     }
     const std::string box_json = build_account_box_json(run, roster, catalog, skills);
     const std::string box_md = build_account_box_md(run, roster, catalog, skills);
+    const std::string box_json_name = report_filename("account_box.json", out_dir);
+    const std::string box_md_name = report_filename("account_box.md", out_dir);
     std::string out_json;
     std::string out_md;
     if (!write_output_pair(
-            "MaaWC4_account_box.json", box_json,
-            "MaaWC4_account_box.md", box_md,
+            box_json_name, box_json,
+            box_md_name, box_md,
             out_dir, out_json, out_md)) {
-        std::cerr << "[wc4-export] failed to write MaaWC4_account_box.json / .md" << std::endl;
+        std::cerr << "[wc4-export] failed to write " << box_json_name << " / " << box_md_name << std::endl;
         return false;
     }
     std::cout << "[wc4-export] " << out_json << " & " << out_md << std::endl;
@@ -1481,6 +1677,66 @@ MaaBool run_export(
     MaaContext*, MaaTaskId, const char*, const char*, const char*, MaaRecoId, const MaaRect*, void*) {
     return export_scan(resolve_log_path(), Mode, "");
 }
+
+#ifdef _WIN32
+struct WinAgentServerApi {
+    HMODULE module = nullptr;
+    FnMaaAgentServerRegisterCustomAction register_custom_action = nullptr;
+    FnMaaAgentServerStartUp start_up = nullptr;
+    FnMaaAgentServerJoin join = nullptr;
+    FnMaaAgentServerShutDown shut_down = nullptr;
+
+    ~WinAgentServerApi() {
+        if (module) FreeLibrary(module);
+    }
+
+    bool load() {
+        std::vector<std::string> dirs;
+        wchar_t env_buf[1024];
+        const DWORD env_len = GetEnvironmentVariableW(L"MAAFW_BINARY_PATH", env_buf, 1024);
+        if (env_len > 0 && env_len < 1024) {
+            dirs.push_back(wide_to_utf8(std::wstring(env_buf, env_len)));
+        }
+        const std::string exe_dir = exe_dir_utf8();
+        if (!exe_dir.empty()) {
+            dirs.push_back(exe_dir);
+            dirs.push_back(exe_dir + "/runtimes/win-x64/native");
+            dirs.push_back(exe_dir + "/runtimes/win-arm64/native");
+        }
+        dirs.push_back("runtimes/win-x64/native");
+        dirs.push_back("runtimes/win-arm64/native");
+
+        for (const auto& dir : dirs) {
+            const std::string candidate = dir + "/MaaAgentServer.dll";
+            if (!file_exists(candidate)) continue;
+            SetDllDirectoryW(utf8_to_wide(dir).c_str());
+            module = LoadLibraryW(utf8_to_wide(candidate).c_str());
+            if (module) break;
+        }
+        if (!module) {
+            module = LoadLibraryW(L"MaaAgentServer.dll");
+        }
+        if (!module) {
+            std::cerr << "[wc4-export] failed to load MaaAgentServer.dll (err="
+                      << GetLastError() << ")\n";
+            return false;
+        }
+        register_custom_action = reinterpret_cast<FnMaaAgentServerRegisterCustomAction>(
+            GetProcAddress(module, "MaaAgentServerRegisterCustomAction"));
+        start_up = reinterpret_cast<FnMaaAgentServerStartUp>(
+            GetProcAddress(module, "MaaAgentServerStartUp"));
+        join = reinterpret_cast<FnMaaAgentServerJoin>(
+            GetProcAddress(module, "MaaAgentServerJoin"));
+        shut_down = reinterpret_cast<FnMaaAgentServerShutDown>(
+            GetProcAddress(module, "MaaAgentServerShutDown"));
+        if (!register_custom_action || !start_up || !join || !shut_down) {
+            std::cerr << "[wc4-export] MaaAgentServer.dll missing required exports\n";
+            return false;
+        }
+        return true;
+    }
+};
+#endif
 #endif
 
 }  // namespace
@@ -1506,6 +1762,22 @@ int main(int argc, char** argv) {
         return 2;
     }
     const char* identifier = argv[argc - 1];
+#ifdef _WIN32
+    WinAgentServerApi api;
+    if (!api.load()) return 1;
+    api.register_custom_action("WC4_ExportOwnedGenerals", &run_export<ParseMode::kOwnedGenerals>, nullptr);
+    api.register_custom_action("WC4_ExportGeneralDetails", &run_export<ParseMode::kGeneralDetails>, nullptr);
+    api.register_custom_action("WC4_ExportEliteForces", &run_export<ParseMode::kEliteForces>, nullptr);
+    api.register_custom_action("WC4_ExportAccountBox", &run_export<ParseMode::kLatestAny>, nullptr);
+
+    if (!api.start_up(identifier)) {
+        std::cerr << "[wc4-export] MaaAgentServerStartUp failed for identifier=" << identifier << "\n";
+        return 1;
+    }
+    std::cout << "[wc4-export] agent server started: " << identifier << std::endl;
+    api.join();
+    api.shut_down();
+#else
     MaaAgentServerRegisterCustomAction("WC4_ExportOwnedGenerals", &run_export<ParseMode::kOwnedGenerals>, nullptr);
     MaaAgentServerRegisterCustomAction("WC4_ExportGeneralDetails", &run_export<ParseMode::kGeneralDetails>, nullptr);
     MaaAgentServerRegisterCustomAction("WC4_ExportEliteForces", &run_export<ParseMode::kEliteForces>, nullptr);
@@ -1518,6 +1790,7 @@ int main(int argc, char** argv) {
     std::cout << "[wc4-export] agent server started: " << identifier << std::endl;
     MaaAgentServerJoin();
     MaaAgentServerShutDown();
+#endif
     return 0;
 }
 #endif

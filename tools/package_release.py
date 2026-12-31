@@ -22,26 +22,21 @@ PYTHON_ONLY_OPTIONS: set[str] = set()
 # Per-platform task ordering & small metadata overrides (all task definitions & options come from assets/interface.json).
 PC_TASK_OVERRIDES: dict[str, dict] = {
     "WC4_Conquest1943Cuba": {
-        "check": True,
+        "default_check": True,
         "repeatable": True,
         "repeat_count": 1,
-        "doc": "从大厅/征服界面/战场内任意位置启动，自动选 1943 挑战征服古巴开局，自动清参战与历史事件弹窗、点左下角加速并一直跳过回合直至 VICTORY 结算。",
     },
     "WC4_StartUp": {
-        "check": False,
-        "doc": "启动谷歌国际服《世界征服者4》(com.easytech.wc4.android) 并等待进入主界面。",
+        "default_check": False,
     },
     "WC4_ScanOwnedGenerals": {
-        "check": False,
-        "doc": "自动进入 HQ 招募列表依次遍历金、银、铜全部 103 位将领，在日志中逐条输出名单并导出 owned_generals.json。",
+        "default_check": False,
     },
     "WC4_ScanEliteForces": {
-        "check": False,
-        "doc": "自动进入 HQ 精英部队界面依次遍历步兵、装甲、火炮、舰船、空军全部 47 种精英部队，识别解锁状态与等级（Lv.1~Lv.12）并导出 elite_forces.json。",
+        "default_check": False,
     },
     "WC4_ScanAccountBox": {
-        "check": False,
-        "doc": "一键完成账号全量盘点：采集指挥官等级、遍历全部 103 位将领与 47 种精英部队等级，合并导出 account_box.json 与 account_box.md 可读清单。",
+        "default_check": False,
     },
 }
 
@@ -57,18 +52,17 @@ ANDROID_TASK_ORDER = [
 
 ANDROID_TASK_OVERRIDES: dict[str, dict] = {
     "WC4_StartUp": {
-        "check": True,
-        "doc": "在虚拟屏或前台启动谷歌国际服《世界征服者4》(com.easytech.wc4.android) 并等待主界面就绪（后台虚拟屏模式必选）。",
+        "default_check": True,
+        "description": "$task.startup.desc_android",
+        "doc": "$task.startup.desc_android",
     },
     "WC4_Conquest1943Cuba": {
-        "check": True,
+        "default_check": True,
         "repeatable": True,
         "repeat_count": 1,
-        "doc": "自动选 1943 挑战征服古巴开局，自动清参战/事件/确认弹窗、点左下角加速并一直跳过回合直至 VICTORY 结算。",
     },
     "WC4_ScanAccountBox": {
-        "check": False,
-        "doc": "一键完成账号全量盘点：采集指挥官等级、遍历全部 103 位将领（含实机星级与技能）与 47 种精英部队等级，通过内置轻量原生导出组件直接生成 /sdcard/Download/MaaWC4_account_box.json 与 .md。",
+        "default_check": False,
     },
 }
 
@@ -126,7 +120,7 @@ def _derive_tasks(
         if not entry or entry in DEV_ONLY_ENTRIES:
             continue
         item = dict(raw)
-        item.setdefault("check", False)
+        item.setdefault("default_check", False)
         if exclude_options and "option" in item:
             item["option"] = [opt for opt in item["option"] if opt not in exclude_options]
         if entry in overrides:
@@ -141,9 +135,42 @@ def _derive_tasks(
     return [by_entry[e] for e in ordered_entries if e in by_entry]
 
 
-def _collect_referenced_options(tasks: list[dict], src_options: dict) -> dict:
+def _derive_groups(tasks: list[dict], src_groups: list[dict]) -> list[dict]:
+    used: set[str] = set()
+    for task in tasks:
+        raw_groups = task.get("group", [])
+        if isinstance(raw_groups, str):
+            used.add(raw_groups)
+        else:
+            used.update(raw_groups)
+    return [dict(g) for g in src_groups if g.get("name") in used]
+
+
+def _derive_presets(tasks: list[dict], src_presets: list[dict]) -> list[dict]:
+    valid_task_names = {t["name"] for t in tasks if "name" in t}
+    derived: list[dict] = []
+    for preset in src_presets:
+        p_tasks = [
+            dict(pt)
+            for pt in preset.get("task", [])
+            if pt.get("name") in valid_task_names
+        ]
+        if not p_tasks:
+            continue
+        item = dict(preset)
+        item["task"] = p_tasks
+        derived.append(item)
+    return derived
+
+
+def _collect_referenced_options(
+    tasks: list[dict],
+    src_options: dict,
+    *,
+    extra_options: list[str] | None = None,
+) -> dict:
     needed: set[str] = set()
-    queue: list[str] = []
+    queue: list[str] = list(extra_options or [])
     for task in tasks:
         queue.extend(task.get("option", []))
     while queue:
@@ -157,24 +184,33 @@ def _collect_referenced_options(tasks: list[dict], src_options: dict) -> dict:
     return {k: v for k, v in src_options.items() if k in needed}
 
 
-def build_pc_interface(version: str) -> dict:
+def build_pc_interface(version: str, *, include_native_agent: bool = False) -> dict:
     src_iface = _load_source_interface()
     tasks = _derive_tasks(
         src_iface,
         overrides=PC_TASK_OVERRIDES,
         exclude_options=PYTHON_ONLY_OPTIONS,
     )
-    options = _collect_referenced_options(tasks, src_iface.get("option", {}))
-    return {
+    global_options = [
+        opt for opt in src_iface.get("global_option", []) if opt not in PYTHON_ONLY_OPTIONS
+    ]
+    groups = _derive_groups(tasks, src_iface.get("group", []))
+    presets = _derive_presets(tasks, src_iface.get("preset", []))
+    options = _collect_referenced_options(
+        tasks, src_iface.get("option", {}), extra_options=global_options
+    )
+    iface: dict = {
         "interface_version": 2,
         "name": "MaaWC4",
-        "label": "MaaWC4 - 世界征服者4自动化助手",
+        "label": src_iface.get("label", "$app.label"),
         "version": version,
         "github": src_iface.get("github", "https://github.com/sjcsjccc/MaaWC4"),
-        "description": src_iface.get("description", ""),
+        "description": src_iface.get("description", "$app.description"),
+        "languages": dict(src_iface.get("languages", {})),
         "controller": [
             {
-                "name": "蓝叠 / 安卓模拟器 (ADB)",
+                "name": "安卓模拟器 (ADB)",
+                "label": "$ctrl.pc_adb",
                 "type": "Adb",
                 "display_short_side": 720,
             }
@@ -182,19 +218,35 @@ def build_pc_interface(version: str) -> dict:
         "resource": [
             {
                 "name": "谷歌国际服 (中文)",
+                "label": "$res.zh_cn",
                 "path": ["{PROJECT_DIR}/resource/base"],
             },
             {
                 "name": "Global (English)",
+                "label": "$res.en_us",
                 "path": [
                     "{PROJECT_DIR}/resource/base",
                     "{PROJECT_DIR}/resource/en_us",
                 ],
             },
         ],
+        "global_option": global_options,
+        "group": groups,
+        "preset": presets,
         "task": tasks,
         "option": options,
     }
+    if include_native_agent:
+        iface["agent"] = {
+            "child_exec": "{PROJECT_DIR}/wc4export.exe",
+            "child_args": [],
+        }
+    return iface
+
+
+def build_resource_interface(version: str) -> dict:
+    """Build cross-platform resource-only interface.json (compatible with MFAAvalonia / MXU / MaaFwApp)."""
+    return build_pc_interface(version, include_native_agent=False)
 
 
 def build_android_interface(version: str) -> dict:
@@ -205,18 +257,27 @@ def build_android_interface(version: str) -> dict:
         order=ANDROID_TASK_ORDER,
         exclude_options=PYTHON_ONLY_OPTIONS,
     )
-    options = _collect_referenced_options(tasks, src_iface.get("option", {}))
+    global_options = [
+        opt for opt in src_iface.get("global_option", []) if opt not in PYTHON_ONLY_OPTIONS
+    ]
+    groups = _derive_groups(tasks, src_iface.get("group", []))
+    presets = _derive_presets(tasks, src_iface.get("preset", []))
+    options = _collect_referenced_options(
+        tasks, src_iface.get("option", {}), extra_options=global_options
+    )
     return {
         "interface_version": 2,
         "name": "MaaWC4",
-        "label": "MaaWC4 - 世界征服者4助手",
+        "label": "$app.label_android",
         "version": version,
         "github": src_iface.get("github", "https://github.com/sjcsjccc/MaaWC4"),
-        "description": "基于 MaaFramework 的《世界征服者4》(World Conqueror 4) 谷歌国际服安卓端自动化助手，支持 1943 挑战征服古巴全自动加速跳过至结算。",
+        "description": "$app.description_android",
         "welcome": ANDROID_WELCOME,
+        "languages": dict(src_iface.get("languages", {})),
         "controller": [
             {
                 "name": "Android",
+                "label": "$ctrl.android_adb",
                 "type": "Adb",
                 "display_short_side": 720,
             }
@@ -228,16 +289,21 @@ def build_android_interface(version: str) -> dict:
         "resource": [
             {
                 "name": "谷歌国际服 (中文)",
+                "label": "$res.zh_cn",
                 "path": ["resource/base"],
             },
             {
                 "name": "Global (English)",
+                "label": "$res.en_us",
                 "path": [
                     "resource/base",
                     "resource/en_us",
                 ],
             },
         ],
+        "global_option": global_options,
+        "group": groups,
+        "preset": presets,
         "task": tasks,
         "option": options,
     }
@@ -252,6 +318,34 @@ def sync_android_interface(version: str | None = None) -> Path:
         encoding="utf-8",
     )
     return dst
+
+
+def _write_resource_tree(zf: zipfile.ZipFile, prefix: str) -> None:
+    res_root = PROJECT_ROOT / "assets" / "resource"
+    for sub in sorted(res_root.rglob("*")):
+        if not sub.is_file() or sub.is_symlink() or _is_account_report(sub):
+            continue
+        if sub.name in {"README.md", "OCR_GUIDE.md"}:
+            continue
+        rel = sub.relative_to(res_root).as_posix()
+        arc = f"{prefix}/resource/{rel}" if prefix else f"resource/{rel}"
+        zf.write(sub, arc)
+
+
+def package_resource_zip(version: str, release_dir: Path) -> Path:
+    """Package lightweight cross-platform resource-only zip (for fast updates, MXU, macOS/Linux)."""
+    zip_path = release_dir / f"MaaWC4-resource-v{version}.zip"
+    with zipfile.ZipFile(zip_path, "w", compression=zipfile.ZIP_DEFLATED, compresslevel=6) as zf:
+        iface_json = (
+            json.dumps(build_resource_interface(version), ensure_ascii=False, indent=2) + "\n"
+        )
+        zf.writestr("interface.json", iface_json.encode("utf-8"))
+        _write_resource_tree(zf, "")
+        for doc_name in ("LICENSE", "README.md"):
+            doc_path = PROJECT_ROOT / doc_name
+            if doc_path.exists():
+                zf.write(doc_path, doc_name)
+    return zip_path
 
 
 def package_pc_zip(version: str, release_dir: Path) -> Path:
@@ -275,8 +369,16 @@ def package_pc_zip(version: str, release_dir: Path) -> Path:
                         rel = sub.relative_to(gui_dir).as_posix()
                         zf.write(sub, f"{root_folder}/{rel}")
 
-        # 2. Clean standalone interface.json (no Python dependency required)
-        iface_json = json.dumps(build_pc_interface(version), ensure_ascii=False, indent=2) + "\n"
+        # 2. Clean standalone interface.json (auto-wires native wc4export.exe when bundled)
+        has_native_agent = (gui_dir / "wc4export.exe").is_file()
+        iface_json = (
+            json.dumps(
+                build_pc_interface(version, include_native_agent=has_native_agent),
+                ensure_ascii=False,
+                indent=2,
+            )
+            + "\n"
+        )
         zf.writestr(f"{root_folder}/interface.json", iface_json.encode("utf-8"))
 
         # 2b. Default template disabling high-frequency LiveView polling on first launch
@@ -290,14 +392,7 @@ def package_pc_zip(version: str, release_dir: Path) -> Path:
         zf.writestr(f"{root_folder}/config/config.template.json", cfg_template.encode("utf-8"))
 
         # 3. MaaWC4 resource bundle (from source of truth: assets/resource)
-        res_root = PROJECT_ROOT / "assets" / "resource"
-        for sub in sorted(res_root.rglob("*")):
-            if not sub.is_file() or sub.is_symlink() or _is_account_report(sub):
-                continue
-            if sub.name in {"README.md", "OCR_GUIDE.md"}:
-                continue
-            rel = sub.relative_to(res_root).as_posix()
-            zf.write(sub, f"{root_folder}/resource/{rel}")
+        _write_resource_tree(zf, root_folder)
 
         # 4. License & README for GPL/AGPL compliance
         for doc_name in ("LICENSE", "README.md"):
@@ -309,7 +404,7 @@ def package_pc_zip(version: str, release_dir: Path) -> Path:
 
 
 def main() -> int:
-    parser = argparse.ArgumentParser(description="打包 MaaWC4 GitHub Release 双端成品")
+    parser = argparse.ArgumentParser(description="打包 MaaWC4 GitHub Release 双端成品与纯资源包")
     parser.add_argument(
         "--version",
         default=None,
@@ -319,6 +414,11 @@ def main() -> int:
         "--sync-android-interface",
         action="store_true",
         help="仅从 assets/interface.json 重新生成 android/pi_assets/interface.json",
+    )
+    parser.add_argument(
+        "--resource-only",
+        action="store_true",
+        help="仅打包轻量纯资源包 MaaWC4-resource-v*.zip（无需 MFAAvalonia.exe）",
     )
     args = parser.parse_args()
     version = args.version or _load_source_interface().get("version", DEFAULT_VERSION)
@@ -332,20 +432,25 @@ def main() -> int:
     release_dir.mkdir(parents=True, exist_ok=True)
 
     artifacts: list[Path] = []
-    pc_zip = package_pc_zip(version, release_dir)
-    artifacts.append(pc_zip)
-    print(f"[PC]      {pc_zip.name} ({pc_zip.stat().st_size / (1024 * 1024):.2f} MB)")
+    res_zip = package_resource_zip(version, release_dir)
+    artifacts.append(res_zip)
+    print(f"[Res]     {res_zip.name} ({res_zip.stat().st_size / (1024 * 1024):.2f} MB)")
 
-    apk_src = PROJECT_ROOT / "android" / "MaaFwApp" / "app" / "build" / "outputs" / "apk" / "release" / "app-release.apk"
-    apk_dst = release_dir / f"MaaWC4-android-arm64-v8a-v{version}.apk"
-    if apk_src.exists():
-        shutil.copy2(apk_src, apk_dst)
-        artifacts.append(apk_dst)
-        print(f"[Android] {apk_dst.name} ({apk_dst.stat().st_size / (1024 * 1024):.2f} MB)")
-    elif (release_dir / f"MaaWC4-arm64-v8a-v{version}.apk").exists():
-        shutil.copy2(release_dir / f"MaaWC4-arm64-v8a-v{version}.apk", apk_dst)
-        artifacts.append(apk_dst)
-        print(f"[Android] {apk_dst.name} ({apk_dst.stat().st_size / (1024 * 1024):.2f} MB)")
+    if not args.resource_only:
+        pc_zip = package_pc_zip(version, release_dir)
+        artifacts.append(pc_zip)
+        print(f"[PC]      {pc_zip.name} ({pc_zip.stat().st_size / (1024 * 1024):.2f} MB)")
+
+        apk_src = PROJECT_ROOT / "android" / "MaaFwApp" / "app" / "build" / "outputs" / "apk" / "release" / "app-release.apk"
+        apk_dst = release_dir / f"MaaWC4-android-arm64-v8a-v{version}.apk"
+        if apk_src.exists():
+            shutil.copy2(apk_src, apk_dst)
+            artifacts.append(apk_dst)
+            print(f"[Android] {apk_dst.name} ({apk_dst.stat().st_size / (1024 * 1024):.2f} MB)")
+        elif (release_dir / f"MaaWC4-arm64-v8a-v{version}.apk").exists():
+            shutil.copy2(release_dir / f"MaaWC4-arm64-v8a-v{version}.apk", apk_dst)
+            artifacts.append(apk_dst)
+            print(f"[Android] {apk_dst.name} ({apk_dst.stat().st_size / (1024 * 1024):.2f} MB)")
 
     sums_lines = [f"{sha256_file(p)}  {p.name}" for p in artifacts]
     sums_path = release_dir / "SHA256SUMS.txt"

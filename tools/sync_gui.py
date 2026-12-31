@@ -48,11 +48,17 @@ def main() -> int:
         src_ver = json.loads(
             (PROJECT_ROOT / "assets" / "interface.json").read_text(encoding="utf-8")
         ).get("version", DEFAULT_VERSION)
+        has_native_agent = (GUI_DIR / "wc4export.exe").is_file()
         iface_dst.write_text(
-            json.dumps(build_pc_interface(src_ver), ensure_ascii=False, indent=2) + "\n",
+            json.dumps(
+                build_pc_interface(src_ver, include_native_agent=has_native_agent),
+                ensure_ascii=False,
+                indent=2,
+            )
+            + "\n",
             encoding="utf-8",
         )
-        mode_desc = "独立免 Python 版"
+        mode_desc = "独立原生 Agent 版" if has_native_agent else "独立免 Python 版"
     print(f"已同步 resource、agent 与 interface.json（{mode_desc}）到: {GUI_DIR}")
     return 0
 

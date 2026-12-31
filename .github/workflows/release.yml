@@ -75,13 +75,18 @@ jobs:
           cd desktop
           dotnet publish MFAAvalonia.Desktop/MFAAvalonia.Desktop.csproj -c Release -r win-x64
           mv bin/AnyCPU/Release/win-x64/publish ../gui
-      - name: Package MaaWC4 PC zip
+      - name: Build lightweight native Windows export agent (wc4export.exe)
+        run: |
+          python tools/build_native_agent.py --target windows --out gui/wc4export.exe
+      - name: Package MaaWC4 PC zip & resource-only zip
         run: |
           python tools/package_release.py --version "${{ steps.ver.outputs.version }}"
       - uses: actions/upload-artifact@v4
         with:
           name: pc-release
-          path: release/MaaWC4-win-x64-v*.zip
+          path: |
+            release/MaaWC4-win-x64-v*.zip
+            release/MaaWC4-resource-v*.zip
 
   build-android:
     needs: test

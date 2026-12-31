@@ -39,7 +39,12 @@ def _zero_delay_override(
     merged: dict[str, dict[str, Any]] = {}
     for node in resource.node_list:
         if any(node.startswith(p) for p in prefixes):
-            merged[node] = {"pre_delay": 0, "post_delay": 0, "rate_limit": 0}
+            merged[node] = {
+                "pre_delay": 0,
+                "post_delay": 0,
+                "rate_limit": 0,
+                "post_wait_freezes": {"time": 0},
+            }
     if extra:
         for k, v in extra.items():
             if k in merged:
@@ -259,6 +264,9 @@ def test_cuba_conquest_loop_count_max_hit(zh_resource) -> None:
             return True
 
         def touch_down(self, contact: int, x: int, y: int, pressure: int) -> bool:
+            return True
+
+        def touch_move(self, contact: int, x: int, y: int, pressure: int) -> bool:
             return True
 
         def touch_up(self, contact: int) -> bool:
@@ -652,6 +660,9 @@ def test_account_box_templates_pipeline_and_export(tmp_path: Path, zh_resource) 
             return True
 
         def touch_down(self, contact: int, x: int, y: int, pressure: int) -> bool:
+            return True
+
+        def touch_move(self, contact: int, x: int, y: int, pressure: int) -> bool:
             return True
 
         def touch_up(self, contact: int) -> bool:
@@ -1340,4 +1351,420 @@ def test_powershell_export_scripts_end_to_end(tmp_path: Path) -> None:
     assert run_script("export_account_box.ps1").returncode != 0
     assert json.loads((tmp_path / "account_box.json").read_text(encoding="utf-8")) == box
     assert (tmp_path / "account_box.md").read_text(encoding="utf-8") == md
+
+
+def test_default_pipeline_and_pi_v2_group_preset_checkbox(zh_resource) -> None:
+    """Verify default_pipeline.json, PI v2 group/preset/checkbox schema, and Daily checkbox merge semantics."""
+    default_pipe = PROJECT_ROOT / "assets" / "resource" / "base" / "default_pipeline.json"
+    assert default_pipe.exists()
+    default_cfg = json.loads(default_pipe.read_text(encoding="utf-8"))
+    assert default_cfg["Default"]["rate_limit"] == 500
+    assert default_cfg["TemplateMatch"]["threshold"] == pytest.approx(0.78)
+
+    # A node without explicit rate_limit must inherit 500ms from default_pipeline.json
+    node_data = zh_resource.get_node_data("WC4_EnterDomination")
+    assert node_data is not None
+    assert node_data["rate_limit"] == 500
+
+    # Validate group, preset, and checkbox definitions across source, PC, and Android interfaces
+    src_iface = json.loads((PROJECT_ROOT / "assets" / "interface.json").read_text(encoding="utf-8"))
+    pc_iface = build_pc_interface(src_iface["version"])
+    android_iface = json.loads(
+        (PROJECT_ROOT / "android" / "pi_assets" / "interface.json").read_text(encoding="utf-8")
+    )
+
+    nodes = set(zh_resource.node_list)
+    for label, iface in (("assets", src_iface), ("pc", pc_iface), ("android", android_iface)):
+        group_names = {g["name"] for g in iface.get("group", [])}
+        assert {"farm", "daily", "box"}.issubset(group_names), f"{label}: missing expected groups"
+
+        tasks_by_name = {t["name"]: t for t in iface["task"]}
+        options = iface["option"]
+
+        for task in iface["task"]:
+            for gname in task.get("group", []):
+                assert gname in group_names, f"{label}: task {task['name']!r} references unknown group {gname!r}"
+            for ov_node in task.get("pipeline_override", {}).keys():
+                assert ov_node in nodes, f"{label}: task {task['name']!r} overrides unknown node {ov_node!r}"
+
+        presets = iface.get("preset", [])
+        assert len(presets) >= 4, f"{label}: expected built-in presets"
+        for preset in presets:
+            assert preset.get("name") and preset.get("label")
+            assert preset.get("task"), f"{label}: preset {preset['name']!r} has no tasks"
+            for pt in preset["task"]:
+                tname = pt["name"]
+                assert tname in tasks_by_name, f"{label}: preset {preset['name']!r} references unknown task {tname!r}"
+                allowed_opts = set(tasks_by_name[tname].get("option", []))
+                for opt_name, opt_val in pt.get("option", {}).items():
+                    assert opt_name in allowed_opts, (
+                        f"{label}: preset {preset['name']!r} sets option {opt_name!r} not on task {tname!r}"
+                    )
+                    opt_def = options[opt_name]
+                    case_names = {c["name"] for c in opt_def.get("cases", [])}
+                    if opt_def.get("type") == "checkbox":
+                        assert isinstance(opt_val, list)
+                        assert set(opt_val).issubset(case_names)
+                    elif opt_def.get("type", "select") in ("select", "switch"):
+                        assert opt_val in case_names
+
+        # Verify Daily checkbox option & task.pipeline_override merge order (task base -> checkbox selected cases)
+        daily_task = tasks_by_name["日常收菜"]
+        assert "日常额外领奖" in daily_task["option"]
+        cb = options["日常额外领奖"]
+        assert cb["type"] == "checkbox"
+        cb_cases = {c["name"]: c["pipeline_override"] for c in cb["cases"]}
+        assert set(cb["default_case"]) == {
+            "商店免费每日礼包",
+            "每日任务与精英战令",
+            "成就奖励",
+            "战争与挑战征服通行证",
+        }
+
+        # Unchecking all 4 boxes keeps task-level skip overrides
+        merged_none = dict(daily_task["pipeline_override"])
+        assert merged_none["WC4_DailyShopStep"]["next"] == ["WC4_DailySlot1"]
+        assert merged_none["WC4_DailyElitePassStep"]["next"] == ["WC4_DailyAchievementsStep"]
+        assert merged_none["WC4_DailyAchievementsStep"]["next"] == ["WC4_DailyConquestPassStep"]
+        assert merged_none["WC4_DailyConquestPassStep"]["next"] == ["WC4_DailyFinish"]
+
+        # Checking a subset enables ONLY those steps while leaving unchecked steps skipped
+        merged_sub = dict(daily_task["pipeline_override"])
+        for chosen in ("商店免费每日礼包", "成就奖励"):
+            merged_sub.update(cb_cases[chosen])
+        assert "WC4_DailyOpenShop" in merged_sub["WC4_DailyShopStep"]["next"]
+        assert "WC4_DailyOpenElitePass" not in merged_sub["WC4_DailyElitePassStep"]["next"]
+        assert "WC4_DailyOpenAchievements" in merged_sub["WC4_DailyAchievementsStep"]["next"]
+        assert "WC4_DailyOpenWarPass" not in merged_sub["WC4_DailyConquestPassStep"]["next"]
+
+
+def test_cuba_and_invasion_on_error_crash_recovery(zh_resource) -> None:
+    """Verify real C++ Tasker on_error self-healing when the game crashes to a blank home screen."""
+    import cv2
+    import numpy as np
+    from maa.controller import CustomController
+    from maa.tasker import Tasker
+
+    img_root = PROJECT_ROOT / "assets" / "resource" / "base" / "image"
+
+    def _imread(rel: str) -> np.ndarray:
+        return cv2.imdecode(np.fromfile(str(img_root / rel), dtype=np.uint8), cv2.IMREAD_COLOR)
+
+    def _canvas(*placements: tuple[str, int, int]) -> np.ndarray:
+        canvas = np.zeros((720, 1280, 3), dtype=np.uint8)
+        for rel, x, y in placements:
+            tpl = _imread(rel)
+            h, w = tpl.shape[:2]
+            canvas[y : y + h, x : x + w] = tpl
+        return canvas
+
+    frame_blank = np.full((720, 1280, 3), 16, dtype=np.uint8)
+    frame_conquest_done = _canvas(("common/btn_exit_red.png", 1148, 656))
+    frame_dom_empty = _canvas(("domination/icon_troops.png", 960, 12))
+
+    class _CrashController(CustomController):
+        def __init__(self, recover_on_start: int | None, recovered_frame: np.ndarray) -> None:
+            super().__init__()
+            self.recover_on_start = recover_on_start
+            self.recovered_frame = recovered_frame
+            self.start_apps: list[str] = []
+            self.recovered = False
+
+        def connect(self) -> bool:
+            return True
+
+        def request_uuid(self) -> str:
+            return "sim-crash-recovery"
+
+        def screencap(self) -> np.ndarray:
+            return self.recovered_frame if self.recovered else frame_blank
+
+        def start_app(self, intent: str) -> bool:
+            self.start_apps.append(intent)
+            if self.recover_on_start is not None and len(self.start_apps) >= self.recover_on_start:
+                self.recovered = True
+            return True
+
+        def click(self, x: int, y: int) -> bool:
+            return True
+
+        def touch_down(self, contact: int, x: int, y: int, pressure: int) -> bool:
+            return True
+
+        def touch_move(self, contact: int, x: int, y: int, pressure: int) -> bool:
+            return True
+
+        def touch_up(self, contact: int) -> bool:
+            return True
+
+    # 1. Cuba 1943: blank screen -> timeout -> StartApp recovers -> resumes & finishes round
+    cuba_override = _zero_delay_override(
+        zh_resource,
+        {
+            "WC4_CubaRoundBody": {"timeout": 100},
+            "WC4_CubaPostFailureVerify": {"timeout": 100},
+            "WC4_CubaSkipLoop": {"timeout": 100},
+            "WC4_CubaFinishedBackToConquest": {"next": ["WC4_CubaRoundComplete"]},
+            "WC4_CubaAlreadyInBattle": {"next": ["WC4_CubaRoundComplete"]},
+            "WC4_NavClickExitRed": {"next": ["WC4_CubaRoundComplete"]},
+        },
+        prefixes=("WC4_Cuba", "WC4_Conquest", "WC4_Nav"),
+    )
+    # Use a recovery frame with VICTORY banner so WC4_CubaRoundBody resumes directly into finish
+    frame_victory = _canvas(("battle/banner_victory.png", 360, 80))
+    cuba_override["WC4_CubaVictoryBanner"] = {"pre_delay": 0, "post_delay": 0, "next": ["WC4_CubaRoundComplete"]}
+
+    ctrl_cuba_ok = _CrashController(recover_on_start=1, recovered_frame=frame_victory)
+    assert ctrl_cuba_ok.post_connection().wait().succeeded
+    t1 = Tasker()
+    assert t1.bind(zh_resource, ctrl_cuba_ok)
+    job1 = t1.post_task("WC4_Conquest1943Cuba", cuba_override).wait()
+    assert job1.succeeded
+    names1 = [n.name for n in job1.get().nodes]
+    assert "WC4_CubaRecoverFromError" in names1
+    assert ctrl_cuba_ok.start_apps == ["com.easytech.wc4.android"]
+    assert names1[-1] == "WC4_CubaLoopDone"
+
+    # 2. Cuba 1943: permanently dead app -> recovers strictly 3 times then stops at WC4_CubaRecoverExhausted
+    ctrl_cuba_dead = _CrashController(recover_on_start=None, recovered_frame=frame_conquest_done)
+    assert ctrl_cuba_dead.post_connection().wait().succeeded
+    t2 = Tasker()
+    assert t2.bind(zh_resource, ctrl_cuba_dead)
+    job2 = t2.post_task("WC4_Conquest1943Cuba", cuba_override).wait()
+    assert job2.succeeded
+    names2 = [n.name for n in job2.get().nodes]
+    assert names2.count("WC4_CubaRecoverFromError") == 3
+    assert len(ctrl_cuba_dead.start_apps) == 3
+    assert names2[-1] == "WC4_CubaRecoverExhausted"
+
+    # 3. Auto-Invasion: stuck on blank home screen -> bounded 4 taps -> WaitDom times out -> StartApp recovers -> AllDone
+    inv_override = _zero_delay_override(
+        zh_resource,
+        {
+            "WC4_InvasionPostDefeatRetry": {"timeout": 100},
+            "WC4_InvasionDefeatRetryWaitDom": {"timeout": 100},
+            "WC4_InvasionDomScroll1_A1": {"duration": 50, "end_hold": 0},
+            "WC4_InvasionDomScroll2_A1": {"duration": 50, "end_hold": 0},
+            "WC4_InvasionDomScroll3_A1": {"duration": 50, "end_hold": 0},
+        },
+        prefixes=("WC4_Invasion", "WC4_Nav"),
+    )
+    ctrl_inv_ok = _CrashController(recover_on_start=1, recovered_frame=frame_dom_empty)
+    assert ctrl_inv_ok.post_connection().wait().succeeded
+    t3 = Tasker()
+    assert t3.bind(zh_resource, ctrl_inv_ok)
+    job3 = t3.post_task("WC4_InvasionAuto", inv_override).wait()
+    assert job3.succeeded
+    names3 = [n.name for n in job3.get().nodes]
+    assert "WC4_InvasionDefeatRetryWaitDom" in names3
+    assert "WC4_InvasionRecoverFromError" in names3
+    assert ctrl_inv_ok.start_apps == ["com.easytech.wc4.android"]
+    assert names3[-1] == "WC4_InvasionAllDone"
+
+    # 4. Auto-Invasion: permanently dead app -> recovers strictly 3 times then stops at WC4_InvasionRecoverExhausted
+    ctrl_inv_dead = _CrashController(recover_on_start=None, recovered_frame=frame_dom_empty)
+    assert ctrl_inv_dead.post_connection().wait().succeeded
+    t4 = Tasker()
+    assert t4.bind(zh_resource, ctrl_inv_dead)
+    job4 = t4.post_task("WC4_InvasionAuto", inv_override).wait()
+    assert job4.succeeded
+    names4 = [n.name for n in job4.get().nodes]
+    assert names4.count("WC4_InvasionRecoverFromError") == 3
+    assert len(ctrl_inv_dead.start_apps) == 3
+    assert names4[-1] == "WC4_InvasionRecoverExhausted"
+
+
+def test_green_mask_wait_freezes_and_announcements(zh_resource) -> None:
+    """Verify green_mask templates, post_wait_freezes transitions, announcements, and issue templates."""
+    import cv2
+    import numpy as np
+    from maa.controller import CustomController
+    from maa.tasker import Tasker
+
+    img_root = PROJECT_ROOT / "assets" / "resource" / "base" / "image"
+    for rel in ("conquest/flag_cuba.png", "battle/btn_ai_speedup.png"):
+        img = cv2.imdecode(np.fromfile(str(img_root / rel), dtype=np.uint8), cv2.IMREAD_COLOR)
+        assert img is not None
+        pure_green = (img[:, :, 0] == 0) & (img[:, :, 1] == 255) & (img[:, :, 2] == 0)
+        assert int(pure_green.sum()) >= 200, f"{rel} missing expected green_mask pixels"
+
+    for node_name in (
+        "WC4_ClickCubaFlag",
+        "WC4_NudgeCubaUpFromBottom",
+        "WC4_CubaSpeedupAi",
+        "WC4_InvasionSpeedupAi",
+    ):
+        data = zh_resource.get_node_data(node_name)
+        assert data is not None
+        assert data["recognition"]["param"]["green_mask"] is True, f"{node_name} missing green_mask=True"
+
+    # Real C++ TemplateMatch with green_mask must recognize flag_cuba.png even over random noisy background
+    flag = cv2.imdecode(
+        np.fromfile(str(img_root / "conquest" / "flag_cuba.png"), dtype=np.uint8), cv2.IMREAD_COLOR
+    )
+    fh, fw = flag.shape[:2]
+    fg_mask = ~((flag[:, :, 0] == 0) & (flag[:, :, 1] == 255) & (flag[:, :, 2] == 0))
+    canvas = np.random.RandomState(1943).randint(0, 255, (720, 1280, 3), dtype=np.uint8)
+    canvas[260 : 260 + fh, 420 : 420 + fw][fg_mask] = flag[fg_mask]
+
+    class _FlagController(CustomController):
+        def connect(self) -> bool:
+            return True
+
+        def request_uuid(self) -> str:
+            return "sim-green-mask-flag"
+
+        def screencap(self) -> np.ndarray:
+            return canvas
+
+        def click(self, x: int, y: int) -> bool:
+            return True
+
+        def touch_down(self, contact: int, x: int, y: int, pressure: int) -> bool:
+            return True
+
+        def touch_move(self, contact: int, x: int, y: int, pressure: int) -> bool:
+            return True
+
+        def touch_up(self, contact: int) -> bool:
+            return True
+
+    ctrl = _FlagController()
+    assert ctrl.post_connection().wait().succeeded
+    tasker = Tasker()
+    assert tasker.bind(zh_resource, ctrl)
+    detail = tasker.post_task(
+        "WC4_ClickCubaFlag",
+        {"WC4_ClickCubaFlag": {"pre_delay": 0, "post_delay": 0, "next": []}},
+    ).wait().get()
+    assert detail is not None and detail.nodes
+    assert detail.nodes[0].recognition.hit is True
+    assert detail.nodes[0].recognition.best_result.score >= 0.99
+
+    # Key menu/scene transitions must configure post_wait_freezes
+    for wf_node in (
+        "WC4_EnterConquest",
+        "WC4_EnterDomination",
+        "WC4_InvasionConfirmStart",
+        "WC4_NavClickExitRed",
+        "WC4_ScanBoxEnterHQFromLobby",
+    ):
+        data = zh_resource.get_node_data(wf_node)
+        assert data is not None
+        assert data["post_wait_freezes"]["time"] >= 300, f"{wf_node} missing post_wait_freezes"
+
+    # Built-in announcement and GitHub Issue templates must exist
+    announcement = PROJECT_ROOT / "assets" / "resource" / "announcement" / "使用说明与避坑指南.md"
+    assert announcement.is_file() and len(announcement.read_text(encoding="utf-8").strip()) > 100
+    bug_tpl = PROJECT_ROOT / ".github" / "ISSUE_TEMPLATE" / "bug_report.yml"
+    assert bug_tpl.is_file() and "maafw.log" in bug_tpl.read_text(encoding="utf-8")
+
+
+def test_i18n_languages_global_option_and_ocr_setup(tmp_path: Path, zh_resource) -> None:
+    """Verify PI v2 languages ($key parity), global_option wiring, optional OCR node, and setup_ocr.py."""
+    from tools.package_release import build_resource_interface
+    from tools.setup_ocr import (
+        REQUIRED_FILES,
+        clean_ocr_dir,
+        inspect_ocr_dir,
+        install_ocr_models,
+        ocr_model_urls,
+    )
+
+    zh_i18n = json.loads((PROJECT_ROOT / "assets" / "resource" / "i18n" / "zh_cn.json").read_text(encoding="utf-8"))
+    en_i18n = json.loads((PROJECT_ROOT / "assets" / "resource" / "i18n" / "en_us.json").read_text(encoding="utf-8"))
+    assert set(zh_i18n.keys()) == set(en_i18n.keys())
+    assert all(isinstance(v, str) and v.strip() for v in zh_i18n.values())
+    assert all(isinstance(v, str) and v.strip() for v in en_i18n.values())
+
+    def _collect_dollar_keys(obj: Any, out: set[str]) -> None:
+        if isinstance(obj, dict):
+            for k, v in obj.items():
+                if k in {"label", "description", "doc", "pattern_msg"} and isinstance(v, str) and v.startswith("$"):
+                    out.add(v[1:])
+                else:
+                    _collect_dollar_keys(v, out)
+        elif isinstance(obj, list):
+            for item in obj:
+                _collect_dollar_keys(item, out)
+
+    src_iface = json.loads((PROJECT_ROOT / "assets" / "interface.json").read_text(encoding="utf-8"))
+    pc_iface = build_pc_interface(src_iface["version"])
+    res_iface = build_resource_interface(src_iface["version"])
+    android_iface = json.loads(
+        (PROJECT_ROOT / "android" / "pi_assets" / "interface.json").read_text(encoding="utf-8")
+    )
+
+    all_referenced_keys: set[str] = set()
+    nodes = set(zh_resource.node_list)
+    for label, iface in (
+        ("assets", src_iface),
+        ("pc", pc_iface),
+        ("resource", res_iface),
+        ("android", android_iface),
+    ):
+        assert iface.get("languages") == {
+            "zh_cn": "resource/i18n/zh_cn.json",
+            "en_us": "resource/i18n/en_us.json",
+        }, f"{label}: unexpected languages mapping"
+        assert "全局切页节奏" in iface.get("global_option", []), f"{label}: missing global_option"
+        assert "全局切页节奏" in iface["option"], f"{label}: missing global_option definition"
+        for case in iface["option"]["全局切页节奏"]["cases"]:
+            for ov_node in case.get("pipeline_override", {}).keys():
+                assert ov_node in nodes, f"{label}: global_option overrides unknown node {ov_node!r}"
+
+        keys: set[str] = set()
+        _collect_dollar_keys(iface, keys)
+        assert keys, f"{label}: expected $i18n keys"
+        missing_zh = keys - set(zh_i18n.keys())
+        missing_en = keys - set(en_i18n.keys())
+        assert not missing_zh, f"{label}: missing zh_cn keys: {sorted(missing_zh)}"
+        assert not missing_en, f"{label}: missing en_us keys: {sorted(missing_en)}"
+        all_referenced_keys.update(keys)
+
+    # Ensure translation files do not accumulate orphaned unused keys
+    assert all_referenced_keys == set(zh_i18n.keys())
+
+    # Optional OCR battle probe node must load cleanly even when model/ocr/ is not installed
+    ocr_node = zh_resource.get_node_data("WC4_ProbeBattleTurnOcr")
+    assert ocr_node is not None
+    assert ocr_node["recognition"]["type"] == "OCR"
+
+    # Verify tools/setup_ocr.py URL resolution, atomic file:// install, partial detection, and clean
+    urls = ocr_model_urls("zh_cn")
+    assert set(urls.keys()) == set(REQUIRED_FILES)
+    assert all("MaaCommonAssets/main/OCR/ppocr_v4/zh_cn/" in u for u in urls.values())
+
+    mirror_root = tmp_path / "mirror" / "zh_cn"
+    mirror_root.mkdir(parents=True)
+    for name in REQUIRED_FILES:
+        (mirror_root / name).write_bytes(f"dummy-{name}".encode("utf-8"))
+
+    dest_ocr = tmp_path / "bundle" / "model" / "ocr"
+    assert inspect_ocr_dir(dest_ocr)["installed"] is False
+    assert inspect_ocr_dir(dest_ocr)["partial"] is False
+
+    digests = install_ocr_models(
+        locale="zh_cn",
+        ocr_dir=dest_ocr,
+        base_url=(tmp_path / "mirror").as_uri(),
+    )
+    assert set(digests.keys()) == set(REQUIRED_FILES)
+    assert inspect_ocr_dir(dest_ocr)["installed"] is True
+
+    # Removing one file must flag partial, and clean_ocr_dir must remove both ocr/ and empty model/
+    (dest_ocr / "rec.onnx").unlink()
+    assert inspect_ocr_dir(dest_ocr)["partial"] is True
+    assert clean_ocr_dir(dest_ocr) is True
+    assert not dest_ocr.exists()
+    assert not dest_ocr.parent.exists()
+
+    # Failed download must NOT leave a partial directory behind
+    (mirror_root / "keys.txt").unlink()
+    with pytest.raises(Exception):
+        install_ocr_models(locale="zh_cn", ocr_dir=dest_ocr, base_url=(tmp_path / "mirror").as_uri())
+    assert not dest_ocr.exists()
+
+
+
 

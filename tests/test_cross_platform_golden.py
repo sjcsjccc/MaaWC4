@@ -13,6 +13,7 @@ import pytest
 
 from agent.custom._common import atomic_write_pair
 from agent.custom.log_parser import parse_maafw_log
+from tools.build_native_agent import build_windows_agent, resolve_windows_compiler
 
 PROJECT_ROOT = Path(__file__).resolve().parent.parent
 FIXTURE_PATH = PROJECT_ROOT / "tests" / "fixtures" / "scan_log_cases.json"
@@ -32,6 +33,14 @@ def _find_posix_cpp_compiler() -> str | None:
 
 @pytest.fixture(scope="module")
 def golden_native_cli(tmp_path_factory) -> Path:
+    if os.name == "nt":
+        try:
+            resolve_windows_compiler()
+        except FileNotFoundError:
+            pytest.skip("Native Windows C++17 compiler not available on this host")
+        bin_path = tmp_path_factory.mktemp("golden_bin") / "wc4_export_cli.exe"
+        return build_windows_agent(source_cpp=CPP_SRC, out_exe=bin_path, cli_test=True)
+
     compiler = _find_posix_cpp_compiler()
     if compiler is None:
         pytest.skip("Native POSIX C++17 compiler not available on this host")

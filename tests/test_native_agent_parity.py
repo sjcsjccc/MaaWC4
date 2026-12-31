@@ -12,7 +12,12 @@ from pathlib import Path
 import pytest
 
 from agent.custom.log_parser import parse_maafw_log
-from tools.build_native_agent import PREFERRED_NDK_VERSION, resolve_ndk_bin
+from tools.build_native_agent import (
+    PREFERRED_NDK_VERSION,
+    build_windows_agent,
+    resolve_ndk_bin,
+    resolve_windows_compiler,
+)
 
 PROJECT_ROOT = Path(__file__).resolve().parent.parent
 CPP_SRC = PROJECT_ROOT / "android" / "native_agent" / "wc4_export_agent.cpp"
@@ -20,7 +25,6 @@ CPP_SRC = PROJECT_ROOT / "android" / "native_agent" / "wc4_export_agent.cpp"
 
 def _find_posix_cpp_compiler() -> str | None:
     if os.name == "nt":
-        # wc4_export_agent.cpp targets POSIX Android headers (<unistd.h>, localtime_r).
         return None
     for cand in ("g++", "clang++", "c++"):
         found = shutil.which(cand)
@@ -68,6 +72,14 @@ def _sample_mixed_log() -> str:
 
 @pytest.fixture(scope="module")
 def native_cli(tmp_path_factory) -> Path:
+    if os.name == "nt":
+        try:
+            resolve_windows_compiler()
+        except FileNotFoundError:
+            pytest.skip("Native Windows C++17 compiler not available on this host")
+        bin_path = tmp_path_factory.mktemp("bin") / "wc4_export_cli.exe"
+        return build_windows_agent(source_cpp=CPP_SRC, out_exe=bin_path, cli_test=True)
+
     compiler = _find_posix_cpp_compiler()
     if compiler is None:
         pytest.skip("Native POSIX C++17 compiler not available on this host")
@@ -233,7 +245,7 @@ def test_build_native_agent_resolve_ndk_bin_missing(tmp_path: Path) -> None:
     assert PREFERRED_NDK_VERSION
     with pytest.raises(FileNotFoundError):
         resolve_ndk_bin(tmp_path)
-    # Verify CLI --help works cleanly
+    # Verify CLI --help exposes both Android and Windows targets cleanly
     proc = subprocess.run(
         [sys.executable, str(PROJECT_ROOT / "tools" / "build_native_agent.py"), "--help"],
         capture_output=True,
@@ -241,3 +253,5 @@ def test_build_native_agent_resolve_ndk_bin_missing(tmp_path: Path) -> None:
         check=True,
     )
     assert "libwc4export.so" in proc.stdout
+    assert "wc4export.exe" in proc.stdout
+    assert "--target" in proc.stdout

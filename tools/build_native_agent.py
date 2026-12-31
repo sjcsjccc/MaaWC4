@@ -1,8 +1,12 @@
-"""Cross-platform NDK builder & ELF symbol verifier for Android `libwc4export.so`.
+"""Cross-platform native builder & verifier for MaaWC4 export agent.
 
-Shared by both local Windows packaging (`build_android_apk.bat`) and GitHub Actions
-(`.github/workflows/release.yml`) so compiler flags, dynamic libc++_shared linkage,
-16KB page-size alignment, and symbol-export guards never drift.
+Supports:
+  - `--target android` (default): NDK arm64-v8a `libwc4export.so` with dynamic
+    `libc++_shared.so`, 16KB page alignment, and ELF symbol-export guards.
+  - `--target windows`: native `wc4export.exe` (zero Python / zero PowerShell
+    dependency, dynamically loading MFAAvalonia's `MaaAgentServer.dll`).
+
+Shared by local packaging scripts and GitHub Actions (`.github/workflows/release.yml`).
 """
 
 from __future__ import annotations
@@ -11,6 +15,7 @@ import argparse
 import os
 import platform
 import re
+import shutil
 import subprocess
 import sys
 from pathlib import Path
@@ -121,8 +126,121 @@ def build_native_agent(
     return out_so
 
 
+def _find_msvc_vcvars() -> Path | None:
+    pf86 = os.environ.get("ProgramFiles(x86)", r"C:\Program Files (x86)")
+    vswhere = Path(pf86) / "Microsoft Visual Studio" / "Installer" / "vswhere.exe"
+    if vswhere.is_file():
+        res = subprocess.run(
+            [
+                str(vswhere),
+                "-latest",
+                "-products",
+                "*",
+                "-requires",
+                "Microsoft.VisualStudio.Component.VC.Tools.x86.x64",
+                "-property",
+                "installationPath",
+            ],
+            capture_output=True,
+            text=True,
+            check=False,
+        )
+        vs_root = res.stdout.strip()
+        if vs_root:
+            vcvars = Path(vs_root) / "VC" / "Auxiliary" / "Build" / "vcvars64.bat"
+            if vcvars.is_file():
+                return vcvars
+    return None
+
+
+def resolve_windows_compiler() -> tuple[str, str]:
+    """Return `(kind, path)` where `kind` is one of `'msvc'`, `'vcvars'`, `'gnu'`."""
+    cl = shutil.which("cl")
+    if cl:
+        return ("msvc", cl)
+    vcvars = _find_msvc_vcvars()
+    if vcvars is not None:
+        return ("vcvars", str(vcvars))
+    for cand in ("g++", "x86_64-w64-mingw32-g++", "clang++"):
+        found = shutil.which(cand)
+        if found:
+            return ("gnu", found)
+    raise FileNotFoundError(
+        "No Windows C++17 compiler found (expected MSVC cl.exe, Visual Studio C++ Build Tools, MinGW g++, or clang++)"
+    )
+
+
+def build_windows_agent(
+    *,
+    source_cpp: Path,
+    out_exe: Path,
+    cli_test: bool = False,
+) -> Path:
+    kind, tool = resolve_windows_compiler()
+    out_exe.parent.mkdir(parents=True, exist_ok=True)
+    print(f"[build-native-agent] Compiling Windows ({kind}) {source_cpp} -> {out_exe}")
+
+    if kind in ("msvc", "vcvars"):
+        obj_path = out_exe.with_suffix(".obj")
+        cl_flags = [
+            "cl",
+            "/nologo",
+            "/std:c++17",
+            "/O2",
+            "/EHsc",
+            "/utf-8",
+            "/MT",
+            "/W4",
+            "/WX",
+            "/D_CRT_SECURE_NO_WARNINGS",
+        ]
+        if cli_test:
+            cl_flags.append("/DWC4_EXPORT_CLI_TEST")
+        cl_flags.extend([str(source_cpp), f"/Fo:{obj_path}", f"/Fe:{out_exe}"])
+        try:
+            if kind == "msvc":
+                subprocess.run(cl_flags, check=True)
+            else:
+                quoted_cl = " ".join(f'"{a}"' if " " in a else a for a in cl_flags)
+                batch = f'call "{tool}" >nul && {quoted_cl}'
+                subprocess.run(["cmd.exe", "/d", "/s", "/c", batch], check=True)
+        finally:
+            if obj_path.exists():
+                obj_path.unlink(missing_ok=True)
+    else:
+        cmd = [
+            tool,
+            "-std=c++17",
+            "-O2",
+            "-Wall",
+            "-Wextra",
+            "-Werror",
+            "-static",
+            "-static-libgcc",
+            "-static-libstdc++",
+        ]
+        if cli_test:
+            cmd.append("-DWC4_EXPORT_CLI_TEST")
+        cmd.extend([str(source_cpp), "-o", str(out_exe)])
+        subprocess.run(cmd, check=True)
+
+    if not out_exe.is_file() or out_exe.stat().st_size == 0:
+        raise RuntimeError(f"Expected non-empty Windows binary at {out_exe}")
+    size_kb = out_exe.stat().st_size / 1024.0
+    print(f"[build-native-agent] Verified {out_exe} ({size_kb:.1f} KB)")
+    return out_exe
+
+
 def main() -> int:
-    parser = argparse.ArgumentParser(description="Compile & verify Android arm64-v8a libwc4export.so")
+    parser = argparse.ArgumentParser(
+        description="Compile & verify MaaWC4 native export agent (Android libwc4export.so / Windows wc4export.exe)"
+    )
+    parser.add_argument(
+        "--target",
+        choices=("android", "windows"),
+        default="android",
+        help="Build target platform (default: android)",
+    )
     parser.add_argument(
         "--android-home",
         type=Path,
@@ -140,26 +258,37 @@ def main() -> int:
         "--so-dir",
         type=Path,
         default=PROJECT_ROOT / "android" / "MaaFwApp" / "app" / "src" / "main" / "jniLibs" / "arm64-v8a",
-        help="Directory containing libMaaAgentServer.so",
+        help="Directory containing libMaaAgentServer.so (android target)",
     )
     parser.add_argument(
         "--out",
         type=Path,
-        default=PROJECT_ROOT / "android" / "agent-dist" / "arm64-v8a" / "jniLibs" / "libwc4export.so",
-        help="Output path for libwc4export.so",
+        default=None,
+        help="Output binary path (defaults to libwc4export.so for android, gui/wc4export.exe for windows)",
+    )
+    parser.add_argument(
+        "--cli-test",
+        action="store_true",
+        help="Build standalone CLI test binary (-DWC4_EXPORT_CLI_TEST) for windows target",
     )
     args = parser.parse_args()
+
+    if args.target == "windows":
+        out_exe = args.out or (PROJECT_ROOT / "gui" / "wc4export.exe")
+        build_windows_agent(source_cpp=args.source, out_exe=out_exe, cli_test=args.cli_test)
+        return 0
 
     android_home = args.android_home
     if android_home is None:
         env_home = os.environ.get("ANDROID_HOME")
         android_home = Path(env_home) if env_home else (PROJECT_ROOT / "android" / "sdk")
 
+    out_so = args.out or (PROJECT_ROOT / "android" / "agent-dist" / "arm64-v8a" / "jniLibs" / "libwc4export.so")
     build_native_agent(
         android_home=android_home,
         source_cpp=args.source,
         so_dir=args.so_dir,
-        out_so=args.out,
+        out_so=out_so,
         ndk_version=args.ndk_version,
     )
     return 0
