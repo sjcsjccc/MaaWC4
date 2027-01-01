@@ -1844,6 +1844,260 @@ def test_multi_emulator_discovery_and_controllers(tmp_path: Path, monkeypatch) -
     assert res_ctrls == ["Adb", "PlayCover"]
 
 
+def test_daily_green_task_scroll_and_general_shortage(zh_resource) -> None:
+    """Verify multi-page green task scrolling, fractional scroll offsets, completed-on-scroll claim,
+    general-shortage safe close-and-continue without infinite loops, and early-stop on red invasion."""
+    import cv2
+    import numpy as np
+    from maa.controller import CustomController
+    from maa.tasker import Tasker
+
+    img_root = PROJECT_ROOT / "assets" / "resource" / "base" / "image"
+
+    def _imread(rel: str) -> np.ndarray:
+        return cv2.imdecode(np.fromfile(str(img_root / rel), dtype=np.uint8), cv2.IMREAD_COLOR)
+
+    tpl_troops = _imread("domination/icon_troops.png")
+    tpl_clock = _imread("domination/icon_clock.png")
+    tpl_done = _imread("domination/timer_done.png")
+    tpl_inv = _imread("invasion/icon_invasion.png")
+    tpl_rec = _imread("domination/btn_auto_recommend.png")
+    tpl_disp = _imread("domination/btn_dispatch.png")
+    tpl_close = _imread("common/btn_close.png")
+    tpl_reward = _imread("domination/title_task_reward.png")
+
+    def _paste(canvas: np.ndarray, tpl: np.ndarray, x: int, y: int) -> None:
+        h, w = canvas.shape[:2]
+        th, tw = tpl.shape[:2]
+        x0, y0 = max(0, x), max(0, y)
+        x1, y1 = min(w, x + tw), min(h, y + th)
+        if x1 > x0 and y1 > y0:
+            canvas[y0:y1, x0:x1] = tpl[y0 - y : y1 - y, x0 - x : x1 - x]
+
+    class _SimDomSidebarCtrl(CustomController):
+        """Simulates Domination right-side scrollable task list with arbitrary row states and scroll stride."""
+
+        def __init__(
+            self,
+            items: list[dict[str, Any]],
+            width: int = 1280,
+            scroll_px: int = 370,
+        ) -> None:
+            super().__init__()
+            # Each item: {"id": int, "kind": "green"|"invasion", "state": "idle"|"busy"|"done", "can_dispatch": bool}
+            self.items = [dict(it) for it in items]
+            self.width = width
+            self.scroll_px = scroll_px
+            self.scroll_y = 0
+            self.ui_state = "dom"  # dom | modal | recommended | reward
+            self.active_item_id: int | None = None
+            self.dispatched_ids: list[int] = []
+            self.closed_ids: list[int] = []
+            self.claimed_ids: list[int] = []
+            self.swipe_count = 0
+            self._dx = 0
+            self._dy = 0
+            self._moved = False
+
+        def connect(self) -> bool:
+            return True
+
+        def request_uuid(self) -> str:
+            return f"sim-daily-scroll-{self.width}"
+
+        def _render_dom(self) -> np.ndarray:
+            w = self.width
+            canvas = np.full((720, w, 3), 24, dtype=np.uint8)
+            _paste(canvas, tpl_troops, w - 318, 12)
+            row_h = 106
+            # Render sidebar viewport [0..640]
+            sidebar = np.full((640, 250, 3), (52, 38, 28), dtype=np.uint8)
+            for idx, it in enumerate(self.items):
+                y0 = idx * row_h - self.scroll_y
+                if y0 + row_h <= 0 or y0 >= 640:
+                    continue
+                if it["kind"] == "green":
+                    # Green badge centered at x=53 (abs w-250+53 = w-197), y=y0+55, radius 34 (BGR green)
+                    cy = y0 + 56
+                    cv2.circle(sidebar, (53, cy), 34, (35, 195, 40), -1)
+                    # White inner emblem so green pixel count matches real game (~2100 px)
+                    cv2.circle(sidebar, (53, cy), 17, (235, 235, 235), -1)
+                    if it["state"] in ("busy", "done"):
+                        # Clock at relative (88, 36) from badge top-left (19, cy-34) -> (107, cy+2)
+                        _paste(sidebar, tpl_clock, 107, cy + 2)
+                    if it["state"] == "done":
+                        _paste(sidebar, tpl_done, 155, cy + 12)
+                elif it["kind"] == "invasion":
+                    _paste(sidebar, tpl_inv, 20, y0 + 22)
+            canvas[0:640, w - 250 : w] = sidebar
+            return canvas
+
+        def _render_modal(self, recommended: bool) -> np.ndarray:
+            canvas = self._render_dom()
+            cx = self.width // 2
+            _paste(canvas, tpl_close, cx - 320, 120)
+            _paste(canvas, tpl_disp if recommended else tpl_rec, cx - 72, 566)
+            return canvas
+
+        def _render_reward(self) -> np.ndarray:
+            canvas = self._render_dom()
+            cx = self.width // 2
+            _paste(canvas, tpl_reward, cx - tpl_reward.shape[1] // 2, 290)
+            return canvas
+
+        def screencap(self) -> np.ndarray:
+            if self.ui_state == "modal":
+                return self._render_modal(recommended=False)
+            if self.ui_state == "recommended":
+                return self._render_modal(recommended=True)
+            if self.ui_state == "reward":
+                return self._render_reward()
+            return self._render_dom()
+
+        def touch_down(self, contact: int, x: int, y: int, pressure: int) -> bool:
+            self._dx, self._dy = x, y
+            self._moved = False
+            return True
+
+        def touch_move(self, contact: int, x: int, y: int, pressure: int) -> bool:
+            if abs(y - self._dy) > 40 or abs(x - self._dx) > 40:
+                self._moved = True
+            return True
+
+        def touch_up(self, contact: int) -> bool:
+            if self._moved:
+                self.swipe_count += 1
+                max_scroll = max(0, len(self.items) * 106 - 640)
+                self.scroll_y = min(max_scroll, self.scroll_y + self.scroll_px)
+                return True
+            return self.click(self._dx, self._dy)
+
+        def click(self, x: int, y: int) -> bool:
+            if self.ui_state == "reward":
+                self.ui_state = "dom"
+                return True
+            if self.ui_state == "modal":
+                if y > 520:
+                    it = next((i for i in self.items if i["id"] == self.active_item_id), None)
+                    if it and it.get("can_dispatch"):
+                        self.ui_state = "recommended"
+                    else:
+                        # General shortage: button does NOT become red Dispatch
+                        self.ui_state = "modal"
+                    return True
+                if y < 210:
+                    if self.active_item_id is not None:
+                        self.closed_ids.append(self.active_item_id)
+                    self.active_item_id = None
+                    self.ui_state = "dom"
+                    return True
+            if self.ui_state == "recommended":
+                if y > 520:
+                    it = next((i for i in self.items if i["id"] == self.active_item_id), None)
+                    if it:
+                        it["state"] = "busy"
+                        self.dispatched_ids.append(it["id"])
+                    self.active_item_id = None
+                    self.ui_state = "dom"
+                    return True
+                if y < 210:
+                    self.active_item_id = None
+                    self.ui_state = "dom"
+                    return True
+            if self.ui_state == "dom" and x >= self.width - 250 and y < 640:
+                row_idx = (y + self.scroll_y) // 106
+                if 0 <= row_idx < len(self.items):
+                    it = self.items[row_idx]
+                    if it["kind"] == "green" and it["state"] == "done":
+                        self.claimed_ids.append(it["id"])
+                        self.items.pop(row_idx)
+                        max_scroll = max(0, len(self.items) * 106 - 640)
+                        self.scroll_y = min(self.scroll_y, max_scroll)
+                        self.ui_state = "reward"
+                    elif it["kind"] == "green":
+                        self.active_item_id = it["id"]
+                        self.ui_state = "modal"
+                return True
+            return True
+
+    fast_daily = _zero_delay_override(
+        zh_resource,
+        extra={
+            "WC4_DailyDomScroll1": {"duration": 50, "end_hold": 0, "post_delay": 0},
+            "WC4_DailyDomScroll2": {"duration": 50, "end_hold": 0, "post_delay": 0},
+            "WC4_DailyDomScroll3": {"duration": 50, "end_hold": 0, "post_delay": 0},
+            "WC4_DailyElitePassStep": {"next": []},
+        },
+        prefixes=("WC4_Daily",),
+    )
+
+    # Case 1: 10 green tasks + 2 red invasions, fractional scroll (370px = 3.49 rows),
+    # mixed running/idle/completed-on-scroll/general-shortage, on 16:9 (1280x720)
+    items_multi = [
+        {"id": 1, "kind": "green", "state": "busy", "can_dispatch": False},
+        {"id": 2, "kind": "green", "state": "idle", "can_dispatch": True},
+        {"id": 3, "kind": "green", "state": "idle", "can_dispatch": False},  # high-star shortage
+        {"id": 4, "kind": "green", "state": "idle", "can_dispatch": True},
+        {"id": 5, "kind": "green", "state": "busy", "can_dispatch": False},
+        {"id": 6, "kind": "green", "state": "idle", "can_dispatch": False},  # shortage
+        {"id": 7, "kind": "green", "state": "done", "can_dispatch": False},  # hidden 00:00:00 below page 1!
+        {"id": 8, "kind": "green", "state": "idle", "can_dispatch": True},   # feasible lower-req task on page 2!
+        {"id": 9, "kind": "green", "state": "idle", "can_dispatch": False},  # shortage
+        {"id": 10, "kind": "green", "state": "idle", "can_dispatch": True},  # feasible on page 2/3!
+        {"id": 11, "kind": "invasion", "state": "idle", "can_dispatch": False},
+        {"id": 12, "kind": "invasion", "state": "idle", "can_dispatch": False},
+    ]
+    ctrl1 = _SimDomSidebarCtrl(items_multi, width=1280, scroll_px=370)
+    assert ctrl1.post_connection().wait().succeeded
+    t1 = Tasker()
+    assert t1.bind(zh_resource, ctrl1)
+    j1 = t1.post_task("WC4_DailySlot1", fast_daily).wait()
+    assert j1.succeeded
+    n1 = [n.name for n in j1.get().nodes]
+    assert n1[-1] == "WC4_DailyElitePassStep"
+    assert ctrl1.claimed_ids == [7]
+    assert sorted(ctrl1.dispatched_ids) == [2, 4, 8, 10]
+    assert set(ctrl1.closed_ids) >= {3, 6, 9}
+    assert 1 <= ctrl1.swipe_count <= 2  # Early-stopped once red invasions scrolled into view!
+    assert "WC4_DailyStopScrollOnInvasion" in n1
+
+    # Case 2: <=4 green tasks + red invasions visible on Page 0 -> 0 swipes!
+    items_short = [
+        {"id": 1, "kind": "green", "state": "busy", "can_dispatch": False},
+        {"id": 2, "kind": "green", "state": "idle", "can_dispatch": True},
+        {"id": 3, "kind": "green", "state": "idle", "can_dispatch": True},
+        {"id": 4, "kind": "invasion", "state": "idle", "can_dispatch": False},
+        {"id": 5, "kind": "invasion", "state": "idle", "can_dispatch": False},
+    ]
+    ctrl2 = _SimDomSidebarCtrl(items_short, width=1280)
+    assert ctrl2.post_connection().wait().succeeded
+    t2 = Tasker()
+    assert t2.bind(zh_resource, ctrl2)
+    j2 = t2.post_task("WC4_DailySlot1", fast_daily).wait()
+    assert j2.succeeded
+    assert ctrl2.dispatched_ids == [2, 3]
+    assert ctrl2.swipe_count == 0
+
+    # Case 3: Extreme general shortage (12 idle green tasks, 0 generals available, no invasions) on 20:9 (1600x720)
+    # Must close every modal safely without infinite loop and stop cleanly after max 3 scrolls!
+    items_shortage = [
+        {"id": i, "kind": "green", "state": "idle", "can_dispatch": False}
+        for i in range(1, 13)
+    ]
+    ctrl3 = _SimDomSidebarCtrl(items_shortage, width=1600, scroll_px=390)
+    assert ctrl3.post_connection().wait().succeeded
+    t3 = Tasker()
+    assert t3.bind(zh_resource, ctrl3)
+    j3 = t3.post_task("WC4_DailySlot1", fast_daily).wait()
+    assert j3.succeeded
+    n3 = [n.name for n in j3.get().nodes]
+    assert n3[-1] == "WC4_DailyElitePassStep"
+    assert ctrl3.dispatched_ids == []
+    assert ctrl3.swipe_count == 3
+    assert ctrl3.ui_state == "dom"  # Never leaves a modal open!
+
+
+
 
 
 

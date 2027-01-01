@@ -1,6 +1,6 @@
 {
   "WC4_DailyRoutine": {
-    "doc": "日常收菜入口：支持从开屏/大厅/统治/商店/征服/HQ/精英部队/各类弹窗等任意非战场界面启动，自动清弹窗并归位至统治，依次领取奇观奖励、已完成派遣奖励、商店每日免费精英礼包、一键自动派遣空闲绿色任务，并按开关自动领取每日任务/精英战令、成就、战争与挑战征服通行证奖励（兼容 16:9 与 20:9）",
+    "doc": "日常收菜入口：支持从开屏/大厅/统治/商店/征服/HQ/精英部队/各类弹窗等任意非战场界面启动，自动清弹窗并归位至统治，依次领取奇观奖励、已完成派遣奖励、商店每日免费精英礼包、多屏向下滚动一键自动派遣空闲绿色任务（将领不足自动跳过不卡死），并按开关自动领取每日任务/精英战令、成就、战争与挑战征服通行证奖励（兼容 16:9 与 20:9）",
     "next": [
       "WC4_NavAbortInBattle",
       "WC4_DailyDismissWonderReward",
@@ -259,40 +259,229 @@
     ]
   },
   "WC4_DailySlot1": {
-    "doc": "检查右侧任务栏第 1 槽位：跳过倒计时中/红色入侵，仅对空闲绿色任务一键自动派遣",
+    "doc": "右侧任务栏多屏自动派遣空闲绿色任务入口：动态定位每屏绿色圆标并按相对位置跳过倒计时任务（兼容任意滚动偏移与 16:9 / 20:9），空闲将领不足时自动关闭弹窗并继续尝试后续任务；下方仍有绿色任务时自动向下滚动最多 3 屏，遇到红色入侵或列表见底即提前结束",
     "action": "DoNothing",
+    "pre_delay": 0,
+    "post_delay": 0,
     "next": [
-      "WC4_DailySlot1_SkipBusy",
-      "WC4_DailySlot1_Open",
-      "WC4_DailySlot2"
+      "WC4_DailyP0_Slot0",
+      "WC4_DailyP0_CheckScroll"
     ]
   },
-  "WC4_DailySlot1_SkipBusy": {
-    "doc": "第 1 槽位已有时钟倒计时，直接跳过",
+  "WC4_DailyDispatchRecommend": {
+    "doc": "绿色任务弹窗点击【一键推荐】自动填充达标将领",
+    "recognition": "TemplateMatch",
+    "template": [
+      "domination/btn_auto_recommend.png"
+    ],
+    "roi": [
+      0,
+      540,
+      0,
+      100
+    ],
+    "threshold": 0.8,
+    "action": "Click",
+    "post_delay": 800,
+    "next": [
+      "WC4_DailyDispatchConfirm",
+      "WC4_DailyDispatchClose"
+    ]
+  },
+  "WC4_DailyDispatchConfirm": {
+    "doc": "点击红色【派遣】按钮出发执行绿色任务（通过 [JumpBack] 返回继续检查下一槽位）",
+    "recognition": "TemplateMatch",
+    "template": [
+      "domination/btn_dispatch.png"
+    ],
+    "roi": [
+      0,
+      540,
+      0,
+      100
+    ],
+    "threshold": 0.8,
+    "action": "Click",
+    "post_delay": 1000,
+    "next": []
+  },
+  "WC4_DailyDispatchClose": {
+    "doc": "空闲或达标将领不足无法派遣（或误点运行中任务）时，点击左上红叉关闭弹窗并返回继续尝试后续任务",
+    "recognition": "TemplateMatch",
+    "template": [
+      "common/btn_close.png"
+    ],
+    "roi": [
+      0,
+      90,
+      0,
+      120
+    ],
+    "threshold": 0.8,
+    "action": "Click",
+    "post_delay": 600,
+    "next": []
+  },
+  "WC4_DailyClaimCompletedOnScroll": {
+    "doc": "向下滚动右侧任务栏后，优先领取新露出的 00:00:00 已完成派遣任务奖励",
+    "recognition": "TemplateMatch",
+    "template": [
+      "domination/timer_done.png"
+    ],
+    "roi": [
+      -115,
+      0,
+      0,
+      645
+    ],
+    "threshold": 0.78,
+    "action": "Click",
+    "target_offset": [
+      -80,
+      -25,
+      0,
+      0
+    ],
+    "post_delay": 1200,
+    "max_hit": 12,
+    "next": [
+      "WC4_DailyDismissTaskRewardOnScroll",
+      "WC4_DailySubDone"
+    ]
+  },
+  "WC4_DailyDismissTaskRewardOnScroll": {
+    "doc": "关闭滚动后领取已完成任务弹出的【任务奖励】窗口并返回当前页",
+    "recognition": "TemplateMatch",
+    "template": [
+      "domination/title_task_reward.png"
+    ],
+    "roi": [
+      0,
+      260,
+      0,
+      100
+    ],
+    "threshold": 0.8,
+    "action": "Click",
+    "target": [
+      640,
+      160,
+      40,
+      20
+    ],
+    "post_delay": 800,
+    "next": []
+  },
+  "WC4_DailyStopScrollOnInvasion": {
+    "doc": "当前屏右侧任务栏已出现红色【入侵】图标，说明上方绿色派遣任务已全部见底，无需继续向下滚动",
+    "recognition": "TemplateMatch",
+    "template": [
+      "invasion/icon_invasion.png"
+    ],
+    "roi": [
+      -255,
+      0,
+      125,
+      645
+    ],
+    "threshold": 0.78,
+    "action": "DoNothing",
+    "pre_delay": 0,
+    "post_delay": 0,
+    "next": [
+      "WC4_DailyElitePassStep"
+    ]
+  },
+  "WC4_DailyP0_Slot0": {
+    "doc": "第 1 屏按纵坐标从上到下定位第 1 个完整绿色任务圆标（自适应任意滚动偏移）",
+    "recognition": "ColorMatch",
+    "roi": [
+      -240,
+      8,
+      86,
+      618
+    ],
+    "method": 4,
+    "lower": [
+      [
+        0,
+        115,
+        0
+      ]
+    ],
+    "upper": [
+      [
+        80,
+        255,
+        85
+      ]
+    ],
+    "count": 1600,
+    "connected": true,
+    "order_by": "Vertical",
+    "index": 0,
+    "action": "DoNothing",
+    "pre_delay": 0,
+    "post_delay": 0,
+    "next": [
+      "WC4_DailyP0_Slot0_Busy",
+      "[JumpBack]WC4_DailyP0_Slot0_Open",
+      "WC4_DailyP0_Step1"
+    ]
+  },
+  "WC4_DailyP0_Slot0_Busy": {
+    "doc": "第 1 屏第 1 个绿色任务右侧相对位置存在倒计时时钟，跳过该槽位",
     "recognition": "TemplateMatch",
     "template": [
       "domination/icon_clock.png"
     ],
-    "roi": [
-      -165,
-      55,
-      65,
-      52
-    ],
-    "threshold": 0.72,
-    "action": "DoNothing",
-    "next": [
-      "WC4_DailySlot2"
-    ]
-  },
-  "WC4_DailySlot1_Open": {
-    "doc": "识别第 1 槽位的绿色派遣任务圆标并点开弹窗（跳过红色入侵）",
-    "recognition": "ColorMatch",
-    "roi": [
-      -240,
+    "roi": "WC4_DailyP0_Slot0",
+    "roi_offset": [
+      75,
       10,
+      -10,
+      12
+    ],
+    "threshold": 0.72,
+    "action": "DoNothing",
+    "pre_delay": 0,
+    "post_delay": 0,
+    "next": [
+      "WC4_DailyP0_Step1"
+    ]
+  },
+  "WC4_DailyP0_Slot0_Open": {
+    "doc": "第 1 屏点开第 1 个空闲绿色任务弹窗尝试一键推荐并派遣（max_hit=1 防将领不足时原地死循环）",
+    "recognition": "DirectHit",
+    "action": "Click",
+    "target": "WC4_DailyP0_Slot0",
+    "max_hit": 1,
+    "pre_delay": 0,
+    "post_delay": 900,
+    "next": [
+      "WC4_DailyDispatchRecommend",
+      "WC4_DailyDispatchClose",
+      "WC4_DailySubDone"
+    ]
+  },
+  "WC4_DailyP0_Step1": {
+    "doc": "第 1 屏检查第 2 个绿色派遣任务（若本屏已无更多完整绿色圆标则提前结束本屏）",
+    "action": "DoNothing",
+    "pre_delay": 0,
+    "post_delay": 0,
+    "next": [
+      "WC4_DailyP0_Slot1",
+      "WC4_DailyP0_CheckScroll"
+    ]
+  },
+  "WC4_DailyP0_Slot1": {
+    "doc": "第 1 屏按纵坐标从上到下定位第 2 个完整绿色任务圆标（自适应任意滚动偏移）",
+    "recognition": "ColorMatch",
+    "roi": [
+      -240,
+      8,
       86,
-      87
+      618
     ],
     "method": 4,
     "lower": [
@@ -309,108 +498,72 @@
         85
       ]
     ],
-    "count": 800,
-    "action": "Click",
-    "post_delay": 900,
-    "next": [
-      "WC4_DailySlot1_Recommend",
-      "WC4_DailySlot1_Close",
-      "WC4_DailySlot2"
-    ]
-  },
-  "WC4_DailySlot1_Recommend": {
-    "doc": "第 1 槽位点击【一键推荐】自动填充达标将领",
-    "recognition": "TemplateMatch",
-    "template": [
-      "domination/btn_auto_recommend.png"
-    ],
-    "roi": [
-      0,
-      540,
-      0,
-      100
-    ],
-    "threshold": 0.8,
-    "action": "Click",
-    "post_delay": 800,
-    "next": [
-      "WC4_DailySlot1_Dispatch",
-      "WC4_DailySlot1_Close"
-    ]
-  },
-  "WC4_DailySlot1_Dispatch": {
-    "doc": "第 1 槽位点击【派遣】出发执行任务",
-    "recognition": "TemplateMatch",
-    "template": [
-      "domination/btn_dispatch.png"
-    ],
-    "roi": [
-      0,
-      540,
-      0,
-      100
-    ],
-    "threshold": 0.8,
-    "action": "Click",
-    "post_delay": 1000,
-    "next": [
-      "WC4_DailySlot2"
-    ]
-  },
-  "WC4_DailySlot1_Close": {
-    "doc": "第 1 槽位空闲将领不足或无法派遣时，点左上红叉关闭弹窗并检查下一槽位",
-    "recognition": "TemplateMatch",
-    "template": [
-      "common/btn_close.png"
-    ],
-    "roi": [
-      0,
-      90,
-      0,
-      120
-    ],
-    "threshold": 0.8,
-    "action": "Click",
-    "post_delay": 600,
-    "next": [
-      "WC4_DailySlot2"
-    ]
-  },
-  "WC4_DailySlot2": {
-    "doc": "检查右侧任务栏第 2 槽位：跳过倒计时中/红色入侵，仅对空闲绿色任务一键自动派遣",
+    "count": 1600,
+    "connected": true,
+    "order_by": "Vertical",
+    "index": 1,
     "action": "DoNothing",
+    "pre_delay": 0,
+    "post_delay": 0,
     "next": [
-      "WC4_DailySlot2_SkipBusy",
-      "WC4_DailySlot2_Open",
-      "WC4_DailySlot3"
+      "WC4_DailyP0_Slot1_Busy",
+      "[JumpBack]WC4_DailyP0_Slot1_Open",
+      "WC4_DailyP0_Step2"
     ]
   },
-  "WC4_DailySlot2_SkipBusy": {
-    "doc": "第 2 槽位已有时钟倒计时，直接跳过",
+  "WC4_DailyP0_Slot1_Busy": {
+    "doc": "第 1 屏第 2 个绿色任务右侧相对位置存在倒计时时钟，跳过该槽位",
     "recognition": "TemplateMatch",
     "template": [
       "domination/icon_clock.png"
     ],
-    "roi": [
-      -165,
-      162,
-      65,
-      52
+    "roi": "WC4_DailyP0_Slot1",
+    "roi_offset": [
+      75,
+      10,
+      -10,
+      12
     ],
     "threshold": 0.72,
     "action": "DoNothing",
+    "pre_delay": 0,
+    "post_delay": 0,
     "next": [
-      "WC4_DailySlot3"
+      "WC4_DailyP0_Step2"
     ]
   },
-  "WC4_DailySlot2_Open": {
-    "doc": "识别第 2 槽位的绿色派遣任务圆标并点开弹窗（跳过红色入侵）",
+  "WC4_DailyP0_Slot1_Open": {
+    "doc": "第 1 屏点开第 2 个空闲绿色任务弹窗尝试一键推荐并派遣（max_hit=1 防将领不足时原地死循环）",
+    "recognition": "DirectHit",
+    "action": "Click",
+    "target": "WC4_DailyP0_Slot1",
+    "max_hit": 1,
+    "pre_delay": 0,
+    "post_delay": 900,
+    "next": [
+      "WC4_DailyDispatchRecommend",
+      "WC4_DailyDispatchClose",
+      "WC4_DailySubDone"
+    ]
+  },
+  "WC4_DailyP0_Step2": {
+    "doc": "第 1 屏检查第 3 个绿色派遣任务（若本屏已无更多完整绿色圆标则提前结束本屏）",
+    "action": "DoNothing",
+    "pre_delay": 0,
+    "post_delay": 0,
+    "next": [
+      "WC4_DailyP0_Slot2",
+      "WC4_DailyP0_CheckScroll"
+    ]
+  },
+  "WC4_DailyP0_Slot2": {
+    "doc": "第 1 屏按纵坐标从上到下定位第 3 个完整绿色任务圆标（自适应任意滚动偏移）",
     "recognition": "ColorMatch",
     "roi": [
       -240,
-      117,
+      8,
       86,
-      87
+      618
     ],
     "method": 4,
     "lower": [
@@ -427,108 +580,72 @@
         85
       ]
     ],
-    "count": 800,
-    "action": "Click",
-    "post_delay": 900,
-    "next": [
-      "WC4_DailySlot2_Recommend",
-      "WC4_DailySlot2_Close",
-      "WC4_DailySlot3"
-    ]
-  },
-  "WC4_DailySlot2_Recommend": {
-    "doc": "第 2 槽位点击【一键推荐】自动填充达标将领",
-    "recognition": "TemplateMatch",
-    "template": [
-      "domination/btn_auto_recommend.png"
-    ],
-    "roi": [
-      0,
-      540,
-      0,
-      100
-    ],
-    "threshold": 0.8,
-    "action": "Click",
-    "post_delay": 800,
-    "next": [
-      "WC4_DailySlot2_Dispatch",
-      "WC4_DailySlot2_Close"
-    ]
-  },
-  "WC4_DailySlot2_Dispatch": {
-    "doc": "第 2 槽位点击【派遣】出发执行任务",
-    "recognition": "TemplateMatch",
-    "template": [
-      "domination/btn_dispatch.png"
-    ],
-    "roi": [
-      0,
-      540,
-      0,
-      100
-    ],
-    "threshold": 0.8,
-    "action": "Click",
-    "post_delay": 1000,
-    "next": [
-      "WC4_DailySlot3"
-    ]
-  },
-  "WC4_DailySlot2_Close": {
-    "doc": "第 2 槽位空闲将领不足或无法派遣时，点左上红叉关闭弹窗并检查下一槽位",
-    "recognition": "TemplateMatch",
-    "template": [
-      "common/btn_close.png"
-    ],
-    "roi": [
-      0,
-      90,
-      0,
-      120
-    ],
-    "threshold": 0.8,
-    "action": "Click",
-    "post_delay": 600,
-    "next": [
-      "WC4_DailySlot3"
-    ]
-  },
-  "WC4_DailySlot3": {
-    "doc": "检查右侧任务栏第 3 槽位：跳过倒计时中/红色入侵，仅对空闲绿色任务一键自动派遣",
+    "count": 1600,
+    "connected": true,
+    "order_by": "Vertical",
+    "index": 2,
     "action": "DoNothing",
+    "pre_delay": 0,
+    "post_delay": 0,
     "next": [
-      "WC4_DailySlot3_SkipBusy",
-      "WC4_DailySlot3_Open",
-      "WC4_DailySlot4"
+      "WC4_DailyP0_Slot2_Busy",
+      "[JumpBack]WC4_DailyP0_Slot2_Open",
+      "WC4_DailyP0_Step3"
     ]
   },
-  "WC4_DailySlot3_SkipBusy": {
-    "doc": "第 3 槽位已有时钟倒计时，直接跳过",
+  "WC4_DailyP0_Slot2_Busy": {
+    "doc": "第 1 屏第 3 个绿色任务右侧相对位置存在倒计时时钟，跳过该槽位",
     "recognition": "TemplateMatch",
     "template": [
       "domination/icon_clock.png"
     ],
-    "roi": [
-      -165,
-      269,
-      65,
-      52
+    "roi": "WC4_DailyP0_Slot2",
+    "roi_offset": [
+      75,
+      10,
+      -10,
+      12
     ],
     "threshold": 0.72,
     "action": "DoNothing",
+    "pre_delay": 0,
+    "post_delay": 0,
     "next": [
-      "WC4_DailySlot4"
+      "WC4_DailyP0_Step3"
     ]
   },
-  "WC4_DailySlot3_Open": {
-    "doc": "识别第 3 槽位的绿色派遣任务圆标并点开弹窗（跳过红色入侵）",
+  "WC4_DailyP0_Slot2_Open": {
+    "doc": "第 1 屏点开第 3 个空闲绿色任务弹窗尝试一键推荐并派遣（max_hit=1 防将领不足时原地死循环）",
+    "recognition": "DirectHit",
+    "action": "Click",
+    "target": "WC4_DailyP0_Slot2",
+    "max_hit": 1,
+    "pre_delay": 0,
+    "post_delay": 900,
+    "next": [
+      "WC4_DailyDispatchRecommend",
+      "WC4_DailyDispatchClose",
+      "WC4_DailySubDone"
+    ]
+  },
+  "WC4_DailyP0_Step3": {
+    "doc": "第 1 屏检查第 4 个绿色派遣任务（若本屏已无更多完整绿色圆标则提前结束本屏）",
+    "action": "DoNothing",
+    "pre_delay": 0,
+    "post_delay": 0,
+    "next": [
+      "WC4_DailyP0_Slot3",
+      "WC4_DailyP0_CheckScroll"
+    ]
+  },
+  "WC4_DailyP0_Slot3": {
+    "doc": "第 1 屏按纵坐标从上到下定位第 4 个完整绿色任务圆标（自适应任意滚动偏移）",
     "recognition": "ColorMatch",
     "roi": [
       -240,
-      224,
+      8,
       86,
-      87
+      618
     ],
     "method": 4,
     "lower": [
@@ -545,108 +662,72 @@
         85
       ]
     ],
-    "count": 800,
-    "action": "Click",
-    "post_delay": 900,
-    "next": [
-      "WC4_DailySlot3_Recommend",
-      "WC4_DailySlot3_Close",
-      "WC4_DailySlot4"
-    ]
-  },
-  "WC4_DailySlot3_Recommend": {
-    "doc": "第 3 槽位点击【一键推荐】自动填充达标将领",
-    "recognition": "TemplateMatch",
-    "template": [
-      "domination/btn_auto_recommend.png"
-    ],
-    "roi": [
-      0,
-      540,
-      0,
-      100
-    ],
-    "threshold": 0.8,
-    "action": "Click",
-    "post_delay": 800,
-    "next": [
-      "WC4_DailySlot3_Dispatch",
-      "WC4_DailySlot3_Close"
-    ]
-  },
-  "WC4_DailySlot3_Dispatch": {
-    "doc": "第 3 槽位点击【派遣】出发执行任务",
-    "recognition": "TemplateMatch",
-    "template": [
-      "domination/btn_dispatch.png"
-    ],
-    "roi": [
-      0,
-      540,
-      0,
-      100
-    ],
-    "threshold": 0.8,
-    "action": "Click",
-    "post_delay": 1000,
-    "next": [
-      "WC4_DailySlot4"
-    ]
-  },
-  "WC4_DailySlot3_Close": {
-    "doc": "第 3 槽位空闲将领不足或无法派遣时，点左上红叉关闭弹窗并检查下一槽位",
-    "recognition": "TemplateMatch",
-    "template": [
-      "common/btn_close.png"
-    ],
-    "roi": [
-      0,
-      90,
-      0,
-      120
-    ],
-    "threshold": 0.8,
-    "action": "Click",
-    "post_delay": 600,
-    "next": [
-      "WC4_DailySlot4"
-    ]
-  },
-  "WC4_DailySlot4": {
-    "doc": "检查右侧任务栏第 4 槽位：跳过倒计时中/红色入侵，仅对空闲绿色任务一键自动派遣",
+    "count": 1600,
+    "connected": true,
+    "order_by": "Vertical",
+    "index": 3,
     "action": "DoNothing",
+    "pre_delay": 0,
+    "post_delay": 0,
     "next": [
-      "WC4_DailySlot4_SkipBusy",
-      "WC4_DailySlot4_Open",
-      "WC4_DailySlot5"
+      "WC4_DailyP0_Slot3_Busy",
+      "[JumpBack]WC4_DailyP0_Slot3_Open",
+      "WC4_DailyP0_Step4"
     ]
   },
-  "WC4_DailySlot4_SkipBusy": {
-    "doc": "第 4 槽位已有时钟倒计时，直接跳过",
+  "WC4_DailyP0_Slot3_Busy": {
+    "doc": "第 1 屏第 4 个绿色任务右侧相对位置存在倒计时时钟，跳过该槽位",
     "recognition": "TemplateMatch",
     "template": [
       "domination/icon_clock.png"
     ],
-    "roi": [
-      -165,
-      376,
-      65,
-      52
+    "roi": "WC4_DailyP0_Slot3",
+    "roi_offset": [
+      75,
+      10,
+      -10,
+      12
     ],
     "threshold": 0.72,
     "action": "DoNothing",
+    "pre_delay": 0,
+    "post_delay": 0,
     "next": [
-      "WC4_DailySlot5"
+      "WC4_DailyP0_Step4"
     ]
   },
-  "WC4_DailySlot4_Open": {
-    "doc": "识别第 4 槽位的绿色派遣任务圆标并点开弹窗（跳过红色入侵）",
+  "WC4_DailyP0_Slot3_Open": {
+    "doc": "第 1 屏点开第 4 个空闲绿色任务弹窗尝试一键推荐并派遣（max_hit=1 防将领不足时原地死循环）",
+    "recognition": "DirectHit",
+    "action": "Click",
+    "target": "WC4_DailyP0_Slot3",
+    "max_hit": 1,
+    "pre_delay": 0,
+    "post_delay": 900,
+    "next": [
+      "WC4_DailyDispatchRecommend",
+      "WC4_DailyDispatchClose",
+      "WC4_DailySubDone"
+    ]
+  },
+  "WC4_DailyP0_Step4": {
+    "doc": "第 1 屏检查第 5 个绿色派遣任务（若本屏已无更多完整绿色圆标则提前结束本屏）",
+    "action": "DoNothing",
+    "pre_delay": 0,
+    "post_delay": 0,
+    "next": [
+      "WC4_DailyP0_Slot4",
+      "WC4_DailyP0_CheckScroll"
+    ]
+  },
+  "WC4_DailyP0_Slot4": {
+    "doc": "第 1 屏按纵坐标从上到下定位第 5 个完整绿色任务圆标（自适应任意滚动偏移）",
     "recognition": "ColorMatch",
     "roi": [
       -240,
-      331,
+      8,
       86,
-      87
+      618
     ],
     "method": 4,
     "lower": [
@@ -663,108 +744,72 @@
         85
       ]
     ],
-    "count": 800,
-    "action": "Click",
-    "post_delay": 900,
-    "next": [
-      "WC4_DailySlot4_Recommend",
-      "WC4_DailySlot4_Close",
-      "WC4_DailySlot5"
-    ]
-  },
-  "WC4_DailySlot4_Recommend": {
-    "doc": "第 4 槽位点击【一键推荐】自动填充达标将领",
-    "recognition": "TemplateMatch",
-    "template": [
-      "domination/btn_auto_recommend.png"
-    ],
-    "roi": [
-      0,
-      540,
-      0,
-      100
-    ],
-    "threshold": 0.8,
-    "action": "Click",
-    "post_delay": 800,
-    "next": [
-      "WC4_DailySlot4_Dispatch",
-      "WC4_DailySlot4_Close"
-    ]
-  },
-  "WC4_DailySlot4_Dispatch": {
-    "doc": "第 4 槽位点击【派遣】出发执行任务",
-    "recognition": "TemplateMatch",
-    "template": [
-      "domination/btn_dispatch.png"
-    ],
-    "roi": [
-      0,
-      540,
-      0,
-      100
-    ],
-    "threshold": 0.8,
-    "action": "Click",
-    "post_delay": 1000,
-    "next": [
-      "WC4_DailySlot5"
-    ]
-  },
-  "WC4_DailySlot4_Close": {
-    "doc": "第 4 槽位空闲将领不足或无法派遣时，点左上红叉关闭弹窗并检查下一槽位",
-    "recognition": "TemplateMatch",
-    "template": [
-      "common/btn_close.png"
-    ],
-    "roi": [
-      0,
-      90,
-      0,
-      120
-    ],
-    "threshold": 0.8,
-    "action": "Click",
-    "post_delay": 600,
-    "next": [
-      "WC4_DailySlot5"
-    ]
-  },
-  "WC4_DailySlot5": {
-    "doc": "检查右侧任务栏第 5 槽位：跳过倒计时中/红色入侵，仅对空闲绿色任务一键自动派遣",
+    "count": 1600,
+    "connected": true,
+    "order_by": "Vertical",
+    "index": 4,
     "action": "DoNothing",
+    "pre_delay": 0,
+    "post_delay": 0,
     "next": [
-      "WC4_DailySlot5_SkipBusy",
-      "WC4_DailySlot5_Open",
-      "WC4_DailySlot6"
+      "WC4_DailyP0_Slot4_Busy",
+      "[JumpBack]WC4_DailyP0_Slot4_Open",
+      "WC4_DailyP0_Step5"
     ]
   },
-  "WC4_DailySlot5_SkipBusy": {
-    "doc": "第 5 槽位已有时钟倒计时，直接跳过",
+  "WC4_DailyP0_Slot4_Busy": {
+    "doc": "第 1 屏第 5 个绿色任务右侧相对位置存在倒计时时钟，跳过该槽位",
     "recognition": "TemplateMatch",
     "template": [
       "domination/icon_clock.png"
     ],
-    "roi": [
-      -165,
-      483,
-      65,
-      52
+    "roi": "WC4_DailyP0_Slot4",
+    "roi_offset": [
+      75,
+      10,
+      -10,
+      12
     ],
     "threshold": 0.72,
     "action": "DoNothing",
+    "pre_delay": 0,
+    "post_delay": 0,
     "next": [
-      "WC4_DailySlot6"
+      "WC4_DailyP0_Step5"
     ]
   },
-  "WC4_DailySlot5_Open": {
-    "doc": "识别第 5 槽位的绿色派遣任务圆标并点开弹窗（跳过红色入侵）",
+  "WC4_DailyP0_Slot4_Open": {
+    "doc": "第 1 屏点开第 5 个空闲绿色任务弹窗尝试一键推荐并派遣（max_hit=1 防将领不足时原地死循环）",
+    "recognition": "DirectHit",
+    "action": "Click",
+    "target": "WC4_DailyP0_Slot4",
+    "max_hit": 1,
+    "pre_delay": 0,
+    "post_delay": 900,
+    "next": [
+      "WC4_DailyDispatchRecommend",
+      "WC4_DailyDispatchClose",
+      "WC4_DailySubDone"
+    ]
+  },
+  "WC4_DailyP0_Step5": {
+    "doc": "第 1 屏检查第 6 个绿色派遣任务（若本屏已无更多完整绿色圆标则提前结束本屏）",
+    "action": "DoNothing",
+    "pre_delay": 0,
+    "post_delay": 0,
+    "next": [
+      "WC4_DailyP0_Slot5",
+      "WC4_DailyP0_CheckScroll"
+    ]
+  },
+  "WC4_DailyP0_Slot5": {
+    "doc": "第 1 屏按纵坐标从上到下定位第 6 个完整绿色任务圆标（自适应任意滚动偏移）",
     "recognition": "ColorMatch",
     "roi": [
       -240,
-      438,
+      8,
       86,
-      87
+      618
     ],
     "method": 4,
     "lower": [
@@ -781,108 +826,73 @@
         85
       ]
     ],
-    "count": 800,
-    "action": "Click",
-    "post_delay": 900,
-    "next": [
-      "WC4_DailySlot5_Recommend",
-      "WC4_DailySlot5_Close",
-      "WC4_DailySlot6"
-    ]
-  },
-  "WC4_DailySlot5_Recommend": {
-    "doc": "第 5 槽位点击【一键推荐】自动填充达标将领",
-    "recognition": "TemplateMatch",
-    "template": [
-      "domination/btn_auto_recommend.png"
-    ],
-    "roi": [
-      0,
-      540,
-      0,
-      100
-    ],
-    "threshold": 0.8,
-    "action": "Click",
-    "post_delay": 800,
-    "next": [
-      "WC4_DailySlot5_Dispatch",
-      "WC4_DailySlot5_Close"
-    ]
-  },
-  "WC4_DailySlot5_Dispatch": {
-    "doc": "第 5 槽位点击【派遣】出发执行任务",
-    "recognition": "TemplateMatch",
-    "template": [
-      "domination/btn_dispatch.png"
-    ],
-    "roi": [
-      0,
-      540,
-      0,
-      100
-    ],
-    "threshold": 0.8,
-    "action": "Click",
-    "post_delay": 1000,
-    "next": [
-      "WC4_DailySlot6"
-    ]
-  },
-  "WC4_DailySlot5_Close": {
-    "doc": "第 5 槽位空闲将领不足或无法派遣时，点左上红叉关闭弹窗并检查下一槽位",
-    "recognition": "TemplateMatch",
-    "template": [
-      "common/btn_close.png"
-    ],
-    "roi": [
-      0,
-      90,
-      0,
-      120
-    ],
-    "threshold": 0.8,
-    "action": "Click",
-    "post_delay": 600,
-    "next": [
-      "WC4_DailySlot6"
-    ]
-  },
-  "WC4_DailySlot6": {
-    "doc": "检查右侧任务栏第 6 槽位：跳过倒计时中/红色入侵，仅对空闲绿色任务一键自动派遣",
+    "count": 1600,
+    "connected": true,
+    "order_by": "Vertical",
+    "index": 5,
     "action": "DoNothing",
+    "pre_delay": 0,
+    "post_delay": 0,
     "next": [
-      "WC4_DailySlot6_SkipBusy",
-      "WC4_DailySlot6_Open",
-      "WC4_DailyElitePassStep"
+      "WC4_DailyP0_Slot5_Busy",
+      "[JumpBack]WC4_DailyP0_Slot5_Open",
+      "WC4_DailyP0_CheckScroll"
     ]
   },
-  "WC4_DailySlot6_SkipBusy": {
-    "doc": "第 6 槽位已有时钟倒计时，直接跳过",
+  "WC4_DailyP0_Slot5_Busy": {
+    "doc": "第 1 屏第 6 个绿色任务右侧相对位置存在倒计时时钟，跳过该槽位",
     "recognition": "TemplateMatch",
     "template": [
       "domination/icon_clock.png"
     ],
-    "roi": [
-      -165,
-      590,
-      65,
-      52
+    "roi": "WC4_DailyP0_Slot5",
+    "roi_offset": [
+      75,
+      10,
+      -10,
+      12
     ],
     "threshold": 0.72,
     "action": "DoNothing",
+    "pre_delay": 0,
+    "post_delay": 0,
     "next": [
+      "WC4_DailyP0_CheckScroll"
+    ]
+  },
+  "WC4_DailyP0_Slot5_Open": {
+    "doc": "第 1 屏点开第 6 个空闲绿色任务弹窗尝试一键推荐并派遣（max_hit=1 防将领不足时原地死循环）",
+    "recognition": "DirectHit",
+    "action": "Click",
+    "target": "WC4_DailyP0_Slot5",
+    "max_hit": 1,
+    "pre_delay": 0,
+    "post_delay": 900,
+    "next": [
+      "WC4_DailyDispatchRecommend",
+      "WC4_DailyDispatchClose",
+      "WC4_DailySubDone"
+    ]
+  },
+  "WC4_DailyP0_CheckScroll": {
+    "doc": "第 1 屏绿色任务检查完毕：若已出现红色入侵或底部无绿色任务则提前结束，否则向下滚动继续派遣",
+    "action": "DoNothing",
+    "pre_delay": 0,
+    "post_delay": 0,
+    "next": [
+      "WC4_DailyStopScrollOnInvasion",
+      "WC4_DailyP0_HasBottomGreen",
       "WC4_DailyElitePassStep"
     ]
   },
-  "WC4_DailySlot6_Open": {
-    "doc": "识别第 6 槽位的绿色派遣任务圆标并点开弹窗（跳过红色入侵）",
+  "WC4_DailyP0_HasBottomGreen": {
+    "doc": "检测第 1 屏右侧任务栏底部是否仍有绿色任务圆标（含半露圆标），决定是否执行第 1/3 次向下滚动",
     "recognition": "ColorMatch",
     "roi": [
       -240,
-      545,
+      520,
       86,
-      87
+      120
     ],
     "method": 4,
     "lower": [
@@ -899,71 +909,1730 @@
         85
       ]
     ],
-    "count": 800,
+    "count": 900,
+    "connected": true,
+    "action": "DoNothing",
+    "pre_delay": 0,
+    "post_delay": 0,
+    "next": [
+      "WC4_DailyDomScrollAnchor1",
+      "WC4_DailyElitePassStep"
+    ]
+  },
+  "WC4_DailyDomScrollAnchor1": {
+    "doc": "锚定右上角【部队】图标准备执行第 1/3 次右侧任务栏向下滚动（兼容 16:9 与 20:9）",
+    "recognition": "TemplateMatch",
+    "template": [
+      "domination/icon_troops.png"
+    ],
+    "roi": [
+      -340,
+      0,
+      120,
+      90
+    ],
+    "threshold": 0.8,
+    "action": "DoNothing",
+    "pre_delay": 0,
+    "post_delay": 0,
+    "next": [
+      "WC4_DailyDomScroll1"
+    ]
+  },
+  "WC4_DailyDomScroll1": {
+    "doc": "向上滑动统治右侧任务栏以向下浏览第 2 屏绿色派遣任务（第 1/3 次）",
+    "recognition": "DirectHit",
+    "action": "Swipe",
+    "begin": "WC4_DailyDomScrollAnchor1",
+    "begin_offset": [
+      185,
+      530,
+      -40,
+      -50
+    ],
+    "end": "WC4_DailyDomScrollAnchor1",
+    "end_offset": [
+      185,
+      140,
+      -40,
+      -50
+    ],
+    "duration": 550,
+    "end_hold": 180,
+    "pre_delay": 0,
+    "post_delay": 500,
+    "focus": {
+      "Node.Action.Succeeded": "下方仍有绿色派遣任务，向下滚动右侧任务栏继续派遣（第 1/3 次）..."
+    },
+    "next": [
+      "WC4_DailyP1_Start"
+    ]
+  },
+  "WC4_DailyP1_Start": {
+    "doc": "第 1 次向下滚动右侧任务栏后的入口：先领取新露出的 00:00:00 已完成任务，再依次派遣本屏空闲绿色任务",
+    "action": "DoNothing",
+    "pre_delay": 0,
+    "post_delay": 0,
+    "next": [
+      "[JumpBack]WC4_DailyClaimCompletedOnScroll",
+      "WC4_DailyP1_Slot0",
+      "WC4_DailyP1_CheckScroll"
+    ]
+  },
+  "WC4_DailyP1_Slot0": {
+    "doc": "第 2 屏按纵坐标从上到下定位第 1 个完整绿色任务圆标（自适应任意滚动偏移）",
+    "recognition": "ColorMatch",
+    "roi": [
+      -240,
+      8,
+      86,
+      618
+    ],
+    "method": 4,
+    "lower": [
+      [
+        0,
+        115,
+        0
+      ]
+    ],
+    "upper": [
+      [
+        80,
+        255,
+        85
+      ]
+    ],
+    "count": 1600,
+    "connected": true,
+    "order_by": "Vertical",
+    "index": 0,
+    "action": "DoNothing",
+    "pre_delay": 0,
+    "post_delay": 0,
+    "next": [
+      "WC4_DailyP1_Slot0_Busy",
+      "[JumpBack]WC4_DailyP1_Slot0_Open",
+      "WC4_DailyP1_Step1"
+    ]
+  },
+  "WC4_DailyP1_Slot0_Busy": {
+    "doc": "第 2 屏第 1 个绿色任务右侧相对位置存在倒计时时钟，跳过该槽位",
+    "recognition": "TemplateMatch",
+    "template": [
+      "domination/icon_clock.png"
+    ],
+    "roi": "WC4_DailyP1_Slot0",
+    "roi_offset": [
+      75,
+      10,
+      -10,
+      12
+    ],
+    "threshold": 0.72,
+    "action": "DoNothing",
+    "pre_delay": 0,
+    "post_delay": 0,
+    "next": [
+      "WC4_DailyP1_Step1"
+    ]
+  },
+  "WC4_DailyP1_Slot0_Open": {
+    "doc": "第 2 屏点开第 1 个空闲绿色任务弹窗尝试一键推荐并派遣（max_hit=1 防将领不足时原地死循环）",
+    "recognition": "DirectHit",
     "action": "Click",
+    "target": "WC4_DailyP1_Slot0",
+    "max_hit": 1,
+    "pre_delay": 0,
     "post_delay": 900,
     "next": [
-      "WC4_DailySlot6_Recommend",
-      "WC4_DailySlot6_Close",
+      "WC4_DailyDispatchRecommend",
+      "WC4_DailyDispatchClose",
+      "WC4_DailySubDone"
+    ]
+  },
+  "WC4_DailyP1_Step1": {
+    "doc": "第 2 屏检查第 2 个绿色派遣任务（若本屏已无更多完整绿色圆标则提前结束本屏）",
+    "action": "DoNothing",
+    "pre_delay": 0,
+    "post_delay": 0,
+    "next": [
+      "WC4_DailyP1_Slot1",
+      "WC4_DailyP1_CheckScroll"
+    ]
+  },
+  "WC4_DailyP1_Slot1": {
+    "doc": "第 2 屏按纵坐标从上到下定位第 2 个完整绿色任务圆标（自适应任意滚动偏移）",
+    "recognition": "ColorMatch",
+    "roi": [
+      -240,
+      8,
+      86,
+      618
+    ],
+    "method": 4,
+    "lower": [
+      [
+        0,
+        115,
+        0
+      ]
+    ],
+    "upper": [
+      [
+        80,
+        255,
+        85
+      ]
+    ],
+    "count": 1600,
+    "connected": true,
+    "order_by": "Vertical",
+    "index": 1,
+    "action": "DoNothing",
+    "pre_delay": 0,
+    "post_delay": 0,
+    "next": [
+      "WC4_DailyP1_Slot1_Busy",
+      "[JumpBack]WC4_DailyP1_Slot1_Open",
+      "WC4_DailyP1_Step2"
+    ]
+  },
+  "WC4_DailyP1_Slot1_Busy": {
+    "doc": "第 2 屏第 2 个绿色任务右侧相对位置存在倒计时时钟，跳过该槽位",
+    "recognition": "TemplateMatch",
+    "template": [
+      "domination/icon_clock.png"
+    ],
+    "roi": "WC4_DailyP1_Slot1",
+    "roi_offset": [
+      75,
+      10,
+      -10,
+      12
+    ],
+    "threshold": 0.72,
+    "action": "DoNothing",
+    "pre_delay": 0,
+    "post_delay": 0,
+    "next": [
+      "WC4_DailyP1_Step2"
+    ]
+  },
+  "WC4_DailyP1_Slot1_Open": {
+    "doc": "第 2 屏点开第 2 个空闲绿色任务弹窗尝试一键推荐并派遣（max_hit=1 防将领不足时原地死循环）",
+    "recognition": "DirectHit",
+    "action": "Click",
+    "target": "WC4_DailyP1_Slot1",
+    "max_hit": 1,
+    "pre_delay": 0,
+    "post_delay": 900,
+    "next": [
+      "WC4_DailyDispatchRecommend",
+      "WC4_DailyDispatchClose",
+      "WC4_DailySubDone"
+    ]
+  },
+  "WC4_DailyP1_Step2": {
+    "doc": "第 2 屏检查第 3 个绿色派遣任务（若本屏已无更多完整绿色圆标则提前结束本屏）",
+    "action": "DoNothing",
+    "pre_delay": 0,
+    "post_delay": 0,
+    "next": [
+      "WC4_DailyP1_Slot2",
+      "WC4_DailyP1_CheckScroll"
+    ]
+  },
+  "WC4_DailyP1_Slot2": {
+    "doc": "第 2 屏按纵坐标从上到下定位第 3 个完整绿色任务圆标（自适应任意滚动偏移）",
+    "recognition": "ColorMatch",
+    "roi": [
+      -240,
+      8,
+      86,
+      618
+    ],
+    "method": 4,
+    "lower": [
+      [
+        0,
+        115,
+        0
+      ]
+    ],
+    "upper": [
+      [
+        80,
+        255,
+        85
+      ]
+    ],
+    "count": 1600,
+    "connected": true,
+    "order_by": "Vertical",
+    "index": 2,
+    "action": "DoNothing",
+    "pre_delay": 0,
+    "post_delay": 0,
+    "next": [
+      "WC4_DailyP1_Slot2_Busy",
+      "[JumpBack]WC4_DailyP1_Slot2_Open",
+      "WC4_DailyP1_Step3"
+    ]
+  },
+  "WC4_DailyP1_Slot2_Busy": {
+    "doc": "第 2 屏第 3 个绿色任务右侧相对位置存在倒计时时钟，跳过该槽位",
+    "recognition": "TemplateMatch",
+    "template": [
+      "domination/icon_clock.png"
+    ],
+    "roi": "WC4_DailyP1_Slot2",
+    "roi_offset": [
+      75,
+      10,
+      -10,
+      12
+    ],
+    "threshold": 0.72,
+    "action": "DoNothing",
+    "pre_delay": 0,
+    "post_delay": 0,
+    "next": [
+      "WC4_DailyP1_Step3"
+    ]
+  },
+  "WC4_DailyP1_Slot2_Open": {
+    "doc": "第 2 屏点开第 3 个空闲绿色任务弹窗尝试一键推荐并派遣（max_hit=1 防将领不足时原地死循环）",
+    "recognition": "DirectHit",
+    "action": "Click",
+    "target": "WC4_DailyP1_Slot2",
+    "max_hit": 1,
+    "pre_delay": 0,
+    "post_delay": 900,
+    "next": [
+      "WC4_DailyDispatchRecommend",
+      "WC4_DailyDispatchClose",
+      "WC4_DailySubDone"
+    ]
+  },
+  "WC4_DailyP1_Step3": {
+    "doc": "第 2 屏检查第 4 个绿色派遣任务（若本屏已无更多完整绿色圆标则提前结束本屏）",
+    "action": "DoNothing",
+    "pre_delay": 0,
+    "post_delay": 0,
+    "next": [
+      "WC4_DailyP1_Slot3",
+      "WC4_DailyP1_CheckScroll"
+    ]
+  },
+  "WC4_DailyP1_Slot3": {
+    "doc": "第 2 屏按纵坐标从上到下定位第 4 个完整绿色任务圆标（自适应任意滚动偏移）",
+    "recognition": "ColorMatch",
+    "roi": [
+      -240,
+      8,
+      86,
+      618
+    ],
+    "method": 4,
+    "lower": [
+      [
+        0,
+        115,
+        0
+      ]
+    ],
+    "upper": [
+      [
+        80,
+        255,
+        85
+      ]
+    ],
+    "count": 1600,
+    "connected": true,
+    "order_by": "Vertical",
+    "index": 3,
+    "action": "DoNothing",
+    "pre_delay": 0,
+    "post_delay": 0,
+    "next": [
+      "WC4_DailyP1_Slot3_Busy",
+      "[JumpBack]WC4_DailyP1_Slot3_Open",
+      "WC4_DailyP1_Step4"
+    ]
+  },
+  "WC4_DailyP1_Slot3_Busy": {
+    "doc": "第 2 屏第 4 个绿色任务右侧相对位置存在倒计时时钟，跳过该槽位",
+    "recognition": "TemplateMatch",
+    "template": [
+      "domination/icon_clock.png"
+    ],
+    "roi": "WC4_DailyP1_Slot3",
+    "roi_offset": [
+      75,
+      10,
+      -10,
+      12
+    ],
+    "threshold": 0.72,
+    "action": "DoNothing",
+    "pre_delay": 0,
+    "post_delay": 0,
+    "next": [
+      "WC4_DailyP1_Step4"
+    ]
+  },
+  "WC4_DailyP1_Slot3_Open": {
+    "doc": "第 2 屏点开第 4 个空闲绿色任务弹窗尝试一键推荐并派遣（max_hit=1 防将领不足时原地死循环）",
+    "recognition": "DirectHit",
+    "action": "Click",
+    "target": "WC4_DailyP1_Slot3",
+    "max_hit": 1,
+    "pre_delay": 0,
+    "post_delay": 900,
+    "next": [
+      "WC4_DailyDispatchRecommend",
+      "WC4_DailyDispatchClose",
+      "WC4_DailySubDone"
+    ]
+  },
+  "WC4_DailyP1_Step4": {
+    "doc": "第 2 屏检查第 5 个绿色派遣任务（若本屏已无更多完整绿色圆标则提前结束本屏）",
+    "action": "DoNothing",
+    "pre_delay": 0,
+    "post_delay": 0,
+    "next": [
+      "WC4_DailyP1_Slot4",
+      "WC4_DailyP1_CheckScroll"
+    ]
+  },
+  "WC4_DailyP1_Slot4": {
+    "doc": "第 2 屏按纵坐标从上到下定位第 5 个完整绿色任务圆标（自适应任意滚动偏移）",
+    "recognition": "ColorMatch",
+    "roi": [
+      -240,
+      8,
+      86,
+      618
+    ],
+    "method": 4,
+    "lower": [
+      [
+        0,
+        115,
+        0
+      ]
+    ],
+    "upper": [
+      [
+        80,
+        255,
+        85
+      ]
+    ],
+    "count": 1600,
+    "connected": true,
+    "order_by": "Vertical",
+    "index": 4,
+    "action": "DoNothing",
+    "pre_delay": 0,
+    "post_delay": 0,
+    "next": [
+      "WC4_DailyP1_Slot4_Busy",
+      "[JumpBack]WC4_DailyP1_Slot4_Open",
+      "WC4_DailyP1_Step5"
+    ]
+  },
+  "WC4_DailyP1_Slot4_Busy": {
+    "doc": "第 2 屏第 5 个绿色任务右侧相对位置存在倒计时时钟，跳过该槽位",
+    "recognition": "TemplateMatch",
+    "template": [
+      "domination/icon_clock.png"
+    ],
+    "roi": "WC4_DailyP1_Slot4",
+    "roi_offset": [
+      75,
+      10,
+      -10,
+      12
+    ],
+    "threshold": 0.72,
+    "action": "DoNothing",
+    "pre_delay": 0,
+    "post_delay": 0,
+    "next": [
+      "WC4_DailyP1_Step5"
+    ]
+  },
+  "WC4_DailyP1_Slot4_Open": {
+    "doc": "第 2 屏点开第 5 个空闲绿色任务弹窗尝试一键推荐并派遣（max_hit=1 防将领不足时原地死循环）",
+    "recognition": "DirectHit",
+    "action": "Click",
+    "target": "WC4_DailyP1_Slot4",
+    "max_hit": 1,
+    "pre_delay": 0,
+    "post_delay": 900,
+    "next": [
+      "WC4_DailyDispatchRecommend",
+      "WC4_DailyDispatchClose",
+      "WC4_DailySubDone"
+    ]
+  },
+  "WC4_DailyP1_Step5": {
+    "doc": "第 2 屏检查第 6 个绿色派遣任务（若本屏已无更多完整绿色圆标则提前结束本屏）",
+    "action": "DoNothing",
+    "pre_delay": 0,
+    "post_delay": 0,
+    "next": [
+      "WC4_DailyP1_Slot5",
+      "WC4_DailyP1_CheckScroll"
+    ]
+  },
+  "WC4_DailyP1_Slot5": {
+    "doc": "第 2 屏按纵坐标从上到下定位第 6 个完整绿色任务圆标（自适应任意滚动偏移）",
+    "recognition": "ColorMatch",
+    "roi": [
+      -240,
+      8,
+      86,
+      618
+    ],
+    "method": 4,
+    "lower": [
+      [
+        0,
+        115,
+        0
+      ]
+    ],
+    "upper": [
+      [
+        80,
+        255,
+        85
+      ]
+    ],
+    "count": 1600,
+    "connected": true,
+    "order_by": "Vertical",
+    "index": 5,
+    "action": "DoNothing",
+    "pre_delay": 0,
+    "post_delay": 0,
+    "next": [
+      "WC4_DailyP1_Slot5_Busy",
+      "[JumpBack]WC4_DailyP1_Slot5_Open",
+      "WC4_DailyP1_CheckScroll"
+    ]
+  },
+  "WC4_DailyP1_Slot5_Busy": {
+    "doc": "第 2 屏第 6 个绿色任务右侧相对位置存在倒计时时钟，跳过该槽位",
+    "recognition": "TemplateMatch",
+    "template": [
+      "domination/icon_clock.png"
+    ],
+    "roi": "WC4_DailyP1_Slot5",
+    "roi_offset": [
+      75,
+      10,
+      -10,
+      12
+    ],
+    "threshold": 0.72,
+    "action": "DoNothing",
+    "pre_delay": 0,
+    "post_delay": 0,
+    "next": [
+      "WC4_DailyP1_CheckScroll"
+    ]
+  },
+  "WC4_DailyP1_Slot5_Open": {
+    "doc": "第 2 屏点开第 6 个空闲绿色任务弹窗尝试一键推荐并派遣（max_hit=1 防将领不足时原地死循环）",
+    "recognition": "DirectHit",
+    "action": "Click",
+    "target": "WC4_DailyP1_Slot5",
+    "max_hit": 1,
+    "pre_delay": 0,
+    "post_delay": 900,
+    "next": [
+      "WC4_DailyDispatchRecommend",
+      "WC4_DailyDispatchClose",
+      "WC4_DailySubDone"
+    ]
+  },
+  "WC4_DailyP1_CheckScroll": {
+    "doc": "第 2 屏绿色任务检查完毕：若已出现红色入侵或底部无绿色任务则提前结束，否则向下滚动继续派遣",
+    "action": "DoNothing",
+    "pre_delay": 0,
+    "post_delay": 0,
+    "next": [
+      "WC4_DailyStopScrollOnInvasion",
+      "WC4_DailyP1_HasBottomGreen",
       "WC4_DailyElitePassStep"
     ]
   },
-  "WC4_DailySlot6_Recommend": {
-    "doc": "第 6 槽位点击【一键推荐】自动填充达标将领",
-    "recognition": "TemplateMatch",
-    "template": [
-      "domination/btn_auto_recommend.png"
-    ],
+  "WC4_DailyP1_HasBottomGreen": {
+    "doc": "检测第 2 屏右侧任务栏底部是否仍有绿色任务圆标（含半露圆标），决定是否执行第 2/3 次向下滚动",
+    "recognition": "ColorMatch",
     "roi": [
-      0,
-      540,
-      0,
-      100
-    ],
-    "threshold": 0.8,
-    "action": "Click",
-    "post_delay": 800,
-    "next": [
-      "WC4_DailySlot6_Dispatch",
-      "WC4_DailySlot6_Close"
-    ]
-  },
-  "WC4_DailySlot6_Dispatch": {
-    "doc": "第 6 槽位点击【派遣】出发执行任务",
-    "recognition": "TemplateMatch",
-    "template": [
-      "domination/btn_dispatch.png"
-    ],
-    "roi": [
-      0,
-      540,
-      0,
-      100
-    ],
-    "threshold": 0.8,
-    "action": "Click",
-    "post_delay": 1000,
-    "next": [
-      "WC4_DailyElitePassStep"
-    ]
-  },
-  "WC4_DailySlot6_Close": {
-    "doc": "第 6 槽位空闲将领不足或无法派遣时，点左上红叉关闭弹窗并检查下一槽位",
-    "recognition": "TemplateMatch",
-    "template": [
-      "common/btn_close.png"
-    ],
-    "roi": [
-      0,
-      90,
-      0,
+      -240,
+      520,
+      86,
       120
     ],
+    "method": 4,
+    "lower": [
+      [
+        0,
+        115,
+        0
+      ]
+    ],
+    "upper": [
+      [
+        80,
+        255,
+        85
+      ]
+    ],
+    "count": 900,
+    "connected": true,
+    "action": "DoNothing",
+    "pre_delay": 0,
+    "post_delay": 0,
+    "next": [
+      "WC4_DailyDomScrollAnchor2",
+      "WC4_DailyElitePassStep"
+    ]
+  },
+  "WC4_DailyDomScrollAnchor2": {
+    "doc": "锚定右上角【部队】图标准备执行第 2/3 次右侧任务栏向下滚动（兼容 16:9 与 20:9）",
+    "recognition": "TemplateMatch",
+    "template": [
+      "domination/icon_troops.png"
+    ],
+    "roi": [
+      -340,
+      0,
+      120,
+      90
+    ],
     "threshold": 0.8,
+    "action": "DoNothing",
+    "pre_delay": 0,
+    "post_delay": 0,
+    "next": [
+      "WC4_DailyDomScroll2"
+    ]
+  },
+  "WC4_DailyDomScroll2": {
+    "doc": "向上滑动统治右侧任务栏以向下浏览第 3 屏绿色派遣任务（第 2/3 次）",
+    "recognition": "DirectHit",
+    "action": "Swipe",
+    "begin": "WC4_DailyDomScrollAnchor2",
+    "begin_offset": [
+      185,
+      530,
+      -40,
+      -50
+    ],
+    "end": "WC4_DailyDomScrollAnchor2",
+    "end_offset": [
+      185,
+      140,
+      -40,
+      -50
+    ],
+    "duration": 550,
+    "end_hold": 180,
+    "pre_delay": 0,
+    "post_delay": 500,
+    "focus": {
+      "Node.Action.Succeeded": "下方仍有绿色派遣任务，向下滚动右侧任务栏继续派遣（第 2/3 次）..."
+    },
+    "next": [
+      "WC4_DailyP2_Start"
+    ]
+  },
+  "WC4_DailyP2_Start": {
+    "doc": "第 2 次向下滚动右侧任务栏后的入口：先领取新露出的 00:00:00 已完成任务，再依次派遣本屏空闲绿色任务",
+    "action": "DoNothing",
+    "pre_delay": 0,
+    "post_delay": 0,
+    "next": [
+      "[JumpBack]WC4_DailyClaimCompletedOnScroll",
+      "WC4_DailyP2_Slot0",
+      "WC4_DailyP2_CheckScroll"
+    ]
+  },
+  "WC4_DailyP2_Slot0": {
+    "doc": "第 3 屏按纵坐标从上到下定位第 1 个完整绿色任务圆标（自适应任意滚动偏移）",
+    "recognition": "ColorMatch",
+    "roi": [
+      -240,
+      8,
+      86,
+      618
+    ],
+    "method": 4,
+    "lower": [
+      [
+        0,
+        115,
+        0
+      ]
+    ],
+    "upper": [
+      [
+        80,
+        255,
+        85
+      ]
+    ],
+    "count": 1600,
+    "connected": true,
+    "order_by": "Vertical",
+    "index": 0,
+    "action": "DoNothing",
+    "pre_delay": 0,
+    "post_delay": 0,
+    "next": [
+      "WC4_DailyP2_Slot0_Busy",
+      "[JumpBack]WC4_DailyP2_Slot0_Open",
+      "WC4_DailyP2_Step1"
+    ]
+  },
+  "WC4_DailyP2_Slot0_Busy": {
+    "doc": "第 3 屏第 1 个绿色任务右侧相对位置存在倒计时时钟，跳过该槽位",
+    "recognition": "TemplateMatch",
+    "template": [
+      "domination/icon_clock.png"
+    ],
+    "roi": "WC4_DailyP2_Slot0",
+    "roi_offset": [
+      75,
+      10,
+      -10,
+      12
+    ],
+    "threshold": 0.72,
+    "action": "DoNothing",
+    "pre_delay": 0,
+    "post_delay": 0,
+    "next": [
+      "WC4_DailyP2_Step1"
+    ]
+  },
+  "WC4_DailyP2_Slot0_Open": {
+    "doc": "第 3 屏点开第 1 个空闲绿色任务弹窗尝试一键推荐并派遣（max_hit=1 防将领不足时原地死循环）",
+    "recognition": "DirectHit",
     "action": "Click",
-    "post_delay": 600,
+    "target": "WC4_DailyP2_Slot0",
+    "max_hit": 1,
+    "pre_delay": 0,
+    "post_delay": 900,
+    "next": [
+      "WC4_DailyDispatchRecommend",
+      "WC4_DailyDispatchClose",
+      "WC4_DailySubDone"
+    ]
+  },
+  "WC4_DailyP2_Step1": {
+    "doc": "第 3 屏检查第 2 个绿色派遣任务（若本屏已无更多完整绿色圆标则提前结束本屏）",
+    "action": "DoNothing",
+    "pre_delay": 0,
+    "post_delay": 0,
+    "next": [
+      "WC4_DailyP2_Slot1",
+      "WC4_DailyP2_CheckScroll"
+    ]
+  },
+  "WC4_DailyP2_Slot1": {
+    "doc": "第 3 屏按纵坐标从上到下定位第 2 个完整绿色任务圆标（自适应任意滚动偏移）",
+    "recognition": "ColorMatch",
+    "roi": [
+      -240,
+      8,
+      86,
+      618
+    ],
+    "method": 4,
+    "lower": [
+      [
+        0,
+        115,
+        0
+      ]
+    ],
+    "upper": [
+      [
+        80,
+        255,
+        85
+      ]
+    ],
+    "count": 1600,
+    "connected": true,
+    "order_by": "Vertical",
+    "index": 1,
+    "action": "DoNothing",
+    "pre_delay": 0,
+    "post_delay": 0,
+    "next": [
+      "WC4_DailyP2_Slot1_Busy",
+      "[JumpBack]WC4_DailyP2_Slot1_Open",
+      "WC4_DailyP2_Step2"
+    ]
+  },
+  "WC4_DailyP2_Slot1_Busy": {
+    "doc": "第 3 屏第 2 个绿色任务右侧相对位置存在倒计时时钟，跳过该槽位",
+    "recognition": "TemplateMatch",
+    "template": [
+      "domination/icon_clock.png"
+    ],
+    "roi": "WC4_DailyP2_Slot1",
+    "roi_offset": [
+      75,
+      10,
+      -10,
+      12
+    ],
+    "threshold": 0.72,
+    "action": "DoNothing",
+    "pre_delay": 0,
+    "post_delay": 0,
+    "next": [
+      "WC4_DailyP2_Step2"
+    ]
+  },
+  "WC4_DailyP2_Slot1_Open": {
+    "doc": "第 3 屏点开第 2 个空闲绿色任务弹窗尝试一键推荐并派遣（max_hit=1 防将领不足时原地死循环）",
+    "recognition": "DirectHit",
+    "action": "Click",
+    "target": "WC4_DailyP2_Slot1",
+    "max_hit": 1,
+    "pre_delay": 0,
+    "post_delay": 900,
+    "next": [
+      "WC4_DailyDispatchRecommend",
+      "WC4_DailyDispatchClose",
+      "WC4_DailySubDone"
+    ]
+  },
+  "WC4_DailyP2_Step2": {
+    "doc": "第 3 屏检查第 3 个绿色派遣任务（若本屏已无更多完整绿色圆标则提前结束本屏）",
+    "action": "DoNothing",
+    "pre_delay": 0,
+    "post_delay": 0,
+    "next": [
+      "WC4_DailyP2_Slot2",
+      "WC4_DailyP2_CheckScroll"
+    ]
+  },
+  "WC4_DailyP2_Slot2": {
+    "doc": "第 3 屏按纵坐标从上到下定位第 3 个完整绿色任务圆标（自适应任意滚动偏移）",
+    "recognition": "ColorMatch",
+    "roi": [
+      -240,
+      8,
+      86,
+      618
+    ],
+    "method": 4,
+    "lower": [
+      [
+        0,
+        115,
+        0
+      ]
+    ],
+    "upper": [
+      [
+        80,
+        255,
+        85
+      ]
+    ],
+    "count": 1600,
+    "connected": true,
+    "order_by": "Vertical",
+    "index": 2,
+    "action": "DoNothing",
+    "pre_delay": 0,
+    "post_delay": 0,
+    "next": [
+      "WC4_DailyP2_Slot2_Busy",
+      "[JumpBack]WC4_DailyP2_Slot2_Open",
+      "WC4_DailyP2_Step3"
+    ]
+  },
+  "WC4_DailyP2_Slot2_Busy": {
+    "doc": "第 3 屏第 3 个绿色任务右侧相对位置存在倒计时时钟，跳过该槽位",
+    "recognition": "TemplateMatch",
+    "template": [
+      "domination/icon_clock.png"
+    ],
+    "roi": "WC4_DailyP2_Slot2",
+    "roi_offset": [
+      75,
+      10,
+      -10,
+      12
+    ],
+    "threshold": 0.72,
+    "action": "DoNothing",
+    "pre_delay": 0,
+    "post_delay": 0,
+    "next": [
+      "WC4_DailyP2_Step3"
+    ]
+  },
+  "WC4_DailyP2_Slot2_Open": {
+    "doc": "第 3 屏点开第 3 个空闲绿色任务弹窗尝试一键推荐并派遣（max_hit=1 防将领不足时原地死循环）",
+    "recognition": "DirectHit",
+    "action": "Click",
+    "target": "WC4_DailyP2_Slot2",
+    "max_hit": 1,
+    "pre_delay": 0,
+    "post_delay": 900,
+    "next": [
+      "WC4_DailyDispatchRecommend",
+      "WC4_DailyDispatchClose",
+      "WC4_DailySubDone"
+    ]
+  },
+  "WC4_DailyP2_Step3": {
+    "doc": "第 3 屏检查第 4 个绿色派遣任务（若本屏已无更多完整绿色圆标则提前结束本屏）",
+    "action": "DoNothing",
+    "pre_delay": 0,
+    "post_delay": 0,
+    "next": [
+      "WC4_DailyP2_Slot3",
+      "WC4_DailyP2_CheckScroll"
+    ]
+  },
+  "WC4_DailyP2_Slot3": {
+    "doc": "第 3 屏按纵坐标从上到下定位第 4 个完整绿色任务圆标（自适应任意滚动偏移）",
+    "recognition": "ColorMatch",
+    "roi": [
+      -240,
+      8,
+      86,
+      618
+    ],
+    "method": 4,
+    "lower": [
+      [
+        0,
+        115,
+        0
+      ]
+    ],
+    "upper": [
+      [
+        80,
+        255,
+        85
+      ]
+    ],
+    "count": 1600,
+    "connected": true,
+    "order_by": "Vertical",
+    "index": 3,
+    "action": "DoNothing",
+    "pre_delay": 0,
+    "post_delay": 0,
+    "next": [
+      "WC4_DailyP2_Slot3_Busy",
+      "[JumpBack]WC4_DailyP2_Slot3_Open",
+      "WC4_DailyP2_Step4"
+    ]
+  },
+  "WC4_DailyP2_Slot3_Busy": {
+    "doc": "第 3 屏第 4 个绿色任务右侧相对位置存在倒计时时钟，跳过该槽位",
+    "recognition": "TemplateMatch",
+    "template": [
+      "domination/icon_clock.png"
+    ],
+    "roi": "WC4_DailyP2_Slot3",
+    "roi_offset": [
+      75,
+      10,
+      -10,
+      12
+    ],
+    "threshold": 0.72,
+    "action": "DoNothing",
+    "pre_delay": 0,
+    "post_delay": 0,
+    "next": [
+      "WC4_DailyP2_Step4"
+    ]
+  },
+  "WC4_DailyP2_Slot3_Open": {
+    "doc": "第 3 屏点开第 4 个空闲绿色任务弹窗尝试一键推荐并派遣（max_hit=1 防将领不足时原地死循环）",
+    "recognition": "DirectHit",
+    "action": "Click",
+    "target": "WC4_DailyP2_Slot3",
+    "max_hit": 1,
+    "pre_delay": 0,
+    "post_delay": 900,
+    "next": [
+      "WC4_DailyDispatchRecommend",
+      "WC4_DailyDispatchClose",
+      "WC4_DailySubDone"
+    ]
+  },
+  "WC4_DailyP2_Step4": {
+    "doc": "第 3 屏检查第 5 个绿色派遣任务（若本屏已无更多完整绿色圆标则提前结束本屏）",
+    "action": "DoNothing",
+    "pre_delay": 0,
+    "post_delay": 0,
+    "next": [
+      "WC4_DailyP2_Slot4",
+      "WC4_DailyP2_CheckScroll"
+    ]
+  },
+  "WC4_DailyP2_Slot4": {
+    "doc": "第 3 屏按纵坐标从上到下定位第 5 个完整绿色任务圆标（自适应任意滚动偏移）",
+    "recognition": "ColorMatch",
+    "roi": [
+      -240,
+      8,
+      86,
+      618
+    ],
+    "method": 4,
+    "lower": [
+      [
+        0,
+        115,
+        0
+      ]
+    ],
+    "upper": [
+      [
+        80,
+        255,
+        85
+      ]
+    ],
+    "count": 1600,
+    "connected": true,
+    "order_by": "Vertical",
+    "index": 4,
+    "action": "DoNothing",
+    "pre_delay": 0,
+    "post_delay": 0,
+    "next": [
+      "WC4_DailyP2_Slot4_Busy",
+      "[JumpBack]WC4_DailyP2_Slot4_Open",
+      "WC4_DailyP2_Step5"
+    ]
+  },
+  "WC4_DailyP2_Slot4_Busy": {
+    "doc": "第 3 屏第 5 个绿色任务右侧相对位置存在倒计时时钟，跳过该槽位",
+    "recognition": "TemplateMatch",
+    "template": [
+      "domination/icon_clock.png"
+    ],
+    "roi": "WC4_DailyP2_Slot4",
+    "roi_offset": [
+      75,
+      10,
+      -10,
+      12
+    ],
+    "threshold": 0.72,
+    "action": "DoNothing",
+    "pre_delay": 0,
+    "post_delay": 0,
+    "next": [
+      "WC4_DailyP2_Step5"
+    ]
+  },
+  "WC4_DailyP2_Slot4_Open": {
+    "doc": "第 3 屏点开第 5 个空闲绿色任务弹窗尝试一键推荐并派遣（max_hit=1 防将领不足时原地死循环）",
+    "recognition": "DirectHit",
+    "action": "Click",
+    "target": "WC4_DailyP2_Slot4",
+    "max_hit": 1,
+    "pre_delay": 0,
+    "post_delay": 900,
+    "next": [
+      "WC4_DailyDispatchRecommend",
+      "WC4_DailyDispatchClose",
+      "WC4_DailySubDone"
+    ]
+  },
+  "WC4_DailyP2_Step5": {
+    "doc": "第 3 屏检查第 6 个绿色派遣任务（若本屏已无更多完整绿色圆标则提前结束本屏）",
+    "action": "DoNothing",
+    "pre_delay": 0,
+    "post_delay": 0,
+    "next": [
+      "WC4_DailyP2_Slot5",
+      "WC4_DailyP2_CheckScroll"
+    ]
+  },
+  "WC4_DailyP2_Slot5": {
+    "doc": "第 3 屏按纵坐标从上到下定位第 6 个完整绿色任务圆标（自适应任意滚动偏移）",
+    "recognition": "ColorMatch",
+    "roi": [
+      -240,
+      8,
+      86,
+      618
+    ],
+    "method": 4,
+    "lower": [
+      [
+        0,
+        115,
+        0
+      ]
+    ],
+    "upper": [
+      [
+        80,
+        255,
+        85
+      ]
+    ],
+    "count": 1600,
+    "connected": true,
+    "order_by": "Vertical",
+    "index": 5,
+    "action": "DoNothing",
+    "pre_delay": 0,
+    "post_delay": 0,
+    "next": [
+      "WC4_DailyP2_Slot5_Busy",
+      "[JumpBack]WC4_DailyP2_Slot5_Open",
+      "WC4_DailyP2_CheckScroll"
+    ]
+  },
+  "WC4_DailyP2_Slot5_Busy": {
+    "doc": "第 3 屏第 6 个绿色任务右侧相对位置存在倒计时时钟，跳过该槽位",
+    "recognition": "TemplateMatch",
+    "template": [
+      "domination/icon_clock.png"
+    ],
+    "roi": "WC4_DailyP2_Slot5",
+    "roi_offset": [
+      75,
+      10,
+      -10,
+      12
+    ],
+    "threshold": 0.72,
+    "action": "DoNothing",
+    "pre_delay": 0,
+    "post_delay": 0,
+    "next": [
+      "WC4_DailyP2_CheckScroll"
+    ]
+  },
+  "WC4_DailyP2_Slot5_Open": {
+    "doc": "第 3 屏点开第 6 个空闲绿色任务弹窗尝试一键推荐并派遣（max_hit=1 防将领不足时原地死循环）",
+    "recognition": "DirectHit",
+    "action": "Click",
+    "target": "WC4_DailyP2_Slot5",
+    "max_hit": 1,
+    "pre_delay": 0,
+    "post_delay": 900,
+    "next": [
+      "WC4_DailyDispatchRecommend",
+      "WC4_DailyDispatchClose",
+      "WC4_DailySubDone"
+    ]
+  },
+  "WC4_DailyP2_CheckScroll": {
+    "doc": "第 3 屏绿色任务检查完毕：若已出现红色入侵或底部无绿色任务则提前结束，否则向下滚动继续派遣",
+    "action": "DoNothing",
+    "pre_delay": 0,
+    "post_delay": 0,
+    "next": [
+      "WC4_DailyStopScrollOnInvasion",
+      "WC4_DailyP2_HasBottomGreen",
+      "WC4_DailyElitePassStep"
+    ]
+  },
+  "WC4_DailyP2_HasBottomGreen": {
+    "doc": "检测第 3 屏右侧任务栏底部是否仍有绿色任务圆标（含半露圆标），决定是否执行第 3/3 次向下滚动",
+    "recognition": "ColorMatch",
+    "roi": [
+      -240,
+      520,
+      86,
+      120
+    ],
+    "method": 4,
+    "lower": [
+      [
+        0,
+        115,
+        0
+      ]
+    ],
+    "upper": [
+      [
+        80,
+        255,
+        85
+      ]
+    ],
+    "count": 900,
+    "connected": true,
+    "action": "DoNothing",
+    "pre_delay": 0,
+    "post_delay": 0,
+    "next": [
+      "WC4_DailyDomScrollAnchor3",
+      "WC4_DailyElitePassStep"
+    ]
+  },
+  "WC4_DailyDomScrollAnchor3": {
+    "doc": "锚定右上角【部队】图标准备执行第 3/3 次右侧任务栏向下滚动（兼容 16:9 与 20:9）",
+    "recognition": "TemplateMatch",
+    "template": [
+      "domination/icon_troops.png"
+    ],
+    "roi": [
+      -340,
+      0,
+      120,
+      90
+    ],
+    "threshold": 0.8,
+    "action": "DoNothing",
+    "pre_delay": 0,
+    "post_delay": 0,
+    "next": [
+      "WC4_DailyDomScroll3"
+    ]
+  },
+  "WC4_DailyDomScroll3": {
+    "doc": "向上滑动统治右侧任务栏以向下浏览第 4 屏绿色派遣任务（第 3/3 次）",
+    "recognition": "DirectHit",
+    "action": "Swipe",
+    "begin": "WC4_DailyDomScrollAnchor3",
+    "begin_offset": [
+      185,
+      530,
+      -40,
+      -50
+    ],
+    "end": "WC4_DailyDomScrollAnchor3",
+    "end_offset": [
+      185,
+      140,
+      -40,
+      -50
+    ],
+    "duration": 550,
+    "end_hold": 180,
+    "pre_delay": 0,
+    "post_delay": 500,
+    "focus": {
+      "Node.Action.Succeeded": "下方仍有绿色派遣任务，向下滚动右侧任务栏继续派遣（第 3/3 次）..."
+    },
+    "next": [
+      "WC4_DailyP3_Start"
+    ]
+  },
+  "WC4_DailyP3_Start": {
+    "doc": "第 3 次向下滚动右侧任务栏后的入口：先领取新露出的 00:00:00 已完成任务，再依次派遣本屏空闲绿色任务",
+    "action": "DoNothing",
+    "pre_delay": 0,
+    "post_delay": 0,
+    "next": [
+      "[JumpBack]WC4_DailyClaimCompletedOnScroll",
+      "WC4_DailyP3_Slot0",
+      "WC4_DailyElitePassStep"
+    ]
+  },
+  "WC4_DailyP3_Slot0": {
+    "doc": "第 4 屏按纵坐标从上到下定位第 1 个完整绿色任务圆标（自适应任意滚动偏移）",
+    "recognition": "ColorMatch",
+    "roi": [
+      -240,
+      8,
+      86,
+      618
+    ],
+    "method": 4,
+    "lower": [
+      [
+        0,
+        115,
+        0
+      ]
+    ],
+    "upper": [
+      [
+        80,
+        255,
+        85
+      ]
+    ],
+    "count": 1600,
+    "connected": true,
+    "order_by": "Vertical",
+    "index": 0,
+    "action": "DoNothing",
+    "pre_delay": 0,
+    "post_delay": 0,
+    "next": [
+      "WC4_DailyP3_Slot0_Busy",
+      "[JumpBack]WC4_DailyP3_Slot0_Open",
+      "WC4_DailyP3_Step1"
+    ]
+  },
+  "WC4_DailyP3_Slot0_Busy": {
+    "doc": "第 4 屏第 1 个绿色任务右侧相对位置存在倒计时时钟，跳过该槽位",
+    "recognition": "TemplateMatch",
+    "template": [
+      "domination/icon_clock.png"
+    ],
+    "roi": "WC4_DailyP3_Slot0",
+    "roi_offset": [
+      75,
+      10,
+      -10,
+      12
+    ],
+    "threshold": 0.72,
+    "action": "DoNothing",
+    "pre_delay": 0,
+    "post_delay": 0,
+    "next": [
+      "WC4_DailyP3_Step1"
+    ]
+  },
+  "WC4_DailyP3_Slot0_Open": {
+    "doc": "第 4 屏点开第 1 个空闲绿色任务弹窗尝试一键推荐并派遣（max_hit=1 防将领不足时原地死循环）",
+    "recognition": "DirectHit",
+    "action": "Click",
+    "target": "WC4_DailyP3_Slot0",
+    "max_hit": 1,
+    "pre_delay": 0,
+    "post_delay": 900,
+    "next": [
+      "WC4_DailyDispatchRecommend",
+      "WC4_DailyDispatchClose",
+      "WC4_DailySubDone"
+    ]
+  },
+  "WC4_DailyP3_Step1": {
+    "doc": "第 4 屏检查第 2 个绿色派遣任务（若本屏已无更多完整绿色圆标则提前结束本屏）",
+    "action": "DoNothing",
+    "pre_delay": 0,
+    "post_delay": 0,
+    "next": [
+      "WC4_DailyP3_Slot1",
+      "WC4_DailyElitePassStep"
+    ]
+  },
+  "WC4_DailyP3_Slot1": {
+    "doc": "第 4 屏按纵坐标从上到下定位第 2 个完整绿色任务圆标（自适应任意滚动偏移）",
+    "recognition": "ColorMatch",
+    "roi": [
+      -240,
+      8,
+      86,
+      618
+    ],
+    "method": 4,
+    "lower": [
+      [
+        0,
+        115,
+        0
+      ]
+    ],
+    "upper": [
+      [
+        80,
+        255,
+        85
+      ]
+    ],
+    "count": 1600,
+    "connected": true,
+    "order_by": "Vertical",
+    "index": 1,
+    "action": "DoNothing",
+    "pre_delay": 0,
+    "post_delay": 0,
+    "next": [
+      "WC4_DailyP3_Slot1_Busy",
+      "[JumpBack]WC4_DailyP3_Slot1_Open",
+      "WC4_DailyP3_Step2"
+    ]
+  },
+  "WC4_DailyP3_Slot1_Busy": {
+    "doc": "第 4 屏第 2 个绿色任务右侧相对位置存在倒计时时钟，跳过该槽位",
+    "recognition": "TemplateMatch",
+    "template": [
+      "domination/icon_clock.png"
+    ],
+    "roi": "WC4_DailyP3_Slot1",
+    "roi_offset": [
+      75,
+      10,
+      -10,
+      12
+    ],
+    "threshold": 0.72,
+    "action": "DoNothing",
+    "pre_delay": 0,
+    "post_delay": 0,
+    "next": [
+      "WC4_DailyP3_Step2"
+    ]
+  },
+  "WC4_DailyP3_Slot1_Open": {
+    "doc": "第 4 屏点开第 2 个空闲绿色任务弹窗尝试一键推荐并派遣（max_hit=1 防将领不足时原地死循环）",
+    "recognition": "DirectHit",
+    "action": "Click",
+    "target": "WC4_DailyP3_Slot1",
+    "max_hit": 1,
+    "pre_delay": 0,
+    "post_delay": 900,
+    "next": [
+      "WC4_DailyDispatchRecommend",
+      "WC4_DailyDispatchClose",
+      "WC4_DailySubDone"
+    ]
+  },
+  "WC4_DailyP3_Step2": {
+    "doc": "第 4 屏检查第 3 个绿色派遣任务（若本屏已无更多完整绿色圆标则提前结束本屏）",
+    "action": "DoNothing",
+    "pre_delay": 0,
+    "post_delay": 0,
+    "next": [
+      "WC4_DailyP3_Slot2",
+      "WC4_DailyElitePassStep"
+    ]
+  },
+  "WC4_DailyP3_Slot2": {
+    "doc": "第 4 屏按纵坐标从上到下定位第 3 个完整绿色任务圆标（自适应任意滚动偏移）",
+    "recognition": "ColorMatch",
+    "roi": [
+      -240,
+      8,
+      86,
+      618
+    ],
+    "method": 4,
+    "lower": [
+      [
+        0,
+        115,
+        0
+      ]
+    ],
+    "upper": [
+      [
+        80,
+        255,
+        85
+      ]
+    ],
+    "count": 1600,
+    "connected": true,
+    "order_by": "Vertical",
+    "index": 2,
+    "action": "DoNothing",
+    "pre_delay": 0,
+    "post_delay": 0,
+    "next": [
+      "WC4_DailyP3_Slot2_Busy",
+      "[JumpBack]WC4_DailyP3_Slot2_Open",
+      "WC4_DailyP3_Step3"
+    ]
+  },
+  "WC4_DailyP3_Slot2_Busy": {
+    "doc": "第 4 屏第 3 个绿色任务右侧相对位置存在倒计时时钟，跳过该槽位",
+    "recognition": "TemplateMatch",
+    "template": [
+      "domination/icon_clock.png"
+    ],
+    "roi": "WC4_DailyP3_Slot2",
+    "roi_offset": [
+      75,
+      10,
+      -10,
+      12
+    ],
+    "threshold": 0.72,
+    "action": "DoNothing",
+    "pre_delay": 0,
+    "post_delay": 0,
+    "next": [
+      "WC4_DailyP3_Step3"
+    ]
+  },
+  "WC4_DailyP3_Slot2_Open": {
+    "doc": "第 4 屏点开第 3 个空闲绿色任务弹窗尝试一键推荐并派遣（max_hit=1 防将领不足时原地死循环）",
+    "recognition": "DirectHit",
+    "action": "Click",
+    "target": "WC4_DailyP3_Slot2",
+    "max_hit": 1,
+    "pre_delay": 0,
+    "post_delay": 900,
+    "next": [
+      "WC4_DailyDispatchRecommend",
+      "WC4_DailyDispatchClose",
+      "WC4_DailySubDone"
+    ]
+  },
+  "WC4_DailyP3_Step3": {
+    "doc": "第 4 屏检查第 4 个绿色派遣任务（若本屏已无更多完整绿色圆标则提前结束本屏）",
+    "action": "DoNothing",
+    "pre_delay": 0,
+    "post_delay": 0,
+    "next": [
+      "WC4_DailyP3_Slot3",
+      "WC4_DailyElitePassStep"
+    ]
+  },
+  "WC4_DailyP3_Slot3": {
+    "doc": "第 4 屏按纵坐标从上到下定位第 4 个完整绿色任务圆标（自适应任意滚动偏移）",
+    "recognition": "ColorMatch",
+    "roi": [
+      -240,
+      8,
+      86,
+      618
+    ],
+    "method": 4,
+    "lower": [
+      [
+        0,
+        115,
+        0
+      ]
+    ],
+    "upper": [
+      [
+        80,
+        255,
+        85
+      ]
+    ],
+    "count": 1600,
+    "connected": true,
+    "order_by": "Vertical",
+    "index": 3,
+    "action": "DoNothing",
+    "pre_delay": 0,
+    "post_delay": 0,
+    "next": [
+      "WC4_DailyP3_Slot3_Busy",
+      "[JumpBack]WC4_DailyP3_Slot3_Open",
+      "WC4_DailyP3_Step4"
+    ]
+  },
+  "WC4_DailyP3_Slot3_Busy": {
+    "doc": "第 4 屏第 4 个绿色任务右侧相对位置存在倒计时时钟，跳过该槽位",
+    "recognition": "TemplateMatch",
+    "template": [
+      "domination/icon_clock.png"
+    ],
+    "roi": "WC4_DailyP3_Slot3",
+    "roi_offset": [
+      75,
+      10,
+      -10,
+      12
+    ],
+    "threshold": 0.72,
+    "action": "DoNothing",
+    "pre_delay": 0,
+    "post_delay": 0,
+    "next": [
+      "WC4_DailyP3_Step4"
+    ]
+  },
+  "WC4_DailyP3_Slot3_Open": {
+    "doc": "第 4 屏点开第 4 个空闲绿色任务弹窗尝试一键推荐并派遣（max_hit=1 防将领不足时原地死循环）",
+    "recognition": "DirectHit",
+    "action": "Click",
+    "target": "WC4_DailyP3_Slot3",
+    "max_hit": 1,
+    "pre_delay": 0,
+    "post_delay": 900,
+    "next": [
+      "WC4_DailyDispatchRecommend",
+      "WC4_DailyDispatchClose",
+      "WC4_DailySubDone"
+    ]
+  },
+  "WC4_DailyP3_Step4": {
+    "doc": "第 4 屏检查第 5 个绿色派遣任务（若本屏已无更多完整绿色圆标则提前结束本屏）",
+    "action": "DoNothing",
+    "pre_delay": 0,
+    "post_delay": 0,
+    "next": [
+      "WC4_DailyP3_Slot4",
+      "WC4_DailyElitePassStep"
+    ]
+  },
+  "WC4_DailyP3_Slot4": {
+    "doc": "第 4 屏按纵坐标从上到下定位第 5 个完整绿色任务圆标（自适应任意滚动偏移）",
+    "recognition": "ColorMatch",
+    "roi": [
+      -240,
+      8,
+      86,
+      618
+    ],
+    "method": 4,
+    "lower": [
+      [
+        0,
+        115,
+        0
+      ]
+    ],
+    "upper": [
+      [
+        80,
+        255,
+        85
+      ]
+    ],
+    "count": 1600,
+    "connected": true,
+    "order_by": "Vertical",
+    "index": 4,
+    "action": "DoNothing",
+    "pre_delay": 0,
+    "post_delay": 0,
+    "next": [
+      "WC4_DailyP3_Slot4_Busy",
+      "[JumpBack]WC4_DailyP3_Slot4_Open",
+      "WC4_DailyP3_Step5"
+    ]
+  },
+  "WC4_DailyP3_Slot4_Busy": {
+    "doc": "第 4 屏第 5 个绿色任务右侧相对位置存在倒计时时钟，跳过该槽位",
+    "recognition": "TemplateMatch",
+    "template": [
+      "domination/icon_clock.png"
+    ],
+    "roi": "WC4_DailyP3_Slot4",
+    "roi_offset": [
+      75,
+      10,
+      -10,
+      12
+    ],
+    "threshold": 0.72,
+    "action": "DoNothing",
+    "pre_delay": 0,
+    "post_delay": 0,
+    "next": [
+      "WC4_DailyP3_Step5"
+    ]
+  },
+  "WC4_DailyP3_Slot4_Open": {
+    "doc": "第 4 屏点开第 5 个空闲绿色任务弹窗尝试一键推荐并派遣（max_hit=1 防将领不足时原地死循环）",
+    "recognition": "DirectHit",
+    "action": "Click",
+    "target": "WC4_DailyP3_Slot4",
+    "max_hit": 1,
+    "pre_delay": 0,
+    "post_delay": 900,
+    "next": [
+      "WC4_DailyDispatchRecommend",
+      "WC4_DailyDispatchClose",
+      "WC4_DailySubDone"
+    ]
+  },
+  "WC4_DailyP3_Step5": {
+    "doc": "第 4 屏检查第 6 个绿色派遣任务（若本屏已无更多完整绿色圆标则提前结束本屏）",
+    "action": "DoNothing",
+    "pre_delay": 0,
+    "post_delay": 0,
+    "next": [
+      "WC4_DailyP3_Slot5",
+      "WC4_DailyElitePassStep"
+    ]
+  },
+  "WC4_DailyP3_Slot5": {
+    "doc": "第 4 屏按纵坐标从上到下定位第 6 个完整绿色任务圆标（自适应任意滚动偏移）",
+    "recognition": "ColorMatch",
+    "roi": [
+      -240,
+      8,
+      86,
+      618
+    ],
+    "method": 4,
+    "lower": [
+      [
+        0,
+        115,
+        0
+      ]
+    ],
+    "upper": [
+      [
+        80,
+        255,
+        85
+      ]
+    ],
+    "count": 1600,
+    "connected": true,
+    "order_by": "Vertical",
+    "index": 5,
+    "action": "DoNothing",
+    "pre_delay": 0,
+    "post_delay": 0,
+    "next": [
+      "WC4_DailyP3_Slot5_Busy",
+      "[JumpBack]WC4_DailyP3_Slot5_Open",
+      "WC4_DailyElitePassStep"
+    ]
+  },
+  "WC4_DailyP3_Slot5_Busy": {
+    "doc": "第 4 屏第 6 个绿色任务右侧相对位置存在倒计时时钟，跳过该槽位",
+    "recognition": "TemplateMatch",
+    "template": [
+      "domination/icon_clock.png"
+    ],
+    "roi": "WC4_DailyP3_Slot5",
+    "roi_offset": [
+      75,
+      10,
+      -10,
+      12
+    ],
+    "threshold": 0.72,
+    "action": "DoNothing",
+    "pre_delay": 0,
+    "post_delay": 0,
     "next": [
       "WC4_DailyElitePassStep"
+    ]
+  },
+  "WC4_DailyP3_Slot5_Open": {
+    "doc": "第 4 屏点开第 6 个空闲绿色任务弹窗尝试一键推荐并派遣（max_hit=1 防将领不足时原地死循环）",
+    "recognition": "DirectHit",
+    "action": "Click",
+    "target": "WC4_DailyP3_Slot5",
+    "max_hit": 1,
+    "pre_delay": 0,
+    "post_delay": 900,
+    "next": [
+      "WC4_DailyDispatchRecommend",
+      "WC4_DailyDispatchClose",
+      "WC4_DailySubDone"
     ]
   },
   "WC4_DailyFinish": {
