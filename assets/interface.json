@@ -2,7 +2,7 @@
   "interface_version": 2,
   "name": "MaaWC4",
   "label": "$app.label",
-  "version": "0.3.1",
+  "version": "0.3.2",
   "github": "https://github.com/sjcsjccc/MaaWC4",
   "description": "$app.description",
   "languages": {

@@ -10,7 +10,7 @@ import zipfile
 from pathlib import Path
 
 PROJECT_ROOT = Path(__file__).resolve().parent.parent
-DEFAULT_VERSION = "0.3.1"
+DEFAULT_VERSION = "0.3.2"
 
 # Debug/internal tasks present in assets/interface.json that should not ship in end-user releases.
 DEV_ONLY_ENTRIES = {"WC4_BattleProbe"}
