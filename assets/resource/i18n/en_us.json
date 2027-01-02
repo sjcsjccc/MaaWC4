@@ -35,7 +35,7 @@
   "task.daily.label": "Daily Routine",
   "task.daily.desc": "Claim wonders, completed dispatches, and auto-dispatch idle green tasks in Domination; check extra boxes to claim shop gifts, passes, and achievements.",
   "task.invasion.label": "Auto Invasion",
-  "task.invasion.desc": "Scan Domination invasions, deploy top units by branch, assign chosen generals by portrait, enable AI battle & speedup, replenish troops, and retry once on defeat.",
+  "task.invasion.desc": "Scan Domination invasions, deploy top units by branch, assign chosen generals by portrait, enable AI battle & speedup, replenish troops, and skip to the next invasion (or retry once) on defeat.",
   "task.probe.label": "Battlefield Probe (Debug)",
   "task.probe.desc": "Debug task: detect battlefield HUD, friendly/enemy markers, and optional OCR turn/resource readings when OCR models are installed.",
   "task.scan_generals.label": "Scan Owned Generals",
@@ -90,7 +90,9 @@
 
   "opt.invasion_replenish.label": "Auto-Replenish Troops",
   "opt.invasion_fail.label": "On Invasion Defeat",
-  "opt.invasion_fail.retry": "Retry once",
+  "opt.invasion_fail.skip": "Skip to next invasion",
+  "opt.invasion_fail.retry_then_skip": "Retry once, then skip to next",
+  "opt.invasion_fail.retry": "Retry once, then stop",
   "opt.invasion_fail.stop": "Stop immediately",
 
   "opt.invasion_tank_gen.label": "Tank Invasion General",

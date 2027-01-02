@@ -11509,5 +11509,8289 @@
       "WC4_InvasionTroopsBuild19",
       "WC4_InvasionTroopsClose"
     ]
+  },
+  "WC4_InvasionSkipAllDone": {
+    "doc": "已清空全部可通关的入侵关卡（不可通关的失败关卡已自动跳过），自动入侵安全结束",
+    "recognition": "TemplateMatch",
+    "template": [
+      "domination/icon_troops.png"
+    ],
+    "roi": [
+      -340,
+      0,
+      120,
+      90
+    ],
+    "threshold": 0.8,
+    "action": "DoNothing",
+    "pre_delay": 0,
+    "post_delay": 0,
+    "focus": {
+      "Node.Action.Succeeded": "已清空全部可通关的入侵关卡（失败关卡已自动跳过），自动入侵完成"
+    },
+    "next": []
+  },
+  "WC4_InvasionSweepOnlySkipAllDone": {
+    "doc": "滚动到底后仅余【入侵扫荡】及已跳过的失败关卡，无更多可打普通入侵，安全结束任务",
+    "recognition": "And",
+    "all_of": [
+      {
+        "sub_name": "inv0",
+        "recognition": "TemplateMatch",
+        "template": [
+          "invasion/icon_invasion.png"
+        ],
+        "roi": [
+          -255,
+          0,
+          125,
+          645
+        ],
+        "threshold": 0.78,
+        "order_by": "Vertical",
+        "index": 0
+      },
+      {
+        "recognition": "ColorMatch",
+        "roi": "inv0",
+        "roi_offset": [
+          64,
+          15,
+          65,
+          -10
+        ],
+        "method": 4,
+        "lower": [
+          [
+            0,
+            130,
+            0
+          ]
+        ],
+        "upper": [
+          [
+            115,
+            255,
+            115
+          ]
+        ],
+        "count": 60
+      }
+    ],
+    "box_index": 0,
+    "action": "DoNothing",
+    "pre_delay": 0,
+    "post_delay": 0,
+    "next": [
+      "WC4_InvasionSkipAllDone"
+    ]
+  },
+  "WC4_InvasionSlot1_Auto": {
+    "doc": "自动入侵跳过槽位 S1 入口（自动跳过顶部 1 个失败入侵，攻打第 2 个普通入侵）",
+    "action": "DoNothing",
+    "pre_delay": 0,
+    "post_delay": 0,
+    "next": [
+      "WC4_InvasionSlot1_Attempt1"
+    ]
+  },
+  "WC4_InvasionFindAfterSweep_S1": {
+    "doc": "跳过顶部【入侵扫荡】及前 1 个已失败入侵，点击下方第 2 个普通入侵（index=2）",
+    "recognition": "And",
+    "all_of": [
+      {
+        "sub_name": "inv0",
+        "recognition": "TemplateMatch",
+        "template": [
+          "invasion/icon_invasion.png"
+        ],
+        "roi": [
+          -255,
+          0,
+          125,
+          645
+        ],
+        "threshold": 0.78,
+        "order_by": "Vertical",
+        "index": 0
+      },
+      {
+        "recognition": "ColorMatch",
+        "roi": "inv0",
+        "roi_offset": [
+          64,
+          15,
+          65,
+          -10
+        ],
+        "method": 4,
+        "lower": [
+          [
+            0,
+            130,
+            0
+          ]
+        ],
+        "upper": [
+          [
+            115,
+            255,
+            115
+          ]
+        ],
+        "count": 60
+      },
+      {
+        "recognition": "TemplateMatch",
+        "template": [
+          "invasion/icon_invasion.png"
+        ],
+        "roi": [
+          -255,
+          0,
+          125,
+          645
+        ],
+        "threshold": 0.78,
+        "order_by": "Vertical",
+        "index": 2
+      }
+    ],
+    "box_index": 2,
+    "action": "Click",
+    "post_delay": 1200,
+    "focus": {
+      "Node.Action.Succeeded": "跳过【入侵扫荡】及前 1 个失败入侵，进入第 2 个普通入侵..."
+    },
+    "next": [
+      "WC4_InvasionConfirmStart"
+    ]
+  },
+  "WC4_InvasionFindInDomination_S1": {
+    "doc": "跳过前 1 个已失败入侵，点击右侧任务栏第 2 个普通入侵图标（index=1）",
+    "recognition": "TemplateMatch",
+    "template": [
+      "invasion/icon_invasion.png"
+    ],
+    "roi": [
+      -255,
+      0,
+      125,
+      645
+    ],
+    "threshold": 0.78,
+    "order_by": "Vertical",
+    "index": 1,
+    "action": "Click",
+    "post_delay": 1200,
+    "focus": {
+      "Node.Action.Succeeded": "已跳过前 1 个失败入侵，进入第 2 个入侵关卡..."
+    },
+    "next": [
+      "WC4_InvasionConfirmStart"
+    ]
+  },
+  "WC4_InvasionSlot1_Attempt1": {
+    "doc": "跳过槽位 S1 第 1 次尝试调度节点（跳过前 1 个失败入侵，支持向下滚动查找后续入侵）",
+    "action": "DoNothing",
+    "pre_delay": 0,
+    "post_delay": 0,
+    "next": [
+      "WC4_InvasionSlot1_Victory",
+      "[JumpBack]WC4_InvasionAnchorPanel",
+      "[JumpBack]WC4_InvasionConfirmStart",
+      "[JumpBack]WC4_InvasionAutoConfirm",
+      "[JumpBack]WC4_InvasionAlreadyInBattle",
+      "[JumpBack]WC4_InvasionDismissWonderReward",
+      "[JumpBack]WC4_NavDismissRewardPopup",
+      "[JumpBack]WC4_NavSelectAccount",
+      "[JumpBack]WC4_NavTapTitleStart",
+      "[JumpBack]WC4_NavCloseRecruitModal",
+      "[JumpBack]WC4_NavCancelConfirmDialog",
+      "[JumpBack]WC4_NavCloseGenericModal",
+      "[JumpBack]WC4_InvasionFindAfterSweep_S1",
+      "WC4_InvasionSlot1_SweepOnlyToAnchorA1",
+      "[JumpBack]WC4_InvasionFindInDomination_S1",
+      "[JumpBack]WC4_InvasionEnterDomination",
+      "WC4_InvasionSlot1_DomAnchorA1",
+      "[JumpBack]WC4_NavClickExitRed",
+      "WC4_InvasionSlot1_DefeatFirst"
+    ]
+  },
+  "WC4_InvasionSlot1_SweepOnlyToAnchorA1": {
+    "doc": "首屏存在【入侵扫荡】但未露出第 2 个普通入侵，向下滚动继续查找（S1/A1）",
+    "recognition": "And",
+    "all_of": [
+      {
+        "sub_name": "inv0",
+        "recognition": "TemplateMatch",
+        "template": [
+          "invasion/icon_invasion.png"
+        ],
+        "roi": [
+          -255,
+          0,
+          125,
+          645
+        ],
+        "threshold": 0.78,
+        "order_by": "Vertical",
+        "index": 0
+      },
+      {
+        "recognition": "ColorMatch",
+        "roi": "inv0",
+        "roi_offset": [
+          64,
+          15,
+          65,
+          -10
+        ],
+        "method": 4,
+        "lower": [
+          [
+            0,
+            130,
+            0
+          ]
+        ],
+        "upper": [
+          [
+            115,
+            255,
+            115
+          ]
+        ],
+        "count": 60
+      }
+    ],
+    "box_index": 0,
+    "action": "DoNothing",
+    "pre_delay": 0,
+    "post_delay": 0,
+    "next": [
+      "WC4_InvasionSlot1_DomAnchorA1"
+    ]
+  },
+  "WC4_InvasionSlot1_DomAnchorA1": {
+    "doc": "锚定右上角【部队】图标，开始向下滚动右侧任务栏查找第 2 个普通入侵（S1/A1）",
+    "recognition": "TemplateMatch",
+    "template": [
+      "domination/icon_troops.png"
+    ],
+    "roi": [
+      -340,
+      0,
+      120,
+      90
+    ],
+    "threshold": 0.8,
+    "action": "DoNothing",
+    "pre_delay": 0,
+    "post_delay": 0,
+    "next": [
+      "WC4_InvasionSlot1_DomScroll1_A1"
+    ]
+  },
+  "WC4_InvasionSlot1_SweepOnlyToScroll2_A1": {
+    "doc": "第 1 次滚动后存在【入侵扫荡】但未露出第 2 个普通入侵，继续向下滚动（S1/A1）",
+    "recognition": "And",
+    "all_of": [
+      {
+        "sub_name": "inv0",
+        "recognition": "TemplateMatch",
+        "template": [
+          "invasion/icon_invasion.png"
+        ],
+        "roi": [
+          -255,
+          0,
+          125,
+          645
+        ],
+        "threshold": 0.78,
+        "order_by": "Vertical",
+        "index": 0
+      },
+      {
+        "recognition": "ColorMatch",
+        "roi": "inv0",
+        "roi_offset": [
+          64,
+          15,
+          65,
+          -10
+        ],
+        "method": 4,
+        "lower": [
+          [
+            0,
+            130,
+            0
+          ]
+        ],
+        "upper": [
+          [
+            115,
+            255,
+            115
+          ]
+        ],
+        "count": 60
+      }
+    ],
+    "box_index": 0,
+    "action": "DoNothing",
+    "pre_delay": 0,
+    "post_delay": 0,
+    "next": [
+      "WC4_InvasionSlot1_DomScroll2_A1"
+    ]
+  },
+  "WC4_InvasionSlot1_DomScroll1_A1": {
+    "doc": "适度向上滑动统治右侧任务栏（240px）避免将已跳过项滑出顶边，查找第 2 个入侵（第 1/4 次，S1/A1）",
+    "recognition": "TemplateMatch",
+    "template": [
+      "domination/icon_troops.png"
+    ],
+    "roi": [
+      -340,
+      0,
+      120,
+      90
+    ],
+    "threshold": 0.8,
+    "action": "Swipe",
+    "begin": "WC4_InvasionSlot1_DomAnchorA1",
+    "begin_offset": [
+      185,
+      480,
+      -40,
+      -50
+    ],
+    "end": "WC4_InvasionSlot1_DomAnchorA1",
+    "end_offset": [
+      185,
+      240,
+      -40,
+      -50
+    ],
+    "duration": 500,
+    "end_hold": 180,
+    "pre_delay": 0,
+    "post_delay": 450,
+    "next": [
+      "WC4_InvasionSlot1_DomCheck1_A1"
+    ]
+  },
+  "WC4_InvasionSlot1_DomCheck1_A1": {
+    "doc": "检查第 1 次滚动后的统治右侧任务栏是否存在第 2 个普通入侵（S1/A1）",
+    "action": "DoNothing",
+    "pre_delay": 0,
+    "post_delay": 0,
+    "next": [
+      "WC4_InvasionSlot1_Victory",
+      "[JumpBack]WC4_InvasionFindAfterSweep_S1",
+      "WC4_InvasionSlot1_SweepOnlyToScroll2_A1",
+      "[JumpBack]WC4_InvasionFindInDomination_S1",
+      "WC4_InvasionSlot1_DomScroll2_A1",
+      "WC4_InvasionSlot1_DefeatFirst"
+    ]
+  },
+  "WC4_InvasionSlot1_SweepOnlyToScroll3_A1": {
+    "doc": "第 2 次滚动后存在【入侵扫荡】但未露出第 2 个普通入侵，继续向下滚动（S1/A1）",
+    "recognition": "And",
+    "all_of": [
+      {
+        "sub_name": "inv0",
+        "recognition": "TemplateMatch",
+        "template": [
+          "invasion/icon_invasion.png"
+        ],
+        "roi": [
+          -255,
+          0,
+          125,
+          645
+        ],
+        "threshold": 0.78,
+        "order_by": "Vertical",
+        "index": 0
+      },
+      {
+        "recognition": "ColorMatch",
+        "roi": "inv0",
+        "roi_offset": [
+          64,
+          15,
+          65,
+          -10
+        ],
+        "method": 4,
+        "lower": [
+          [
+            0,
+            130,
+            0
+          ]
+        ],
+        "upper": [
+          [
+            115,
+            255,
+            115
+          ]
+        ],
+        "count": 60
+      }
+    ],
+    "box_index": 0,
+    "action": "DoNothing",
+    "pre_delay": 0,
+    "post_delay": 0,
+    "next": [
+      "WC4_InvasionSlot1_DomScroll3_A1"
+    ]
+  },
+  "WC4_InvasionSlot1_DomScroll2_A1": {
+    "doc": "适度向上滑动统治右侧任务栏（240px）避免将已跳过项滑出顶边，查找第 2 个入侵（第 2/4 次，S1/A1）",
+    "recognition": "TemplateMatch",
+    "template": [
+      "domination/icon_troops.png"
+    ],
+    "roi": [
+      -340,
+      0,
+      120,
+      90
+    ],
+    "threshold": 0.8,
+    "action": "Swipe",
+    "begin": "WC4_InvasionSlot1_DomAnchorA1",
+    "begin_offset": [
+      185,
+      480,
+      -40,
+      -50
+    ],
+    "end": "WC4_InvasionSlot1_DomAnchorA1",
+    "end_offset": [
+      185,
+      240,
+      -40,
+      -50
+    ],
+    "duration": 500,
+    "end_hold": 180,
+    "pre_delay": 0,
+    "post_delay": 450,
+    "next": [
+      "WC4_InvasionSlot1_DomCheck2_A1"
+    ]
+  },
+  "WC4_InvasionSlot1_DomCheck2_A1": {
+    "doc": "检查第 2 次滚动后的统治右侧任务栏是否存在第 2 个普通入侵（S1/A1）",
+    "action": "DoNothing",
+    "pre_delay": 0,
+    "post_delay": 0,
+    "next": [
+      "WC4_InvasionSlot1_Victory",
+      "[JumpBack]WC4_InvasionFindAfterSweep_S1",
+      "WC4_InvasionSlot1_SweepOnlyToScroll3_A1",
+      "[JumpBack]WC4_InvasionFindInDomination_S1",
+      "WC4_InvasionSlot1_DomScroll3_A1",
+      "WC4_InvasionSlot1_DefeatFirst"
+    ]
+  },
+  "WC4_InvasionSlot1_SweepOnlyToScroll4_A1": {
+    "doc": "第 3 次滚动后存在【入侵扫荡】但未露出第 2 个普通入侵，继续向下滚动（S1/A1）",
+    "recognition": "And",
+    "all_of": [
+      {
+        "sub_name": "inv0",
+        "recognition": "TemplateMatch",
+        "template": [
+          "invasion/icon_invasion.png"
+        ],
+        "roi": [
+          -255,
+          0,
+          125,
+          645
+        ],
+        "threshold": 0.78,
+        "order_by": "Vertical",
+        "index": 0
+      },
+      {
+        "recognition": "ColorMatch",
+        "roi": "inv0",
+        "roi_offset": [
+          64,
+          15,
+          65,
+          -10
+        ],
+        "method": 4,
+        "lower": [
+          [
+            0,
+            130,
+            0
+          ]
+        ],
+        "upper": [
+          [
+            115,
+            255,
+            115
+          ]
+        ],
+        "count": 60
+      }
+    ],
+    "box_index": 0,
+    "action": "DoNothing",
+    "pre_delay": 0,
+    "post_delay": 0,
+    "next": [
+      "WC4_InvasionSlot1_DomScroll4_A1"
+    ]
+  },
+  "WC4_InvasionSlot1_DomScroll3_A1": {
+    "doc": "适度向上滑动统治右侧任务栏（240px）避免将已跳过项滑出顶边，查找第 2 个入侵（第 3/4 次，S1/A1）",
+    "recognition": "TemplateMatch",
+    "template": [
+      "domination/icon_troops.png"
+    ],
+    "roi": [
+      -340,
+      0,
+      120,
+      90
+    ],
+    "threshold": 0.8,
+    "action": "Swipe",
+    "begin": "WC4_InvasionSlot1_DomAnchorA1",
+    "begin_offset": [
+      185,
+      480,
+      -40,
+      -50
+    ],
+    "end": "WC4_InvasionSlot1_DomAnchorA1",
+    "end_offset": [
+      185,
+      240,
+      -40,
+      -50
+    ],
+    "duration": 500,
+    "end_hold": 180,
+    "pre_delay": 0,
+    "post_delay": 450,
+    "next": [
+      "WC4_InvasionSlot1_DomCheck3_A1"
+    ]
+  },
+  "WC4_InvasionSlot1_DomCheck3_A1": {
+    "doc": "检查第 3 次滚动后的统治右侧任务栏是否存在第 2 个普通入侵（S1/A1）",
+    "action": "DoNothing",
+    "pre_delay": 0,
+    "post_delay": 0,
+    "next": [
+      "WC4_InvasionSlot1_Victory",
+      "[JumpBack]WC4_InvasionFindAfterSweep_S1",
+      "WC4_InvasionSlot1_SweepOnlyToScroll4_A1",
+      "[JumpBack]WC4_InvasionFindInDomination_S1",
+      "WC4_InvasionSlot1_DomScroll4_A1",
+      "WC4_InvasionSlot1_DefeatFirst"
+    ]
+  },
+  "WC4_InvasionSlot1_DomScroll4_A1": {
+    "doc": "适度向上滑动统治右侧任务栏（240px）避免将已跳过项滑出顶边，查找第 2 个入侵（第 4/4 次，S1/A1）",
+    "recognition": "TemplateMatch",
+    "template": [
+      "domination/icon_troops.png"
+    ],
+    "roi": [
+      -340,
+      0,
+      120,
+      90
+    ],
+    "threshold": 0.8,
+    "action": "Swipe",
+    "begin": "WC4_InvasionSlot1_DomAnchorA1",
+    "begin_offset": [
+      185,
+      480,
+      -40,
+      -50
+    ],
+    "end": "WC4_InvasionSlot1_DomAnchorA1",
+    "end_offset": [
+      185,
+      240,
+      -40,
+      -50
+    ],
+    "duration": 500,
+    "end_hold": 180,
+    "pre_delay": 0,
+    "post_delay": 450,
+    "next": [
+      "WC4_InvasionSlot1_DomCheck4_A1"
+    ]
+  },
+  "WC4_InvasionSlot1_DomCheck4_A1": {
+    "doc": "检查第 4 次滚动后的统治右侧任务栏是否存在第 2 个普通入侵（S1/A1）",
+    "action": "DoNothing",
+    "pre_delay": 0,
+    "post_delay": 0,
+    "next": [
+      "WC4_InvasionSlot1_Victory",
+      "[JumpBack]WC4_InvasionFindAfterSweep_S1",
+      "WC4_InvasionSweepOnlySkipAllDone",
+      "[JumpBack]WC4_InvasionFindInDomination_S1",
+      "WC4_InvasionSkipAllDone",
+      "WC4_InvasionSlot1_DefeatFirst"
+    ]
+  },
+  "WC4_InvasionSlot1_Attempt2": {
+    "doc": "跳过槽位 S1 第 2 次尝试调度节点（跳过前 1 个失败入侵，支持向下滚动查找后续入侵）",
+    "action": "DoNothing",
+    "pre_delay": 0,
+    "post_delay": 0,
+    "next": [
+      "WC4_InvasionSlot1_VictoryAfterRetry",
+      "[JumpBack]WC4_InvasionAnchorPanel",
+      "[JumpBack]WC4_InvasionConfirmStart",
+      "[JumpBack]WC4_InvasionAutoConfirm",
+      "[JumpBack]WC4_InvasionAlreadyInBattle",
+      "[JumpBack]WC4_InvasionDismissWonderReward",
+      "[JumpBack]WC4_NavDismissRewardPopup",
+      "[JumpBack]WC4_NavSelectAccount",
+      "[JumpBack]WC4_NavTapTitleStart",
+      "[JumpBack]WC4_NavCloseRecruitModal",
+      "[JumpBack]WC4_NavCancelConfirmDialog",
+      "[JumpBack]WC4_NavCloseGenericModal",
+      "[JumpBack]WC4_InvasionFindAfterSweep_S1",
+      "WC4_InvasionSlot1_SweepOnlyToAnchorA2",
+      "[JumpBack]WC4_InvasionFindInDomination_S1",
+      "[JumpBack]WC4_InvasionEnterDomination",
+      "WC4_InvasionSlot1_DomAnchorA2",
+      "[JumpBack]WC4_NavClickExitRed",
+      "WC4_InvasionSlot1_DefeatRetryExhausted"
+    ],
+    "focus": {
+      "Node.Action.Succeeded": "开始重试当前入侵关卡（已跳过 1 场，第 1 次重试）..."
+    }
+  },
+  "WC4_InvasionSlot1_SweepOnlyToAnchorA2": {
+    "doc": "首屏存在【入侵扫荡】但未露出第 2 个普通入侵，向下滚动继续查找（S1/A2）",
+    "recognition": "And",
+    "all_of": [
+      {
+        "sub_name": "inv0",
+        "recognition": "TemplateMatch",
+        "template": [
+          "invasion/icon_invasion.png"
+        ],
+        "roi": [
+          -255,
+          0,
+          125,
+          645
+        ],
+        "threshold": 0.78,
+        "order_by": "Vertical",
+        "index": 0
+      },
+      {
+        "recognition": "ColorMatch",
+        "roi": "inv0",
+        "roi_offset": [
+          64,
+          15,
+          65,
+          -10
+        ],
+        "method": 4,
+        "lower": [
+          [
+            0,
+            130,
+            0
+          ]
+        ],
+        "upper": [
+          [
+            115,
+            255,
+            115
+          ]
+        ],
+        "count": 60
+      }
+    ],
+    "box_index": 0,
+    "action": "DoNothing",
+    "pre_delay": 0,
+    "post_delay": 0,
+    "next": [
+      "WC4_InvasionSlot1_DomAnchorA2"
+    ]
+  },
+  "WC4_InvasionSlot1_DomAnchorA2": {
+    "doc": "锚定右上角【部队】图标，开始向下滚动右侧任务栏查找第 2 个普通入侵（S1/A2）",
+    "recognition": "TemplateMatch",
+    "template": [
+      "domination/icon_troops.png"
+    ],
+    "roi": [
+      -340,
+      0,
+      120,
+      90
+    ],
+    "threshold": 0.8,
+    "action": "DoNothing",
+    "pre_delay": 0,
+    "post_delay": 0,
+    "next": [
+      "WC4_InvasionSlot1_DomScroll1_A2"
+    ]
+  },
+  "WC4_InvasionSlot1_SweepOnlyToScroll2_A2": {
+    "doc": "第 1 次滚动后存在【入侵扫荡】但未露出第 2 个普通入侵，继续向下滚动（S1/A2）",
+    "recognition": "And",
+    "all_of": [
+      {
+        "sub_name": "inv0",
+        "recognition": "TemplateMatch",
+        "template": [
+          "invasion/icon_invasion.png"
+        ],
+        "roi": [
+          -255,
+          0,
+          125,
+          645
+        ],
+        "threshold": 0.78,
+        "order_by": "Vertical",
+        "index": 0
+      },
+      {
+        "recognition": "ColorMatch",
+        "roi": "inv0",
+        "roi_offset": [
+          64,
+          15,
+          65,
+          -10
+        ],
+        "method": 4,
+        "lower": [
+          [
+            0,
+            130,
+            0
+          ]
+        ],
+        "upper": [
+          [
+            115,
+            255,
+            115
+          ]
+        ],
+        "count": 60
+      }
+    ],
+    "box_index": 0,
+    "action": "DoNothing",
+    "pre_delay": 0,
+    "post_delay": 0,
+    "next": [
+      "WC4_InvasionSlot1_DomScroll2_A2"
+    ]
+  },
+  "WC4_InvasionSlot1_DomScroll1_A2": {
+    "doc": "适度向上滑动统治右侧任务栏（240px）避免将已跳过项滑出顶边，查找第 2 个入侵（第 1/4 次，S1/A2）",
+    "recognition": "TemplateMatch",
+    "template": [
+      "domination/icon_troops.png"
+    ],
+    "roi": [
+      -340,
+      0,
+      120,
+      90
+    ],
+    "threshold": 0.8,
+    "action": "Swipe",
+    "begin": "WC4_InvasionSlot1_DomAnchorA2",
+    "begin_offset": [
+      185,
+      480,
+      -40,
+      -50
+    ],
+    "end": "WC4_InvasionSlot1_DomAnchorA2",
+    "end_offset": [
+      185,
+      240,
+      -40,
+      -50
+    ],
+    "duration": 500,
+    "end_hold": 180,
+    "pre_delay": 0,
+    "post_delay": 450,
+    "next": [
+      "WC4_InvasionSlot1_DomCheck1_A2"
+    ]
+  },
+  "WC4_InvasionSlot1_DomCheck1_A2": {
+    "doc": "检查第 1 次滚动后的统治右侧任务栏是否存在第 2 个普通入侵（S1/A2）",
+    "action": "DoNothing",
+    "pre_delay": 0,
+    "post_delay": 0,
+    "next": [
+      "WC4_InvasionSlot1_VictoryAfterRetry",
+      "[JumpBack]WC4_InvasionFindAfterSweep_S1",
+      "WC4_InvasionSlot1_SweepOnlyToScroll2_A2",
+      "[JumpBack]WC4_InvasionFindInDomination_S1",
+      "WC4_InvasionSlot1_DomScroll2_A2",
+      "WC4_InvasionSlot1_DefeatRetryExhausted"
+    ]
+  },
+  "WC4_InvasionSlot1_SweepOnlyToScroll3_A2": {
+    "doc": "第 2 次滚动后存在【入侵扫荡】但未露出第 2 个普通入侵，继续向下滚动（S1/A2）",
+    "recognition": "And",
+    "all_of": [
+      {
+        "sub_name": "inv0",
+        "recognition": "TemplateMatch",
+        "template": [
+          "invasion/icon_invasion.png"
+        ],
+        "roi": [
+          -255,
+          0,
+          125,
+          645
+        ],
+        "threshold": 0.78,
+        "order_by": "Vertical",
+        "index": 0
+      },
+      {
+        "recognition": "ColorMatch",
+        "roi": "inv0",
+        "roi_offset": [
+          64,
+          15,
+          65,
+          -10
+        ],
+        "method": 4,
+        "lower": [
+          [
+            0,
+            130,
+            0
+          ]
+        ],
+        "upper": [
+          [
+            115,
+            255,
+            115
+          ]
+        ],
+        "count": 60
+      }
+    ],
+    "box_index": 0,
+    "action": "DoNothing",
+    "pre_delay": 0,
+    "post_delay": 0,
+    "next": [
+      "WC4_InvasionSlot1_DomScroll3_A2"
+    ]
+  },
+  "WC4_InvasionSlot1_DomScroll2_A2": {
+    "doc": "适度向上滑动统治右侧任务栏（240px）避免将已跳过项滑出顶边，查找第 2 个入侵（第 2/4 次，S1/A2）",
+    "recognition": "TemplateMatch",
+    "template": [
+      "domination/icon_troops.png"
+    ],
+    "roi": [
+      -340,
+      0,
+      120,
+      90
+    ],
+    "threshold": 0.8,
+    "action": "Swipe",
+    "begin": "WC4_InvasionSlot1_DomAnchorA2",
+    "begin_offset": [
+      185,
+      480,
+      -40,
+      -50
+    ],
+    "end": "WC4_InvasionSlot1_DomAnchorA2",
+    "end_offset": [
+      185,
+      240,
+      -40,
+      -50
+    ],
+    "duration": 500,
+    "end_hold": 180,
+    "pre_delay": 0,
+    "post_delay": 450,
+    "next": [
+      "WC4_InvasionSlot1_DomCheck2_A2"
+    ]
+  },
+  "WC4_InvasionSlot1_DomCheck2_A2": {
+    "doc": "检查第 2 次滚动后的统治右侧任务栏是否存在第 2 个普通入侵（S1/A2）",
+    "action": "DoNothing",
+    "pre_delay": 0,
+    "post_delay": 0,
+    "next": [
+      "WC4_InvasionSlot1_VictoryAfterRetry",
+      "[JumpBack]WC4_InvasionFindAfterSweep_S1",
+      "WC4_InvasionSlot1_SweepOnlyToScroll3_A2",
+      "[JumpBack]WC4_InvasionFindInDomination_S1",
+      "WC4_InvasionSlot1_DomScroll3_A2",
+      "WC4_InvasionSlot1_DefeatRetryExhausted"
+    ]
+  },
+  "WC4_InvasionSlot1_SweepOnlyToScroll4_A2": {
+    "doc": "第 3 次滚动后存在【入侵扫荡】但未露出第 2 个普通入侵，继续向下滚动（S1/A2）",
+    "recognition": "And",
+    "all_of": [
+      {
+        "sub_name": "inv0",
+        "recognition": "TemplateMatch",
+        "template": [
+          "invasion/icon_invasion.png"
+        ],
+        "roi": [
+          -255,
+          0,
+          125,
+          645
+        ],
+        "threshold": 0.78,
+        "order_by": "Vertical",
+        "index": 0
+      },
+      {
+        "recognition": "ColorMatch",
+        "roi": "inv0",
+        "roi_offset": [
+          64,
+          15,
+          65,
+          -10
+        ],
+        "method": 4,
+        "lower": [
+          [
+            0,
+            130,
+            0
+          ]
+        ],
+        "upper": [
+          [
+            115,
+            255,
+            115
+          ]
+        ],
+        "count": 60
+      }
+    ],
+    "box_index": 0,
+    "action": "DoNothing",
+    "pre_delay": 0,
+    "post_delay": 0,
+    "next": [
+      "WC4_InvasionSlot1_DomScroll4_A2"
+    ]
+  },
+  "WC4_InvasionSlot1_DomScroll3_A2": {
+    "doc": "适度向上滑动统治右侧任务栏（240px）避免将已跳过项滑出顶边，查找第 2 个入侵（第 3/4 次，S1/A2）",
+    "recognition": "TemplateMatch",
+    "template": [
+      "domination/icon_troops.png"
+    ],
+    "roi": [
+      -340,
+      0,
+      120,
+      90
+    ],
+    "threshold": 0.8,
+    "action": "Swipe",
+    "begin": "WC4_InvasionSlot1_DomAnchorA2",
+    "begin_offset": [
+      185,
+      480,
+      -40,
+      -50
+    ],
+    "end": "WC4_InvasionSlot1_DomAnchorA2",
+    "end_offset": [
+      185,
+      240,
+      -40,
+      -50
+    ],
+    "duration": 500,
+    "end_hold": 180,
+    "pre_delay": 0,
+    "post_delay": 450,
+    "next": [
+      "WC4_InvasionSlot1_DomCheck3_A2"
+    ]
+  },
+  "WC4_InvasionSlot1_DomCheck3_A2": {
+    "doc": "检查第 3 次滚动后的统治右侧任务栏是否存在第 2 个普通入侵（S1/A2）",
+    "action": "DoNothing",
+    "pre_delay": 0,
+    "post_delay": 0,
+    "next": [
+      "WC4_InvasionSlot1_VictoryAfterRetry",
+      "[JumpBack]WC4_InvasionFindAfterSweep_S1",
+      "WC4_InvasionSlot1_SweepOnlyToScroll4_A2",
+      "[JumpBack]WC4_InvasionFindInDomination_S1",
+      "WC4_InvasionSlot1_DomScroll4_A2",
+      "WC4_InvasionSlot1_DefeatRetryExhausted"
+    ]
+  },
+  "WC4_InvasionSlot1_DomScroll4_A2": {
+    "doc": "适度向上滑动统治右侧任务栏（240px）避免将已跳过项滑出顶边，查找第 2 个入侵（第 4/4 次，S1/A2）",
+    "recognition": "TemplateMatch",
+    "template": [
+      "domination/icon_troops.png"
+    ],
+    "roi": [
+      -340,
+      0,
+      120,
+      90
+    ],
+    "threshold": 0.8,
+    "action": "Swipe",
+    "begin": "WC4_InvasionSlot1_DomAnchorA2",
+    "begin_offset": [
+      185,
+      480,
+      -40,
+      -50
+    ],
+    "end": "WC4_InvasionSlot1_DomAnchorA2",
+    "end_offset": [
+      185,
+      240,
+      -40,
+      -50
+    ],
+    "duration": 500,
+    "end_hold": 180,
+    "pre_delay": 0,
+    "post_delay": 450,
+    "next": [
+      "WC4_InvasionSlot1_DomCheck4_A2"
+    ]
+  },
+  "WC4_InvasionSlot1_DomCheck4_A2": {
+    "doc": "检查第 4 次滚动后的统治右侧任务栏是否存在第 2 个普通入侵（S1/A2）",
+    "action": "DoNothing",
+    "pre_delay": 0,
+    "post_delay": 0,
+    "next": [
+      "WC4_InvasionSlot1_VictoryAfterRetry",
+      "[JumpBack]WC4_InvasionFindAfterSweep_S1",
+      "WC4_InvasionSweepOnlySkipAllDone",
+      "[JumpBack]WC4_InvasionFindInDomination_S1",
+      "WC4_InvasionSkipAllDone",
+      "WC4_InvasionSlot1_DefeatRetryExhausted"
+    ]
+  },
+  "WC4_InvasionSlot1_Victory": {
+    "doc": "跳过槽位 S1 入侵胜利：点击胜利横幅退出结算并补兵后继续当前槽位下一场",
+    "recognition": "TemplateMatch",
+    "template": [
+      "battle/banner_victory.png"
+    ],
+    "roi": [
+      0,
+      15,
+      0,
+      360
+    ],
+    "threshold": 0.78,
+    "action": "Click",
+    "target": [
+      640,
+      360,
+      40,
+      40
+    ],
+    "post_delay": 2500,
+    "focus": {
+      "Node.Action.Succeeded": "自动入侵胜利（已跳过 1 场），正在返回统治界面..."
+    },
+    "next": [
+      "WC4_InvasionSlot1_PostVictory"
+    ]
+  },
+  "WC4_InvasionSlot1_VictoryAfterRetry": {
+    "doc": "跳过槽位 S1 重试后胜利：点击胜利横幅退出结算并补兵后继续当前槽位下一场",
+    "recognition": "TemplateMatch",
+    "template": [
+      "battle/banner_victory.png"
+    ],
+    "roi": [
+      0,
+      15,
+      0,
+      360
+    ],
+    "threshold": 0.78,
+    "action": "Click",
+    "target": [
+      640,
+      360,
+      40,
+      40
+    ],
+    "post_delay": 2500,
+    "focus": {
+      "Node.Action.Succeeded": "自动入侵重试成功（已跳过 1 场），正在返回统治界面..."
+    },
+    "next": [
+      "WC4_InvasionSlot1_PostVictory"
+    ]
+  },
+  "WC4_InvasionSlot1_PostVictory": {
+    "doc": "S1 胜利后点击结算直至返回统治界面",
+    "action": "DoNothing",
+    "timeout": 30000,
+    "rate_limit": 600,
+    "next": [
+      "WC4_InvasionSlot1_BackToDomination",
+      "WC4_InvasionSlot1_PostVictoryTap"
+    ],
+    "on_error": [
+      "WC4_InvasionSlot1_RecoverFromError",
+      "WC4_InvasionRecoverExhausted"
+    ]
+  },
+  "WC4_InvasionSlot1_PostVictoryTap": {
+    "recognition": "DirectHit",
+    "action": "Click",
+    "target": [
+      640,
+      360,
+      40,
+      40
+    ],
+    "post_delay": 1800,
+    "next": [
+      "WC4_InvasionSlot1_BackToDomination",
+      "WC4_InvasionSlot1_PostVictoryTap2"
+    ]
+  },
+  "WC4_InvasionSlot1_PostVictoryTap2": {
+    "recognition": "DirectHit",
+    "action": "Click",
+    "target": [
+      640,
+      360,
+      40,
+      40
+    ],
+    "post_delay": 1800,
+    "next": [
+      "WC4_InvasionSlot1_BackToDomination",
+      "WC4_InvasionSlot1_PostVictoryTap3"
+    ]
+  },
+  "WC4_InvasionSlot1_PostVictoryTap3": {
+    "recognition": "DirectHit",
+    "action": "Click",
+    "target": [
+      640,
+      360,
+      40,
+      40
+    ],
+    "post_delay": 1800,
+    "next": [
+      "WC4_InvasionSlot1_BackToDomination",
+      "WC4_InvasionSlot1_PostVictoryTap4"
+    ]
+  },
+  "WC4_InvasionSlot1_PostVictoryTap4": {
+    "recognition": "DirectHit",
+    "action": "Click",
+    "target": [
+      640,
+      360,
+      40,
+      40
+    ],
+    "post_delay": 1800,
+    "next": [
+      "WC4_InvasionSlot1_BackToDomination",
+      "WC4_InvasionSlot1_PostVictoryWaitDom"
+    ]
+  },
+  "WC4_InvasionSlot1_PostVictoryWaitDom": {
+    "recognition": "DirectHit",
+    "action": "DoNothing",
+    "pre_delay": 0,
+    "post_delay": 0,
+    "timeout": 6000,
+    "rate_limit": 500,
+    "next": [
+      "WC4_InvasionSlot1_BackToDomination"
+    ],
+    "on_error": [
+      "WC4_InvasionSlot1_RecoverFromError",
+      "WC4_InvasionRecoverExhausted"
+    ]
+  },
+  "WC4_InvasionSlot1_BackToDomination": {
+    "recognition": "TemplateMatch",
+    "template": [
+      "domination/icon_troops.png"
+    ],
+    "roi": [
+      -340,
+      0,
+      120,
+      90
+    ],
+    "threshold": 0.8,
+    "action": "DoNothing",
+    "post_delay": 500,
+    "next": [
+      "WC4_InvasionSlot1_PostBattleReplenish"
+    ]
+  },
+  "WC4_InvasionSlot1_PostBattleReplenish": {
+    "action": "DoNothing",
+    "next": [
+      "WC4_InvasionSlot1_OpenTroops",
+      "WC4_InvasionSlot1_RoundDone"
+    ]
+  },
+  "WC4_InvasionSlot1_OpenTroops": {
+    "recognition": "TemplateMatch",
+    "template": [
+      "domination/icon_troops.png"
+    ],
+    "roi": [
+      -340,
+      0,
+      120,
+      90
+    ],
+    "threshold": 0.8,
+    "action": "Click",
+    "post_delay": 900,
+    "next": [
+      "WC4_InvasionSlot1_VictoryTroopsRun"
+    ]
+  },
+  "WC4_InvasionSlot1_VictoryTroopsRun": {
+    "action": "DoNothing",
+    "pre_delay": 0,
+    "post_delay": 0,
+    "next": [
+      "[JumpBack]WC4_InvasionTroopsAnchor",
+      "WC4_InvasionSlot1_RoundDone"
+    ]
+  },
+  "WC4_InvasionSlot1_RoundDone": {
+    "doc": "S1 单场胜利完成（默认保持跳过计数 1 继续下一场入侵，单场模式可覆盖为 []）",
+    "action": "DoNothing",
+    "pre_delay": 0,
+    "post_delay": 0,
+    "next": [
+      "WC4_InvasionSlot1_Auto"
+    ]
+  },
+  "WC4_InvasionSlot1_DefeatFirst": {
+    "doc": "S1 第 1 次战败：退回统治界面补兵后重试 1 次（直接跳过模式由选项覆盖至 DefeatRetryExhausted）",
+    "recognition": "DirectHit",
+    "action": "Click",
+    "target": [
+      640,
+      360,
+      40,
+      40
+    ],
+    "post_delay": 2200,
+    "focus": {
+      "Node.Action.Succeeded": "当前入侵战败（已跳过 1 场），退回补兵后重试 1 次"
+    },
+    "next": [
+      "WC4_InvasionSlot1_PostDefeatRetry"
+    ]
+  },
+  "WC4_InvasionSlot1_PostDefeatRetry": {
+    "action": "DoNothing",
+    "timeout": 30000,
+    "rate_limit": 600,
+    "next": [
+      "WC4_InvasionSlot1_DefeatRetryBackToDomination",
+      "WC4_InvasionSlot1_DefeatRetryConfirmBtn",
+      "WC4_InvasionSlot1_DefeatRetryTap"
+    ],
+    "on_error": [
+      "WC4_InvasionSlot1_RecoverFromError",
+      "WC4_InvasionRecoverExhausted"
+    ]
+  },
+  "WC4_InvasionSlot1_DefeatRetryConfirmBtn": {
+    "recognition": "TemplateMatch",
+    "template": [
+      "common/btn_confirm.png",
+      "common/btn_confirm_wide.png"
+    ],
+    "roi": [
+      0,
+      390,
+      0,
+      325
+    ],
+    "threshold": 0.78,
+    "action": "Click",
+    "post_delay": 1200,
+    "next": [
+      "WC4_InvasionSlot1_DefeatRetryBackToDomination",
+      "WC4_InvasionSlot1_PostDefeatRetry"
+    ]
+  },
+  "WC4_InvasionSlot1_DefeatRetryTap": {
+    "recognition": "DirectHit",
+    "action": "Click",
+    "target": [
+      640,
+      360,
+      40,
+      40
+    ],
+    "post_delay": 1800,
+    "next": [
+      "WC4_InvasionSlot1_DefeatRetryBackToDomination",
+      "WC4_InvasionSlot1_DefeatRetryConfirmBtn",
+      "WC4_InvasionSlot1_DefeatRetryTap2"
+    ]
+  },
+  "WC4_InvasionSlot1_DefeatRetryTap2": {
+    "recognition": "DirectHit",
+    "action": "Click",
+    "target": [
+      640,
+      360,
+      40,
+      40
+    ],
+    "post_delay": 1800,
+    "next": [
+      "WC4_InvasionSlot1_DefeatRetryBackToDomination",
+      "WC4_InvasionSlot1_DefeatRetryConfirmBtn",
+      "WC4_InvasionSlot1_DefeatRetryTap3"
+    ]
+  },
+  "WC4_InvasionSlot1_DefeatRetryTap3": {
+    "recognition": "DirectHit",
+    "action": "Click",
+    "target": [
+      640,
+      360,
+      40,
+      40
+    ],
+    "post_delay": 1800,
+    "next": [
+      "WC4_InvasionSlot1_DefeatRetryBackToDomination",
+      "WC4_InvasionSlot1_DefeatRetryConfirmBtn",
+      "WC4_InvasionSlot1_DefeatRetryTap4"
+    ]
+  },
+  "WC4_InvasionSlot1_DefeatRetryTap4": {
+    "recognition": "DirectHit",
+    "action": "Click",
+    "target": [
+      640,
+      360,
+      40,
+      40
+    ],
+    "post_delay": 1800,
+    "next": [
+      "WC4_InvasionSlot1_DefeatRetryBackToDomination",
+      "WC4_InvasionSlot1_DefeatRetryConfirmBtn",
+      "WC4_InvasionSlot1_DefeatRetryWaitDom"
+    ]
+  },
+  "WC4_InvasionSlot1_DefeatRetryWaitDom": {
+    "recognition": "DirectHit",
+    "action": "DoNothing",
+    "pre_delay": 0,
+    "post_delay": 0,
+    "timeout": 6000,
+    "rate_limit": 500,
+    "next": [
+      "WC4_InvasionSlot1_DefeatRetryBackToDomination",
+      "WC4_InvasionSlot1_DefeatRetryConfirmBtn"
+    ],
+    "on_error": [
+      "WC4_InvasionSlot1_RecoverFromError",
+      "WC4_InvasionRecoverExhausted"
+    ]
+  },
+  "WC4_InvasionSlot1_DefeatRetryBackToDomination": {
+    "recognition": "TemplateMatch",
+    "template": [
+      "domination/icon_troops.png"
+    ],
+    "roi": [
+      -340,
+      0,
+      120,
+      90
+    ],
+    "threshold": 0.8,
+    "action": "DoNothing",
+    "post_delay": 500,
+    "next": [
+      "WC4_InvasionSlot1_DefeatRetryReplenish"
+    ]
+  },
+  "WC4_InvasionSlot1_DefeatRetryReplenish": {
+    "action": "DoNothing",
+    "next": [
+      "WC4_InvasionSlot1_DefeatRetryOpenTroops",
+      "WC4_InvasionSlot1_Attempt2"
+    ]
+  },
+  "WC4_InvasionSlot1_DefeatRetryOpenTroops": {
+    "recognition": "TemplateMatch",
+    "template": [
+      "domination/icon_troops.png"
+    ],
+    "roi": [
+      -340,
+      0,
+      120,
+      90
+    ],
+    "threshold": 0.8,
+    "action": "Click",
+    "post_delay": 900,
+    "next": [
+      "WC4_InvasionSlot1_DefeatRetryTroopsRun"
+    ]
+  },
+  "WC4_InvasionSlot1_DefeatRetryTroopsRun": {
+    "action": "DoNothing",
+    "pre_delay": 0,
+    "post_delay": 0,
+    "next": [
+      "[JumpBack]WC4_InvasionTroopsAnchor",
+      "WC4_InvasionSlot1_Attempt2"
+    ]
+  },
+  "WC4_InvasionSlot1_DefeatRetryExhausted": {
+    "doc": "S1 最终战败：退回统治界面并补兵后跳转至下一跳过槽位",
+    "recognition": "DirectHit",
+    "action": "Click",
+    "target": [
+      640,
+      360,
+      40,
+      40
+    ],
+    "post_delay": 2200,
+    "focus": {
+      "Node.Action.Succeeded": "当前入侵失败（累计 2 场），退回补兵准备跳过..."
+    },
+    "next": [
+      "WC4_InvasionSlot1_PostDefeatStop"
+    ]
+  },
+  "WC4_InvasionSlot1_PostDefeatStop": {
+    "action": "DoNothing",
+    "timeout": 30000,
+    "rate_limit": 600,
+    "next": [
+      "WC4_InvasionSlot1_DefeatStopBackToDomination",
+      "WC4_InvasionSlot1_DefeatStopConfirmBtn",
+      "WC4_InvasionSlot1_DefeatStopTap"
+    ],
+    "on_error": [
+      "WC4_InvasionSlot1_DefeatStop"
+    ]
+  },
+  "WC4_InvasionSlot1_DefeatStopConfirmBtn": {
+    "recognition": "TemplateMatch",
+    "template": [
+      "common/btn_confirm.png",
+      "common/btn_confirm_wide.png"
+    ],
+    "roi": [
+      0,
+      390,
+      0,
+      325
+    ],
+    "threshold": 0.78,
+    "action": "Click",
+    "post_delay": 1200,
+    "next": [
+      "WC4_InvasionSlot1_DefeatStopBackToDomination",
+      "WC4_InvasionSlot1_PostDefeatStop"
+    ]
+  },
+  "WC4_InvasionSlot1_DefeatStopTap": {
+    "recognition": "DirectHit",
+    "action": "Click",
+    "target": [
+      640,
+      360,
+      40,
+      40
+    ],
+    "post_delay": 1800,
+    "next": [
+      "WC4_InvasionSlot1_DefeatStopBackToDomination",
+      "WC4_InvasionSlot1_DefeatStopConfirmBtn",
+      "WC4_InvasionSlot1_DefeatStopTap2"
+    ]
+  },
+  "WC4_InvasionSlot1_DefeatStopTap2": {
+    "recognition": "DirectHit",
+    "action": "Click",
+    "target": [
+      640,
+      360,
+      40,
+      40
+    ],
+    "post_delay": 1800,
+    "next": [
+      "WC4_InvasionSlot1_DefeatStopBackToDomination",
+      "WC4_InvasionSlot1_DefeatStopConfirmBtn",
+      "WC4_InvasionSlot1_DefeatStopTap3"
+    ]
+  },
+  "WC4_InvasionSlot1_DefeatStopTap3": {
+    "recognition": "DirectHit",
+    "action": "Click",
+    "target": [
+      640,
+      360,
+      40,
+      40
+    ],
+    "post_delay": 1800,
+    "next": [
+      "WC4_InvasionSlot1_DefeatStopBackToDomination",
+      "WC4_InvasionSlot1_DefeatStopConfirmBtn",
+      "WC4_InvasionSlot1_DefeatStopTap4"
+    ]
+  },
+  "WC4_InvasionSlot1_DefeatStopTap4": {
+    "recognition": "DirectHit",
+    "action": "Click",
+    "target": [
+      640,
+      360,
+      40,
+      40
+    ],
+    "post_delay": 1800,
+    "next": [
+      "WC4_InvasionSlot1_DefeatStopBackToDomination",
+      "WC4_InvasionSlot1_DefeatStopConfirmBtn",
+      "WC4_InvasionSlot1_DefeatStopWaitDom"
+    ]
+  },
+  "WC4_InvasionSlot1_DefeatStopWaitDom": {
+    "recognition": "DirectHit",
+    "action": "DoNothing",
+    "pre_delay": 0,
+    "post_delay": 0,
+    "timeout": 6000,
+    "rate_limit": 500,
+    "next": [
+      "WC4_InvasionSlot1_DefeatStopBackToDomination",
+      "WC4_InvasionSlot1_DefeatStopConfirmBtn"
+    ],
+    "on_error": [
+      "WC4_InvasionSlot1_DefeatStop"
+    ]
+  },
+  "WC4_InvasionSlot1_DefeatStopBackToDomination": {
+    "recognition": "TemplateMatch",
+    "template": [
+      "domination/icon_troops.png"
+    ],
+    "roi": [
+      -340,
+      0,
+      120,
+      90
+    ],
+    "threshold": 0.8,
+    "action": "DoNothing",
+    "post_delay": 500,
+    "next": [
+      "WC4_InvasionSlot1_DefeatStopReplenish"
+    ]
+  },
+  "WC4_InvasionSlot1_DefeatStopReplenish": {
+    "action": "DoNothing",
+    "next": [
+      "WC4_InvasionSlot1_DefeatStopOpenTroops",
+      "WC4_InvasionSlot1_DefeatStop"
+    ]
+  },
+  "WC4_InvasionSlot1_DefeatStopOpenTroops": {
+    "recognition": "TemplateMatch",
+    "template": [
+      "domination/icon_troops.png"
+    ],
+    "roi": [
+      -340,
+      0,
+      120,
+      90
+    ],
+    "threshold": 0.8,
+    "action": "Click",
+    "post_delay": 900,
+    "next": [
+      "WC4_InvasionSlot1_DefeatStopTroopsRun"
+    ]
+  },
+  "WC4_InvasionSlot1_DefeatStopTroopsRun": {
+    "action": "DoNothing",
+    "pre_delay": 0,
+    "post_delay": 0,
+    "next": [
+      "[JumpBack]WC4_InvasionTroopsAnchor",
+      "WC4_InvasionSlot1_DefeatStop"
+    ]
+  },
+  "WC4_InvasionSlot1_DefeatStop": {
+    "doc": "S1 失败处理出口（跳过模式下自动前进至下一跳过槽位）",
+    "recognition": "DirectHit",
+    "action": "DoNothing",
+    "pre_delay": 0,
+    "post_delay": 0,
+    "focus": {
+      "Node.Action.Succeeded": "当前入侵失败，已跳过（累计跳过 2 场），继续攻打下一场入侵..."
+    },
+    "next": [
+      "WC4_InvasionSlot2_Auto"
+    ]
+  },
+  "WC4_InvasionSlot1_RecoverFromError": {
+    "doc": "S1 异常闪退自愈：重启游戏并回到当前跳过槽位 S1 续跑（最多 3 次）",
+    "recognition": "DirectHit",
+    "action": "StartApp",
+    "package": "com.easytech.wc4.android",
+    "pre_delay": 0,
+    "post_delay": 4000,
+    "max_hit": 3,
+    "focus": {
+      "Node.Action.Succeeded": "检测到自动入侵异常超时或闪退，正在重启游戏并从当前进度（已跳过 1 场）续跑..."
+    },
+    "next": [
+      "WC4_InvasionSlot1_Auto"
+    ]
+  },
+  "WC4_InvasionSlot2_Auto": {
+    "doc": "自动入侵跳过槽位 S2 入口（自动跳过顶部 2 个失败入侵，攻打第 3 个普通入侵）",
+    "action": "DoNothing",
+    "pre_delay": 0,
+    "post_delay": 0,
+    "next": [
+      "WC4_InvasionSlot2_Attempt1"
+    ]
+  },
+  "WC4_InvasionFindAfterSweep_S2": {
+    "doc": "跳过顶部【入侵扫荡】及前 2 个已失败入侵，点击下方第 3 个普通入侵（index=3）",
+    "recognition": "And",
+    "all_of": [
+      {
+        "sub_name": "inv0",
+        "recognition": "TemplateMatch",
+        "template": [
+          "invasion/icon_invasion.png"
+        ],
+        "roi": [
+          -255,
+          0,
+          125,
+          645
+        ],
+        "threshold": 0.78,
+        "order_by": "Vertical",
+        "index": 0
+      },
+      {
+        "recognition": "ColorMatch",
+        "roi": "inv0",
+        "roi_offset": [
+          64,
+          15,
+          65,
+          -10
+        ],
+        "method": 4,
+        "lower": [
+          [
+            0,
+            130,
+            0
+          ]
+        ],
+        "upper": [
+          [
+            115,
+            255,
+            115
+          ]
+        ],
+        "count": 60
+      },
+      {
+        "recognition": "TemplateMatch",
+        "template": [
+          "invasion/icon_invasion.png"
+        ],
+        "roi": [
+          -255,
+          0,
+          125,
+          645
+        ],
+        "threshold": 0.78,
+        "order_by": "Vertical",
+        "index": 3
+      }
+    ],
+    "box_index": 2,
+    "action": "Click",
+    "post_delay": 1200,
+    "focus": {
+      "Node.Action.Succeeded": "跳过【入侵扫荡】及前 2 个失败入侵，进入第 3 个普通入侵..."
+    },
+    "next": [
+      "WC4_InvasionConfirmStart"
+    ]
+  },
+  "WC4_InvasionFindInDomination_S2": {
+    "doc": "跳过前 2 个已失败入侵，点击右侧任务栏第 3 个普通入侵图标（index=2）",
+    "recognition": "TemplateMatch",
+    "template": [
+      "invasion/icon_invasion.png"
+    ],
+    "roi": [
+      -255,
+      0,
+      125,
+      645
+    ],
+    "threshold": 0.78,
+    "order_by": "Vertical",
+    "index": 2,
+    "action": "Click",
+    "post_delay": 1200,
+    "focus": {
+      "Node.Action.Succeeded": "已跳过前 2 个失败入侵，进入第 3 个入侵关卡..."
+    },
+    "next": [
+      "WC4_InvasionConfirmStart"
+    ]
+  },
+  "WC4_InvasionSlot2_Attempt1": {
+    "doc": "跳过槽位 S2 第 1 次尝试调度节点（跳过前 2 个失败入侵，支持向下滚动查找后续入侵）",
+    "action": "DoNothing",
+    "pre_delay": 0,
+    "post_delay": 0,
+    "next": [
+      "WC4_InvasionSlot2_Victory",
+      "[JumpBack]WC4_InvasionAnchorPanel",
+      "[JumpBack]WC4_InvasionConfirmStart",
+      "[JumpBack]WC4_InvasionAutoConfirm",
+      "[JumpBack]WC4_InvasionAlreadyInBattle",
+      "[JumpBack]WC4_InvasionDismissWonderReward",
+      "[JumpBack]WC4_NavDismissRewardPopup",
+      "[JumpBack]WC4_NavSelectAccount",
+      "[JumpBack]WC4_NavTapTitleStart",
+      "[JumpBack]WC4_NavCloseRecruitModal",
+      "[JumpBack]WC4_NavCancelConfirmDialog",
+      "[JumpBack]WC4_NavCloseGenericModal",
+      "[JumpBack]WC4_InvasionFindAfterSweep_S2",
+      "WC4_InvasionSlot2_SweepOnlyToAnchorA1",
+      "[JumpBack]WC4_InvasionFindInDomination_S2",
+      "[JumpBack]WC4_InvasionEnterDomination",
+      "WC4_InvasionSlot2_DomAnchorA1",
+      "[JumpBack]WC4_NavClickExitRed",
+      "WC4_InvasionSlot2_DefeatFirst"
+    ]
+  },
+  "WC4_InvasionSlot2_SweepOnlyToAnchorA1": {
+    "doc": "首屏存在【入侵扫荡】但未露出第 3 个普通入侵，向下滚动继续查找（S2/A1）",
+    "recognition": "And",
+    "all_of": [
+      {
+        "sub_name": "inv0",
+        "recognition": "TemplateMatch",
+        "template": [
+          "invasion/icon_invasion.png"
+        ],
+        "roi": [
+          -255,
+          0,
+          125,
+          645
+        ],
+        "threshold": 0.78,
+        "order_by": "Vertical",
+        "index": 0
+      },
+      {
+        "recognition": "ColorMatch",
+        "roi": "inv0",
+        "roi_offset": [
+          64,
+          15,
+          65,
+          -10
+        ],
+        "method": 4,
+        "lower": [
+          [
+            0,
+            130,
+            0
+          ]
+        ],
+        "upper": [
+          [
+            115,
+            255,
+            115
+          ]
+        ],
+        "count": 60
+      }
+    ],
+    "box_index": 0,
+    "action": "DoNothing",
+    "pre_delay": 0,
+    "post_delay": 0,
+    "next": [
+      "WC4_InvasionSlot2_DomAnchorA1"
+    ]
+  },
+  "WC4_InvasionSlot2_DomAnchorA1": {
+    "doc": "锚定右上角【部队】图标，开始向下滚动右侧任务栏查找第 3 个普通入侵（S2/A1）",
+    "recognition": "TemplateMatch",
+    "template": [
+      "domination/icon_troops.png"
+    ],
+    "roi": [
+      -340,
+      0,
+      120,
+      90
+    ],
+    "threshold": 0.8,
+    "action": "DoNothing",
+    "pre_delay": 0,
+    "post_delay": 0,
+    "next": [
+      "WC4_InvasionSlot2_DomScroll1_A1"
+    ]
+  },
+  "WC4_InvasionSlot2_SweepOnlyToScroll2_A1": {
+    "doc": "第 1 次滚动后存在【入侵扫荡】但未露出第 3 个普通入侵，继续向下滚动（S2/A1）",
+    "recognition": "And",
+    "all_of": [
+      {
+        "sub_name": "inv0",
+        "recognition": "TemplateMatch",
+        "template": [
+          "invasion/icon_invasion.png"
+        ],
+        "roi": [
+          -255,
+          0,
+          125,
+          645
+        ],
+        "threshold": 0.78,
+        "order_by": "Vertical",
+        "index": 0
+      },
+      {
+        "recognition": "ColorMatch",
+        "roi": "inv0",
+        "roi_offset": [
+          64,
+          15,
+          65,
+          -10
+        ],
+        "method": 4,
+        "lower": [
+          [
+            0,
+            130,
+            0
+          ]
+        ],
+        "upper": [
+          [
+            115,
+            255,
+            115
+          ]
+        ],
+        "count": 60
+      }
+    ],
+    "box_index": 0,
+    "action": "DoNothing",
+    "pre_delay": 0,
+    "post_delay": 0,
+    "next": [
+      "WC4_InvasionSlot2_DomScroll2_A1"
+    ]
+  },
+  "WC4_InvasionSlot2_DomScroll1_A1": {
+    "doc": "适度向上滑动统治右侧任务栏（240px）避免将已跳过项滑出顶边，查找第 3 个入侵（第 1/4 次，S2/A1）",
+    "recognition": "TemplateMatch",
+    "template": [
+      "domination/icon_troops.png"
+    ],
+    "roi": [
+      -340,
+      0,
+      120,
+      90
+    ],
+    "threshold": 0.8,
+    "action": "Swipe",
+    "begin": "WC4_InvasionSlot2_DomAnchorA1",
+    "begin_offset": [
+      185,
+      480,
+      -40,
+      -50
+    ],
+    "end": "WC4_InvasionSlot2_DomAnchorA1",
+    "end_offset": [
+      185,
+      240,
+      -40,
+      -50
+    ],
+    "duration": 500,
+    "end_hold": 180,
+    "pre_delay": 0,
+    "post_delay": 450,
+    "next": [
+      "WC4_InvasionSlot2_DomCheck1_A1"
+    ]
+  },
+  "WC4_InvasionSlot2_DomCheck1_A1": {
+    "doc": "检查第 1 次滚动后的统治右侧任务栏是否存在第 3 个普通入侵（S2/A1）",
+    "action": "DoNothing",
+    "pre_delay": 0,
+    "post_delay": 0,
+    "next": [
+      "WC4_InvasionSlot2_Victory",
+      "[JumpBack]WC4_InvasionFindAfterSweep_S2",
+      "WC4_InvasionSlot2_SweepOnlyToScroll2_A1",
+      "[JumpBack]WC4_InvasionFindInDomination_S2",
+      "WC4_InvasionSlot2_DomScroll2_A1",
+      "WC4_InvasionSlot2_DefeatFirst"
+    ]
+  },
+  "WC4_InvasionSlot2_SweepOnlyToScroll3_A1": {
+    "doc": "第 2 次滚动后存在【入侵扫荡】但未露出第 3 个普通入侵，继续向下滚动（S2/A1）",
+    "recognition": "And",
+    "all_of": [
+      {
+        "sub_name": "inv0",
+        "recognition": "TemplateMatch",
+        "template": [
+          "invasion/icon_invasion.png"
+        ],
+        "roi": [
+          -255,
+          0,
+          125,
+          645
+        ],
+        "threshold": 0.78,
+        "order_by": "Vertical",
+        "index": 0
+      },
+      {
+        "recognition": "ColorMatch",
+        "roi": "inv0",
+        "roi_offset": [
+          64,
+          15,
+          65,
+          -10
+        ],
+        "method": 4,
+        "lower": [
+          [
+            0,
+            130,
+            0
+          ]
+        ],
+        "upper": [
+          [
+            115,
+            255,
+            115
+          ]
+        ],
+        "count": 60
+      }
+    ],
+    "box_index": 0,
+    "action": "DoNothing",
+    "pre_delay": 0,
+    "post_delay": 0,
+    "next": [
+      "WC4_InvasionSlot2_DomScroll3_A1"
+    ]
+  },
+  "WC4_InvasionSlot2_DomScroll2_A1": {
+    "doc": "适度向上滑动统治右侧任务栏（240px）避免将已跳过项滑出顶边，查找第 3 个入侵（第 2/4 次，S2/A1）",
+    "recognition": "TemplateMatch",
+    "template": [
+      "domination/icon_troops.png"
+    ],
+    "roi": [
+      -340,
+      0,
+      120,
+      90
+    ],
+    "threshold": 0.8,
+    "action": "Swipe",
+    "begin": "WC4_InvasionSlot2_DomAnchorA1",
+    "begin_offset": [
+      185,
+      480,
+      -40,
+      -50
+    ],
+    "end": "WC4_InvasionSlot2_DomAnchorA1",
+    "end_offset": [
+      185,
+      240,
+      -40,
+      -50
+    ],
+    "duration": 500,
+    "end_hold": 180,
+    "pre_delay": 0,
+    "post_delay": 450,
+    "next": [
+      "WC4_InvasionSlot2_DomCheck2_A1"
+    ]
+  },
+  "WC4_InvasionSlot2_DomCheck2_A1": {
+    "doc": "检查第 2 次滚动后的统治右侧任务栏是否存在第 3 个普通入侵（S2/A1）",
+    "action": "DoNothing",
+    "pre_delay": 0,
+    "post_delay": 0,
+    "next": [
+      "WC4_InvasionSlot2_Victory",
+      "[JumpBack]WC4_InvasionFindAfterSweep_S2",
+      "WC4_InvasionSlot2_SweepOnlyToScroll3_A1",
+      "[JumpBack]WC4_InvasionFindInDomination_S2",
+      "WC4_InvasionSlot2_DomScroll3_A1",
+      "WC4_InvasionSlot2_DefeatFirst"
+    ]
+  },
+  "WC4_InvasionSlot2_SweepOnlyToScroll4_A1": {
+    "doc": "第 3 次滚动后存在【入侵扫荡】但未露出第 3 个普通入侵，继续向下滚动（S2/A1）",
+    "recognition": "And",
+    "all_of": [
+      {
+        "sub_name": "inv0",
+        "recognition": "TemplateMatch",
+        "template": [
+          "invasion/icon_invasion.png"
+        ],
+        "roi": [
+          -255,
+          0,
+          125,
+          645
+        ],
+        "threshold": 0.78,
+        "order_by": "Vertical",
+        "index": 0
+      },
+      {
+        "recognition": "ColorMatch",
+        "roi": "inv0",
+        "roi_offset": [
+          64,
+          15,
+          65,
+          -10
+        ],
+        "method": 4,
+        "lower": [
+          [
+            0,
+            130,
+            0
+          ]
+        ],
+        "upper": [
+          [
+            115,
+            255,
+            115
+          ]
+        ],
+        "count": 60
+      }
+    ],
+    "box_index": 0,
+    "action": "DoNothing",
+    "pre_delay": 0,
+    "post_delay": 0,
+    "next": [
+      "WC4_InvasionSlot2_DomScroll4_A1"
+    ]
+  },
+  "WC4_InvasionSlot2_DomScroll3_A1": {
+    "doc": "适度向上滑动统治右侧任务栏（240px）避免将已跳过项滑出顶边，查找第 3 个入侵（第 3/4 次，S2/A1）",
+    "recognition": "TemplateMatch",
+    "template": [
+      "domination/icon_troops.png"
+    ],
+    "roi": [
+      -340,
+      0,
+      120,
+      90
+    ],
+    "threshold": 0.8,
+    "action": "Swipe",
+    "begin": "WC4_InvasionSlot2_DomAnchorA1",
+    "begin_offset": [
+      185,
+      480,
+      -40,
+      -50
+    ],
+    "end": "WC4_InvasionSlot2_DomAnchorA1",
+    "end_offset": [
+      185,
+      240,
+      -40,
+      -50
+    ],
+    "duration": 500,
+    "end_hold": 180,
+    "pre_delay": 0,
+    "post_delay": 450,
+    "next": [
+      "WC4_InvasionSlot2_DomCheck3_A1"
+    ]
+  },
+  "WC4_InvasionSlot2_DomCheck3_A1": {
+    "doc": "检查第 3 次滚动后的统治右侧任务栏是否存在第 3 个普通入侵（S2/A1）",
+    "action": "DoNothing",
+    "pre_delay": 0,
+    "post_delay": 0,
+    "next": [
+      "WC4_InvasionSlot2_Victory",
+      "[JumpBack]WC4_InvasionFindAfterSweep_S2",
+      "WC4_InvasionSlot2_SweepOnlyToScroll4_A1",
+      "[JumpBack]WC4_InvasionFindInDomination_S2",
+      "WC4_InvasionSlot2_DomScroll4_A1",
+      "WC4_InvasionSlot2_DefeatFirst"
+    ]
+  },
+  "WC4_InvasionSlot2_DomScroll4_A1": {
+    "doc": "适度向上滑动统治右侧任务栏（240px）避免将已跳过项滑出顶边，查找第 3 个入侵（第 4/4 次，S2/A1）",
+    "recognition": "TemplateMatch",
+    "template": [
+      "domination/icon_troops.png"
+    ],
+    "roi": [
+      -340,
+      0,
+      120,
+      90
+    ],
+    "threshold": 0.8,
+    "action": "Swipe",
+    "begin": "WC4_InvasionSlot2_DomAnchorA1",
+    "begin_offset": [
+      185,
+      480,
+      -40,
+      -50
+    ],
+    "end": "WC4_InvasionSlot2_DomAnchorA1",
+    "end_offset": [
+      185,
+      240,
+      -40,
+      -50
+    ],
+    "duration": 500,
+    "end_hold": 180,
+    "pre_delay": 0,
+    "post_delay": 450,
+    "next": [
+      "WC4_InvasionSlot2_DomCheck4_A1"
+    ]
+  },
+  "WC4_InvasionSlot2_DomCheck4_A1": {
+    "doc": "检查第 4 次滚动后的统治右侧任务栏是否存在第 3 个普通入侵（S2/A1）",
+    "action": "DoNothing",
+    "pre_delay": 0,
+    "post_delay": 0,
+    "next": [
+      "WC4_InvasionSlot2_Victory",
+      "[JumpBack]WC4_InvasionFindAfterSweep_S2",
+      "WC4_InvasionSweepOnlySkipAllDone",
+      "[JumpBack]WC4_InvasionFindInDomination_S2",
+      "WC4_InvasionSkipAllDone",
+      "WC4_InvasionSlot2_DefeatFirst"
+    ]
+  },
+  "WC4_InvasionSlot2_Attempt2": {
+    "doc": "跳过槽位 S2 第 2 次尝试调度节点（跳过前 2 个失败入侵，支持向下滚动查找后续入侵）",
+    "action": "DoNothing",
+    "pre_delay": 0,
+    "post_delay": 0,
+    "next": [
+      "WC4_InvasionSlot2_VictoryAfterRetry",
+      "[JumpBack]WC4_InvasionAnchorPanel",
+      "[JumpBack]WC4_InvasionConfirmStart",
+      "[JumpBack]WC4_InvasionAutoConfirm",
+      "[JumpBack]WC4_InvasionAlreadyInBattle",
+      "[JumpBack]WC4_InvasionDismissWonderReward",
+      "[JumpBack]WC4_NavDismissRewardPopup",
+      "[JumpBack]WC4_NavSelectAccount",
+      "[JumpBack]WC4_NavTapTitleStart",
+      "[JumpBack]WC4_NavCloseRecruitModal",
+      "[JumpBack]WC4_NavCancelConfirmDialog",
+      "[JumpBack]WC4_NavCloseGenericModal",
+      "[JumpBack]WC4_InvasionFindAfterSweep_S2",
+      "WC4_InvasionSlot2_SweepOnlyToAnchorA2",
+      "[JumpBack]WC4_InvasionFindInDomination_S2",
+      "[JumpBack]WC4_InvasionEnterDomination",
+      "WC4_InvasionSlot2_DomAnchorA2",
+      "[JumpBack]WC4_NavClickExitRed",
+      "WC4_InvasionSlot2_DefeatRetryExhausted"
+    ],
+    "focus": {
+      "Node.Action.Succeeded": "开始重试当前入侵关卡（已跳过 2 场，第 1 次重试）..."
+    }
+  },
+  "WC4_InvasionSlot2_SweepOnlyToAnchorA2": {
+    "doc": "首屏存在【入侵扫荡】但未露出第 3 个普通入侵，向下滚动继续查找（S2/A2）",
+    "recognition": "And",
+    "all_of": [
+      {
+        "sub_name": "inv0",
+        "recognition": "TemplateMatch",
+        "template": [
+          "invasion/icon_invasion.png"
+        ],
+        "roi": [
+          -255,
+          0,
+          125,
+          645
+        ],
+        "threshold": 0.78,
+        "order_by": "Vertical",
+        "index": 0
+      },
+      {
+        "recognition": "ColorMatch",
+        "roi": "inv0",
+        "roi_offset": [
+          64,
+          15,
+          65,
+          -10
+        ],
+        "method": 4,
+        "lower": [
+          [
+            0,
+            130,
+            0
+          ]
+        ],
+        "upper": [
+          [
+            115,
+            255,
+            115
+          ]
+        ],
+        "count": 60
+      }
+    ],
+    "box_index": 0,
+    "action": "DoNothing",
+    "pre_delay": 0,
+    "post_delay": 0,
+    "next": [
+      "WC4_InvasionSlot2_DomAnchorA2"
+    ]
+  },
+  "WC4_InvasionSlot2_DomAnchorA2": {
+    "doc": "锚定右上角【部队】图标，开始向下滚动右侧任务栏查找第 3 个普通入侵（S2/A2）",
+    "recognition": "TemplateMatch",
+    "template": [
+      "domination/icon_troops.png"
+    ],
+    "roi": [
+      -340,
+      0,
+      120,
+      90
+    ],
+    "threshold": 0.8,
+    "action": "DoNothing",
+    "pre_delay": 0,
+    "post_delay": 0,
+    "next": [
+      "WC4_InvasionSlot2_DomScroll1_A2"
+    ]
+  },
+  "WC4_InvasionSlot2_SweepOnlyToScroll2_A2": {
+    "doc": "第 1 次滚动后存在【入侵扫荡】但未露出第 3 个普通入侵，继续向下滚动（S2/A2）",
+    "recognition": "And",
+    "all_of": [
+      {
+        "sub_name": "inv0",
+        "recognition": "TemplateMatch",
+        "template": [
+          "invasion/icon_invasion.png"
+        ],
+        "roi": [
+          -255,
+          0,
+          125,
+          645
+        ],
+        "threshold": 0.78,
+        "order_by": "Vertical",
+        "index": 0
+      },
+      {
+        "recognition": "ColorMatch",
+        "roi": "inv0",
+        "roi_offset": [
+          64,
+          15,
+          65,
+          -10
+        ],
+        "method": 4,
+        "lower": [
+          [
+            0,
+            130,
+            0
+          ]
+        ],
+        "upper": [
+          [
+            115,
+            255,
+            115
+          ]
+        ],
+        "count": 60
+      }
+    ],
+    "box_index": 0,
+    "action": "DoNothing",
+    "pre_delay": 0,
+    "post_delay": 0,
+    "next": [
+      "WC4_InvasionSlot2_DomScroll2_A2"
+    ]
+  },
+  "WC4_InvasionSlot2_DomScroll1_A2": {
+    "doc": "适度向上滑动统治右侧任务栏（240px）避免将已跳过项滑出顶边，查找第 3 个入侵（第 1/4 次，S2/A2）",
+    "recognition": "TemplateMatch",
+    "template": [
+      "domination/icon_troops.png"
+    ],
+    "roi": [
+      -340,
+      0,
+      120,
+      90
+    ],
+    "threshold": 0.8,
+    "action": "Swipe",
+    "begin": "WC4_InvasionSlot2_DomAnchorA2",
+    "begin_offset": [
+      185,
+      480,
+      -40,
+      -50
+    ],
+    "end": "WC4_InvasionSlot2_DomAnchorA2",
+    "end_offset": [
+      185,
+      240,
+      -40,
+      -50
+    ],
+    "duration": 500,
+    "end_hold": 180,
+    "pre_delay": 0,
+    "post_delay": 450,
+    "next": [
+      "WC4_InvasionSlot2_DomCheck1_A2"
+    ]
+  },
+  "WC4_InvasionSlot2_DomCheck1_A2": {
+    "doc": "检查第 1 次滚动后的统治右侧任务栏是否存在第 3 个普通入侵（S2/A2）",
+    "action": "DoNothing",
+    "pre_delay": 0,
+    "post_delay": 0,
+    "next": [
+      "WC4_InvasionSlot2_VictoryAfterRetry",
+      "[JumpBack]WC4_InvasionFindAfterSweep_S2",
+      "WC4_InvasionSlot2_SweepOnlyToScroll2_A2",
+      "[JumpBack]WC4_InvasionFindInDomination_S2",
+      "WC4_InvasionSlot2_DomScroll2_A2",
+      "WC4_InvasionSlot2_DefeatRetryExhausted"
+    ]
+  },
+  "WC4_InvasionSlot2_SweepOnlyToScroll3_A2": {
+    "doc": "第 2 次滚动后存在【入侵扫荡】但未露出第 3 个普通入侵，继续向下滚动（S2/A2）",
+    "recognition": "And",
+    "all_of": [
+      {
+        "sub_name": "inv0",
+        "recognition": "TemplateMatch",
+        "template": [
+          "invasion/icon_invasion.png"
+        ],
+        "roi": [
+          -255,
+          0,
+          125,
+          645
+        ],
+        "threshold": 0.78,
+        "order_by": "Vertical",
+        "index": 0
+      },
+      {
+        "recognition": "ColorMatch",
+        "roi": "inv0",
+        "roi_offset": [
+          64,
+          15,
+          65,
+          -10
+        ],
+        "method": 4,
+        "lower": [
+          [
+            0,
+            130,
+            0
+          ]
+        ],
+        "upper": [
+          [
+            115,
+            255,
+            115
+          ]
+        ],
+        "count": 60
+      }
+    ],
+    "box_index": 0,
+    "action": "DoNothing",
+    "pre_delay": 0,
+    "post_delay": 0,
+    "next": [
+      "WC4_InvasionSlot2_DomScroll3_A2"
+    ]
+  },
+  "WC4_InvasionSlot2_DomScroll2_A2": {
+    "doc": "适度向上滑动统治右侧任务栏（240px）避免将已跳过项滑出顶边，查找第 3 个入侵（第 2/4 次，S2/A2）",
+    "recognition": "TemplateMatch",
+    "template": [
+      "domination/icon_troops.png"
+    ],
+    "roi": [
+      -340,
+      0,
+      120,
+      90
+    ],
+    "threshold": 0.8,
+    "action": "Swipe",
+    "begin": "WC4_InvasionSlot2_DomAnchorA2",
+    "begin_offset": [
+      185,
+      480,
+      -40,
+      -50
+    ],
+    "end": "WC4_InvasionSlot2_DomAnchorA2",
+    "end_offset": [
+      185,
+      240,
+      -40,
+      -50
+    ],
+    "duration": 500,
+    "end_hold": 180,
+    "pre_delay": 0,
+    "post_delay": 450,
+    "next": [
+      "WC4_InvasionSlot2_DomCheck2_A2"
+    ]
+  },
+  "WC4_InvasionSlot2_DomCheck2_A2": {
+    "doc": "检查第 2 次滚动后的统治右侧任务栏是否存在第 3 个普通入侵（S2/A2）",
+    "action": "DoNothing",
+    "pre_delay": 0,
+    "post_delay": 0,
+    "next": [
+      "WC4_InvasionSlot2_VictoryAfterRetry",
+      "[JumpBack]WC4_InvasionFindAfterSweep_S2",
+      "WC4_InvasionSlot2_SweepOnlyToScroll3_A2",
+      "[JumpBack]WC4_InvasionFindInDomination_S2",
+      "WC4_InvasionSlot2_DomScroll3_A2",
+      "WC4_InvasionSlot2_DefeatRetryExhausted"
+    ]
+  },
+  "WC4_InvasionSlot2_SweepOnlyToScroll4_A2": {
+    "doc": "第 3 次滚动后存在【入侵扫荡】但未露出第 3 个普通入侵，继续向下滚动（S2/A2）",
+    "recognition": "And",
+    "all_of": [
+      {
+        "sub_name": "inv0",
+        "recognition": "TemplateMatch",
+        "template": [
+          "invasion/icon_invasion.png"
+        ],
+        "roi": [
+          -255,
+          0,
+          125,
+          645
+        ],
+        "threshold": 0.78,
+        "order_by": "Vertical",
+        "index": 0
+      },
+      {
+        "recognition": "ColorMatch",
+        "roi": "inv0",
+        "roi_offset": [
+          64,
+          15,
+          65,
+          -10
+        ],
+        "method": 4,
+        "lower": [
+          [
+            0,
+            130,
+            0
+          ]
+        ],
+        "upper": [
+          [
+            115,
+            255,
+            115
+          ]
+        ],
+        "count": 60
+      }
+    ],
+    "box_index": 0,
+    "action": "DoNothing",
+    "pre_delay": 0,
+    "post_delay": 0,
+    "next": [
+      "WC4_InvasionSlot2_DomScroll4_A2"
+    ]
+  },
+  "WC4_InvasionSlot2_DomScroll3_A2": {
+    "doc": "适度向上滑动统治右侧任务栏（240px）避免将已跳过项滑出顶边，查找第 3 个入侵（第 3/4 次，S2/A2）",
+    "recognition": "TemplateMatch",
+    "template": [
+      "domination/icon_troops.png"
+    ],
+    "roi": [
+      -340,
+      0,
+      120,
+      90
+    ],
+    "threshold": 0.8,
+    "action": "Swipe",
+    "begin": "WC4_InvasionSlot2_DomAnchorA2",
+    "begin_offset": [
+      185,
+      480,
+      -40,
+      -50
+    ],
+    "end": "WC4_InvasionSlot2_DomAnchorA2",
+    "end_offset": [
+      185,
+      240,
+      -40,
+      -50
+    ],
+    "duration": 500,
+    "end_hold": 180,
+    "pre_delay": 0,
+    "post_delay": 450,
+    "next": [
+      "WC4_InvasionSlot2_DomCheck3_A2"
+    ]
+  },
+  "WC4_InvasionSlot2_DomCheck3_A2": {
+    "doc": "检查第 3 次滚动后的统治右侧任务栏是否存在第 3 个普通入侵（S2/A2）",
+    "action": "DoNothing",
+    "pre_delay": 0,
+    "post_delay": 0,
+    "next": [
+      "WC4_InvasionSlot2_VictoryAfterRetry",
+      "[JumpBack]WC4_InvasionFindAfterSweep_S2",
+      "WC4_InvasionSlot2_SweepOnlyToScroll4_A2",
+      "[JumpBack]WC4_InvasionFindInDomination_S2",
+      "WC4_InvasionSlot2_DomScroll4_A2",
+      "WC4_InvasionSlot2_DefeatRetryExhausted"
+    ]
+  },
+  "WC4_InvasionSlot2_DomScroll4_A2": {
+    "doc": "适度向上滑动统治右侧任务栏（240px）避免将已跳过项滑出顶边，查找第 3 个入侵（第 4/4 次，S2/A2）",
+    "recognition": "TemplateMatch",
+    "template": [
+      "domination/icon_troops.png"
+    ],
+    "roi": [
+      -340,
+      0,
+      120,
+      90
+    ],
+    "threshold": 0.8,
+    "action": "Swipe",
+    "begin": "WC4_InvasionSlot2_DomAnchorA2",
+    "begin_offset": [
+      185,
+      480,
+      -40,
+      -50
+    ],
+    "end": "WC4_InvasionSlot2_DomAnchorA2",
+    "end_offset": [
+      185,
+      240,
+      -40,
+      -50
+    ],
+    "duration": 500,
+    "end_hold": 180,
+    "pre_delay": 0,
+    "post_delay": 450,
+    "next": [
+      "WC4_InvasionSlot2_DomCheck4_A2"
+    ]
+  },
+  "WC4_InvasionSlot2_DomCheck4_A2": {
+    "doc": "检查第 4 次滚动后的统治右侧任务栏是否存在第 3 个普通入侵（S2/A2）",
+    "action": "DoNothing",
+    "pre_delay": 0,
+    "post_delay": 0,
+    "next": [
+      "WC4_InvasionSlot2_VictoryAfterRetry",
+      "[JumpBack]WC4_InvasionFindAfterSweep_S2",
+      "WC4_InvasionSweepOnlySkipAllDone",
+      "[JumpBack]WC4_InvasionFindInDomination_S2",
+      "WC4_InvasionSkipAllDone",
+      "WC4_InvasionSlot2_DefeatRetryExhausted"
+    ]
+  },
+  "WC4_InvasionSlot2_Victory": {
+    "doc": "跳过槽位 S2 入侵胜利：点击胜利横幅退出结算并补兵后继续当前槽位下一场",
+    "recognition": "TemplateMatch",
+    "template": [
+      "battle/banner_victory.png"
+    ],
+    "roi": [
+      0,
+      15,
+      0,
+      360
+    ],
+    "threshold": 0.78,
+    "action": "Click",
+    "target": [
+      640,
+      360,
+      40,
+      40
+    ],
+    "post_delay": 2500,
+    "focus": {
+      "Node.Action.Succeeded": "自动入侵胜利（已跳过 2 场），正在返回统治界面..."
+    },
+    "next": [
+      "WC4_InvasionSlot2_PostVictory"
+    ]
+  },
+  "WC4_InvasionSlot2_VictoryAfterRetry": {
+    "doc": "跳过槽位 S2 重试后胜利：点击胜利横幅退出结算并补兵后继续当前槽位下一场",
+    "recognition": "TemplateMatch",
+    "template": [
+      "battle/banner_victory.png"
+    ],
+    "roi": [
+      0,
+      15,
+      0,
+      360
+    ],
+    "threshold": 0.78,
+    "action": "Click",
+    "target": [
+      640,
+      360,
+      40,
+      40
+    ],
+    "post_delay": 2500,
+    "focus": {
+      "Node.Action.Succeeded": "自动入侵重试成功（已跳过 2 场），正在返回统治界面..."
+    },
+    "next": [
+      "WC4_InvasionSlot2_PostVictory"
+    ]
+  },
+  "WC4_InvasionSlot2_PostVictory": {
+    "doc": "S2 胜利后点击结算直至返回统治界面",
+    "action": "DoNothing",
+    "timeout": 30000,
+    "rate_limit": 600,
+    "next": [
+      "WC4_InvasionSlot2_BackToDomination",
+      "WC4_InvasionSlot2_PostVictoryTap"
+    ],
+    "on_error": [
+      "WC4_InvasionSlot2_RecoverFromError",
+      "WC4_InvasionRecoverExhausted"
+    ]
+  },
+  "WC4_InvasionSlot2_PostVictoryTap": {
+    "recognition": "DirectHit",
+    "action": "Click",
+    "target": [
+      640,
+      360,
+      40,
+      40
+    ],
+    "post_delay": 1800,
+    "next": [
+      "WC4_InvasionSlot2_BackToDomination",
+      "WC4_InvasionSlot2_PostVictoryTap2"
+    ]
+  },
+  "WC4_InvasionSlot2_PostVictoryTap2": {
+    "recognition": "DirectHit",
+    "action": "Click",
+    "target": [
+      640,
+      360,
+      40,
+      40
+    ],
+    "post_delay": 1800,
+    "next": [
+      "WC4_InvasionSlot2_BackToDomination",
+      "WC4_InvasionSlot2_PostVictoryTap3"
+    ]
+  },
+  "WC4_InvasionSlot2_PostVictoryTap3": {
+    "recognition": "DirectHit",
+    "action": "Click",
+    "target": [
+      640,
+      360,
+      40,
+      40
+    ],
+    "post_delay": 1800,
+    "next": [
+      "WC4_InvasionSlot2_BackToDomination",
+      "WC4_InvasionSlot2_PostVictoryTap4"
+    ]
+  },
+  "WC4_InvasionSlot2_PostVictoryTap4": {
+    "recognition": "DirectHit",
+    "action": "Click",
+    "target": [
+      640,
+      360,
+      40,
+      40
+    ],
+    "post_delay": 1800,
+    "next": [
+      "WC4_InvasionSlot2_BackToDomination",
+      "WC4_InvasionSlot2_PostVictoryWaitDom"
+    ]
+  },
+  "WC4_InvasionSlot2_PostVictoryWaitDom": {
+    "recognition": "DirectHit",
+    "action": "DoNothing",
+    "pre_delay": 0,
+    "post_delay": 0,
+    "timeout": 6000,
+    "rate_limit": 500,
+    "next": [
+      "WC4_InvasionSlot2_BackToDomination"
+    ],
+    "on_error": [
+      "WC4_InvasionSlot2_RecoverFromError",
+      "WC4_InvasionRecoverExhausted"
+    ]
+  },
+  "WC4_InvasionSlot2_BackToDomination": {
+    "recognition": "TemplateMatch",
+    "template": [
+      "domination/icon_troops.png"
+    ],
+    "roi": [
+      -340,
+      0,
+      120,
+      90
+    ],
+    "threshold": 0.8,
+    "action": "DoNothing",
+    "post_delay": 500,
+    "next": [
+      "WC4_InvasionSlot2_PostBattleReplenish"
+    ]
+  },
+  "WC4_InvasionSlot2_PostBattleReplenish": {
+    "action": "DoNothing",
+    "next": [
+      "WC4_InvasionSlot2_OpenTroops",
+      "WC4_InvasionSlot2_RoundDone"
+    ]
+  },
+  "WC4_InvasionSlot2_OpenTroops": {
+    "recognition": "TemplateMatch",
+    "template": [
+      "domination/icon_troops.png"
+    ],
+    "roi": [
+      -340,
+      0,
+      120,
+      90
+    ],
+    "threshold": 0.8,
+    "action": "Click",
+    "post_delay": 900,
+    "next": [
+      "WC4_InvasionSlot2_VictoryTroopsRun"
+    ]
+  },
+  "WC4_InvasionSlot2_VictoryTroopsRun": {
+    "action": "DoNothing",
+    "pre_delay": 0,
+    "post_delay": 0,
+    "next": [
+      "[JumpBack]WC4_InvasionTroopsAnchor",
+      "WC4_InvasionSlot2_RoundDone"
+    ]
+  },
+  "WC4_InvasionSlot2_RoundDone": {
+    "doc": "S2 单场胜利完成（默认保持跳过计数 2 继续下一场入侵，单场模式可覆盖为 []）",
+    "action": "DoNothing",
+    "pre_delay": 0,
+    "post_delay": 0,
+    "next": [
+      "WC4_InvasionSlot2_Auto"
+    ]
+  },
+  "WC4_InvasionSlot2_DefeatFirst": {
+    "doc": "S2 第 1 次战败：退回统治界面补兵后重试 1 次（直接跳过模式由选项覆盖至 DefeatRetryExhausted）",
+    "recognition": "DirectHit",
+    "action": "Click",
+    "target": [
+      640,
+      360,
+      40,
+      40
+    ],
+    "post_delay": 2200,
+    "focus": {
+      "Node.Action.Succeeded": "当前入侵战败（已跳过 2 场），退回补兵后重试 1 次"
+    },
+    "next": [
+      "WC4_InvasionSlot2_PostDefeatRetry"
+    ]
+  },
+  "WC4_InvasionSlot2_PostDefeatRetry": {
+    "action": "DoNothing",
+    "timeout": 30000,
+    "rate_limit": 600,
+    "next": [
+      "WC4_InvasionSlot2_DefeatRetryBackToDomination",
+      "WC4_InvasionSlot2_DefeatRetryConfirmBtn",
+      "WC4_InvasionSlot2_DefeatRetryTap"
+    ],
+    "on_error": [
+      "WC4_InvasionSlot2_RecoverFromError",
+      "WC4_InvasionRecoverExhausted"
+    ]
+  },
+  "WC4_InvasionSlot2_DefeatRetryConfirmBtn": {
+    "recognition": "TemplateMatch",
+    "template": [
+      "common/btn_confirm.png",
+      "common/btn_confirm_wide.png"
+    ],
+    "roi": [
+      0,
+      390,
+      0,
+      325
+    ],
+    "threshold": 0.78,
+    "action": "Click",
+    "post_delay": 1200,
+    "next": [
+      "WC4_InvasionSlot2_DefeatRetryBackToDomination",
+      "WC4_InvasionSlot2_PostDefeatRetry"
+    ]
+  },
+  "WC4_InvasionSlot2_DefeatRetryTap": {
+    "recognition": "DirectHit",
+    "action": "Click",
+    "target": [
+      640,
+      360,
+      40,
+      40
+    ],
+    "post_delay": 1800,
+    "next": [
+      "WC4_InvasionSlot2_DefeatRetryBackToDomination",
+      "WC4_InvasionSlot2_DefeatRetryConfirmBtn",
+      "WC4_InvasionSlot2_DefeatRetryTap2"
+    ]
+  },
+  "WC4_InvasionSlot2_DefeatRetryTap2": {
+    "recognition": "DirectHit",
+    "action": "Click",
+    "target": [
+      640,
+      360,
+      40,
+      40
+    ],
+    "post_delay": 1800,
+    "next": [
+      "WC4_InvasionSlot2_DefeatRetryBackToDomination",
+      "WC4_InvasionSlot2_DefeatRetryConfirmBtn",
+      "WC4_InvasionSlot2_DefeatRetryTap3"
+    ]
+  },
+  "WC4_InvasionSlot2_DefeatRetryTap3": {
+    "recognition": "DirectHit",
+    "action": "Click",
+    "target": [
+      640,
+      360,
+      40,
+      40
+    ],
+    "post_delay": 1800,
+    "next": [
+      "WC4_InvasionSlot2_DefeatRetryBackToDomination",
+      "WC4_InvasionSlot2_DefeatRetryConfirmBtn",
+      "WC4_InvasionSlot2_DefeatRetryTap4"
+    ]
+  },
+  "WC4_InvasionSlot2_DefeatRetryTap4": {
+    "recognition": "DirectHit",
+    "action": "Click",
+    "target": [
+      640,
+      360,
+      40,
+      40
+    ],
+    "post_delay": 1800,
+    "next": [
+      "WC4_InvasionSlot2_DefeatRetryBackToDomination",
+      "WC4_InvasionSlot2_DefeatRetryConfirmBtn",
+      "WC4_InvasionSlot2_DefeatRetryWaitDom"
+    ]
+  },
+  "WC4_InvasionSlot2_DefeatRetryWaitDom": {
+    "recognition": "DirectHit",
+    "action": "DoNothing",
+    "pre_delay": 0,
+    "post_delay": 0,
+    "timeout": 6000,
+    "rate_limit": 500,
+    "next": [
+      "WC4_InvasionSlot2_DefeatRetryBackToDomination",
+      "WC4_InvasionSlot2_DefeatRetryConfirmBtn"
+    ],
+    "on_error": [
+      "WC4_InvasionSlot2_RecoverFromError",
+      "WC4_InvasionRecoverExhausted"
+    ]
+  },
+  "WC4_InvasionSlot2_DefeatRetryBackToDomination": {
+    "recognition": "TemplateMatch",
+    "template": [
+      "domination/icon_troops.png"
+    ],
+    "roi": [
+      -340,
+      0,
+      120,
+      90
+    ],
+    "threshold": 0.8,
+    "action": "DoNothing",
+    "post_delay": 500,
+    "next": [
+      "WC4_InvasionSlot2_DefeatRetryReplenish"
+    ]
+  },
+  "WC4_InvasionSlot2_DefeatRetryReplenish": {
+    "action": "DoNothing",
+    "next": [
+      "WC4_InvasionSlot2_DefeatRetryOpenTroops",
+      "WC4_InvasionSlot2_Attempt2"
+    ]
+  },
+  "WC4_InvasionSlot2_DefeatRetryOpenTroops": {
+    "recognition": "TemplateMatch",
+    "template": [
+      "domination/icon_troops.png"
+    ],
+    "roi": [
+      -340,
+      0,
+      120,
+      90
+    ],
+    "threshold": 0.8,
+    "action": "Click",
+    "post_delay": 900,
+    "next": [
+      "WC4_InvasionSlot2_DefeatRetryTroopsRun"
+    ]
+  },
+  "WC4_InvasionSlot2_DefeatRetryTroopsRun": {
+    "action": "DoNothing",
+    "pre_delay": 0,
+    "post_delay": 0,
+    "next": [
+      "[JumpBack]WC4_InvasionTroopsAnchor",
+      "WC4_InvasionSlot2_Attempt2"
+    ]
+  },
+  "WC4_InvasionSlot2_DefeatRetryExhausted": {
+    "doc": "S2 最终战败：退回统治界面并补兵后跳转至下一跳过槽位",
+    "recognition": "DirectHit",
+    "action": "Click",
+    "target": [
+      640,
+      360,
+      40,
+      40
+    ],
+    "post_delay": 2200,
+    "focus": {
+      "Node.Action.Succeeded": "当前入侵失败（累计 3 场），退回补兵准备跳过..."
+    },
+    "next": [
+      "WC4_InvasionSlot2_PostDefeatStop"
+    ]
+  },
+  "WC4_InvasionSlot2_PostDefeatStop": {
+    "action": "DoNothing",
+    "timeout": 30000,
+    "rate_limit": 600,
+    "next": [
+      "WC4_InvasionSlot2_DefeatStopBackToDomination",
+      "WC4_InvasionSlot2_DefeatStopConfirmBtn",
+      "WC4_InvasionSlot2_DefeatStopTap"
+    ],
+    "on_error": [
+      "WC4_InvasionSlot2_DefeatStop"
+    ]
+  },
+  "WC4_InvasionSlot2_DefeatStopConfirmBtn": {
+    "recognition": "TemplateMatch",
+    "template": [
+      "common/btn_confirm.png",
+      "common/btn_confirm_wide.png"
+    ],
+    "roi": [
+      0,
+      390,
+      0,
+      325
+    ],
+    "threshold": 0.78,
+    "action": "Click",
+    "post_delay": 1200,
+    "next": [
+      "WC4_InvasionSlot2_DefeatStopBackToDomination",
+      "WC4_InvasionSlot2_PostDefeatStop"
+    ]
+  },
+  "WC4_InvasionSlot2_DefeatStopTap": {
+    "recognition": "DirectHit",
+    "action": "Click",
+    "target": [
+      640,
+      360,
+      40,
+      40
+    ],
+    "post_delay": 1800,
+    "next": [
+      "WC4_InvasionSlot2_DefeatStopBackToDomination",
+      "WC4_InvasionSlot2_DefeatStopConfirmBtn",
+      "WC4_InvasionSlot2_DefeatStopTap2"
+    ]
+  },
+  "WC4_InvasionSlot2_DefeatStopTap2": {
+    "recognition": "DirectHit",
+    "action": "Click",
+    "target": [
+      640,
+      360,
+      40,
+      40
+    ],
+    "post_delay": 1800,
+    "next": [
+      "WC4_InvasionSlot2_DefeatStopBackToDomination",
+      "WC4_InvasionSlot2_DefeatStopConfirmBtn",
+      "WC4_InvasionSlot2_DefeatStopTap3"
+    ]
+  },
+  "WC4_InvasionSlot2_DefeatStopTap3": {
+    "recognition": "DirectHit",
+    "action": "Click",
+    "target": [
+      640,
+      360,
+      40,
+      40
+    ],
+    "post_delay": 1800,
+    "next": [
+      "WC4_InvasionSlot2_DefeatStopBackToDomination",
+      "WC4_InvasionSlot2_DefeatStopConfirmBtn",
+      "WC4_InvasionSlot2_DefeatStopTap4"
+    ]
+  },
+  "WC4_InvasionSlot2_DefeatStopTap4": {
+    "recognition": "DirectHit",
+    "action": "Click",
+    "target": [
+      640,
+      360,
+      40,
+      40
+    ],
+    "post_delay": 1800,
+    "next": [
+      "WC4_InvasionSlot2_DefeatStopBackToDomination",
+      "WC4_InvasionSlot2_DefeatStopConfirmBtn",
+      "WC4_InvasionSlot2_DefeatStopWaitDom"
+    ]
+  },
+  "WC4_InvasionSlot2_DefeatStopWaitDom": {
+    "recognition": "DirectHit",
+    "action": "DoNothing",
+    "pre_delay": 0,
+    "post_delay": 0,
+    "timeout": 6000,
+    "rate_limit": 500,
+    "next": [
+      "WC4_InvasionSlot2_DefeatStopBackToDomination",
+      "WC4_InvasionSlot2_DefeatStopConfirmBtn"
+    ],
+    "on_error": [
+      "WC4_InvasionSlot2_DefeatStop"
+    ]
+  },
+  "WC4_InvasionSlot2_DefeatStopBackToDomination": {
+    "recognition": "TemplateMatch",
+    "template": [
+      "domination/icon_troops.png"
+    ],
+    "roi": [
+      -340,
+      0,
+      120,
+      90
+    ],
+    "threshold": 0.8,
+    "action": "DoNothing",
+    "post_delay": 500,
+    "next": [
+      "WC4_InvasionSlot2_DefeatStopReplenish"
+    ]
+  },
+  "WC4_InvasionSlot2_DefeatStopReplenish": {
+    "action": "DoNothing",
+    "next": [
+      "WC4_InvasionSlot2_DefeatStopOpenTroops",
+      "WC4_InvasionSlot2_DefeatStop"
+    ]
+  },
+  "WC4_InvasionSlot2_DefeatStopOpenTroops": {
+    "recognition": "TemplateMatch",
+    "template": [
+      "domination/icon_troops.png"
+    ],
+    "roi": [
+      -340,
+      0,
+      120,
+      90
+    ],
+    "threshold": 0.8,
+    "action": "Click",
+    "post_delay": 900,
+    "next": [
+      "WC4_InvasionSlot2_DefeatStopTroopsRun"
+    ]
+  },
+  "WC4_InvasionSlot2_DefeatStopTroopsRun": {
+    "action": "DoNothing",
+    "pre_delay": 0,
+    "post_delay": 0,
+    "next": [
+      "[JumpBack]WC4_InvasionTroopsAnchor",
+      "WC4_InvasionSlot2_DefeatStop"
+    ]
+  },
+  "WC4_InvasionSlot2_DefeatStop": {
+    "doc": "S2 失败处理出口（跳过模式下自动前进至下一跳过槽位）",
+    "recognition": "DirectHit",
+    "action": "DoNothing",
+    "pre_delay": 0,
+    "post_delay": 0,
+    "focus": {
+      "Node.Action.Succeeded": "当前入侵失败，已跳过（累计跳过 3 场），继续攻打下一场入侵..."
+    },
+    "next": [
+      "WC4_InvasionSlot3_Auto"
+    ]
+  },
+  "WC4_InvasionSlot2_RecoverFromError": {
+    "doc": "S2 异常闪退自愈：重启游戏并回到当前跳过槽位 S2 续跑（最多 3 次）",
+    "recognition": "DirectHit",
+    "action": "StartApp",
+    "package": "com.easytech.wc4.android",
+    "pre_delay": 0,
+    "post_delay": 4000,
+    "max_hit": 3,
+    "focus": {
+      "Node.Action.Succeeded": "检测到自动入侵异常超时或闪退，正在重启游戏并从当前进度（已跳过 2 场）续跑..."
+    },
+    "next": [
+      "WC4_InvasionSlot2_Auto"
+    ]
+  },
+  "WC4_InvasionSlot3_Auto": {
+    "doc": "自动入侵跳过槽位 S3 入口（自动跳过顶部 3 个失败入侵，攻打第 4 个普通入侵）",
+    "action": "DoNothing",
+    "pre_delay": 0,
+    "post_delay": 0,
+    "next": [
+      "WC4_InvasionSlot3_Attempt1"
+    ]
+  },
+  "WC4_InvasionFindAfterSweep_S3": {
+    "doc": "跳过顶部【入侵扫荡】及前 3 个已失败入侵，点击下方第 4 个普通入侵（index=4）",
+    "recognition": "And",
+    "all_of": [
+      {
+        "sub_name": "inv0",
+        "recognition": "TemplateMatch",
+        "template": [
+          "invasion/icon_invasion.png"
+        ],
+        "roi": [
+          -255,
+          0,
+          125,
+          645
+        ],
+        "threshold": 0.78,
+        "order_by": "Vertical",
+        "index": 0
+      },
+      {
+        "recognition": "ColorMatch",
+        "roi": "inv0",
+        "roi_offset": [
+          64,
+          15,
+          65,
+          -10
+        ],
+        "method": 4,
+        "lower": [
+          [
+            0,
+            130,
+            0
+          ]
+        ],
+        "upper": [
+          [
+            115,
+            255,
+            115
+          ]
+        ],
+        "count": 60
+      },
+      {
+        "recognition": "TemplateMatch",
+        "template": [
+          "invasion/icon_invasion.png"
+        ],
+        "roi": [
+          -255,
+          0,
+          125,
+          645
+        ],
+        "threshold": 0.78,
+        "order_by": "Vertical",
+        "index": 4
+      }
+    ],
+    "box_index": 2,
+    "action": "Click",
+    "post_delay": 1200,
+    "focus": {
+      "Node.Action.Succeeded": "跳过【入侵扫荡】及前 3 个失败入侵，进入第 4 个普通入侵..."
+    },
+    "next": [
+      "WC4_InvasionConfirmStart"
+    ]
+  },
+  "WC4_InvasionFindInDomination_S3": {
+    "doc": "跳过前 3 个已失败入侵，点击右侧任务栏第 4 个普通入侵图标（index=3）",
+    "recognition": "TemplateMatch",
+    "template": [
+      "invasion/icon_invasion.png"
+    ],
+    "roi": [
+      -255,
+      0,
+      125,
+      645
+    ],
+    "threshold": 0.78,
+    "order_by": "Vertical",
+    "index": 3,
+    "action": "Click",
+    "post_delay": 1200,
+    "focus": {
+      "Node.Action.Succeeded": "已跳过前 3 个失败入侵，进入第 4 个入侵关卡..."
+    },
+    "next": [
+      "WC4_InvasionConfirmStart"
+    ]
+  },
+  "WC4_InvasionSlot3_Attempt1": {
+    "doc": "跳过槽位 S3 第 1 次尝试调度节点（跳过前 3 个失败入侵，支持向下滚动查找后续入侵）",
+    "action": "DoNothing",
+    "pre_delay": 0,
+    "post_delay": 0,
+    "next": [
+      "WC4_InvasionSlot3_Victory",
+      "[JumpBack]WC4_InvasionAnchorPanel",
+      "[JumpBack]WC4_InvasionConfirmStart",
+      "[JumpBack]WC4_InvasionAutoConfirm",
+      "[JumpBack]WC4_InvasionAlreadyInBattle",
+      "[JumpBack]WC4_InvasionDismissWonderReward",
+      "[JumpBack]WC4_NavDismissRewardPopup",
+      "[JumpBack]WC4_NavSelectAccount",
+      "[JumpBack]WC4_NavTapTitleStart",
+      "[JumpBack]WC4_NavCloseRecruitModal",
+      "[JumpBack]WC4_NavCancelConfirmDialog",
+      "[JumpBack]WC4_NavCloseGenericModal",
+      "[JumpBack]WC4_InvasionFindAfterSweep_S3",
+      "WC4_InvasionSlot3_SweepOnlyToAnchorA1",
+      "[JumpBack]WC4_InvasionFindInDomination_S3",
+      "[JumpBack]WC4_InvasionEnterDomination",
+      "WC4_InvasionSlot3_DomAnchorA1",
+      "[JumpBack]WC4_NavClickExitRed",
+      "WC4_InvasionSlot3_DefeatFirst"
+    ]
+  },
+  "WC4_InvasionSlot3_SweepOnlyToAnchorA1": {
+    "doc": "首屏存在【入侵扫荡】但未露出第 4 个普通入侵，向下滚动继续查找（S3/A1）",
+    "recognition": "And",
+    "all_of": [
+      {
+        "sub_name": "inv0",
+        "recognition": "TemplateMatch",
+        "template": [
+          "invasion/icon_invasion.png"
+        ],
+        "roi": [
+          -255,
+          0,
+          125,
+          645
+        ],
+        "threshold": 0.78,
+        "order_by": "Vertical",
+        "index": 0
+      },
+      {
+        "recognition": "ColorMatch",
+        "roi": "inv0",
+        "roi_offset": [
+          64,
+          15,
+          65,
+          -10
+        ],
+        "method": 4,
+        "lower": [
+          [
+            0,
+            130,
+            0
+          ]
+        ],
+        "upper": [
+          [
+            115,
+            255,
+            115
+          ]
+        ],
+        "count": 60
+      }
+    ],
+    "box_index": 0,
+    "action": "DoNothing",
+    "pre_delay": 0,
+    "post_delay": 0,
+    "next": [
+      "WC4_InvasionSlot3_DomAnchorA1"
+    ]
+  },
+  "WC4_InvasionSlot3_DomAnchorA1": {
+    "doc": "锚定右上角【部队】图标，开始向下滚动右侧任务栏查找第 4 个普通入侵（S3/A1）",
+    "recognition": "TemplateMatch",
+    "template": [
+      "domination/icon_troops.png"
+    ],
+    "roi": [
+      -340,
+      0,
+      120,
+      90
+    ],
+    "threshold": 0.8,
+    "action": "DoNothing",
+    "pre_delay": 0,
+    "post_delay": 0,
+    "next": [
+      "WC4_InvasionSlot3_DomScroll1_A1"
+    ]
+  },
+  "WC4_InvasionSlot3_SweepOnlyToScroll2_A1": {
+    "doc": "第 1 次滚动后存在【入侵扫荡】但未露出第 4 个普通入侵，继续向下滚动（S3/A1）",
+    "recognition": "And",
+    "all_of": [
+      {
+        "sub_name": "inv0",
+        "recognition": "TemplateMatch",
+        "template": [
+          "invasion/icon_invasion.png"
+        ],
+        "roi": [
+          -255,
+          0,
+          125,
+          645
+        ],
+        "threshold": 0.78,
+        "order_by": "Vertical",
+        "index": 0
+      },
+      {
+        "recognition": "ColorMatch",
+        "roi": "inv0",
+        "roi_offset": [
+          64,
+          15,
+          65,
+          -10
+        ],
+        "method": 4,
+        "lower": [
+          [
+            0,
+            130,
+            0
+          ]
+        ],
+        "upper": [
+          [
+            115,
+            255,
+            115
+          ]
+        ],
+        "count": 60
+      }
+    ],
+    "box_index": 0,
+    "action": "DoNothing",
+    "pre_delay": 0,
+    "post_delay": 0,
+    "next": [
+      "WC4_InvasionSlot3_DomScroll2_A1"
+    ]
+  },
+  "WC4_InvasionSlot3_DomScroll1_A1": {
+    "doc": "适度向上滑动统治右侧任务栏（240px）避免将已跳过项滑出顶边，查找第 4 个入侵（第 1/4 次，S3/A1）",
+    "recognition": "TemplateMatch",
+    "template": [
+      "domination/icon_troops.png"
+    ],
+    "roi": [
+      -340,
+      0,
+      120,
+      90
+    ],
+    "threshold": 0.8,
+    "action": "Swipe",
+    "begin": "WC4_InvasionSlot3_DomAnchorA1",
+    "begin_offset": [
+      185,
+      480,
+      -40,
+      -50
+    ],
+    "end": "WC4_InvasionSlot3_DomAnchorA1",
+    "end_offset": [
+      185,
+      240,
+      -40,
+      -50
+    ],
+    "duration": 500,
+    "end_hold": 180,
+    "pre_delay": 0,
+    "post_delay": 450,
+    "next": [
+      "WC4_InvasionSlot3_DomCheck1_A1"
+    ]
+  },
+  "WC4_InvasionSlot3_DomCheck1_A1": {
+    "doc": "检查第 1 次滚动后的统治右侧任务栏是否存在第 4 个普通入侵（S3/A1）",
+    "action": "DoNothing",
+    "pre_delay": 0,
+    "post_delay": 0,
+    "next": [
+      "WC4_InvasionSlot3_Victory",
+      "[JumpBack]WC4_InvasionFindAfterSweep_S3",
+      "WC4_InvasionSlot3_SweepOnlyToScroll2_A1",
+      "[JumpBack]WC4_InvasionFindInDomination_S3",
+      "WC4_InvasionSlot3_DomScroll2_A1",
+      "WC4_InvasionSlot3_DefeatFirst"
+    ]
+  },
+  "WC4_InvasionSlot3_SweepOnlyToScroll3_A1": {
+    "doc": "第 2 次滚动后存在【入侵扫荡】但未露出第 4 个普通入侵，继续向下滚动（S3/A1）",
+    "recognition": "And",
+    "all_of": [
+      {
+        "sub_name": "inv0",
+        "recognition": "TemplateMatch",
+        "template": [
+          "invasion/icon_invasion.png"
+        ],
+        "roi": [
+          -255,
+          0,
+          125,
+          645
+        ],
+        "threshold": 0.78,
+        "order_by": "Vertical",
+        "index": 0
+      },
+      {
+        "recognition": "ColorMatch",
+        "roi": "inv0",
+        "roi_offset": [
+          64,
+          15,
+          65,
+          -10
+        ],
+        "method": 4,
+        "lower": [
+          [
+            0,
+            130,
+            0
+          ]
+        ],
+        "upper": [
+          [
+            115,
+            255,
+            115
+          ]
+        ],
+        "count": 60
+      }
+    ],
+    "box_index": 0,
+    "action": "DoNothing",
+    "pre_delay": 0,
+    "post_delay": 0,
+    "next": [
+      "WC4_InvasionSlot3_DomScroll3_A1"
+    ]
+  },
+  "WC4_InvasionSlot3_DomScroll2_A1": {
+    "doc": "适度向上滑动统治右侧任务栏（240px）避免将已跳过项滑出顶边，查找第 4 个入侵（第 2/4 次，S3/A1）",
+    "recognition": "TemplateMatch",
+    "template": [
+      "domination/icon_troops.png"
+    ],
+    "roi": [
+      -340,
+      0,
+      120,
+      90
+    ],
+    "threshold": 0.8,
+    "action": "Swipe",
+    "begin": "WC4_InvasionSlot3_DomAnchorA1",
+    "begin_offset": [
+      185,
+      480,
+      -40,
+      -50
+    ],
+    "end": "WC4_InvasionSlot3_DomAnchorA1",
+    "end_offset": [
+      185,
+      240,
+      -40,
+      -50
+    ],
+    "duration": 500,
+    "end_hold": 180,
+    "pre_delay": 0,
+    "post_delay": 450,
+    "next": [
+      "WC4_InvasionSlot3_DomCheck2_A1"
+    ]
+  },
+  "WC4_InvasionSlot3_DomCheck2_A1": {
+    "doc": "检查第 2 次滚动后的统治右侧任务栏是否存在第 4 个普通入侵（S3/A1）",
+    "action": "DoNothing",
+    "pre_delay": 0,
+    "post_delay": 0,
+    "next": [
+      "WC4_InvasionSlot3_Victory",
+      "[JumpBack]WC4_InvasionFindAfterSweep_S3",
+      "WC4_InvasionSlot3_SweepOnlyToScroll3_A1",
+      "[JumpBack]WC4_InvasionFindInDomination_S3",
+      "WC4_InvasionSlot3_DomScroll3_A1",
+      "WC4_InvasionSlot3_DefeatFirst"
+    ]
+  },
+  "WC4_InvasionSlot3_SweepOnlyToScroll4_A1": {
+    "doc": "第 3 次滚动后存在【入侵扫荡】但未露出第 4 个普通入侵，继续向下滚动（S3/A1）",
+    "recognition": "And",
+    "all_of": [
+      {
+        "sub_name": "inv0",
+        "recognition": "TemplateMatch",
+        "template": [
+          "invasion/icon_invasion.png"
+        ],
+        "roi": [
+          -255,
+          0,
+          125,
+          645
+        ],
+        "threshold": 0.78,
+        "order_by": "Vertical",
+        "index": 0
+      },
+      {
+        "recognition": "ColorMatch",
+        "roi": "inv0",
+        "roi_offset": [
+          64,
+          15,
+          65,
+          -10
+        ],
+        "method": 4,
+        "lower": [
+          [
+            0,
+            130,
+            0
+          ]
+        ],
+        "upper": [
+          [
+            115,
+            255,
+            115
+          ]
+        ],
+        "count": 60
+      }
+    ],
+    "box_index": 0,
+    "action": "DoNothing",
+    "pre_delay": 0,
+    "post_delay": 0,
+    "next": [
+      "WC4_InvasionSlot3_DomScroll4_A1"
+    ]
+  },
+  "WC4_InvasionSlot3_DomScroll3_A1": {
+    "doc": "适度向上滑动统治右侧任务栏（240px）避免将已跳过项滑出顶边，查找第 4 个入侵（第 3/4 次，S3/A1）",
+    "recognition": "TemplateMatch",
+    "template": [
+      "domination/icon_troops.png"
+    ],
+    "roi": [
+      -340,
+      0,
+      120,
+      90
+    ],
+    "threshold": 0.8,
+    "action": "Swipe",
+    "begin": "WC4_InvasionSlot3_DomAnchorA1",
+    "begin_offset": [
+      185,
+      480,
+      -40,
+      -50
+    ],
+    "end": "WC4_InvasionSlot3_DomAnchorA1",
+    "end_offset": [
+      185,
+      240,
+      -40,
+      -50
+    ],
+    "duration": 500,
+    "end_hold": 180,
+    "pre_delay": 0,
+    "post_delay": 450,
+    "next": [
+      "WC4_InvasionSlot3_DomCheck3_A1"
+    ]
+  },
+  "WC4_InvasionSlot3_DomCheck3_A1": {
+    "doc": "检查第 3 次滚动后的统治右侧任务栏是否存在第 4 个普通入侵（S3/A1）",
+    "action": "DoNothing",
+    "pre_delay": 0,
+    "post_delay": 0,
+    "next": [
+      "WC4_InvasionSlot3_Victory",
+      "[JumpBack]WC4_InvasionFindAfterSweep_S3",
+      "WC4_InvasionSlot3_SweepOnlyToScroll4_A1",
+      "[JumpBack]WC4_InvasionFindInDomination_S3",
+      "WC4_InvasionSlot3_DomScroll4_A1",
+      "WC4_InvasionSlot3_DefeatFirst"
+    ]
+  },
+  "WC4_InvasionSlot3_DomScroll4_A1": {
+    "doc": "适度向上滑动统治右侧任务栏（240px）避免将已跳过项滑出顶边，查找第 4 个入侵（第 4/4 次，S3/A1）",
+    "recognition": "TemplateMatch",
+    "template": [
+      "domination/icon_troops.png"
+    ],
+    "roi": [
+      -340,
+      0,
+      120,
+      90
+    ],
+    "threshold": 0.8,
+    "action": "Swipe",
+    "begin": "WC4_InvasionSlot3_DomAnchorA1",
+    "begin_offset": [
+      185,
+      480,
+      -40,
+      -50
+    ],
+    "end": "WC4_InvasionSlot3_DomAnchorA1",
+    "end_offset": [
+      185,
+      240,
+      -40,
+      -50
+    ],
+    "duration": 500,
+    "end_hold": 180,
+    "pre_delay": 0,
+    "post_delay": 450,
+    "next": [
+      "WC4_InvasionSlot3_DomCheck4_A1"
+    ]
+  },
+  "WC4_InvasionSlot3_DomCheck4_A1": {
+    "doc": "检查第 4 次滚动后的统治右侧任务栏是否存在第 4 个普通入侵（S3/A1）",
+    "action": "DoNothing",
+    "pre_delay": 0,
+    "post_delay": 0,
+    "next": [
+      "WC4_InvasionSlot3_Victory",
+      "[JumpBack]WC4_InvasionFindAfterSweep_S3",
+      "WC4_InvasionSweepOnlySkipAllDone",
+      "[JumpBack]WC4_InvasionFindInDomination_S3",
+      "WC4_InvasionSkipAllDone",
+      "WC4_InvasionSlot3_DefeatFirst"
+    ]
+  },
+  "WC4_InvasionSlot3_Attempt2": {
+    "doc": "跳过槽位 S3 第 2 次尝试调度节点（跳过前 3 个失败入侵，支持向下滚动查找后续入侵）",
+    "action": "DoNothing",
+    "pre_delay": 0,
+    "post_delay": 0,
+    "next": [
+      "WC4_InvasionSlot3_VictoryAfterRetry",
+      "[JumpBack]WC4_InvasionAnchorPanel",
+      "[JumpBack]WC4_InvasionConfirmStart",
+      "[JumpBack]WC4_InvasionAutoConfirm",
+      "[JumpBack]WC4_InvasionAlreadyInBattle",
+      "[JumpBack]WC4_InvasionDismissWonderReward",
+      "[JumpBack]WC4_NavDismissRewardPopup",
+      "[JumpBack]WC4_NavSelectAccount",
+      "[JumpBack]WC4_NavTapTitleStart",
+      "[JumpBack]WC4_NavCloseRecruitModal",
+      "[JumpBack]WC4_NavCancelConfirmDialog",
+      "[JumpBack]WC4_NavCloseGenericModal",
+      "[JumpBack]WC4_InvasionFindAfterSweep_S3",
+      "WC4_InvasionSlot3_SweepOnlyToAnchorA2",
+      "[JumpBack]WC4_InvasionFindInDomination_S3",
+      "[JumpBack]WC4_InvasionEnterDomination",
+      "WC4_InvasionSlot3_DomAnchorA2",
+      "[JumpBack]WC4_NavClickExitRed",
+      "WC4_InvasionSlot3_DefeatRetryExhausted"
+    ],
+    "focus": {
+      "Node.Action.Succeeded": "开始重试当前入侵关卡（已跳过 3 场，第 1 次重试）..."
+    }
+  },
+  "WC4_InvasionSlot3_SweepOnlyToAnchorA2": {
+    "doc": "首屏存在【入侵扫荡】但未露出第 4 个普通入侵，向下滚动继续查找（S3/A2）",
+    "recognition": "And",
+    "all_of": [
+      {
+        "sub_name": "inv0",
+        "recognition": "TemplateMatch",
+        "template": [
+          "invasion/icon_invasion.png"
+        ],
+        "roi": [
+          -255,
+          0,
+          125,
+          645
+        ],
+        "threshold": 0.78,
+        "order_by": "Vertical",
+        "index": 0
+      },
+      {
+        "recognition": "ColorMatch",
+        "roi": "inv0",
+        "roi_offset": [
+          64,
+          15,
+          65,
+          -10
+        ],
+        "method": 4,
+        "lower": [
+          [
+            0,
+            130,
+            0
+          ]
+        ],
+        "upper": [
+          [
+            115,
+            255,
+            115
+          ]
+        ],
+        "count": 60
+      }
+    ],
+    "box_index": 0,
+    "action": "DoNothing",
+    "pre_delay": 0,
+    "post_delay": 0,
+    "next": [
+      "WC4_InvasionSlot3_DomAnchorA2"
+    ]
+  },
+  "WC4_InvasionSlot3_DomAnchorA2": {
+    "doc": "锚定右上角【部队】图标，开始向下滚动右侧任务栏查找第 4 个普通入侵（S3/A2）",
+    "recognition": "TemplateMatch",
+    "template": [
+      "domination/icon_troops.png"
+    ],
+    "roi": [
+      -340,
+      0,
+      120,
+      90
+    ],
+    "threshold": 0.8,
+    "action": "DoNothing",
+    "pre_delay": 0,
+    "post_delay": 0,
+    "next": [
+      "WC4_InvasionSlot3_DomScroll1_A2"
+    ]
+  },
+  "WC4_InvasionSlot3_SweepOnlyToScroll2_A2": {
+    "doc": "第 1 次滚动后存在【入侵扫荡】但未露出第 4 个普通入侵，继续向下滚动（S3/A2）",
+    "recognition": "And",
+    "all_of": [
+      {
+        "sub_name": "inv0",
+        "recognition": "TemplateMatch",
+        "template": [
+          "invasion/icon_invasion.png"
+        ],
+        "roi": [
+          -255,
+          0,
+          125,
+          645
+        ],
+        "threshold": 0.78,
+        "order_by": "Vertical",
+        "index": 0
+      },
+      {
+        "recognition": "ColorMatch",
+        "roi": "inv0",
+        "roi_offset": [
+          64,
+          15,
+          65,
+          -10
+        ],
+        "method": 4,
+        "lower": [
+          [
+            0,
+            130,
+            0
+          ]
+        ],
+        "upper": [
+          [
+            115,
+            255,
+            115
+          ]
+        ],
+        "count": 60
+      }
+    ],
+    "box_index": 0,
+    "action": "DoNothing",
+    "pre_delay": 0,
+    "post_delay": 0,
+    "next": [
+      "WC4_InvasionSlot3_DomScroll2_A2"
+    ]
+  },
+  "WC4_InvasionSlot3_DomScroll1_A2": {
+    "doc": "适度向上滑动统治右侧任务栏（240px）避免将已跳过项滑出顶边，查找第 4 个入侵（第 1/4 次，S3/A2）",
+    "recognition": "TemplateMatch",
+    "template": [
+      "domination/icon_troops.png"
+    ],
+    "roi": [
+      -340,
+      0,
+      120,
+      90
+    ],
+    "threshold": 0.8,
+    "action": "Swipe",
+    "begin": "WC4_InvasionSlot3_DomAnchorA2",
+    "begin_offset": [
+      185,
+      480,
+      -40,
+      -50
+    ],
+    "end": "WC4_InvasionSlot3_DomAnchorA2",
+    "end_offset": [
+      185,
+      240,
+      -40,
+      -50
+    ],
+    "duration": 500,
+    "end_hold": 180,
+    "pre_delay": 0,
+    "post_delay": 450,
+    "next": [
+      "WC4_InvasionSlot3_DomCheck1_A2"
+    ]
+  },
+  "WC4_InvasionSlot3_DomCheck1_A2": {
+    "doc": "检查第 1 次滚动后的统治右侧任务栏是否存在第 4 个普通入侵（S3/A2）",
+    "action": "DoNothing",
+    "pre_delay": 0,
+    "post_delay": 0,
+    "next": [
+      "WC4_InvasionSlot3_VictoryAfterRetry",
+      "[JumpBack]WC4_InvasionFindAfterSweep_S3",
+      "WC4_InvasionSlot3_SweepOnlyToScroll2_A2",
+      "[JumpBack]WC4_InvasionFindInDomination_S3",
+      "WC4_InvasionSlot3_DomScroll2_A2",
+      "WC4_InvasionSlot3_DefeatRetryExhausted"
+    ]
+  },
+  "WC4_InvasionSlot3_SweepOnlyToScroll3_A2": {
+    "doc": "第 2 次滚动后存在【入侵扫荡】但未露出第 4 个普通入侵，继续向下滚动（S3/A2）",
+    "recognition": "And",
+    "all_of": [
+      {
+        "sub_name": "inv0",
+        "recognition": "TemplateMatch",
+        "template": [
+          "invasion/icon_invasion.png"
+        ],
+        "roi": [
+          -255,
+          0,
+          125,
+          645
+        ],
+        "threshold": 0.78,
+        "order_by": "Vertical",
+        "index": 0
+      },
+      {
+        "recognition": "ColorMatch",
+        "roi": "inv0",
+        "roi_offset": [
+          64,
+          15,
+          65,
+          -10
+        ],
+        "method": 4,
+        "lower": [
+          [
+            0,
+            130,
+            0
+          ]
+        ],
+        "upper": [
+          [
+            115,
+            255,
+            115
+          ]
+        ],
+        "count": 60
+      }
+    ],
+    "box_index": 0,
+    "action": "DoNothing",
+    "pre_delay": 0,
+    "post_delay": 0,
+    "next": [
+      "WC4_InvasionSlot3_DomScroll3_A2"
+    ]
+  },
+  "WC4_InvasionSlot3_DomScroll2_A2": {
+    "doc": "适度向上滑动统治右侧任务栏（240px）避免将已跳过项滑出顶边，查找第 4 个入侵（第 2/4 次，S3/A2）",
+    "recognition": "TemplateMatch",
+    "template": [
+      "domination/icon_troops.png"
+    ],
+    "roi": [
+      -340,
+      0,
+      120,
+      90
+    ],
+    "threshold": 0.8,
+    "action": "Swipe",
+    "begin": "WC4_InvasionSlot3_DomAnchorA2",
+    "begin_offset": [
+      185,
+      480,
+      -40,
+      -50
+    ],
+    "end": "WC4_InvasionSlot3_DomAnchorA2",
+    "end_offset": [
+      185,
+      240,
+      -40,
+      -50
+    ],
+    "duration": 500,
+    "end_hold": 180,
+    "pre_delay": 0,
+    "post_delay": 450,
+    "next": [
+      "WC4_InvasionSlot3_DomCheck2_A2"
+    ]
+  },
+  "WC4_InvasionSlot3_DomCheck2_A2": {
+    "doc": "检查第 2 次滚动后的统治右侧任务栏是否存在第 4 个普通入侵（S3/A2）",
+    "action": "DoNothing",
+    "pre_delay": 0,
+    "post_delay": 0,
+    "next": [
+      "WC4_InvasionSlot3_VictoryAfterRetry",
+      "[JumpBack]WC4_InvasionFindAfterSweep_S3",
+      "WC4_InvasionSlot3_SweepOnlyToScroll3_A2",
+      "[JumpBack]WC4_InvasionFindInDomination_S3",
+      "WC4_InvasionSlot3_DomScroll3_A2",
+      "WC4_InvasionSlot3_DefeatRetryExhausted"
+    ]
+  },
+  "WC4_InvasionSlot3_SweepOnlyToScroll4_A2": {
+    "doc": "第 3 次滚动后存在【入侵扫荡】但未露出第 4 个普通入侵，继续向下滚动（S3/A2）",
+    "recognition": "And",
+    "all_of": [
+      {
+        "sub_name": "inv0",
+        "recognition": "TemplateMatch",
+        "template": [
+          "invasion/icon_invasion.png"
+        ],
+        "roi": [
+          -255,
+          0,
+          125,
+          645
+        ],
+        "threshold": 0.78,
+        "order_by": "Vertical",
+        "index": 0
+      },
+      {
+        "recognition": "ColorMatch",
+        "roi": "inv0",
+        "roi_offset": [
+          64,
+          15,
+          65,
+          -10
+        ],
+        "method": 4,
+        "lower": [
+          [
+            0,
+            130,
+            0
+          ]
+        ],
+        "upper": [
+          [
+            115,
+            255,
+            115
+          ]
+        ],
+        "count": 60
+      }
+    ],
+    "box_index": 0,
+    "action": "DoNothing",
+    "pre_delay": 0,
+    "post_delay": 0,
+    "next": [
+      "WC4_InvasionSlot3_DomScroll4_A2"
+    ]
+  },
+  "WC4_InvasionSlot3_DomScroll3_A2": {
+    "doc": "适度向上滑动统治右侧任务栏（240px）避免将已跳过项滑出顶边，查找第 4 个入侵（第 3/4 次，S3/A2）",
+    "recognition": "TemplateMatch",
+    "template": [
+      "domination/icon_troops.png"
+    ],
+    "roi": [
+      -340,
+      0,
+      120,
+      90
+    ],
+    "threshold": 0.8,
+    "action": "Swipe",
+    "begin": "WC4_InvasionSlot3_DomAnchorA2",
+    "begin_offset": [
+      185,
+      480,
+      -40,
+      -50
+    ],
+    "end": "WC4_InvasionSlot3_DomAnchorA2",
+    "end_offset": [
+      185,
+      240,
+      -40,
+      -50
+    ],
+    "duration": 500,
+    "end_hold": 180,
+    "pre_delay": 0,
+    "post_delay": 450,
+    "next": [
+      "WC4_InvasionSlot3_DomCheck3_A2"
+    ]
+  },
+  "WC4_InvasionSlot3_DomCheck3_A2": {
+    "doc": "检查第 3 次滚动后的统治右侧任务栏是否存在第 4 个普通入侵（S3/A2）",
+    "action": "DoNothing",
+    "pre_delay": 0,
+    "post_delay": 0,
+    "next": [
+      "WC4_InvasionSlot3_VictoryAfterRetry",
+      "[JumpBack]WC4_InvasionFindAfterSweep_S3",
+      "WC4_InvasionSlot3_SweepOnlyToScroll4_A2",
+      "[JumpBack]WC4_InvasionFindInDomination_S3",
+      "WC4_InvasionSlot3_DomScroll4_A2",
+      "WC4_InvasionSlot3_DefeatRetryExhausted"
+    ]
+  },
+  "WC4_InvasionSlot3_DomScroll4_A2": {
+    "doc": "适度向上滑动统治右侧任务栏（240px）避免将已跳过项滑出顶边，查找第 4 个入侵（第 4/4 次，S3/A2）",
+    "recognition": "TemplateMatch",
+    "template": [
+      "domination/icon_troops.png"
+    ],
+    "roi": [
+      -340,
+      0,
+      120,
+      90
+    ],
+    "threshold": 0.8,
+    "action": "Swipe",
+    "begin": "WC4_InvasionSlot3_DomAnchorA2",
+    "begin_offset": [
+      185,
+      480,
+      -40,
+      -50
+    ],
+    "end": "WC4_InvasionSlot3_DomAnchorA2",
+    "end_offset": [
+      185,
+      240,
+      -40,
+      -50
+    ],
+    "duration": 500,
+    "end_hold": 180,
+    "pre_delay": 0,
+    "post_delay": 450,
+    "next": [
+      "WC4_InvasionSlot3_DomCheck4_A2"
+    ]
+  },
+  "WC4_InvasionSlot3_DomCheck4_A2": {
+    "doc": "检查第 4 次滚动后的统治右侧任务栏是否存在第 4 个普通入侵（S3/A2）",
+    "action": "DoNothing",
+    "pre_delay": 0,
+    "post_delay": 0,
+    "next": [
+      "WC4_InvasionSlot3_VictoryAfterRetry",
+      "[JumpBack]WC4_InvasionFindAfterSweep_S3",
+      "WC4_InvasionSweepOnlySkipAllDone",
+      "[JumpBack]WC4_InvasionFindInDomination_S3",
+      "WC4_InvasionSkipAllDone",
+      "WC4_InvasionSlot3_DefeatRetryExhausted"
+    ]
+  },
+  "WC4_InvasionSlot3_Victory": {
+    "doc": "跳过槽位 S3 入侵胜利：点击胜利横幅退出结算并补兵后继续当前槽位下一场",
+    "recognition": "TemplateMatch",
+    "template": [
+      "battle/banner_victory.png"
+    ],
+    "roi": [
+      0,
+      15,
+      0,
+      360
+    ],
+    "threshold": 0.78,
+    "action": "Click",
+    "target": [
+      640,
+      360,
+      40,
+      40
+    ],
+    "post_delay": 2500,
+    "focus": {
+      "Node.Action.Succeeded": "自动入侵胜利（已跳过 3 场），正在返回统治界面..."
+    },
+    "next": [
+      "WC4_InvasionSlot3_PostVictory"
+    ]
+  },
+  "WC4_InvasionSlot3_VictoryAfterRetry": {
+    "doc": "跳过槽位 S3 重试后胜利：点击胜利横幅退出结算并补兵后继续当前槽位下一场",
+    "recognition": "TemplateMatch",
+    "template": [
+      "battle/banner_victory.png"
+    ],
+    "roi": [
+      0,
+      15,
+      0,
+      360
+    ],
+    "threshold": 0.78,
+    "action": "Click",
+    "target": [
+      640,
+      360,
+      40,
+      40
+    ],
+    "post_delay": 2500,
+    "focus": {
+      "Node.Action.Succeeded": "自动入侵重试成功（已跳过 3 场），正在返回统治界面..."
+    },
+    "next": [
+      "WC4_InvasionSlot3_PostVictory"
+    ]
+  },
+  "WC4_InvasionSlot3_PostVictory": {
+    "doc": "S3 胜利后点击结算直至返回统治界面",
+    "action": "DoNothing",
+    "timeout": 30000,
+    "rate_limit": 600,
+    "next": [
+      "WC4_InvasionSlot3_BackToDomination",
+      "WC4_InvasionSlot3_PostVictoryTap"
+    ],
+    "on_error": [
+      "WC4_InvasionSlot3_RecoverFromError",
+      "WC4_InvasionRecoverExhausted"
+    ]
+  },
+  "WC4_InvasionSlot3_PostVictoryTap": {
+    "recognition": "DirectHit",
+    "action": "Click",
+    "target": [
+      640,
+      360,
+      40,
+      40
+    ],
+    "post_delay": 1800,
+    "next": [
+      "WC4_InvasionSlot3_BackToDomination",
+      "WC4_InvasionSlot3_PostVictoryTap2"
+    ]
+  },
+  "WC4_InvasionSlot3_PostVictoryTap2": {
+    "recognition": "DirectHit",
+    "action": "Click",
+    "target": [
+      640,
+      360,
+      40,
+      40
+    ],
+    "post_delay": 1800,
+    "next": [
+      "WC4_InvasionSlot3_BackToDomination",
+      "WC4_InvasionSlot3_PostVictoryTap3"
+    ]
+  },
+  "WC4_InvasionSlot3_PostVictoryTap3": {
+    "recognition": "DirectHit",
+    "action": "Click",
+    "target": [
+      640,
+      360,
+      40,
+      40
+    ],
+    "post_delay": 1800,
+    "next": [
+      "WC4_InvasionSlot3_BackToDomination",
+      "WC4_InvasionSlot3_PostVictoryTap4"
+    ]
+  },
+  "WC4_InvasionSlot3_PostVictoryTap4": {
+    "recognition": "DirectHit",
+    "action": "Click",
+    "target": [
+      640,
+      360,
+      40,
+      40
+    ],
+    "post_delay": 1800,
+    "next": [
+      "WC4_InvasionSlot3_BackToDomination",
+      "WC4_InvasionSlot3_PostVictoryWaitDom"
+    ]
+  },
+  "WC4_InvasionSlot3_PostVictoryWaitDom": {
+    "recognition": "DirectHit",
+    "action": "DoNothing",
+    "pre_delay": 0,
+    "post_delay": 0,
+    "timeout": 6000,
+    "rate_limit": 500,
+    "next": [
+      "WC4_InvasionSlot3_BackToDomination"
+    ],
+    "on_error": [
+      "WC4_InvasionSlot3_RecoverFromError",
+      "WC4_InvasionRecoverExhausted"
+    ]
+  },
+  "WC4_InvasionSlot3_BackToDomination": {
+    "recognition": "TemplateMatch",
+    "template": [
+      "domination/icon_troops.png"
+    ],
+    "roi": [
+      -340,
+      0,
+      120,
+      90
+    ],
+    "threshold": 0.8,
+    "action": "DoNothing",
+    "post_delay": 500,
+    "next": [
+      "WC4_InvasionSlot3_PostBattleReplenish"
+    ]
+  },
+  "WC4_InvasionSlot3_PostBattleReplenish": {
+    "action": "DoNothing",
+    "next": [
+      "WC4_InvasionSlot3_OpenTroops",
+      "WC4_InvasionSlot3_RoundDone"
+    ]
+  },
+  "WC4_InvasionSlot3_OpenTroops": {
+    "recognition": "TemplateMatch",
+    "template": [
+      "domination/icon_troops.png"
+    ],
+    "roi": [
+      -340,
+      0,
+      120,
+      90
+    ],
+    "threshold": 0.8,
+    "action": "Click",
+    "post_delay": 900,
+    "next": [
+      "WC4_InvasionSlot3_VictoryTroopsRun"
+    ]
+  },
+  "WC4_InvasionSlot3_VictoryTroopsRun": {
+    "action": "DoNothing",
+    "pre_delay": 0,
+    "post_delay": 0,
+    "next": [
+      "[JumpBack]WC4_InvasionTroopsAnchor",
+      "WC4_InvasionSlot3_RoundDone"
+    ]
+  },
+  "WC4_InvasionSlot3_RoundDone": {
+    "doc": "S3 单场胜利完成（默认保持跳过计数 3 继续下一场入侵，单场模式可覆盖为 []）",
+    "action": "DoNothing",
+    "pre_delay": 0,
+    "post_delay": 0,
+    "next": [
+      "WC4_InvasionSlot3_Auto"
+    ]
+  },
+  "WC4_InvasionSlot3_DefeatFirst": {
+    "doc": "S3 第 1 次战败：退回统治界面补兵后重试 1 次（直接跳过模式由选项覆盖至 DefeatRetryExhausted）",
+    "recognition": "DirectHit",
+    "action": "Click",
+    "target": [
+      640,
+      360,
+      40,
+      40
+    ],
+    "post_delay": 2200,
+    "focus": {
+      "Node.Action.Succeeded": "当前入侵战败（已跳过 3 场），退回补兵后重试 1 次"
+    },
+    "next": [
+      "WC4_InvasionSlot3_PostDefeatRetry"
+    ]
+  },
+  "WC4_InvasionSlot3_PostDefeatRetry": {
+    "action": "DoNothing",
+    "timeout": 30000,
+    "rate_limit": 600,
+    "next": [
+      "WC4_InvasionSlot3_DefeatRetryBackToDomination",
+      "WC4_InvasionSlot3_DefeatRetryConfirmBtn",
+      "WC4_InvasionSlot3_DefeatRetryTap"
+    ],
+    "on_error": [
+      "WC4_InvasionSlot3_RecoverFromError",
+      "WC4_InvasionRecoverExhausted"
+    ]
+  },
+  "WC4_InvasionSlot3_DefeatRetryConfirmBtn": {
+    "recognition": "TemplateMatch",
+    "template": [
+      "common/btn_confirm.png",
+      "common/btn_confirm_wide.png"
+    ],
+    "roi": [
+      0,
+      390,
+      0,
+      325
+    ],
+    "threshold": 0.78,
+    "action": "Click",
+    "post_delay": 1200,
+    "next": [
+      "WC4_InvasionSlot3_DefeatRetryBackToDomination",
+      "WC4_InvasionSlot3_PostDefeatRetry"
+    ]
+  },
+  "WC4_InvasionSlot3_DefeatRetryTap": {
+    "recognition": "DirectHit",
+    "action": "Click",
+    "target": [
+      640,
+      360,
+      40,
+      40
+    ],
+    "post_delay": 1800,
+    "next": [
+      "WC4_InvasionSlot3_DefeatRetryBackToDomination",
+      "WC4_InvasionSlot3_DefeatRetryConfirmBtn",
+      "WC4_InvasionSlot3_DefeatRetryTap2"
+    ]
+  },
+  "WC4_InvasionSlot3_DefeatRetryTap2": {
+    "recognition": "DirectHit",
+    "action": "Click",
+    "target": [
+      640,
+      360,
+      40,
+      40
+    ],
+    "post_delay": 1800,
+    "next": [
+      "WC4_InvasionSlot3_DefeatRetryBackToDomination",
+      "WC4_InvasionSlot3_DefeatRetryConfirmBtn",
+      "WC4_InvasionSlot3_DefeatRetryTap3"
+    ]
+  },
+  "WC4_InvasionSlot3_DefeatRetryTap3": {
+    "recognition": "DirectHit",
+    "action": "Click",
+    "target": [
+      640,
+      360,
+      40,
+      40
+    ],
+    "post_delay": 1800,
+    "next": [
+      "WC4_InvasionSlot3_DefeatRetryBackToDomination",
+      "WC4_InvasionSlot3_DefeatRetryConfirmBtn",
+      "WC4_InvasionSlot3_DefeatRetryTap4"
+    ]
+  },
+  "WC4_InvasionSlot3_DefeatRetryTap4": {
+    "recognition": "DirectHit",
+    "action": "Click",
+    "target": [
+      640,
+      360,
+      40,
+      40
+    ],
+    "post_delay": 1800,
+    "next": [
+      "WC4_InvasionSlot3_DefeatRetryBackToDomination",
+      "WC4_InvasionSlot3_DefeatRetryConfirmBtn",
+      "WC4_InvasionSlot3_DefeatRetryWaitDom"
+    ]
+  },
+  "WC4_InvasionSlot3_DefeatRetryWaitDom": {
+    "recognition": "DirectHit",
+    "action": "DoNothing",
+    "pre_delay": 0,
+    "post_delay": 0,
+    "timeout": 6000,
+    "rate_limit": 500,
+    "next": [
+      "WC4_InvasionSlot3_DefeatRetryBackToDomination",
+      "WC4_InvasionSlot3_DefeatRetryConfirmBtn"
+    ],
+    "on_error": [
+      "WC4_InvasionSlot3_RecoverFromError",
+      "WC4_InvasionRecoverExhausted"
+    ]
+  },
+  "WC4_InvasionSlot3_DefeatRetryBackToDomination": {
+    "recognition": "TemplateMatch",
+    "template": [
+      "domination/icon_troops.png"
+    ],
+    "roi": [
+      -340,
+      0,
+      120,
+      90
+    ],
+    "threshold": 0.8,
+    "action": "DoNothing",
+    "post_delay": 500,
+    "next": [
+      "WC4_InvasionSlot3_DefeatRetryReplenish"
+    ]
+  },
+  "WC4_InvasionSlot3_DefeatRetryReplenish": {
+    "action": "DoNothing",
+    "next": [
+      "WC4_InvasionSlot3_DefeatRetryOpenTroops",
+      "WC4_InvasionSlot3_Attempt2"
+    ]
+  },
+  "WC4_InvasionSlot3_DefeatRetryOpenTroops": {
+    "recognition": "TemplateMatch",
+    "template": [
+      "domination/icon_troops.png"
+    ],
+    "roi": [
+      -340,
+      0,
+      120,
+      90
+    ],
+    "threshold": 0.8,
+    "action": "Click",
+    "post_delay": 900,
+    "next": [
+      "WC4_InvasionSlot3_DefeatRetryTroopsRun"
+    ]
+  },
+  "WC4_InvasionSlot3_DefeatRetryTroopsRun": {
+    "action": "DoNothing",
+    "pre_delay": 0,
+    "post_delay": 0,
+    "next": [
+      "[JumpBack]WC4_InvasionTroopsAnchor",
+      "WC4_InvasionSlot3_Attempt2"
+    ]
+  },
+  "WC4_InvasionSlot3_DefeatRetryExhausted": {
+    "doc": "S3 最终战败：退回统治界面并补兵后跳转至下一跳过槽位",
+    "recognition": "DirectHit",
+    "action": "Click",
+    "target": [
+      640,
+      360,
+      40,
+      40
+    ],
+    "post_delay": 2200,
+    "focus": {
+      "Node.Action.Succeeded": "当前入侵失败（累计 4 场），退回补兵准备跳过..."
+    },
+    "next": [
+      "WC4_InvasionSlot3_PostDefeatStop"
+    ]
+  },
+  "WC4_InvasionSlot3_PostDefeatStop": {
+    "action": "DoNothing",
+    "timeout": 30000,
+    "rate_limit": 600,
+    "next": [
+      "WC4_InvasionSlot3_DefeatStopBackToDomination",
+      "WC4_InvasionSlot3_DefeatStopConfirmBtn",
+      "WC4_InvasionSlot3_DefeatStopTap"
+    ],
+    "on_error": [
+      "WC4_InvasionSlot3_DefeatStop"
+    ]
+  },
+  "WC4_InvasionSlot3_DefeatStopConfirmBtn": {
+    "recognition": "TemplateMatch",
+    "template": [
+      "common/btn_confirm.png",
+      "common/btn_confirm_wide.png"
+    ],
+    "roi": [
+      0,
+      390,
+      0,
+      325
+    ],
+    "threshold": 0.78,
+    "action": "Click",
+    "post_delay": 1200,
+    "next": [
+      "WC4_InvasionSlot3_DefeatStopBackToDomination",
+      "WC4_InvasionSlot3_PostDefeatStop"
+    ]
+  },
+  "WC4_InvasionSlot3_DefeatStopTap": {
+    "recognition": "DirectHit",
+    "action": "Click",
+    "target": [
+      640,
+      360,
+      40,
+      40
+    ],
+    "post_delay": 1800,
+    "next": [
+      "WC4_InvasionSlot3_DefeatStopBackToDomination",
+      "WC4_InvasionSlot3_DefeatStopConfirmBtn",
+      "WC4_InvasionSlot3_DefeatStopTap2"
+    ]
+  },
+  "WC4_InvasionSlot3_DefeatStopTap2": {
+    "recognition": "DirectHit",
+    "action": "Click",
+    "target": [
+      640,
+      360,
+      40,
+      40
+    ],
+    "post_delay": 1800,
+    "next": [
+      "WC4_InvasionSlot3_DefeatStopBackToDomination",
+      "WC4_InvasionSlot3_DefeatStopConfirmBtn",
+      "WC4_InvasionSlot3_DefeatStopTap3"
+    ]
+  },
+  "WC4_InvasionSlot3_DefeatStopTap3": {
+    "recognition": "DirectHit",
+    "action": "Click",
+    "target": [
+      640,
+      360,
+      40,
+      40
+    ],
+    "post_delay": 1800,
+    "next": [
+      "WC4_InvasionSlot3_DefeatStopBackToDomination",
+      "WC4_InvasionSlot3_DefeatStopConfirmBtn",
+      "WC4_InvasionSlot3_DefeatStopTap4"
+    ]
+  },
+  "WC4_InvasionSlot3_DefeatStopTap4": {
+    "recognition": "DirectHit",
+    "action": "Click",
+    "target": [
+      640,
+      360,
+      40,
+      40
+    ],
+    "post_delay": 1800,
+    "next": [
+      "WC4_InvasionSlot3_DefeatStopBackToDomination",
+      "WC4_InvasionSlot3_DefeatStopConfirmBtn",
+      "WC4_InvasionSlot3_DefeatStopWaitDom"
+    ]
+  },
+  "WC4_InvasionSlot3_DefeatStopWaitDom": {
+    "recognition": "DirectHit",
+    "action": "DoNothing",
+    "pre_delay": 0,
+    "post_delay": 0,
+    "timeout": 6000,
+    "rate_limit": 500,
+    "next": [
+      "WC4_InvasionSlot3_DefeatStopBackToDomination",
+      "WC4_InvasionSlot3_DefeatStopConfirmBtn"
+    ],
+    "on_error": [
+      "WC4_InvasionSlot3_DefeatStop"
+    ]
+  },
+  "WC4_InvasionSlot3_DefeatStopBackToDomination": {
+    "recognition": "TemplateMatch",
+    "template": [
+      "domination/icon_troops.png"
+    ],
+    "roi": [
+      -340,
+      0,
+      120,
+      90
+    ],
+    "threshold": 0.8,
+    "action": "DoNothing",
+    "post_delay": 500,
+    "next": [
+      "WC4_InvasionSlot3_DefeatStopReplenish"
+    ]
+  },
+  "WC4_InvasionSlot3_DefeatStopReplenish": {
+    "action": "DoNothing",
+    "next": [
+      "WC4_InvasionSlot3_DefeatStopOpenTroops",
+      "WC4_InvasionSlot3_DefeatStop"
+    ]
+  },
+  "WC4_InvasionSlot3_DefeatStopOpenTroops": {
+    "recognition": "TemplateMatch",
+    "template": [
+      "domination/icon_troops.png"
+    ],
+    "roi": [
+      -340,
+      0,
+      120,
+      90
+    ],
+    "threshold": 0.8,
+    "action": "Click",
+    "post_delay": 900,
+    "next": [
+      "WC4_InvasionSlot3_DefeatStopTroopsRun"
+    ]
+  },
+  "WC4_InvasionSlot3_DefeatStopTroopsRun": {
+    "action": "DoNothing",
+    "pre_delay": 0,
+    "post_delay": 0,
+    "next": [
+      "[JumpBack]WC4_InvasionTroopsAnchor",
+      "WC4_InvasionSlot3_DefeatStop"
+    ]
+  },
+  "WC4_InvasionSlot3_DefeatStop": {
+    "doc": "S3 失败处理出口（跳过模式下自动前进至下一跳过槽位）",
+    "recognition": "DirectHit",
+    "action": "DoNothing",
+    "pre_delay": 0,
+    "post_delay": 0,
+    "focus": {
+      "Node.Action.Succeeded": "当前入侵失败，已跳过（累计跳过 4 场），继续攻打下一场入侵..."
+    },
+    "next": [
+      "WC4_InvasionSlot4_Auto"
+    ]
+  },
+  "WC4_InvasionSlot3_RecoverFromError": {
+    "doc": "S3 异常闪退自愈：重启游戏并回到当前跳过槽位 S3 续跑（最多 3 次）",
+    "recognition": "DirectHit",
+    "action": "StartApp",
+    "package": "com.easytech.wc4.android",
+    "pre_delay": 0,
+    "post_delay": 4000,
+    "max_hit": 3,
+    "focus": {
+      "Node.Action.Succeeded": "检测到自动入侵异常超时或闪退，正在重启游戏并从当前进度（已跳过 3 场）续跑..."
+    },
+    "next": [
+      "WC4_InvasionSlot3_Auto"
+    ]
+  },
+  "WC4_InvasionSlot4_Auto": {
+    "doc": "自动入侵跳过槽位 S4 入口（自动跳过顶部 4 个失败入侵，攻打第 5 个普通入侵）",
+    "action": "DoNothing",
+    "pre_delay": 0,
+    "post_delay": 0,
+    "next": [
+      "WC4_InvasionSlot4_Attempt1"
+    ]
+  },
+  "WC4_InvasionFindAfterSweep_S4": {
+    "doc": "跳过顶部【入侵扫荡】及前 4 个已失败入侵，点击下方第 5 个普通入侵（index=5）",
+    "recognition": "And",
+    "all_of": [
+      {
+        "sub_name": "inv0",
+        "recognition": "TemplateMatch",
+        "template": [
+          "invasion/icon_invasion.png"
+        ],
+        "roi": [
+          -255,
+          0,
+          125,
+          645
+        ],
+        "threshold": 0.78,
+        "order_by": "Vertical",
+        "index": 0
+      },
+      {
+        "recognition": "ColorMatch",
+        "roi": "inv0",
+        "roi_offset": [
+          64,
+          15,
+          65,
+          -10
+        ],
+        "method": 4,
+        "lower": [
+          [
+            0,
+            130,
+            0
+          ]
+        ],
+        "upper": [
+          [
+            115,
+            255,
+            115
+          ]
+        ],
+        "count": 60
+      },
+      {
+        "recognition": "TemplateMatch",
+        "template": [
+          "invasion/icon_invasion.png"
+        ],
+        "roi": [
+          -255,
+          0,
+          125,
+          645
+        ],
+        "threshold": 0.78,
+        "order_by": "Vertical",
+        "index": 5
+      }
+    ],
+    "box_index": 2,
+    "action": "Click",
+    "post_delay": 1200,
+    "focus": {
+      "Node.Action.Succeeded": "跳过【入侵扫荡】及前 4 个失败入侵，进入第 5 个普通入侵..."
+    },
+    "next": [
+      "WC4_InvasionConfirmStart"
+    ]
+  },
+  "WC4_InvasionFindInDomination_S4": {
+    "doc": "跳过前 4 个已失败入侵，点击右侧任务栏第 5 个普通入侵图标（index=4）",
+    "recognition": "TemplateMatch",
+    "template": [
+      "invasion/icon_invasion.png"
+    ],
+    "roi": [
+      -255,
+      0,
+      125,
+      645
+    ],
+    "threshold": 0.78,
+    "order_by": "Vertical",
+    "index": 4,
+    "action": "Click",
+    "post_delay": 1200,
+    "focus": {
+      "Node.Action.Succeeded": "已跳过前 4 个失败入侵，进入第 5 个入侵关卡..."
+    },
+    "next": [
+      "WC4_InvasionConfirmStart"
+    ]
+  },
+  "WC4_InvasionSlot4_Attempt1": {
+    "doc": "跳过槽位 S4 第 1 次尝试调度节点（跳过前 4 个失败入侵，支持向下滚动查找后续入侵）",
+    "action": "DoNothing",
+    "pre_delay": 0,
+    "post_delay": 0,
+    "next": [
+      "WC4_InvasionSlot4_Victory",
+      "[JumpBack]WC4_InvasionAnchorPanel",
+      "[JumpBack]WC4_InvasionConfirmStart",
+      "[JumpBack]WC4_InvasionAutoConfirm",
+      "[JumpBack]WC4_InvasionAlreadyInBattle",
+      "[JumpBack]WC4_InvasionDismissWonderReward",
+      "[JumpBack]WC4_NavDismissRewardPopup",
+      "[JumpBack]WC4_NavSelectAccount",
+      "[JumpBack]WC4_NavTapTitleStart",
+      "[JumpBack]WC4_NavCloseRecruitModal",
+      "[JumpBack]WC4_NavCancelConfirmDialog",
+      "[JumpBack]WC4_NavCloseGenericModal",
+      "[JumpBack]WC4_InvasionFindAfterSweep_S4",
+      "WC4_InvasionSlot4_SweepOnlyToAnchorA1",
+      "[JumpBack]WC4_InvasionFindInDomination_S4",
+      "[JumpBack]WC4_InvasionEnterDomination",
+      "WC4_InvasionSlot4_DomAnchorA1",
+      "[JumpBack]WC4_NavClickExitRed",
+      "WC4_InvasionSlot4_DefeatFirst"
+    ]
+  },
+  "WC4_InvasionSlot4_SweepOnlyToAnchorA1": {
+    "doc": "首屏存在【入侵扫荡】但未露出第 5 个普通入侵，向下滚动继续查找（S4/A1）",
+    "recognition": "And",
+    "all_of": [
+      {
+        "sub_name": "inv0",
+        "recognition": "TemplateMatch",
+        "template": [
+          "invasion/icon_invasion.png"
+        ],
+        "roi": [
+          -255,
+          0,
+          125,
+          645
+        ],
+        "threshold": 0.78,
+        "order_by": "Vertical",
+        "index": 0
+      },
+      {
+        "recognition": "ColorMatch",
+        "roi": "inv0",
+        "roi_offset": [
+          64,
+          15,
+          65,
+          -10
+        ],
+        "method": 4,
+        "lower": [
+          [
+            0,
+            130,
+            0
+          ]
+        ],
+        "upper": [
+          [
+            115,
+            255,
+            115
+          ]
+        ],
+        "count": 60
+      }
+    ],
+    "box_index": 0,
+    "action": "DoNothing",
+    "pre_delay": 0,
+    "post_delay": 0,
+    "next": [
+      "WC4_InvasionSlot4_DomAnchorA1"
+    ]
+  },
+  "WC4_InvasionSlot4_DomAnchorA1": {
+    "doc": "锚定右上角【部队】图标，开始向下滚动右侧任务栏查找第 5 个普通入侵（S4/A1）",
+    "recognition": "TemplateMatch",
+    "template": [
+      "domination/icon_troops.png"
+    ],
+    "roi": [
+      -340,
+      0,
+      120,
+      90
+    ],
+    "threshold": 0.8,
+    "action": "DoNothing",
+    "pre_delay": 0,
+    "post_delay": 0,
+    "next": [
+      "WC4_InvasionSlot4_DomScroll1_A1"
+    ]
+  },
+  "WC4_InvasionSlot4_SweepOnlyToScroll2_A1": {
+    "doc": "第 1 次滚动后存在【入侵扫荡】但未露出第 5 个普通入侵，继续向下滚动（S4/A1）",
+    "recognition": "And",
+    "all_of": [
+      {
+        "sub_name": "inv0",
+        "recognition": "TemplateMatch",
+        "template": [
+          "invasion/icon_invasion.png"
+        ],
+        "roi": [
+          -255,
+          0,
+          125,
+          645
+        ],
+        "threshold": 0.78,
+        "order_by": "Vertical",
+        "index": 0
+      },
+      {
+        "recognition": "ColorMatch",
+        "roi": "inv0",
+        "roi_offset": [
+          64,
+          15,
+          65,
+          -10
+        ],
+        "method": 4,
+        "lower": [
+          [
+            0,
+            130,
+            0
+          ]
+        ],
+        "upper": [
+          [
+            115,
+            255,
+            115
+          ]
+        ],
+        "count": 60
+      }
+    ],
+    "box_index": 0,
+    "action": "DoNothing",
+    "pre_delay": 0,
+    "post_delay": 0,
+    "next": [
+      "WC4_InvasionSlot4_DomScroll2_A1"
+    ]
+  },
+  "WC4_InvasionSlot4_DomScroll1_A1": {
+    "doc": "适度向上滑动统治右侧任务栏（240px）避免将已跳过项滑出顶边，查找第 5 个入侵（第 1/4 次，S4/A1）",
+    "recognition": "TemplateMatch",
+    "template": [
+      "domination/icon_troops.png"
+    ],
+    "roi": [
+      -340,
+      0,
+      120,
+      90
+    ],
+    "threshold": 0.8,
+    "action": "Swipe",
+    "begin": "WC4_InvasionSlot4_DomAnchorA1",
+    "begin_offset": [
+      185,
+      480,
+      -40,
+      -50
+    ],
+    "end": "WC4_InvasionSlot4_DomAnchorA1",
+    "end_offset": [
+      185,
+      240,
+      -40,
+      -50
+    ],
+    "duration": 500,
+    "end_hold": 180,
+    "pre_delay": 0,
+    "post_delay": 450,
+    "next": [
+      "WC4_InvasionSlot4_DomCheck1_A1"
+    ]
+  },
+  "WC4_InvasionSlot4_DomCheck1_A1": {
+    "doc": "检查第 1 次滚动后的统治右侧任务栏是否存在第 5 个普通入侵（S4/A1）",
+    "action": "DoNothing",
+    "pre_delay": 0,
+    "post_delay": 0,
+    "next": [
+      "WC4_InvasionSlot4_Victory",
+      "[JumpBack]WC4_InvasionFindAfterSweep_S4",
+      "WC4_InvasionSlot4_SweepOnlyToScroll2_A1",
+      "[JumpBack]WC4_InvasionFindInDomination_S4",
+      "WC4_InvasionSlot4_DomScroll2_A1",
+      "WC4_InvasionSlot4_DefeatFirst"
+    ]
+  },
+  "WC4_InvasionSlot4_SweepOnlyToScroll3_A1": {
+    "doc": "第 2 次滚动后存在【入侵扫荡】但未露出第 5 个普通入侵，继续向下滚动（S4/A1）",
+    "recognition": "And",
+    "all_of": [
+      {
+        "sub_name": "inv0",
+        "recognition": "TemplateMatch",
+        "template": [
+          "invasion/icon_invasion.png"
+        ],
+        "roi": [
+          -255,
+          0,
+          125,
+          645
+        ],
+        "threshold": 0.78,
+        "order_by": "Vertical",
+        "index": 0
+      },
+      {
+        "recognition": "ColorMatch",
+        "roi": "inv0",
+        "roi_offset": [
+          64,
+          15,
+          65,
+          -10
+        ],
+        "method": 4,
+        "lower": [
+          [
+            0,
+            130,
+            0
+          ]
+        ],
+        "upper": [
+          [
+            115,
+            255,
+            115
+          ]
+        ],
+        "count": 60
+      }
+    ],
+    "box_index": 0,
+    "action": "DoNothing",
+    "pre_delay": 0,
+    "post_delay": 0,
+    "next": [
+      "WC4_InvasionSlot4_DomScroll3_A1"
+    ]
+  },
+  "WC4_InvasionSlot4_DomScroll2_A1": {
+    "doc": "适度向上滑动统治右侧任务栏（240px）避免将已跳过项滑出顶边，查找第 5 个入侵（第 2/4 次，S4/A1）",
+    "recognition": "TemplateMatch",
+    "template": [
+      "domination/icon_troops.png"
+    ],
+    "roi": [
+      -340,
+      0,
+      120,
+      90
+    ],
+    "threshold": 0.8,
+    "action": "Swipe",
+    "begin": "WC4_InvasionSlot4_DomAnchorA1",
+    "begin_offset": [
+      185,
+      480,
+      -40,
+      -50
+    ],
+    "end": "WC4_InvasionSlot4_DomAnchorA1",
+    "end_offset": [
+      185,
+      240,
+      -40,
+      -50
+    ],
+    "duration": 500,
+    "end_hold": 180,
+    "pre_delay": 0,
+    "post_delay": 450,
+    "next": [
+      "WC4_InvasionSlot4_DomCheck2_A1"
+    ]
+  },
+  "WC4_InvasionSlot4_DomCheck2_A1": {
+    "doc": "检查第 2 次滚动后的统治右侧任务栏是否存在第 5 个普通入侵（S4/A1）",
+    "action": "DoNothing",
+    "pre_delay": 0,
+    "post_delay": 0,
+    "next": [
+      "WC4_InvasionSlot4_Victory",
+      "[JumpBack]WC4_InvasionFindAfterSweep_S4",
+      "WC4_InvasionSlot4_SweepOnlyToScroll3_A1",
+      "[JumpBack]WC4_InvasionFindInDomination_S4",
+      "WC4_InvasionSlot4_DomScroll3_A1",
+      "WC4_InvasionSlot4_DefeatFirst"
+    ]
+  },
+  "WC4_InvasionSlot4_SweepOnlyToScroll4_A1": {
+    "doc": "第 3 次滚动后存在【入侵扫荡】但未露出第 5 个普通入侵，继续向下滚动（S4/A1）",
+    "recognition": "And",
+    "all_of": [
+      {
+        "sub_name": "inv0",
+        "recognition": "TemplateMatch",
+        "template": [
+          "invasion/icon_invasion.png"
+        ],
+        "roi": [
+          -255,
+          0,
+          125,
+          645
+        ],
+        "threshold": 0.78,
+        "order_by": "Vertical",
+        "index": 0
+      },
+      {
+        "recognition": "ColorMatch",
+        "roi": "inv0",
+        "roi_offset": [
+          64,
+          15,
+          65,
+          -10
+        ],
+        "method": 4,
+        "lower": [
+          [
+            0,
+            130,
+            0
+          ]
+        ],
+        "upper": [
+          [
+            115,
+            255,
+            115
+          ]
+        ],
+        "count": 60
+      }
+    ],
+    "box_index": 0,
+    "action": "DoNothing",
+    "pre_delay": 0,
+    "post_delay": 0,
+    "next": [
+      "WC4_InvasionSlot4_DomScroll4_A1"
+    ]
+  },
+  "WC4_InvasionSlot4_DomScroll3_A1": {
+    "doc": "适度向上滑动统治右侧任务栏（240px）避免将已跳过项滑出顶边，查找第 5 个入侵（第 3/4 次，S4/A1）",
+    "recognition": "TemplateMatch",
+    "template": [
+      "domination/icon_troops.png"
+    ],
+    "roi": [
+      -340,
+      0,
+      120,
+      90
+    ],
+    "threshold": 0.8,
+    "action": "Swipe",
+    "begin": "WC4_InvasionSlot4_DomAnchorA1",
+    "begin_offset": [
+      185,
+      480,
+      -40,
+      -50
+    ],
+    "end": "WC4_InvasionSlot4_DomAnchorA1",
+    "end_offset": [
+      185,
+      240,
+      -40,
+      -50
+    ],
+    "duration": 500,
+    "end_hold": 180,
+    "pre_delay": 0,
+    "post_delay": 450,
+    "next": [
+      "WC4_InvasionSlot4_DomCheck3_A1"
+    ]
+  },
+  "WC4_InvasionSlot4_DomCheck3_A1": {
+    "doc": "检查第 3 次滚动后的统治右侧任务栏是否存在第 5 个普通入侵（S4/A1）",
+    "action": "DoNothing",
+    "pre_delay": 0,
+    "post_delay": 0,
+    "next": [
+      "WC4_InvasionSlot4_Victory",
+      "[JumpBack]WC4_InvasionFindAfterSweep_S4",
+      "WC4_InvasionSlot4_SweepOnlyToScroll4_A1",
+      "[JumpBack]WC4_InvasionFindInDomination_S4",
+      "WC4_InvasionSlot4_DomScroll4_A1",
+      "WC4_InvasionSlot4_DefeatFirst"
+    ]
+  },
+  "WC4_InvasionSlot4_DomScroll4_A1": {
+    "doc": "适度向上滑动统治右侧任务栏（240px）避免将已跳过项滑出顶边，查找第 5 个入侵（第 4/4 次，S4/A1）",
+    "recognition": "TemplateMatch",
+    "template": [
+      "domination/icon_troops.png"
+    ],
+    "roi": [
+      -340,
+      0,
+      120,
+      90
+    ],
+    "threshold": 0.8,
+    "action": "Swipe",
+    "begin": "WC4_InvasionSlot4_DomAnchorA1",
+    "begin_offset": [
+      185,
+      480,
+      -40,
+      -50
+    ],
+    "end": "WC4_InvasionSlot4_DomAnchorA1",
+    "end_offset": [
+      185,
+      240,
+      -40,
+      -50
+    ],
+    "duration": 500,
+    "end_hold": 180,
+    "pre_delay": 0,
+    "post_delay": 450,
+    "next": [
+      "WC4_InvasionSlot4_DomCheck4_A1"
+    ]
+  },
+  "WC4_InvasionSlot4_DomCheck4_A1": {
+    "doc": "检查第 4 次滚动后的统治右侧任务栏是否存在第 5 个普通入侵（S4/A1）",
+    "action": "DoNothing",
+    "pre_delay": 0,
+    "post_delay": 0,
+    "next": [
+      "WC4_InvasionSlot4_Victory",
+      "[JumpBack]WC4_InvasionFindAfterSweep_S4",
+      "WC4_InvasionSweepOnlySkipAllDone",
+      "[JumpBack]WC4_InvasionFindInDomination_S4",
+      "WC4_InvasionSkipAllDone",
+      "WC4_InvasionSlot4_DefeatFirst"
+    ]
+  },
+  "WC4_InvasionSlot4_Attempt2": {
+    "doc": "跳过槽位 S4 第 2 次尝试调度节点（跳过前 4 个失败入侵，支持向下滚动查找后续入侵）",
+    "action": "DoNothing",
+    "pre_delay": 0,
+    "post_delay": 0,
+    "next": [
+      "WC4_InvasionSlot4_VictoryAfterRetry",
+      "[JumpBack]WC4_InvasionAnchorPanel",
+      "[JumpBack]WC4_InvasionConfirmStart",
+      "[JumpBack]WC4_InvasionAutoConfirm",
+      "[JumpBack]WC4_InvasionAlreadyInBattle",
+      "[JumpBack]WC4_InvasionDismissWonderReward",
+      "[JumpBack]WC4_NavDismissRewardPopup",
+      "[JumpBack]WC4_NavSelectAccount",
+      "[JumpBack]WC4_NavTapTitleStart",
+      "[JumpBack]WC4_NavCloseRecruitModal",
+      "[JumpBack]WC4_NavCancelConfirmDialog",
+      "[JumpBack]WC4_NavCloseGenericModal",
+      "[JumpBack]WC4_InvasionFindAfterSweep_S4",
+      "WC4_InvasionSlot4_SweepOnlyToAnchorA2",
+      "[JumpBack]WC4_InvasionFindInDomination_S4",
+      "[JumpBack]WC4_InvasionEnterDomination",
+      "WC4_InvasionSlot4_DomAnchorA2",
+      "[JumpBack]WC4_NavClickExitRed",
+      "WC4_InvasionSlot4_DefeatRetryExhausted"
+    ],
+    "focus": {
+      "Node.Action.Succeeded": "开始重试当前入侵关卡（已跳过 4 场，第 1 次重试）..."
+    }
+  },
+  "WC4_InvasionSlot4_SweepOnlyToAnchorA2": {
+    "doc": "首屏存在【入侵扫荡】但未露出第 5 个普通入侵，向下滚动继续查找（S4/A2）",
+    "recognition": "And",
+    "all_of": [
+      {
+        "sub_name": "inv0",
+        "recognition": "TemplateMatch",
+        "template": [
+          "invasion/icon_invasion.png"
+        ],
+        "roi": [
+          -255,
+          0,
+          125,
+          645
+        ],
+        "threshold": 0.78,
+        "order_by": "Vertical",
+        "index": 0
+      },
+      {
+        "recognition": "ColorMatch",
+        "roi": "inv0",
+        "roi_offset": [
+          64,
+          15,
+          65,
+          -10
+        ],
+        "method": 4,
+        "lower": [
+          [
+            0,
+            130,
+            0
+          ]
+        ],
+        "upper": [
+          [
+            115,
+            255,
+            115
+          ]
+        ],
+        "count": 60
+      }
+    ],
+    "box_index": 0,
+    "action": "DoNothing",
+    "pre_delay": 0,
+    "post_delay": 0,
+    "next": [
+      "WC4_InvasionSlot4_DomAnchorA2"
+    ]
+  },
+  "WC4_InvasionSlot4_DomAnchorA2": {
+    "doc": "锚定右上角【部队】图标，开始向下滚动右侧任务栏查找第 5 个普通入侵（S4/A2）",
+    "recognition": "TemplateMatch",
+    "template": [
+      "domination/icon_troops.png"
+    ],
+    "roi": [
+      -340,
+      0,
+      120,
+      90
+    ],
+    "threshold": 0.8,
+    "action": "DoNothing",
+    "pre_delay": 0,
+    "post_delay": 0,
+    "next": [
+      "WC4_InvasionSlot4_DomScroll1_A2"
+    ]
+  },
+  "WC4_InvasionSlot4_SweepOnlyToScroll2_A2": {
+    "doc": "第 1 次滚动后存在【入侵扫荡】但未露出第 5 个普通入侵，继续向下滚动（S4/A2）",
+    "recognition": "And",
+    "all_of": [
+      {
+        "sub_name": "inv0",
+        "recognition": "TemplateMatch",
+        "template": [
+          "invasion/icon_invasion.png"
+        ],
+        "roi": [
+          -255,
+          0,
+          125,
+          645
+        ],
+        "threshold": 0.78,
+        "order_by": "Vertical",
+        "index": 0
+      },
+      {
+        "recognition": "ColorMatch",
+        "roi": "inv0",
+        "roi_offset": [
+          64,
+          15,
+          65,
+          -10
+        ],
+        "method": 4,
+        "lower": [
+          [
+            0,
+            130,
+            0
+          ]
+        ],
+        "upper": [
+          [
+            115,
+            255,
+            115
+          ]
+        ],
+        "count": 60
+      }
+    ],
+    "box_index": 0,
+    "action": "DoNothing",
+    "pre_delay": 0,
+    "post_delay": 0,
+    "next": [
+      "WC4_InvasionSlot4_DomScroll2_A2"
+    ]
+  },
+  "WC4_InvasionSlot4_DomScroll1_A2": {
+    "doc": "适度向上滑动统治右侧任务栏（240px）避免将已跳过项滑出顶边，查找第 5 个入侵（第 1/4 次，S4/A2）",
+    "recognition": "TemplateMatch",
+    "template": [
+      "domination/icon_troops.png"
+    ],
+    "roi": [
+      -340,
+      0,
+      120,
+      90
+    ],
+    "threshold": 0.8,
+    "action": "Swipe",
+    "begin": "WC4_InvasionSlot4_DomAnchorA2",
+    "begin_offset": [
+      185,
+      480,
+      -40,
+      -50
+    ],
+    "end": "WC4_InvasionSlot4_DomAnchorA2",
+    "end_offset": [
+      185,
+      240,
+      -40,
+      -50
+    ],
+    "duration": 500,
+    "end_hold": 180,
+    "pre_delay": 0,
+    "post_delay": 450,
+    "next": [
+      "WC4_InvasionSlot4_DomCheck1_A2"
+    ]
+  },
+  "WC4_InvasionSlot4_DomCheck1_A2": {
+    "doc": "检查第 1 次滚动后的统治右侧任务栏是否存在第 5 个普通入侵（S4/A2）",
+    "action": "DoNothing",
+    "pre_delay": 0,
+    "post_delay": 0,
+    "next": [
+      "WC4_InvasionSlot4_VictoryAfterRetry",
+      "[JumpBack]WC4_InvasionFindAfterSweep_S4",
+      "WC4_InvasionSlot4_SweepOnlyToScroll2_A2",
+      "[JumpBack]WC4_InvasionFindInDomination_S4",
+      "WC4_InvasionSlot4_DomScroll2_A2",
+      "WC4_InvasionSlot4_DefeatRetryExhausted"
+    ]
+  },
+  "WC4_InvasionSlot4_SweepOnlyToScroll3_A2": {
+    "doc": "第 2 次滚动后存在【入侵扫荡】但未露出第 5 个普通入侵，继续向下滚动（S4/A2）",
+    "recognition": "And",
+    "all_of": [
+      {
+        "sub_name": "inv0",
+        "recognition": "TemplateMatch",
+        "template": [
+          "invasion/icon_invasion.png"
+        ],
+        "roi": [
+          -255,
+          0,
+          125,
+          645
+        ],
+        "threshold": 0.78,
+        "order_by": "Vertical",
+        "index": 0
+      },
+      {
+        "recognition": "ColorMatch",
+        "roi": "inv0",
+        "roi_offset": [
+          64,
+          15,
+          65,
+          -10
+        ],
+        "method": 4,
+        "lower": [
+          [
+            0,
+            130,
+            0
+          ]
+        ],
+        "upper": [
+          [
+            115,
+            255,
+            115
+          ]
+        ],
+        "count": 60
+      }
+    ],
+    "box_index": 0,
+    "action": "DoNothing",
+    "pre_delay": 0,
+    "post_delay": 0,
+    "next": [
+      "WC4_InvasionSlot4_DomScroll3_A2"
+    ]
+  },
+  "WC4_InvasionSlot4_DomScroll2_A2": {
+    "doc": "适度向上滑动统治右侧任务栏（240px）避免将已跳过项滑出顶边，查找第 5 个入侵（第 2/4 次，S4/A2）",
+    "recognition": "TemplateMatch",
+    "template": [
+      "domination/icon_troops.png"
+    ],
+    "roi": [
+      -340,
+      0,
+      120,
+      90
+    ],
+    "threshold": 0.8,
+    "action": "Swipe",
+    "begin": "WC4_InvasionSlot4_DomAnchorA2",
+    "begin_offset": [
+      185,
+      480,
+      -40,
+      -50
+    ],
+    "end": "WC4_InvasionSlot4_DomAnchorA2",
+    "end_offset": [
+      185,
+      240,
+      -40,
+      -50
+    ],
+    "duration": 500,
+    "end_hold": 180,
+    "pre_delay": 0,
+    "post_delay": 450,
+    "next": [
+      "WC4_InvasionSlot4_DomCheck2_A2"
+    ]
+  },
+  "WC4_InvasionSlot4_DomCheck2_A2": {
+    "doc": "检查第 2 次滚动后的统治右侧任务栏是否存在第 5 个普通入侵（S4/A2）",
+    "action": "DoNothing",
+    "pre_delay": 0,
+    "post_delay": 0,
+    "next": [
+      "WC4_InvasionSlot4_VictoryAfterRetry",
+      "[JumpBack]WC4_InvasionFindAfterSweep_S4",
+      "WC4_InvasionSlot4_SweepOnlyToScroll3_A2",
+      "[JumpBack]WC4_InvasionFindInDomination_S4",
+      "WC4_InvasionSlot4_DomScroll3_A2",
+      "WC4_InvasionSlot4_DefeatRetryExhausted"
+    ]
+  },
+  "WC4_InvasionSlot4_SweepOnlyToScroll4_A2": {
+    "doc": "第 3 次滚动后存在【入侵扫荡】但未露出第 5 个普通入侵，继续向下滚动（S4/A2）",
+    "recognition": "And",
+    "all_of": [
+      {
+        "sub_name": "inv0",
+        "recognition": "TemplateMatch",
+        "template": [
+          "invasion/icon_invasion.png"
+        ],
+        "roi": [
+          -255,
+          0,
+          125,
+          645
+        ],
+        "threshold": 0.78,
+        "order_by": "Vertical",
+        "index": 0
+      },
+      {
+        "recognition": "ColorMatch",
+        "roi": "inv0",
+        "roi_offset": [
+          64,
+          15,
+          65,
+          -10
+        ],
+        "method": 4,
+        "lower": [
+          [
+            0,
+            130,
+            0
+          ]
+        ],
+        "upper": [
+          [
+            115,
+            255,
+            115
+          ]
+        ],
+        "count": 60
+      }
+    ],
+    "box_index": 0,
+    "action": "DoNothing",
+    "pre_delay": 0,
+    "post_delay": 0,
+    "next": [
+      "WC4_InvasionSlot4_DomScroll4_A2"
+    ]
+  },
+  "WC4_InvasionSlot4_DomScroll3_A2": {
+    "doc": "适度向上滑动统治右侧任务栏（240px）避免将已跳过项滑出顶边，查找第 5 个入侵（第 3/4 次，S4/A2）",
+    "recognition": "TemplateMatch",
+    "template": [
+      "domination/icon_troops.png"
+    ],
+    "roi": [
+      -340,
+      0,
+      120,
+      90
+    ],
+    "threshold": 0.8,
+    "action": "Swipe",
+    "begin": "WC4_InvasionSlot4_DomAnchorA2",
+    "begin_offset": [
+      185,
+      480,
+      -40,
+      -50
+    ],
+    "end": "WC4_InvasionSlot4_DomAnchorA2",
+    "end_offset": [
+      185,
+      240,
+      -40,
+      -50
+    ],
+    "duration": 500,
+    "end_hold": 180,
+    "pre_delay": 0,
+    "post_delay": 450,
+    "next": [
+      "WC4_InvasionSlot4_DomCheck3_A2"
+    ]
+  },
+  "WC4_InvasionSlot4_DomCheck3_A2": {
+    "doc": "检查第 3 次滚动后的统治右侧任务栏是否存在第 5 个普通入侵（S4/A2）",
+    "action": "DoNothing",
+    "pre_delay": 0,
+    "post_delay": 0,
+    "next": [
+      "WC4_InvasionSlot4_VictoryAfterRetry",
+      "[JumpBack]WC4_InvasionFindAfterSweep_S4",
+      "WC4_InvasionSlot4_SweepOnlyToScroll4_A2",
+      "[JumpBack]WC4_InvasionFindInDomination_S4",
+      "WC4_InvasionSlot4_DomScroll4_A2",
+      "WC4_InvasionSlot4_DefeatRetryExhausted"
+    ]
+  },
+  "WC4_InvasionSlot4_DomScroll4_A2": {
+    "doc": "适度向上滑动统治右侧任务栏（240px）避免将已跳过项滑出顶边，查找第 5 个入侵（第 4/4 次，S4/A2）",
+    "recognition": "TemplateMatch",
+    "template": [
+      "domination/icon_troops.png"
+    ],
+    "roi": [
+      -340,
+      0,
+      120,
+      90
+    ],
+    "threshold": 0.8,
+    "action": "Swipe",
+    "begin": "WC4_InvasionSlot4_DomAnchorA2",
+    "begin_offset": [
+      185,
+      480,
+      -40,
+      -50
+    ],
+    "end": "WC4_InvasionSlot4_DomAnchorA2",
+    "end_offset": [
+      185,
+      240,
+      -40,
+      -50
+    ],
+    "duration": 500,
+    "end_hold": 180,
+    "pre_delay": 0,
+    "post_delay": 450,
+    "next": [
+      "WC4_InvasionSlot4_DomCheck4_A2"
+    ]
+  },
+  "WC4_InvasionSlot4_DomCheck4_A2": {
+    "doc": "检查第 4 次滚动后的统治右侧任务栏是否存在第 5 个普通入侵（S4/A2）",
+    "action": "DoNothing",
+    "pre_delay": 0,
+    "post_delay": 0,
+    "next": [
+      "WC4_InvasionSlot4_VictoryAfterRetry",
+      "[JumpBack]WC4_InvasionFindAfterSweep_S4",
+      "WC4_InvasionSweepOnlySkipAllDone",
+      "[JumpBack]WC4_InvasionFindInDomination_S4",
+      "WC4_InvasionSkipAllDone",
+      "WC4_InvasionSlot4_DefeatRetryExhausted"
+    ]
+  },
+  "WC4_InvasionSlot4_Victory": {
+    "doc": "跳过槽位 S4 入侵胜利：点击胜利横幅退出结算并补兵后继续当前槽位下一场",
+    "recognition": "TemplateMatch",
+    "template": [
+      "battle/banner_victory.png"
+    ],
+    "roi": [
+      0,
+      15,
+      0,
+      360
+    ],
+    "threshold": 0.78,
+    "action": "Click",
+    "target": [
+      640,
+      360,
+      40,
+      40
+    ],
+    "post_delay": 2500,
+    "focus": {
+      "Node.Action.Succeeded": "自动入侵胜利（已跳过 4 场），正在返回统治界面..."
+    },
+    "next": [
+      "WC4_InvasionSlot4_PostVictory"
+    ]
+  },
+  "WC4_InvasionSlot4_VictoryAfterRetry": {
+    "doc": "跳过槽位 S4 重试后胜利：点击胜利横幅退出结算并补兵后继续当前槽位下一场",
+    "recognition": "TemplateMatch",
+    "template": [
+      "battle/banner_victory.png"
+    ],
+    "roi": [
+      0,
+      15,
+      0,
+      360
+    ],
+    "threshold": 0.78,
+    "action": "Click",
+    "target": [
+      640,
+      360,
+      40,
+      40
+    ],
+    "post_delay": 2500,
+    "focus": {
+      "Node.Action.Succeeded": "自动入侵重试成功（已跳过 4 场），正在返回统治界面..."
+    },
+    "next": [
+      "WC4_InvasionSlot4_PostVictory"
+    ]
+  },
+  "WC4_InvasionSlot4_PostVictory": {
+    "doc": "S4 胜利后点击结算直至返回统治界面",
+    "action": "DoNothing",
+    "timeout": 30000,
+    "rate_limit": 600,
+    "next": [
+      "WC4_InvasionSlot4_BackToDomination",
+      "WC4_InvasionSlot4_PostVictoryTap"
+    ],
+    "on_error": [
+      "WC4_InvasionSlot4_RecoverFromError",
+      "WC4_InvasionRecoverExhausted"
+    ]
+  },
+  "WC4_InvasionSlot4_PostVictoryTap": {
+    "recognition": "DirectHit",
+    "action": "Click",
+    "target": [
+      640,
+      360,
+      40,
+      40
+    ],
+    "post_delay": 1800,
+    "next": [
+      "WC4_InvasionSlot4_BackToDomination",
+      "WC4_InvasionSlot4_PostVictoryTap2"
+    ]
+  },
+  "WC4_InvasionSlot4_PostVictoryTap2": {
+    "recognition": "DirectHit",
+    "action": "Click",
+    "target": [
+      640,
+      360,
+      40,
+      40
+    ],
+    "post_delay": 1800,
+    "next": [
+      "WC4_InvasionSlot4_BackToDomination",
+      "WC4_InvasionSlot4_PostVictoryTap3"
+    ]
+  },
+  "WC4_InvasionSlot4_PostVictoryTap3": {
+    "recognition": "DirectHit",
+    "action": "Click",
+    "target": [
+      640,
+      360,
+      40,
+      40
+    ],
+    "post_delay": 1800,
+    "next": [
+      "WC4_InvasionSlot4_BackToDomination",
+      "WC4_InvasionSlot4_PostVictoryTap4"
+    ]
+  },
+  "WC4_InvasionSlot4_PostVictoryTap4": {
+    "recognition": "DirectHit",
+    "action": "Click",
+    "target": [
+      640,
+      360,
+      40,
+      40
+    ],
+    "post_delay": 1800,
+    "next": [
+      "WC4_InvasionSlot4_BackToDomination",
+      "WC4_InvasionSlot4_PostVictoryWaitDom"
+    ]
+  },
+  "WC4_InvasionSlot4_PostVictoryWaitDom": {
+    "recognition": "DirectHit",
+    "action": "DoNothing",
+    "pre_delay": 0,
+    "post_delay": 0,
+    "timeout": 6000,
+    "rate_limit": 500,
+    "next": [
+      "WC4_InvasionSlot4_BackToDomination"
+    ],
+    "on_error": [
+      "WC4_InvasionSlot4_RecoverFromError",
+      "WC4_InvasionRecoverExhausted"
+    ]
+  },
+  "WC4_InvasionSlot4_BackToDomination": {
+    "recognition": "TemplateMatch",
+    "template": [
+      "domination/icon_troops.png"
+    ],
+    "roi": [
+      -340,
+      0,
+      120,
+      90
+    ],
+    "threshold": 0.8,
+    "action": "DoNothing",
+    "post_delay": 500,
+    "next": [
+      "WC4_InvasionSlot4_PostBattleReplenish"
+    ]
+  },
+  "WC4_InvasionSlot4_PostBattleReplenish": {
+    "action": "DoNothing",
+    "next": [
+      "WC4_InvasionSlot4_OpenTroops",
+      "WC4_InvasionSlot4_RoundDone"
+    ]
+  },
+  "WC4_InvasionSlot4_OpenTroops": {
+    "recognition": "TemplateMatch",
+    "template": [
+      "domination/icon_troops.png"
+    ],
+    "roi": [
+      -340,
+      0,
+      120,
+      90
+    ],
+    "threshold": 0.8,
+    "action": "Click",
+    "post_delay": 900,
+    "next": [
+      "WC4_InvasionSlot4_VictoryTroopsRun"
+    ]
+  },
+  "WC4_InvasionSlot4_VictoryTroopsRun": {
+    "action": "DoNothing",
+    "pre_delay": 0,
+    "post_delay": 0,
+    "next": [
+      "[JumpBack]WC4_InvasionTroopsAnchor",
+      "WC4_InvasionSlot4_RoundDone"
+    ]
+  },
+  "WC4_InvasionSlot4_RoundDone": {
+    "doc": "S4 单场胜利完成（默认保持跳过计数 4 继续下一场入侵，单场模式可覆盖为 []）",
+    "action": "DoNothing",
+    "pre_delay": 0,
+    "post_delay": 0,
+    "next": [
+      "WC4_InvasionSlot4_Auto"
+    ]
+  },
+  "WC4_InvasionSlot4_DefeatFirst": {
+    "doc": "S4 第 1 次战败：退回统治界面补兵后重试 1 次（直接跳过模式由选项覆盖至 DefeatRetryExhausted）",
+    "recognition": "DirectHit",
+    "action": "Click",
+    "target": [
+      640,
+      360,
+      40,
+      40
+    ],
+    "post_delay": 2200,
+    "focus": {
+      "Node.Action.Succeeded": "当前入侵战败（已跳过 4 场），退回补兵后重试 1 次"
+    },
+    "next": [
+      "WC4_InvasionSlot4_PostDefeatRetry"
+    ]
+  },
+  "WC4_InvasionSlot4_PostDefeatRetry": {
+    "action": "DoNothing",
+    "timeout": 30000,
+    "rate_limit": 600,
+    "next": [
+      "WC4_InvasionSlot4_DefeatRetryBackToDomination",
+      "WC4_InvasionSlot4_DefeatRetryConfirmBtn",
+      "WC4_InvasionSlot4_DefeatRetryTap"
+    ],
+    "on_error": [
+      "WC4_InvasionSlot4_RecoverFromError",
+      "WC4_InvasionRecoverExhausted"
+    ]
+  },
+  "WC4_InvasionSlot4_DefeatRetryConfirmBtn": {
+    "recognition": "TemplateMatch",
+    "template": [
+      "common/btn_confirm.png",
+      "common/btn_confirm_wide.png"
+    ],
+    "roi": [
+      0,
+      390,
+      0,
+      325
+    ],
+    "threshold": 0.78,
+    "action": "Click",
+    "post_delay": 1200,
+    "next": [
+      "WC4_InvasionSlot4_DefeatRetryBackToDomination",
+      "WC4_InvasionSlot4_PostDefeatRetry"
+    ]
+  },
+  "WC4_InvasionSlot4_DefeatRetryTap": {
+    "recognition": "DirectHit",
+    "action": "Click",
+    "target": [
+      640,
+      360,
+      40,
+      40
+    ],
+    "post_delay": 1800,
+    "next": [
+      "WC4_InvasionSlot4_DefeatRetryBackToDomination",
+      "WC4_InvasionSlot4_DefeatRetryConfirmBtn",
+      "WC4_InvasionSlot4_DefeatRetryTap2"
+    ]
+  },
+  "WC4_InvasionSlot4_DefeatRetryTap2": {
+    "recognition": "DirectHit",
+    "action": "Click",
+    "target": [
+      640,
+      360,
+      40,
+      40
+    ],
+    "post_delay": 1800,
+    "next": [
+      "WC4_InvasionSlot4_DefeatRetryBackToDomination",
+      "WC4_InvasionSlot4_DefeatRetryConfirmBtn",
+      "WC4_InvasionSlot4_DefeatRetryTap3"
+    ]
+  },
+  "WC4_InvasionSlot4_DefeatRetryTap3": {
+    "recognition": "DirectHit",
+    "action": "Click",
+    "target": [
+      640,
+      360,
+      40,
+      40
+    ],
+    "post_delay": 1800,
+    "next": [
+      "WC4_InvasionSlot4_DefeatRetryBackToDomination",
+      "WC4_InvasionSlot4_DefeatRetryConfirmBtn",
+      "WC4_InvasionSlot4_DefeatRetryTap4"
+    ]
+  },
+  "WC4_InvasionSlot4_DefeatRetryTap4": {
+    "recognition": "DirectHit",
+    "action": "Click",
+    "target": [
+      640,
+      360,
+      40,
+      40
+    ],
+    "post_delay": 1800,
+    "next": [
+      "WC4_InvasionSlot4_DefeatRetryBackToDomination",
+      "WC4_InvasionSlot4_DefeatRetryConfirmBtn",
+      "WC4_InvasionSlot4_DefeatRetryWaitDom"
+    ]
+  },
+  "WC4_InvasionSlot4_DefeatRetryWaitDom": {
+    "recognition": "DirectHit",
+    "action": "DoNothing",
+    "pre_delay": 0,
+    "post_delay": 0,
+    "timeout": 6000,
+    "rate_limit": 500,
+    "next": [
+      "WC4_InvasionSlot4_DefeatRetryBackToDomination",
+      "WC4_InvasionSlot4_DefeatRetryConfirmBtn"
+    ],
+    "on_error": [
+      "WC4_InvasionSlot4_RecoverFromError",
+      "WC4_InvasionRecoverExhausted"
+    ]
+  },
+  "WC4_InvasionSlot4_DefeatRetryBackToDomination": {
+    "recognition": "TemplateMatch",
+    "template": [
+      "domination/icon_troops.png"
+    ],
+    "roi": [
+      -340,
+      0,
+      120,
+      90
+    ],
+    "threshold": 0.8,
+    "action": "DoNothing",
+    "post_delay": 500,
+    "next": [
+      "WC4_InvasionSlot4_DefeatRetryReplenish"
+    ]
+  },
+  "WC4_InvasionSlot4_DefeatRetryReplenish": {
+    "action": "DoNothing",
+    "next": [
+      "WC4_InvasionSlot4_DefeatRetryOpenTroops",
+      "WC4_InvasionSlot4_Attempt2"
+    ]
+  },
+  "WC4_InvasionSlot4_DefeatRetryOpenTroops": {
+    "recognition": "TemplateMatch",
+    "template": [
+      "domination/icon_troops.png"
+    ],
+    "roi": [
+      -340,
+      0,
+      120,
+      90
+    ],
+    "threshold": 0.8,
+    "action": "Click",
+    "post_delay": 900,
+    "next": [
+      "WC4_InvasionSlot4_DefeatRetryTroopsRun"
+    ]
+  },
+  "WC4_InvasionSlot4_DefeatRetryTroopsRun": {
+    "action": "DoNothing",
+    "pre_delay": 0,
+    "post_delay": 0,
+    "next": [
+      "[JumpBack]WC4_InvasionTroopsAnchor",
+      "WC4_InvasionSlot4_Attempt2"
+    ]
+  },
+  "WC4_InvasionSlot4_DefeatRetryExhausted": {
+    "doc": "S4 最终战败：退回统治界面并补兵后跳转至下一跳过槽位",
+    "recognition": "DirectHit",
+    "action": "Click",
+    "target": [
+      640,
+      360,
+      40,
+      40
+    ],
+    "post_delay": 2200,
+    "focus": {
+      "Node.Action.Succeeded": "当前入侵失败（累计 5 场），退回补兵准备跳过..."
+    },
+    "next": [
+      "WC4_InvasionSlot4_PostDefeatStop"
+    ]
+  },
+  "WC4_InvasionSlot4_PostDefeatStop": {
+    "action": "DoNothing",
+    "timeout": 30000,
+    "rate_limit": 600,
+    "next": [
+      "WC4_InvasionSlot4_DefeatStopBackToDomination",
+      "WC4_InvasionSlot4_DefeatStopConfirmBtn",
+      "WC4_InvasionSlot4_DefeatStopTap"
+    ],
+    "on_error": [
+      "WC4_InvasionSlot4_DefeatStop"
+    ]
+  },
+  "WC4_InvasionSlot4_DefeatStopConfirmBtn": {
+    "recognition": "TemplateMatch",
+    "template": [
+      "common/btn_confirm.png",
+      "common/btn_confirm_wide.png"
+    ],
+    "roi": [
+      0,
+      390,
+      0,
+      325
+    ],
+    "threshold": 0.78,
+    "action": "Click",
+    "post_delay": 1200,
+    "next": [
+      "WC4_InvasionSlot4_DefeatStopBackToDomination",
+      "WC4_InvasionSlot4_PostDefeatStop"
+    ]
+  },
+  "WC4_InvasionSlot4_DefeatStopTap": {
+    "recognition": "DirectHit",
+    "action": "Click",
+    "target": [
+      640,
+      360,
+      40,
+      40
+    ],
+    "post_delay": 1800,
+    "next": [
+      "WC4_InvasionSlot4_DefeatStopBackToDomination",
+      "WC4_InvasionSlot4_DefeatStopConfirmBtn",
+      "WC4_InvasionSlot4_DefeatStopTap2"
+    ]
+  },
+  "WC4_InvasionSlot4_DefeatStopTap2": {
+    "recognition": "DirectHit",
+    "action": "Click",
+    "target": [
+      640,
+      360,
+      40,
+      40
+    ],
+    "post_delay": 1800,
+    "next": [
+      "WC4_InvasionSlot4_DefeatStopBackToDomination",
+      "WC4_InvasionSlot4_DefeatStopConfirmBtn",
+      "WC4_InvasionSlot4_DefeatStopTap3"
+    ]
+  },
+  "WC4_InvasionSlot4_DefeatStopTap3": {
+    "recognition": "DirectHit",
+    "action": "Click",
+    "target": [
+      640,
+      360,
+      40,
+      40
+    ],
+    "post_delay": 1800,
+    "next": [
+      "WC4_InvasionSlot4_DefeatStopBackToDomination",
+      "WC4_InvasionSlot4_DefeatStopConfirmBtn",
+      "WC4_InvasionSlot4_DefeatStopTap4"
+    ]
+  },
+  "WC4_InvasionSlot4_DefeatStopTap4": {
+    "recognition": "DirectHit",
+    "action": "Click",
+    "target": [
+      640,
+      360,
+      40,
+      40
+    ],
+    "post_delay": 1800,
+    "next": [
+      "WC4_InvasionSlot4_DefeatStopBackToDomination",
+      "WC4_InvasionSlot4_DefeatStopConfirmBtn",
+      "WC4_InvasionSlot4_DefeatStopWaitDom"
+    ]
+  },
+  "WC4_InvasionSlot4_DefeatStopWaitDom": {
+    "recognition": "DirectHit",
+    "action": "DoNothing",
+    "pre_delay": 0,
+    "post_delay": 0,
+    "timeout": 6000,
+    "rate_limit": 500,
+    "next": [
+      "WC4_InvasionSlot4_DefeatStopBackToDomination",
+      "WC4_InvasionSlot4_DefeatStopConfirmBtn"
+    ],
+    "on_error": [
+      "WC4_InvasionSlot4_DefeatStop"
+    ]
+  },
+  "WC4_InvasionSlot4_DefeatStopBackToDomination": {
+    "recognition": "TemplateMatch",
+    "template": [
+      "domination/icon_troops.png"
+    ],
+    "roi": [
+      -340,
+      0,
+      120,
+      90
+    ],
+    "threshold": 0.8,
+    "action": "DoNothing",
+    "post_delay": 500,
+    "next": [
+      "WC4_InvasionSlot4_DefeatStopReplenish"
+    ]
+  },
+  "WC4_InvasionSlot4_DefeatStopReplenish": {
+    "action": "DoNothing",
+    "next": [
+      "WC4_InvasionSlot4_DefeatStopOpenTroops",
+      "WC4_InvasionSlot4_DefeatStop"
+    ]
+  },
+  "WC4_InvasionSlot4_DefeatStopOpenTroops": {
+    "recognition": "TemplateMatch",
+    "template": [
+      "domination/icon_troops.png"
+    ],
+    "roi": [
+      -340,
+      0,
+      120,
+      90
+    ],
+    "threshold": 0.8,
+    "action": "Click",
+    "post_delay": 900,
+    "next": [
+      "WC4_InvasionSlot4_DefeatStopTroopsRun"
+    ]
+  },
+  "WC4_InvasionSlot4_DefeatStopTroopsRun": {
+    "action": "DoNothing",
+    "pre_delay": 0,
+    "post_delay": 0,
+    "next": [
+      "[JumpBack]WC4_InvasionTroopsAnchor",
+      "WC4_InvasionSlot4_DefeatStop"
+    ]
+  },
+  "WC4_InvasionSlot4_DefeatStop": {
+    "doc": "S4 失败处理出口（跳过模式下自动前进至下一跳过槽位）",
+    "recognition": "DirectHit",
+    "action": "DoNothing",
+    "pre_delay": 0,
+    "post_delay": 0,
+    "focus": {
+      "Node.Action.Succeeded": "当前入侵失败，已跳过（累计跳过 5 场），继续攻打下一场入侵..."
+    },
+    "next": [
+      "WC4_InvasionSlot5_Auto"
+    ]
+  },
+  "WC4_InvasionSlot4_RecoverFromError": {
+    "doc": "S4 异常闪退自愈：重启游戏并回到当前跳过槽位 S4 续跑（最多 3 次）",
+    "recognition": "DirectHit",
+    "action": "StartApp",
+    "package": "com.easytech.wc4.android",
+    "pre_delay": 0,
+    "post_delay": 4000,
+    "max_hit": 3,
+    "focus": {
+      "Node.Action.Succeeded": "检测到自动入侵异常超时或闪退，正在重启游戏并从当前进度（已跳过 4 场）续跑..."
+    },
+    "next": [
+      "WC4_InvasionSlot4_Auto"
+    ]
+  },
+  "WC4_InvasionSlot5_Auto": {
+    "doc": "自动入侵跳过槽位 S5 入口（自动跳过顶部 5 个失败入侵，攻打第 6 个普通入侵）",
+    "action": "DoNothing",
+    "pre_delay": 0,
+    "post_delay": 0,
+    "next": [
+      "WC4_InvasionSlot5_Attempt1"
+    ]
+  },
+  "WC4_InvasionFindAfterSweep_S5": {
+    "doc": "跳过顶部【入侵扫荡】及前 5 个已失败入侵，点击下方第 6 个普通入侵（index=6）",
+    "recognition": "And",
+    "all_of": [
+      {
+        "sub_name": "inv0",
+        "recognition": "TemplateMatch",
+        "template": [
+          "invasion/icon_invasion.png"
+        ],
+        "roi": [
+          -255,
+          0,
+          125,
+          645
+        ],
+        "threshold": 0.78,
+        "order_by": "Vertical",
+        "index": 0
+      },
+      {
+        "recognition": "ColorMatch",
+        "roi": "inv0",
+        "roi_offset": [
+          64,
+          15,
+          65,
+          -10
+        ],
+        "method": 4,
+        "lower": [
+          [
+            0,
+            130,
+            0
+          ]
+        ],
+        "upper": [
+          [
+            115,
+            255,
+            115
+          ]
+        ],
+        "count": 60
+      },
+      {
+        "recognition": "TemplateMatch",
+        "template": [
+          "invasion/icon_invasion.png"
+        ],
+        "roi": [
+          -255,
+          0,
+          125,
+          645
+        ],
+        "threshold": 0.78,
+        "order_by": "Vertical",
+        "index": 6
+      }
+    ],
+    "box_index": 2,
+    "action": "Click",
+    "post_delay": 1200,
+    "focus": {
+      "Node.Action.Succeeded": "跳过【入侵扫荡】及前 5 个失败入侵，进入第 6 个普通入侵..."
+    },
+    "next": [
+      "WC4_InvasionConfirmStart"
+    ]
+  },
+  "WC4_InvasionFindInDomination_S5": {
+    "doc": "跳过前 5 个已失败入侵，点击右侧任务栏第 6 个普通入侵图标（index=5）",
+    "recognition": "TemplateMatch",
+    "template": [
+      "invasion/icon_invasion.png"
+    ],
+    "roi": [
+      -255,
+      0,
+      125,
+      645
+    ],
+    "threshold": 0.78,
+    "order_by": "Vertical",
+    "index": 5,
+    "action": "Click",
+    "post_delay": 1200,
+    "focus": {
+      "Node.Action.Succeeded": "已跳过前 5 个失败入侵，进入第 6 个入侵关卡..."
+    },
+    "next": [
+      "WC4_InvasionConfirmStart"
+    ]
+  },
+  "WC4_InvasionSlot5_Attempt1": {
+    "doc": "跳过槽位 S5 第 1 次尝试调度节点（跳过前 5 个失败入侵，支持向下滚动查找后续入侵）",
+    "action": "DoNothing",
+    "pre_delay": 0,
+    "post_delay": 0,
+    "next": [
+      "WC4_InvasionSlot5_Victory",
+      "[JumpBack]WC4_InvasionAnchorPanel",
+      "[JumpBack]WC4_InvasionConfirmStart",
+      "[JumpBack]WC4_InvasionAutoConfirm",
+      "[JumpBack]WC4_InvasionAlreadyInBattle",
+      "[JumpBack]WC4_InvasionDismissWonderReward",
+      "[JumpBack]WC4_NavDismissRewardPopup",
+      "[JumpBack]WC4_NavSelectAccount",
+      "[JumpBack]WC4_NavTapTitleStart",
+      "[JumpBack]WC4_NavCloseRecruitModal",
+      "[JumpBack]WC4_NavCancelConfirmDialog",
+      "[JumpBack]WC4_NavCloseGenericModal",
+      "[JumpBack]WC4_InvasionFindAfterSweep_S5",
+      "WC4_InvasionSlot5_SweepOnlyToAnchorA1",
+      "[JumpBack]WC4_InvasionFindInDomination_S5",
+      "[JumpBack]WC4_InvasionEnterDomination",
+      "WC4_InvasionSlot5_DomAnchorA1",
+      "[JumpBack]WC4_NavClickExitRed",
+      "WC4_InvasionSlot5_DefeatFirst"
+    ]
+  },
+  "WC4_InvasionSlot5_SweepOnlyToAnchorA1": {
+    "doc": "首屏存在【入侵扫荡】但未露出第 6 个普通入侵，向下滚动继续查找（S5/A1）",
+    "recognition": "And",
+    "all_of": [
+      {
+        "sub_name": "inv0",
+        "recognition": "TemplateMatch",
+        "template": [
+          "invasion/icon_invasion.png"
+        ],
+        "roi": [
+          -255,
+          0,
+          125,
+          645
+        ],
+        "threshold": 0.78,
+        "order_by": "Vertical",
+        "index": 0
+      },
+      {
+        "recognition": "ColorMatch",
+        "roi": "inv0",
+        "roi_offset": [
+          64,
+          15,
+          65,
+          -10
+        ],
+        "method": 4,
+        "lower": [
+          [
+            0,
+            130,
+            0
+          ]
+        ],
+        "upper": [
+          [
+            115,
+            255,
+            115
+          ]
+        ],
+        "count": 60
+      }
+    ],
+    "box_index": 0,
+    "action": "DoNothing",
+    "pre_delay": 0,
+    "post_delay": 0,
+    "next": [
+      "WC4_InvasionSlot5_DomAnchorA1"
+    ]
+  },
+  "WC4_InvasionSlot5_DomAnchorA1": {
+    "doc": "锚定右上角【部队】图标，开始向下滚动右侧任务栏查找第 6 个普通入侵（S5/A1）",
+    "recognition": "TemplateMatch",
+    "template": [
+      "domination/icon_troops.png"
+    ],
+    "roi": [
+      -340,
+      0,
+      120,
+      90
+    ],
+    "threshold": 0.8,
+    "action": "DoNothing",
+    "pre_delay": 0,
+    "post_delay": 0,
+    "next": [
+      "WC4_InvasionSlot5_DomScroll1_A1"
+    ]
+  },
+  "WC4_InvasionSlot5_SweepOnlyToScroll2_A1": {
+    "doc": "第 1 次滚动后存在【入侵扫荡】但未露出第 6 个普通入侵，继续向下滚动（S5/A1）",
+    "recognition": "And",
+    "all_of": [
+      {
+        "sub_name": "inv0",
+        "recognition": "TemplateMatch",
+        "template": [
+          "invasion/icon_invasion.png"
+        ],
+        "roi": [
+          -255,
+          0,
+          125,
+          645
+        ],
+        "threshold": 0.78,
+        "order_by": "Vertical",
+        "index": 0
+      },
+      {
+        "recognition": "ColorMatch",
+        "roi": "inv0",
+        "roi_offset": [
+          64,
+          15,
+          65,
+          -10
+        ],
+        "method": 4,
+        "lower": [
+          [
+            0,
+            130,
+            0
+          ]
+        ],
+        "upper": [
+          [
+            115,
+            255,
+            115
+          ]
+        ],
+        "count": 60
+      }
+    ],
+    "box_index": 0,
+    "action": "DoNothing",
+    "pre_delay": 0,
+    "post_delay": 0,
+    "next": [
+      "WC4_InvasionSlot5_DomScroll2_A1"
+    ]
+  },
+  "WC4_InvasionSlot5_DomScroll1_A1": {
+    "doc": "适度向上滑动统治右侧任务栏（240px）避免将已跳过项滑出顶边，查找第 6 个入侵（第 1/4 次，S5/A1）",
+    "recognition": "TemplateMatch",
+    "template": [
+      "domination/icon_troops.png"
+    ],
+    "roi": [
+      -340,
+      0,
+      120,
+      90
+    ],
+    "threshold": 0.8,
+    "action": "Swipe",
+    "begin": "WC4_InvasionSlot5_DomAnchorA1",
+    "begin_offset": [
+      185,
+      480,
+      -40,
+      -50
+    ],
+    "end": "WC4_InvasionSlot5_DomAnchorA1",
+    "end_offset": [
+      185,
+      240,
+      -40,
+      -50
+    ],
+    "duration": 500,
+    "end_hold": 180,
+    "pre_delay": 0,
+    "post_delay": 450,
+    "next": [
+      "WC4_InvasionSlot5_DomCheck1_A1"
+    ]
+  },
+  "WC4_InvasionSlot5_DomCheck1_A1": {
+    "doc": "检查第 1 次滚动后的统治右侧任务栏是否存在第 6 个普通入侵（S5/A1）",
+    "action": "DoNothing",
+    "pre_delay": 0,
+    "post_delay": 0,
+    "next": [
+      "WC4_InvasionSlot5_Victory",
+      "[JumpBack]WC4_InvasionFindAfterSweep_S5",
+      "WC4_InvasionSlot5_SweepOnlyToScroll2_A1",
+      "[JumpBack]WC4_InvasionFindInDomination_S5",
+      "WC4_InvasionSlot5_DomScroll2_A1",
+      "WC4_InvasionSlot5_DefeatFirst"
+    ]
+  },
+  "WC4_InvasionSlot5_SweepOnlyToScroll3_A1": {
+    "doc": "第 2 次滚动后存在【入侵扫荡】但未露出第 6 个普通入侵，继续向下滚动（S5/A1）",
+    "recognition": "And",
+    "all_of": [
+      {
+        "sub_name": "inv0",
+        "recognition": "TemplateMatch",
+        "template": [
+          "invasion/icon_invasion.png"
+        ],
+        "roi": [
+          -255,
+          0,
+          125,
+          645
+        ],
+        "threshold": 0.78,
+        "order_by": "Vertical",
+        "index": 0
+      },
+      {
+        "recognition": "ColorMatch",
+        "roi": "inv0",
+        "roi_offset": [
+          64,
+          15,
+          65,
+          -10
+        ],
+        "method": 4,
+        "lower": [
+          [
+            0,
+            130,
+            0
+          ]
+        ],
+        "upper": [
+          [
+            115,
+            255,
+            115
+          ]
+        ],
+        "count": 60
+      }
+    ],
+    "box_index": 0,
+    "action": "DoNothing",
+    "pre_delay": 0,
+    "post_delay": 0,
+    "next": [
+      "WC4_InvasionSlot5_DomScroll3_A1"
+    ]
+  },
+  "WC4_InvasionSlot5_DomScroll2_A1": {
+    "doc": "适度向上滑动统治右侧任务栏（240px）避免将已跳过项滑出顶边，查找第 6 个入侵（第 2/4 次，S5/A1）",
+    "recognition": "TemplateMatch",
+    "template": [
+      "domination/icon_troops.png"
+    ],
+    "roi": [
+      -340,
+      0,
+      120,
+      90
+    ],
+    "threshold": 0.8,
+    "action": "Swipe",
+    "begin": "WC4_InvasionSlot5_DomAnchorA1",
+    "begin_offset": [
+      185,
+      480,
+      -40,
+      -50
+    ],
+    "end": "WC4_InvasionSlot5_DomAnchorA1",
+    "end_offset": [
+      185,
+      240,
+      -40,
+      -50
+    ],
+    "duration": 500,
+    "end_hold": 180,
+    "pre_delay": 0,
+    "post_delay": 450,
+    "next": [
+      "WC4_InvasionSlot5_DomCheck2_A1"
+    ]
+  },
+  "WC4_InvasionSlot5_DomCheck2_A1": {
+    "doc": "检查第 2 次滚动后的统治右侧任务栏是否存在第 6 个普通入侵（S5/A1）",
+    "action": "DoNothing",
+    "pre_delay": 0,
+    "post_delay": 0,
+    "next": [
+      "WC4_InvasionSlot5_Victory",
+      "[JumpBack]WC4_InvasionFindAfterSweep_S5",
+      "WC4_InvasionSlot5_SweepOnlyToScroll3_A1",
+      "[JumpBack]WC4_InvasionFindInDomination_S5",
+      "WC4_InvasionSlot5_DomScroll3_A1",
+      "WC4_InvasionSlot5_DefeatFirst"
+    ]
+  },
+  "WC4_InvasionSlot5_SweepOnlyToScroll4_A1": {
+    "doc": "第 3 次滚动后存在【入侵扫荡】但未露出第 6 个普通入侵，继续向下滚动（S5/A1）",
+    "recognition": "And",
+    "all_of": [
+      {
+        "sub_name": "inv0",
+        "recognition": "TemplateMatch",
+        "template": [
+          "invasion/icon_invasion.png"
+        ],
+        "roi": [
+          -255,
+          0,
+          125,
+          645
+        ],
+        "threshold": 0.78,
+        "order_by": "Vertical",
+        "index": 0
+      },
+      {
+        "recognition": "ColorMatch",
+        "roi": "inv0",
+        "roi_offset": [
+          64,
+          15,
+          65,
+          -10
+        ],
+        "method": 4,
+        "lower": [
+          [
+            0,
+            130,
+            0
+          ]
+        ],
+        "upper": [
+          [
+            115,
+            255,
+            115
+          ]
+        ],
+        "count": 60
+      }
+    ],
+    "box_index": 0,
+    "action": "DoNothing",
+    "pre_delay": 0,
+    "post_delay": 0,
+    "next": [
+      "WC4_InvasionSlot5_DomScroll4_A1"
+    ]
+  },
+  "WC4_InvasionSlot5_DomScroll3_A1": {
+    "doc": "适度向上滑动统治右侧任务栏（240px）避免将已跳过项滑出顶边，查找第 6 个入侵（第 3/4 次，S5/A1）",
+    "recognition": "TemplateMatch",
+    "template": [
+      "domination/icon_troops.png"
+    ],
+    "roi": [
+      -340,
+      0,
+      120,
+      90
+    ],
+    "threshold": 0.8,
+    "action": "Swipe",
+    "begin": "WC4_InvasionSlot5_DomAnchorA1",
+    "begin_offset": [
+      185,
+      480,
+      -40,
+      -50
+    ],
+    "end": "WC4_InvasionSlot5_DomAnchorA1",
+    "end_offset": [
+      185,
+      240,
+      -40,
+      -50
+    ],
+    "duration": 500,
+    "end_hold": 180,
+    "pre_delay": 0,
+    "post_delay": 450,
+    "next": [
+      "WC4_InvasionSlot5_DomCheck3_A1"
+    ]
+  },
+  "WC4_InvasionSlot5_DomCheck3_A1": {
+    "doc": "检查第 3 次滚动后的统治右侧任务栏是否存在第 6 个普通入侵（S5/A1）",
+    "action": "DoNothing",
+    "pre_delay": 0,
+    "post_delay": 0,
+    "next": [
+      "WC4_InvasionSlot5_Victory",
+      "[JumpBack]WC4_InvasionFindAfterSweep_S5",
+      "WC4_InvasionSlot5_SweepOnlyToScroll4_A1",
+      "[JumpBack]WC4_InvasionFindInDomination_S5",
+      "WC4_InvasionSlot5_DomScroll4_A1",
+      "WC4_InvasionSlot5_DefeatFirst"
+    ]
+  },
+  "WC4_InvasionSlot5_DomScroll4_A1": {
+    "doc": "适度向上滑动统治右侧任务栏（240px）避免将已跳过项滑出顶边，查找第 6 个入侵（第 4/4 次，S5/A1）",
+    "recognition": "TemplateMatch",
+    "template": [
+      "domination/icon_troops.png"
+    ],
+    "roi": [
+      -340,
+      0,
+      120,
+      90
+    ],
+    "threshold": 0.8,
+    "action": "Swipe",
+    "begin": "WC4_InvasionSlot5_DomAnchorA1",
+    "begin_offset": [
+      185,
+      480,
+      -40,
+      -50
+    ],
+    "end": "WC4_InvasionSlot5_DomAnchorA1",
+    "end_offset": [
+      185,
+      240,
+      -40,
+      -50
+    ],
+    "duration": 500,
+    "end_hold": 180,
+    "pre_delay": 0,
+    "post_delay": 450,
+    "next": [
+      "WC4_InvasionSlot5_DomCheck4_A1"
+    ]
+  },
+  "WC4_InvasionSlot5_DomCheck4_A1": {
+    "doc": "检查第 4 次滚动后的统治右侧任务栏是否存在第 6 个普通入侵（S5/A1）",
+    "action": "DoNothing",
+    "pre_delay": 0,
+    "post_delay": 0,
+    "next": [
+      "WC4_InvasionSlot5_Victory",
+      "[JumpBack]WC4_InvasionFindAfterSweep_S5",
+      "WC4_InvasionSweepOnlySkipAllDone",
+      "[JumpBack]WC4_InvasionFindInDomination_S5",
+      "WC4_InvasionSkipAllDone",
+      "WC4_InvasionSlot5_DefeatFirst"
+    ]
+  },
+  "WC4_InvasionSlot5_Attempt2": {
+    "doc": "跳过槽位 S5 第 2 次尝试调度节点（跳过前 5 个失败入侵，支持向下滚动查找后续入侵）",
+    "action": "DoNothing",
+    "pre_delay": 0,
+    "post_delay": 0,
+    "next": [
+      "WC4_InvasionSlot5_VictoryAfterRetry",
+      "[JumpBack]WC4_InvasionAnchorPanel",
+      "[JumpBack]WC4_InvasionConfirmStart",
+      "[JumpBack]WC4_InvasionAutoConfirm",
+      "[JumpBack]WC4_InvasionAlreadyInBattle",
+      "[JumpBack]WC4_InvasionDismissWonderReward",
+      "[JumpBack]WC4_NavDismissRewardPopup",
+      "[JumpBack]WC4_NavSelectAccount",
+      "[JumpBack]WC4_NavTapTitleStart",
+      "[JumpBack]WC4_NavCloseRecruitModal",
+      "[JumpBack]WC4_NavCancelConfirmDialog",
+      "[JumpBack]WC4_NavCloseGenericModal",
+      "[JumpBack]WC4_InvasionFindAfterSweep_S5",
+      "WC4_InvasionSlot5_SweepOnlyToAnchorA2",
+      "[JumpBack]WC4_InvasionFindInDomination_S5",
+      "[JumpBack]WC4_InvasionEnterDomination",
+      "WC4_InvasionSlot5_DomAnchorA2",
+      "[JumpBack]WC4_NavClickExitRed",
+      "WC4_InvasionSlot5_DefeatRetryExhausted"
+    ],
+    "focus": {
+      "Node.Action.Succeeded": "开始重试当前入侵关卡（已跳过 5 场，第 1 次重试）..."
+    }
+  },
+  "WC4_InvasionSlot5_SweepOnlyToAnchorA2": {
+    "doc": "首屏存在【入侵扫荡】但未露出第 6 个普通入侵，向下滚动继续查找（S5/A2）",
+    "recognition": "And",
+    "all_of": [
+      {
+        "sub_name": "inv0",
+        "recognition": "TemplateMatch",
+        "template": [
+          "invasion/icon_invasion.png"
+        ],
+        "roi": [
+          -255,
+          0,
+          125,
+          645
+        ],
+        "threshold": 0.78,
+        "order_by": "Vertical",
+        "index": 0
+      },
+      {
+        "recognition": "ColorMatch",
+        "roi": "inv0",
+        "roi_offset": [
+          64,
+          15,
+          65,
+          -10
+        ],
+        "method": 4,
+        "lower": [
+          [
+            0,
+            130,
+            0
+          ]
+        ],
+        "upper": [
+          [
+            115,
+            255,
+            115
+          ]
+        ],
+        "count": 60
+      }
+    ],
+    "box_index": 0,
+    "action": "DoNothing",
+    "pre_delay": 0,
+    "post_delay": 0,
+    "next": [
+      "WC4_InvasionSlot5_DomAnchorA2"
+    ]
+  },
+  "WC4_InvasionSlot5_DomAnchorA2": {
+    "doc": "锚定右上角【部队】图标，开始向下滚动右侧任务栏查找第 6 个普通入侵（S5/A2）",
+    "recognition": "TemplateMatch",
+    "template": [
+      "domination/icon_troops.png"
+    ],
+    "roi": [
+      -340,
+      0,
+      120,
+      90
+    ],
+    "threshold": 0.8,
+    "action": "DoNothing",
+    "pre_delay": 0,
+    "post_delay": 0,
+    "next": [
+      "WC4_InvasionSlot5_DomScroll1_A2"
+    ]
+  },
+  "WC4_InvasionSlot5_SweepOnlyToScroll2_A2": {
+    "doc": "第 1 次滚动后存在【入侵扫荡】但未露出第 6 个普通入侵，继续向下滚动（S5/A2）",
+    "recognition": "And",
+    "all_of": [
+      {
+        "sub_name": "inv0",
+        "recognition": "TemplateMatch",
+        "template": [
+          "invasion/icon_invasion.png"
+        ],
+        "roi": [
+          -255,
+          0,
+          125,
+          645
+        ],
+        "threshold": 0.78,
+        "order_by": "Vertical",
+        "index": 0
+      },
+      {
+        "recognition": "ColorMatch",
+        "roi": "inv0",
+        "roi_offset": [
+          64,
+          15,
+          65,
+          -10
+        ],
+        "method": 4,
+        "lower": [
+          [
+            0,
+            130,
+            0
+          ]
+        ],
+        "upper": [
+          [
+            115,
+            255,
+            115
+          ]
+        ],
+        "count": 60
+      }
+    ],
+    "box_index": 0,
+    "action": "DoNothing",
+    "pre_delay": 0,
+    "post_delay": 0,
+    "next": [
+      "WC4_InvasionSlot5_DomScroll2_A2"
+    ]
+  },
+  "WC4_InvasionSlot5_DomScroll1_A2": {
+    "doc": "适度向上滑动统治右侧任务栏（240px）避免将已跳过项滑出顶边，查找第 6 个入侵（第 1/4 次，S5/A2）",
+    "recognition": "TemplateMatch",
+    "template": [
+      "domination/icon_troops.png"
+    ],
+    "roi": [
+      -340,
+      0,
+      120,
+      90
+    ],
+    "threshold": 0.8,
+    "action": "Swipe",
+    "begin": "WC4_InvasionSlot5_DomAnchorA2",
+    "begin_offset": [
+      185,
+      480,
+      -40,
+      -50
+    ],
+    "end": "WC4_InvasionSlot5_DomAnchorA2",
+    "end_offset": [
+      185,
+      240,
+      -40,
+      -50
+    ],
+    "duration": 500,
+    "end_hold": 180,
+    "pre_delay": 0,
+    "post_delay": 450,
+    "next": [
+      "WC4_InvasionSlot5_DomCheck1_A2"
+    ]
+  },
+  "WC4_InvasionSlot5_DomCheck1_A2": {
+    "doc": "检查第 1 次滚动后的统治右侧任务栏是否存在第 6 个普通入侵（S5/A2）",
+    "action": "DoNothing",
+    "pre_delay": 0,
+    "post_delay": 0,
+    "next": [
+      "WC4_InvasionSlot5_VictoryAfterRetry",
+      "[JumpBack]WC4_InvasionFindAfterSweep_S5",
+      "WC4_InvasionSlot5_SweepOnlyToScroll2_A2",
+      "[JumpBack]WC4_InvasionFindInDomination_S5",
+      "WC4_InvasionSlot5_DomScroll2_A2",
+      "WC4_InvasionSlot5_DefeatRetryExhausted"
+    ]
+  },
+  "WC4_InvasionSlot5_SweepOnlyToScroll3_A2": {
+    "doc": "第 2 次滚动后存在【入侵扫荡】但未露出第 6 个普通入侵，继续向下滚动（S5/A2）",
+    "recognition": "And",
+    "all_of": [
+      {
+        "sub_name": "inv0",
+        "recognition": "TemplateMatch",
+        "template": [
+          "invasion/icon_invasion.png"
+        ],
+        "roi": [
+          -255,
+          0,
+          125,
+          645
+        ],
+        "threshold": 0.78,
+        "order_by": "Vertical",
+        "index": 0
+      },
+      {
+        "recognition": "ColorMatch",
+        "roi": "inv0",
+        "roi_offset": [
+          64,
+          15,
+          65,
+          -10
+        ],
+        "method": 4,
+        "lower": [
+          [
+            0,
+            130,
+            0
+          ]
+        ],
+        "upper": [
+          [
+            115,
+            255,
+            115
+          ]
+        ],
+        "count": 60
+      }
+    ],
+    "box_index": 0,
+    "action": "DoNothing",
+    "pre_delay": 0,
+    "post_delay": 0,
+    "next": [
+      "WC4_InvasionSlot5_DomScroll3_A2"
+    ]
+  },
+  "WC4_InvasionSlot5_DomScroll2_A2": {
+    "doc": "适度向上滑动统治右侧任务栏（240px）避免将已跳过项滑出顶边，查找第 6 个入侵（第 2/4 次，S5/A2）",
+    "recognition": "TemplateMatch",
+    "template": [
+      "domination/icon_troops.png"
+    ],
+    "roi": [
+      -340,
+      0,
+      120,
+      90
+    ],
+    "threshold": 0.8,
+    "action": "Swipe",
+    "begin": "WC4_InvasionSlot5_DomAnchorA2",
+    "begin_offset": [
+      185,
+      480,
+      -40,
+      -50
+    ],
+    "end": "WC4_InvasionSlot5_DomAnchorA2",
+    "end_offset": [
+      185,
+      240,
+      -40,
+      -50
+    ],
+    "duration": 500,
+    "end_hold": 180,
+    "pre_delay": 0,
+    "post_delay": 450,
+    "next": [
+      "WC4_InvasionSlot5_DomCheck2_A2"
+    ]
+  },
+  "WC4_InvasionSlot5_DomCheck2_A2": {
+    "doc": "检查第 2 次滚动后的统治右侧任务栏是否存在第 6 个普通入侵（S5/A2）",
+    "action": "DoNothing",
+    "pre_delay": 0,
+    "post_delay": 0,
+    "next": [
+      "WC4_InvasionSlot5_VictoryAfterRetry",
+      "[JumpBack]WC4_InvasionFindAfterSweep_S5",
+      "WC4_InvasionSlot5_SweepOnlyToScroll3_A2",
+      "[JumpBack]WC4_InvasionFindInDomination_S5",
+      "WC4_InvasionSlot5_DomScroll3_A2",
+      "WC4_InvasionSlot5_DefeatRetryExhausted"
+    ]
+  },
+  "WC4_InvasionSlot5_SweepOnlyToScroll4_A2": {
+    "doc": "第 3 次滚动后存在【入侵扫荡】但未露出第 6 个普通入侵，继续向下滚动（S5/A2）",
+    "recognition": "And",
+    "all_of": [
+      {
+        "sub_name": "inv0",
+        "recognition": "TemplateMatch",
+        "template": [
+          "invasion/icon_invasion.png"
+        ],
+        "roi": [
+          -255,
+          0,
+          125,
+          645
+        ],
+        "threshold": 0.78,
+        "order_by": "Vertical",
+        "index": 0
+      },
+      {
+        "recognition": "ColorMatch",
+        "roi": "inv0",
+        "roi_offset": [
+          64,
+          15,
+          65,
+          -10
+        ],
+        "method": 4,
+        "lower": [
+          [
+            0,
+            130,
+            0
+          ]
+        ],
+        "upper": [
+          [
+            115,
+            255,
+            115
+          ]
+        ],
+        "count": 60
+      }
+    ],
+    "box_index": 0,
+    "action": "DoNothing",
+    "pre_delay": 0,
+    "post_delay": 0,
+    "next": [
+      "WC4_InvasionSlot5_DomScroll4_A2"
+    ]
+  },
+  "WC4_InvasionSlot5_DomScroll3_A2": {
+    "doc": "适度向上滑动统治右侧任务栏（240px）避免将已跳过项滑出顶边，查找第 6 个入侵（第 3/4 次，S5/A2）",
+    "recognition": "TemplateMatch",
+    "template": [
+      "domination/icon_troops.png"
+    ],
+    "roi": [
+      -340,
+      0,
+      120,
+      90
+    ],
+    "threshold": 0.8,
+    "action": "Swipe",
+    "begin": "WC4_InvasionSlot5_DomAnchorA2",
+    "begin_offset": [
+      185,
+      480,
+      -40,
+      -50
+    ],
+    "end": "WC4_InvasionSlot5_DomAnchorA2",
+    "end_offset": [
+      185,
+      240,
+      -40,
+      -50
+    ],
+    "duration": 500,
+    "end_hold": 180,
+    "pre_delay": 0,
+    "post_delay": 450,
+    "next": [
+      "WC4_InvasionSlot5_DomCheck3_A2"
+    ]
+  },
+  "WC4_InvasionSlot5_DomCheck3_A2": {
+    "doc": "检查第 3 次滚动后的统治右侧任务栏是否存在第 6 个普通入侵（S5/A2）",
+    "action": "DoNothing",
+    "pre_delay": 0,
+    "post_delay": 0,
+    "next": [
+      "WC4_InvasionSlot5_VictoryAfterRetry",
+      "[JumpBack]WC4_InvasionFindAfterSweep_S5",
+      "WC4_InvasionSlot5_SweepOnlyToScroll4_A2",
+      "[JumpBack]WC4_InvasionFindInDomination_S5",
+      "WC4_InvasionSlot5_DomScroll4_A2",
+      "WC4_InvasionSlot5_DefeatRetryExhausted"
+    ]
+  },
+  "WC4_InvasionSlot5_DomScroll4_A2": {
+    "doc": "适度向上滑动统治右侧任务栏（240px）避免将已跳过项滑出顶边，查找第 6 个入侵（第 4/4 次，S5/A2）",
+    "recognition": "TemplateMatch",
+    "template": [
+      "domination/icon_troops.png"
+    ],
+    "roi": [
+      -340,
+      0,
+      120,
+      90
+    ],
+    "threshold": 0.8,
+    "action": "Swipe",
+    "begin": "WC4_InvasionSlot5_DomAnchorA2",
+    "begin_offset": [
+      185,
+      480,
+      -40,
+      -50
+    ],
+    "end": "WC4_InvasionSlot5_DomAnchorA2",
+    "end_offset": [
+      185,
+      240,
+      -40,
+      -50
+    ],
+    "duration": 500,
+    "end_hold": 180,
+    "pre_delay": 0,
+    "post_delay": 450,
+    "next": [
+      "WC4_InvasionSlot5_DomCheck4_A2"
+    ]
+  },
+  "WC4_InvasionSlot5_DomCheck4_A2": {
+    "doc": "检查第 4 次滚动后的统治右侧任务栏是否存在第 6 个普通入侵（S5/A2）",
+    "action": "DoNothing",
+    "pre_delay": 0,
+    "post_delay": 0,
+    "next": [
+      "WC4_InvasionSlot5_VictoryAfterRetry",
+      "[JumpBack]WC4_InvasionFindAfterSweep_S5",
+      "WC4_InvasionSweepOnlySkipAllDone",
+      "[JumpBack]WC4_InvasionFindInDomination_S5",
+      "WC4_InvasionSkipAllDone",
+      "WC4_InvasionSlot5_DefeatRetryExhausted"
+    ]
+  },
+  "WC4_InvasionSlot5_Victory": {
+    "doc": "跳过槽位 S5 入侵胜利：点击胜利横幅退出结算并补兵后继续当前槽位下一场",
+    "recognition": "TemplateMatch",
+    "template": [
+      "battle/banner_victory.png"
+    ],
+    "roi": [
+      0,
+      15,
+      0,
+      360
+    ],
+    "threshold": 0.78,
+    "action": "Click",
+    "target": [
+      640,
+      360,
+      40,
+      40
+    ],
+    "post_delay": 2500,
+    "focus": {
+      "Node.Action.Succeeded": "自动入侵胜利（已跳过 5 场），正在返回统治界面..."
+    },
+    "next": [
+      "WC4_InvasionSlot5_PostVictory"
+    ]
+  },
+  "WC4_InvasionSlot5_VictoryAfterRetry": {
+    "doc": "跳过槽位 S5 重试后胜利：点击胜利横幅退出结算并补兵后继续当前槽位下一场",
+    "recognition": "TemplateMatch",
+    "template": [
+      "battle/banner_victory.png"
+    ],
+    "roi": [
+      0,
+      15,
+      0,
+      360
+    ],
+    "threshold": 0.78,
+    "action": "Click",
+    "target": [
+      640,
+      360,
+      40,
+      40
+    ],
+    "post_delay": 2500,
+    "focus": {
+      "Node.Action.Succeeded": "自动入侵重试成功（已跳过 5 场），正在返回统治界面..."
+    },
+    "next": [
+      "WC4_InvasionSlot5_PostVictory"
+    ]
+  },
+  "WC4_InvasionSlot5_PostVictory": {
+    "doc": "S5 胜利后点击结算直至返回统治界面",
+    "action": "DoNothing",
+    "timeout": 30000,
+    "rate_limit": 600,
+    "next": [
+      "WC4_InvasionSlot5_BackToDomination",
+      "WC4_InvasionSlot5_PostVictoryTap"
+    ],
+    "on_error": [
+      "WC4_InvasionSlot5_RecoverFromError",
+      "WC4_InvasionRecoverExhausted"
+    ]
+  },
+  "WC4_InvasionSlot5_PostVictoryTap": {
+    "recognition": "DirectHit",
+    "action": "Click",
+    "target": [
+      640,
+      360,
+      40,
+      40
+    ],
+    "post_delay": 1800,
+    "next": [
+      "WC4_InvasionSlot5_BackToDomination",
+      "WC4_InvasionSlot5_PostVictoryTap2"
+    ]
+  },
+  "WC4_InvasionSlot5_PostVictoryTap2": {
+    "recognition": "DirectHit",
+    "action": "Click",
+    "target": [
+      640,
+      360,
+      40,
+      40
+    ],
+    "post_delay": 1800,
+    "next": [
+      "WC4_InvasionSlot5_BackToDomination",
+      "WC4_InvasionSlot5_PostVictoryTap3"
+    ]
+  },
+  "WC4_InvasionSlot5_PostVictoryTap3": {
+    "recognition": "DirectHit",
+    "action": "Click",
+    "target": [
+      640,
+      360,
+      40,
+      40
+    ],
+    "post_delay": 1800,
+    "next": [
+      "WC4_InvasionSlot5_BackToDomination",
+      "WC4_InvasionSlot5_PostVictoryTap4"
+    ]
+  },
+  "WC4_InvasionSlot5_PostVictoryTap4": {
+    "recognition": "DirectHit",
+    "action": "Click",
+    "target": [
+      640,
+      360,
+      40,
+      40
+    ],
+    "post_delay": 1800,
+    "next": [
+      "WC4_InvasionSlot5_BackToDomination",
+      "WC4_InvasionSlot5_PostVictoryWaitDom"
+    ]
+  },
+  "WC4_InvasionSlot5_PostVictoryWaitDom": {
+    "recognition": "DirectHit",
+    "action": "DoNothing",
+    "pre_delay": 0,
+    "post_delay": 0,
+    "timeout": 6000,
+    "rate_limit": 500,
+    "next": [
+      "WC4_InvasionSlot5_BackToDomination"
+    ],
+    "on_error": [
+      "WC4_InvasionSlot5_RecoverFromError",
+      "WC4_InvasionRecoverExhausted"
+    ]
+  },
+  "WC4_InvasionSlot5_BackToDomination": {
+    "recognition": "TemplateMatch",
+    "template": [
+      "domination/icon_troops.png"
+    ],
+    "roi": [
+      -340,
+      0,
+      120,
+      90
+    ],
+    "threshold": 0.8,
+    "action": "DoNothing",
+    "post_delay": 500,
+    "next": [
+      "WC4_InvasionSlot5_PostBattleReplenish"
+    ]
+  },
+  "WC4_InvasionSlot5_PostBattleReplenish": {
+    "action": "DoNothing",
+    "next": [
+      "WC4_InvasionSlot5_OpenTroops",
+      "WC4_InvasionSlot5_RoundDone"
+    ]
+  },
+  "WC4_InvasionSlot5_OpenTroops": {
+    "recognition": "TemplateMatch",
+    "template": [
+      "domination/icon_troops.png"
+    ],
+    "roi": [
+      -340,
+      0,
+      120,
+      90
+    ],
+    "threshold": 0.8,
+    "action": "Click",
+    "post_delay": 900,
+    "next": [
+      "WC4_InvasionSlot5_VictoryTroopsRun"
+    ]
+  },
+  "WC4_InvasionSlot5_VictoryTroopsRun": {
+    "action": "DoNothing",
+    "pre_delay": 0,
+    "post_delay": 0,
+    "next": [
+      "[JumpBack]WC4_InvasionTroopsAnchor",
+      "WC4_InvasionSlot5_RoundDone"
+    ]
+  },
+  "WC4_InvasionSlot5_RoundDone": {
+    "doc": "S5 单场胜利完成（默认保持跳过计数 5 继续下一场入侵，单场模式可覆盖为 []）",
+    "action": "DoNothing",
+    "pre_delay": 0,
+    "post_delay": 0,
+    "next": [
+      "WC4_InvasionSlot5_Auto"
+    ]
+  },
+  "WC4_InvasionSlot5_DefeatFirst": {
+    "doc": "S5 第 1 次战败：退回统治界面补兵后重试 1 次（直接跳过模式由选项覆盖至 DefeatRetryExhausted）",
+    "recognition": "DirectHit",
+    "action": "Click",
+    "target": [
+      640,
+      360,
+      40,
+      40
+    ],
+    "post_delay": 2200,
+    "focus": {
+      "Node.Action.Succeeded": "当前入侵战败（已跳过 5 场），退回补兵后重试 1 次"
+    },
+    "next": [
+      "WC4_InvasionSlot5_PostDefeatRetry"
+    ]
+  },
+  "WC4_InvasionSlot5_PostDefeatRetry": {
+    "action": "DoNothing",
+    "timeout": 30000,
+    "rate_limit": 600,
+    "next": [
+      "WC4_InvasionSlot5_DefeatRetryBackToDomination",
+      "WC4_InvasionSlot5_DefeatRetryConfirmBtn",
+      "WC4_InvasionSlot5_DefeatRetryTap"
+    ],
+    "on_error": [
+      "WC4_InvasionSlot5_RecoverFromError",
+      "WC4_InvasionRecoverExhausted"
+    ]
+  },
+  "WC4_InvasionSlot5_DefeatRetryConfirmBtn": {
+    "recognition": "TemplateMatch",
+    "template": [
+      "common/btn_confirm.png",
+      "common/btn_confirm_wide.png"
+    ],
+    "roi": [
+      0,
+      390,
+      0,
+      325
+    ],
+    "threshold": 0.78,
+    "action": "Click",
+    "post_delay": 1200,
+    "next": [
+      "WC4_InvasionSlot5_DefeatRetryBackToDomination",
+      "WC4_InvasionSlot5_PostDefeatRetry"
+    ]
+  },
+  "WC4_InvasionSlot5_DefeatRetryTap": {
+    "recognition": "DirectHit",
+    "action": "Click",
+    "target": [
+      640,
+      360,
+      40,
+      40
+    ],
+    "post_delay": 1800,
+    "next": [
+      "WC4_InvasionSlot5_DefeatRetryBackToDomination",
+      "WC4_InvasionSlot5_DefeatRetryConfirmBtn",
+      "WC4_InvasionSlot5_DefeatRetryTap2"
+    ]
+  },
+  "WC4_InvasionSlot5_DefeatRetryTap2": {
+    "recognition": "DirectHit",
+    "action": "Click",
+    "target": [
+      640,
+      360,
+      40,
+      40
+    ],
+    "post_delay": 1800,
+    "next": [
+      "WC4_InvasionSlot5_DefeatRetryBackToDomination",
+      "WC4_InvasionSlot5_DefeatRetryConfirmBtn",
+      "WC4_InvasionSlot5_DefeatRetryTap3"
+    ]
+  },
+  "WC4_InvasionSlot5_DefeatRetryTap3": {
+    "recognition": "DirectHit",
+    "action": "Click",
+    "target": [
+      640,
+      360,
+      40,
+      40
+    ],
+    "post_delay": 1800,
+    "next": [
+      "WC4_InvasionSlot5_DefeatRetryBackToDomination",
+      "WC4_InvasionSlot5_DefeatRetryConfirmBtn",
+      "WC4_InvasionSlot5_DefeatRetryTap4"
+    ]
+  },
+  "WC4_InvasionSlot5_DefeatRetryTap4": {
+    "recognition": "DirectHit",
+    "action": "Click",
+    "target": [
+      640,
+      360,
+      40,
+      40
+    ],
+    "post_delay": 1800,
+    "next": [
+      "WC4_InvasionSlot5_DefeatRetryBackToDomination",
+      "WC4_InvasionSlot5_DefeatRetryConfirmBtn",
+      "WC4_InvasionSlot5_DefeatRetryWaitDom"
+    ]
+  },
+  "WC4_InvasionSlot5_DefeatRetryWaitDom": {
+    "recognition": "DirectHit",
+    "action": "DoNothing",
+    "pre_delay": 0,
+    "post_delay": 0,
+    "timeout": 6000,
+    "rate_limit": 500,
+    "next": [
+      "WC4_InvasionSlot5_DefeatRetryBackToDomination",
+      "WC4_InvasionSlot5_DefeatRetryConfirmBtn"
+    ],
+    "on_error": [
+      "WC4_InvasionSlot5_RecoverFromError",
+      "WC4_InvasionRecoverExhausted"
+    ]
+  },
+  "WC4_InvasionSlot5_DefeatRetryBackToDomination": {
+    "recognition": "TemplateMatch",
+    "template": [
+      "domination/icon_troops.png"
+    ],
+    "roi": [
+      -340,
+      0,
+      120,
+      90
+    ],
+    "threshold": 0.8,
+    "action": "DoNothing",
+    "post_delay": 500,
+    "next": [
+      "WC4_InvasionSlot5_DefeatRetryReplenish"
+    ]
+  },
+  "WC4_InvasionSlot5_DefeatRetryReplenish": {
+    "action": "DoNothing",
+    "next": [
+      "WC4_InvasionSlot5_DefeatRetryOpenTroops",
+      "WC4_InvasionSlot5_Attempt2"
+    ]
+  },
+  "WC4_InvasionSlot5_DefeatRetryOpenTroops": {
+    "recognition": "TemplateMatch",
+    "template": [
+      "domination/icon_troops.png"
+    ],
+    "roi": [
+      -340,
+      0,
+      120,
+      90
+    ],
+    "threshold": 0.8,
+    "action": "Click",
+    "post_delay": 900,
+    "next": [
+      "WC4_InvasionSlot5_DefeatRetryTroopsRun"
+    ]
+  },
+  "WC4_InvasionSlot5_DefeatRetryTroopsRun": {
+    "action": "DoNothing",
+    "pre_delay": 0,
+    "post_delay": 0,
+    "next": [
+      "[JumpBack]WC4_InvasionTroopsAnchor",
+      "WC4_InvasionSlot5_Attempt2"
+    ]
+  },
+  "WC4_InvasionSlot5_DefeatRetryExhausted": {
+    "doc": "S5 最终战败：退回统治界面并补兵后跳转至下一跳过槽位",
+    "recognition": "DirectHit",
+    "action": "Click",
+    "target": [
+      640,
+      360,
+      40,
+      40
+    ],
+    "post_delay": 2200,
+    "focus": {
+      "Node.Action.Succeeded": "当前入侵失败（累计 6 场），退回补兵准备跳过..."
+    },
+    "next": [
+      "WC4_InvasionSlot5_PostDefeatStop"
+    ]
+  },
+  "WC4_InvasionSlot5_PostDefeatStop": {
+    "action": "DoNothing",
+    "timeout": 30000,
+    "rate_limit": 600,
+    "next": [
+      "WC4_InvasionSlot5_DefeatStopBackToDomination",
+      "WC4_InvasionSlot5_DefeatStopConfirmBtn",
+      "WC4_InvasionSlot5_DefeatStopTap"
+    ],
+    "on_error": [
+      "WC4_InvasionSlot5_DefeatStop"
+    ]
+  },
+  "WC4_InvasionSlot5_DefeatStopConfirmBtn": {
+    "recognition": "TemplateMatch",
+    "template": [
+      "common/btn_confirm.png",
+      "common/btn_confirm_wide.png"
+    ],
+    "roi": [
+      0,
+      390,
+      0,
+      325
+    ],
+    "threshold": 0.78,
+    "action": "Click",
+    "post_delay": 1200,
+    "next": [
+      "WC4_InvasionSlot5_DefeatStopBackToDomination",
+      "WC4_InvasionSlot5_PostDefeatStop"
+    ]
+  },
+  "WC4_InvasionSlot5_DefeatStopTap": {
+    "recognition": "DirectHit",
+    "action": "Click",
+    "target": [
+      640,
+      360,
+      40,
+      40
+    ],
+    "post_delay": 1800,
+    "next": [
+      "WC4_InvasionSlot5_DefeatStopBackToDomination",
+      "WC4_InvasionSlot5_DefeatStopConfirmBtn",
+      "WC4_InvasionSlot5_DefeatStopTap2"
+    ]
+  },
+  "WC4_InvasionSlot5_DefeatStopTap2": {
+    "recognition": "DirectHit",
+    "action": "Click",
+    "target": [
+      640,
+      360,
+      40,
+      40
+    ],
+    "post_delay": 1800,
+    "next": [
+      "WC4_InvasionSlot5_DefeatStopBackToDomination",
+      "WC4_InvasionSlot5_DefeatStopConfirmBtn",
+      "WC4_InvasionSlot5_DefeatStopTap3"
+    ]
+  },
+  "WC4_InvasionSlot5_DefeatStopTap3": {
+    "recognition": "DirectHit",
+    "action": "Click",
+    "target": [
+      640,
+      360,
+      40,
+      40
+    ],
+    "post_delay": 1800,
+    "next": [
+      "WC4_InvasionSlot5_DefeatStopBackToDomination",
+      "WC4_InvasionSlot5_DefeatStopConfirmBtn",
+      "WC4_InvasionSlot5_DefeatStopTap4"
+    ]
+  },
+  "WC4_InvasionSlot5_DefeatStopTap4": {
+    "recognition": "DirectHit",
+    "action": "Click",
+    "target": [
+      640,
+      360,
+      40,
+      40
+    ],
+    "post_delay": 1800,
+    "next": [
+      "WC4_InvasionSlot5_DefeatStopBackToDomination",
+      "WC4_InvasionSlot5_DefeatStopConfirmBtn",
+      "WC4_InvasionSlot5_DefeatStopWaitDom"
+    ]
+  },
+  "WC4_InvasionSlot5_DefeatStopWaitDom": {
+    "recognition": "DirectHit",
+    "action": "DoNothing",
+    "pre_delay": 0,
+    "post_delay": 0,
+    "timeout": 6000,
+    "rate_limit": 500,
+    "next": [
+      "WC4_InvasionSlot5_DefeatStopBackToDomination",
+      "WC4_InvasionSlot5_DefeatStopConfirmBtn"
+    ],
+    "on_error": [
+      "WC4_InvasionSlot5_DefeatStop"
+    ]
+  },
+  "WC4_InvasionSlot5_DefeatStopBackToDomination": {
+    "recognition": "TemplateMatch",
+    "template": [
+      "domination/icon_troops.png"
+    ],
+    "roi": [
+      -340,
+      0,
+      120,
+      90
+    ],
+    "threshold": 0.8,
+    "action": "DoNothing",
+    "post_delay": 500,
+    "next": [
+      "WC4_InvasionSlot5_DefeatStopReplenish"
+    ]
+  },
+  "WC4_InvasionSlot5_DefeatStopReplenish": {
+    "action": "DoNothing",
+    "next": [
+      "WC4_InvasionSlot5_DefeatStopOpenTroops",
+      "WC4_InvasionSlot5_DefeatStop"
+    ]
+  },
+  "WC4_InvasionSlot5_DefeatStopOpenTroops": {
+    "recognition": "TemplateMatch",
+    "template": [
+      "domination/icon_troops.png"
+    ],
+    "roi": [
+      -340,
+      0,
+      120,
+      90
+    ],
+    "threshold": 0.8,
+    "action": "Click",
+    "post_delay": 900,
+    "next": [
+      "WC4_InvasionSlot5_DefeatStopTroopsRun"
+    ]
+  },
+  "WC4_InvasionSlot5_DefeatStopTroopsRun": {
+    "action": "DoNothing",
+    "pre_delay": 0,
+    "post_delay": 0,
+    "next": [
+      "[JumpBack]WC4_InvasionTroopsAnchor",
+      "WC4_InvasionSlot5_DefeatStop"
+    ]
+  },
+  "WC4_InvasionSlot5_DefeatStop": {
+    "doc": "S5 失败处理出口（跳过模式下自动前进至下一跳过槽位）",
+    "recognition": "DirectHit",
+    "action": "DoNothing",
+    "pre_delay": 0,
+    "post_delay": 0,
+    "focus": {
+      "Node.Action.Succeeded": "累计已跳过 6 场失败入侵达到上限，自动入侵安全停止"
+    },
+    "next": []
+  },
+  "WC4_InvasionSlot5_RecoverFromError": {
+    "doc": "S5 异常闪退自愈：重启游戏并回到当前跳过槽位 S5 续跑（最多 3 次）",
+    "recognition": "DirectHit",
+    "action": "StartApp",
+    "package": "com.easytech.wc4.android",
+    "pre_delay": 0,
+    "post_delay": 4000,
+    "max_hit": 3,
+    "focus": {
+      "Node.Action.Succeeded": "检测到自动入侵异常超时或闪退，正在重启游戏并从当前进度（已跳过 5 场）续跑..."
+    },
+    "next": [
+      "WC4_InvasionSlot5_Auto"
+    ]
   }
 }

@@ -35,7 +35,7 @@
   "task.daily.label": "日常收菜",
   "task.daily.desc": "进入统治自动领取奇观奖励、收完 00:00:00 派遣奖励并一键自动派遣空闲绿色任务，可多选额外领取商店每日免费礼包、每日任务/精英战令、成就及战争与挑战征服通行证奖励。",
   "task.invasion.label": "自动入侵",
-  "task.invasion.desc": "自动扫描统治界面的入侵关卡，按兵种部署最高级部队、识别头像自动上对应兵种将领，并开启 AI 自动战斗与加速直至结算，支持战后自动补兵与失败自动重试 1 次。",
+  "task.invasion.desc": "自动扫描统治界面的入侵关卡，按兵种部署最高级部队、识别头像自动上对应兵种将领，并开启 AI 自动战斗与加速直至结算，支持战后自动补兵与失败自动跳过打下一场（或重试 1 次）。",
   "task.probe.label": "战场局势探测",
   "task.probe.desc": "调试任务：识别当前是否处于战场界面，并检测敌我单位标记与 HUD 状态（已安装 OCR 模型时自动附带回合与资源识别）。",
   "task.scan_generals.label": "识别已有将领",
@@ -90,6 +90,8 @@
 
   "opt.invasion_replenish.label": "战后自动补兵",
   "opt.invasion_fail.label": "入侵失败处理",
+  "opt.invasion_fail.skip": "失败后跳过打下一场",
+  "opt.invasion_fail.retry_then_skip": "重试1次后跳过打下一场",
   "opt.invasion_fail.retry": "失败后重试1次",
   "opt.invasion_fail.stop": "失败后直接停止",
 

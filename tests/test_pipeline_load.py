@@ -2406,6 +2406,245 @@ def test_multi_account_selection_startup_and_nav(zh_resource) -> None:
         assert "多账号登录选择" in iface["option"]
 
 
+def test_invasion_skip_on_defeat_advances_to_next(zh_resource) -> None:
+    """Verify auto-invasion skips failing invasions to clear subsequent ones (direct skip, retry-then-skip, scroll, single-mode)."""
+    import cv2
+    import numpy as np
+    from maa.controller import CustomController
+    from maa.tasker import Tasker
+
+    img_root = PROJECT_ROOT / "assets" / "resource" / "base" / "image"
+
+    def _imread(rel: str) -> np.ndarray:
+        return cv2.imdecode(np.fromfile(str(img_root / rel), dtype=np.uint8), cv2.IMREAD_COLOR)
+
+    tpl_troops = _imread("domination/icon_troops.png")
+    tpl_inv = _imread("invasion/icon_invasion.png")
+    tpl_victory = _imread("battle/banner_victory.png")
+    tpl_defeat = _imread("battle/banner_failure.png")
+
+    def _paste(canvas: np.ndarray, tpl: np.ndarray, x: int, y: int) -> None:
+        th, tw = tpl.shape[:2]
+        canvas[y : y + th, x : x + tw] = tpl
+
+    def _render_dom(items: list[tuple[str, str, int]], width: int = 1280) -> np.ndarray:
+        """items: list of (item_id, 'sweep'|'normal', y_top)."""
+        canvas = np.full((720, width, 3), 24, dtype=np.uint8)
+        _paste(canvas, tpl_troops, width - 318, 12)
+        canvas[0:640, width - 250 : width] = (52, 38, 28)
+        for _iid, kind, y0 in items:
+            if y0 < 0 or y0 + tpl_inv.shape[0] > 645:
+                continue
+            ix = width - 218
+            _paste(canvas, tpl_inv, ix, y0)
+            if kind == "sweep":
+                cv2.rectangle(canvas, (ix + 82, y0 + 30), (ix + 142, y0 + 42), (70, 195, 75), -1)
+        return canvas
+
+    frame_victory = np.full((720, 1280, 3), 24, dtype=np.uint8)
+    _paste(frame_victory, tpl_victory, 360, 80)
+    frame_defeat = np.full((720, 1280, 3), 24, dtype=np.uint8)
+    _paste(frame_defeat, tpl_defeat, 314, 320)
+
+    class _MultiInvCtrl(CustomController):
+        """Simulates a vertical Domination sidebar with real scroll offset and per-invasion outcomes."""
+
+        def __init__(
+            self,
+            entries: list[tuple[str, str, list[str]]],
+            *,
+            start_y: int = 100,
+            row_step: int = 105,
+        ) -> None:
+            super().__init__()
+            # Each entry: [id, kind ('sweep'|'normal'), remaining_outcomes_list]
+            self.entries: list[list[Any]] = [[eid, kind, list(outs)] for eid, kind, outs in entries]
+            self.start_y = start_y
+            self.row_step = row_step
+            self.scroll_y = 0
+            self.active_id: str | None = None
+            self.outcome_frame: np.ndarray | None = None
+            self.played: list[str] = []
+            self.won: list[str] = []
+            self._dx = 0
+            self._dy = 0
+            self._moved = False
+
+        def connect(self) -> bool:
+            return True
+
+        def request_uuid(self) -> str:
+            return "sim-invasion-skip"
+
+        def _visible_rows(self) -> list[tuple[str, str, int]]:
+            rows = []
+            for idx, (eid, kind, _) in enumerate(self.entries):
+                y0 = self.start_y + idx * self.row_step - self.scroll_y
+                if 0 <= y0 and y0 + tpl_inv.shape[0] <= 645:
+                    rows.append((eid, kind, y0))
+            return rows
+
+        def screencap(self) -> np.ndarray:
+            if self.outcome_frame is not None:
+                return self.outcome_frame
+            return _render_dom(self._visible_rows())
+
+        def touch_down(self, contact: int, x: int, y: int, pressure: int) -> bool:
+            self._dx, self._dy = x, y
+            self._moved = False
+            return True
+
+        def touch_move(self, contact: int, x: int, y: int, pressure: int) -> bool:
+            if abs(y - self._dy) > 40 or abs(x - self._dx) > 40:
+                self._moved = True
+                self._last_y = y
+            return True
+
+        def touch_up(self, contact: int) -> bool:
+            if self._moved:
+                delta = max(0, self._dy - getattr(self, "_last_y", self._dy))
+                max_scroll = max(0, self.start_y + len(self.entries) * self.row_step - 620)
+                self.scroll_y = min(max_scroll, self.scroll_y + delta)
+                return True
+            return self.click(self._dx, self._dy)
+
+        def click(self, x: int, y: int) -> bool:
+            if self.outcome_frame is not None:
+                if self.outcome_frame is frame_victory and self.active_id is not None:
+                    self.won.append(self.active_id)
+                    self.entries = [e for e in self.entries if e[0] != self.active_id]
+                self.outcome_frame = None
+                self.active_id = None
+                self.scroll_y = 0
+                return True
+            for eid, kind, y0 in self._visible_rows():
+                if y0 <= y <= y0 + tpl_inv.shape[0]:
+                    if kind == "normal":
+                        self.played.append(eid)
+                        self.active_id = eid
+                        entry = next(e for e in self.entries if e[0] == eid)
+                        outcome = entry[2].pop(0) if entry[2] else "defeat"
+                        self.outcome_frame = frame_victory if outcome == "victory" else frame_defeat
+                    break
+            return True
+
+    iface = json.loads((PROJECT_ROOT / "assets" / "interface.json").read_text(encoding="utf-8"))
+    fail_cases = {c["name"]: c["pipeline_override"] for c in iface["option"]["入侵失败处理"]["cases"]}
+    mode_cases = {c["name"]: c["pipeline_override"] for c in iface["option"]["入侵执行模式"]["cases"]}
+    rep_cases = {c["name"]: c["pipeline_override"] for c in iface["option"]["战后自动补兵"]["cases"]}
+    assert iface["option"]["入侵失败处理"]["default_case"] == "失败后跳过打下一场"
+
+    def _build_override(*option_overrides: dict[str, dict[str, Any]]) -> dict[str, dict[str, Any]]:
+        extra: dict[str, dict[str, Any]] = {
+            "WC4_InvasionFindAfterSweep": {"next": ["WC4_InvasionBattleLoop"]},
+            "WC4_InvasionFindInDomination": {"next": ["WC4_InvasionBattleLoop"]},
+        }
+        for k in range(1, 6):
+            extra[f"WC4_InvasionFindAfterSweep_S{k}"] = {"next": ["WC4_InvasionBattleLoop"]}
+            extra[f"WC4_InvasionFindInDomination_S{k}"] = {"next": ["WC4_InvasionBattleLoop"]}
+        for ov in option_overrides:
+            for node_name, cfg in ov.items():
+                extra[node_name] = {**extra.get(node_name, {}), **cfg}
+        merged = _zero_delay_override(zh_resource, extra=extra, prefixes=("WC4_Invasion", "WC4_Nav"))
+        for n in list(merged):
+            if "DomScroll" in n:
+                merged[n] = {**merged[n], "duration": 50, "end_hold": 0}
+        return merged
+
+    # Case 1: '失败后跳过打下一场' with Sweep + [Inv0(fail), Inv1(win), Inv2(fail), Inv3(win)]
+    # Must skip Inv0 & Inv2 immediately (0 retries), win Inv1 & Inv3, and terminate cleanly!
+    ctrl1 = _MultiInvCtrl(
+        [
+            ("sweep", "sweep", []),
+            ("inv0", "normal", ["defeat", "defeat"]),
+            ("inv1", "normal", ["victory"]),
+            ("inv2", "normal", ["defeat", "defeat"]),
+            ("inv3", "normal", ["victory"]),
+        ],
+        start_y=100,
+    )
+    assert ctrl1.post_connection().wait().succeeded
+    t1 = Tasker()
+    assert t1.bind(zh_resource, ctrl1)
+    j1 = t1.post_task("WC4_InvasionAuto", _build_override(fail_cases["失败后跳过打下一场"], rep_cases["关闭"])).wait()
+    assert j1.succeeded
+    n1 = [n.name for n in j1.get().nodes]
+    assert ctrl1.played == ["inv0", "inv1", "inv2", "inv3"]
+    assert ctrl1.won == ["inv1", "inv3"]
+    assert n1[-1] == "WC4_InvasionSkipAllDone"
+
+    # Case 2: '重试1次后跳过打下一场' with [Inv0(fail, fail), Inv1(win), Inv2(fail, win)]
+    # Inv0 retries once then skips; Inv1 wins; Inv2 fails once then wins on retry!
+    ctrl2 = _MultiInvCtrl(
+        [
+            ("inv0", "normal", ["defeat", "defeat"]),
+            ("inv1", "normal", ["victory"]),
+            ("inv2", "normal", ["defeat", "victory"]),
+        ],
+        start_y=120,
+    )
+    assert ctrl2.post_connection().wait().succeeded
+    t2 = Tasker()
+    assert t2.bind(zh_resource, ctrl2)
+    j2 = t2.post_task("WC4_InvasionAuto", _build_override(fail_cases["重试1次后跳过打下一场"], rep_cases["关闭"])).wait()
+    assert j2.succeeded
+    n2 = [n.name for n in j2.get().nodes]
+    assert ctrl2.played == ["inv0", "inv0", "inv1", "inv2", "inv2"]
+    assert ctrl2.won == ["inv1", "inv2"]
+    assert n2[-1] == "WC4_InvasionSkipAllDone"
+
+    # Case 3: Below-fold scrolling after skipping Inv0 (Sweep at y=430, Inv0 at y=535, Inv1 below fold at y=640)
+    ctrl3 = _MultiInvCtrl(
+        [
+            ("sweep", "sweep", []),
+            ("inv0", "normal", ["defeat"]),
+            ("inv1", "normal", ["victory"]),
+        ],
+        start_y=430,
+    )
+    assert ctrl3.post_connection().wait().succeeded
+    t3 = Tasker()
+    assert t3.bind(zh_resource, ctrl3)
+    j3 = t3.post_task("WC4_InvasionAuto", _build_override(fail_cases["失败后跳过打下一场"], rep_cases["关闭"])).wait()
+    assert j3.succeeded
+    n3 = [n.name for n in j3.get().nodes]
+    assert ctrl3.played == ["inv0", "inv1"]
+    assert ctrl3.won == ["inv1"]
+    assert "WC4_InvasionSlot1_DomScroll1_A1" in n3
+    assert n3[-1] == "WC4_InvasionSkipAllDone"
+
+    # Case 4: '仅打完当前一场' + '失败后跳过打下一场' -> skips Inv0, wins Inv1, stops before Inv2!
+    ctrl4 = _MultiInvCtrl(
+        [
+            ("inv0", "normal", ["defeat"]),
+            ("inv1", "normal", ["victory"]),
+            ("inv2", "normal", ["victory"]),
+        ],
+        start_y=120,
+    )
+    assert ctrl4.post_connection().wait().succeeded
+    t4 = Tasker()
+    assert t4.bind(zh_resource, ctrl4)
+    j4 = t4.post_task(
+        "WC4_InvasionAuto",
+        _build_override(fail_cases["失败后跳过打下一场"], mode_cases["仅打完当前一场"], rep_cases["关闭"]),
+    ).wait()
+    assert j4.succeeded
+    assert ctrl4.played == ["inv0", "inv1"]
+    assert ctrl4.won == ["inv1"]
+
+    # Case 5: Single failing invasion with no others -> skips to Slot1, finds no next invasion, stops cleanly
+    ctrl5 = _MultiInvCtrl([("inv0", "normal", ["defeat"])], start_y=120)
+    assert ctrl5.post_connection().wait().succeeded
+    t5 = Tasker()
+    assert t5.bind(zh_resource, ctrl5)
+    j5 = t5.post_task("WC4_InvasionAuto", _build_override(fail_cases["失败后跳过打下一场"], rep_cases["关闭"])).wait()
+    assert j5.succeeded
+    assert ctrl5.played == ["inv0"]
+    assert [n.name for n in j5.get().nodes][-1] == "WC4_InvasionSkipAllDone"
+
+
+
 
 
 

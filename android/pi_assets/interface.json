@@ -92,7 +92,7 @@
           "option": {
             "入侵执行模式": "连续清空全部入侵",
             "战后自动补兵": "开启",
-            "入侵失败处理": "失败后重试1次"
+            "入侵失败处理": "失败后跳过打下一场"
           }
         }
       ]
@@ -620,6 +620,21 @@
           "label": "$opt.invasion_mode.single",
           "pipeline_override": {
             "WC4_InvasionRoundDone": {
+              "next": []
+            },
+            "WC4_InvasionSlot1_RoundDone": {
+              "next": []
+            },
+            "WC4_InvasionSlot2_RoundDone": {
+              "next": []
+            },
+            "WC4_InvasionSlot3_RoundDone": {
+              "next": []
+            },
+            "WC4_InvasionSlot4_RoundDone": {
+              "next": []
+            },
+            "WC4_InvasionSlot5_RoundDone": {
               "next": []
             }
           }
@@ -1685,6 +1700,96 @@
                 "WC4_InvasionDefeatStopOpenTroops",
                 "WC4_InvasionDefeatStop"
               ]
+            },
+            "WC4_InvasionSlot1_PostBattleReplenish": {
+              "next": [
+                "WC4_InvasionSlot1_OpenTroops",
+                "WC4_InvasionSlot1_RoundDone"
+              ]
+            },
+            "WC4_InvasionSlot1_DefeatRetryReplenish": {
+              "next": [
+                "WC4_InvasionSlot1_DefeatRetryOpenTroops",
+                "WC4_InvasionSlot1_Attempt2"
+              ]
+            },
+            "WC4_InvasionSlot1_DefeatStopReplenish": {
+              "next": [
+                "WC4_InvasionSlot1_DefeatStopOpenTroops",
+                "WC4_InvasionSlot1_DefeatStop"
+              ]
+            },
+            "WC4_InvasionSlot2_PostBattleReplenish": {
+              "next": [
+                "WC4_InvasionSlot2_OpenTroops",
+                "WC4_InvasionSlot2_RoundDone"
+              ]
+            },
+            "WC4_InvasionSlot2_DefeatRetryReplenish": {
+              "next": [
+                "WC4_InvasionSlot2_DefeatRetryOpenTroops",
+                "WC4_InvasionSlot2_Attempt2"
+              ]
+            },
+            "WC4_InvasionSlot2_DefeatStopReplenish": {
+              "next": [
+                "WC4_InvasionSlot2_DefeatStopOpenTroops",
+                "WC4_InvasionSlot2_DefeatStop"
+              ]
+            },
+            "WC4_InvasionSlot3_PostBattleReplenish": {
+              "next": [
+                "WC4_InvasionSlot3_OpenTroops",
+                "WC4_InvasionSlot3_RoundDone"
+              ]
+            },
+            "WC4_InvasionSlot3_DefeatRetryReplenish": {
+              "next": [
+                "WC4_InvasionSlot3_DefeatRetryOpenTroops",
+                "WC4_InvasionSlot3_Attempt2"
+              ]
+            },
+            "WC4_InvasionSlot3_DefeatStopReplenish": {
+              "next": [
+                "WC4_InvasionSlot3_DefeatStopOpenTroops",
+                "WC4_InvasionSlot3_DefeatStop"
+              ]
+            },
+            "WC4_InvasionSlot4_PostBattleReplenish": {
+              "next": [
+                "WC4_InvasionSlot4_OpenTroops",
+                "WC4_InvasionSlot4_RoundDone"
+              ]
+            },
+            "WC4_InvasionSlot4_DefeatRetryReplenish": {
+              "next": [
+                "WC4_InvasionSlot4_DefeatRetryOpenTroops",
+                "WC4_InvasionSlot4_Attempt2"
+              ]
+            },
+            "WC4_InvasionSlot4_DefeatStopReplenish": {
+              "next": [
+                "WC4_InvasionSlot4_DefeatStopOpenTroops",
+                "WC4_InvasionSlot4_DefeatStop"
+              ]
+            },
+            "WC4_InvasionSlot5_PostBattleReplenish": {
+              "next": [
+                "WC4_InvasionSlot5_OpenTroops",
+                "WC4_InvasionSlot5_RoundDone"
+              ]
+            },
+            "WC4_InvasionSlot5_DefeatRetryReplenish": {
+              "next": [
+                "WC4_InvasionSlot5_DefeatRetryOpenTroops",
+                "WC4_InvasionSlot5_Attempt2"
+              ]
+            },
+            "WC4_InvasionSlot5_DefeatStopReplenish": {
+              "next": [
+                "WC4_InvasionSlot5_DefeatStopOpenTroops",
+                "WC4_InvasionSlot5_DefeatStop"
+              ]
             }
           }
         },
@@ -1706,6 +1811,81 @@
               "next": [
                 "WC4_InvasionDefeatStop"
               ]
+            },
+            "WC4_InvasionSlot1_PostBattleReplenish": {
+              "next": [
+                "WC4_InvasionSlot1_RoundDone"
+              ]
+            },
+            "WC4_InvasionSlot1_DefeatRetryReplenish": {
+              "next": [
+                "WC4_InvasionSlot1_Attempt2"
+              ]
+            },
+            "WC4_InvasionSlot1_DefeatStopReplenish": {
+              "next": [
+                "WC4_InvasionSlot1_DefeatStop"
+              ]
+            },
+            "WC4_InvasionSlot2_PostBattleReplenish": {
+              "next": [
+                "WC4_InvasionSlot2_RoundDone"
+              ]
+            },
+            "WC4_InvasionSlot2_DefeatRetryReplenish": {
+              "next": [
+                "WC4_InvasionSlot2_Attempt2"
+              ]
+            },
+            "WC4_InvasionSlot2_DefeatStopReplenish": {
+              "next": [
+                "WC4_InvasionSlot2_DefeatStop"
+              ]
+            },
+            "WC4_InvasionSlot3_PostBattleReplenish": {
+              "next": [
+                "WC4_InvasionSlot3_RoundDone"
+              ]
+            },
+            "WC4_InvasionSlot3_DefeatRetryReplenish": {
+              "next": [
+                "WC4_InvasionSlot3_Attempt2"
+              ]
+            },
+            "WC4_InvasionSlot3_DefeatStopReplenish": {
+              "next": [
+                "WC4_InvasionSlot3_DefeatStop"
+              ]
+            },
+            "WC4_InvasionSlot4_PostBattleReplenish": {
+              "next": [
+                "WC4_InvasionSlot4_RoundDone"
+              ]
+            },
+            "WC4_InvasionSlot4_DefeatRetryReplenish": {
+              "next": [
+                "WC4_InvasionSlot4_Attempt2"
+              ]
+            },
+            "WC4_InvasionSlot4_DefeatStopReplenish": {
+              "next": [
+                "WC4_InvasionSlot4_DefeatStop"
+              ]
+            },
+            "WC4_InvasionSlot5_PostBattleReplenish": {
+              "next": [
+                "WC4_InvasionSlot5_RoundDone"
+              ]
+            },
+            "WC4_InvasionSlot5_DefeatRetryReplenish": {
+              "next": [
+                "WC4_InvasionSlot5_Attempt2"
+              ]
+            },
+            "WC4_InvasionSlot5_DefeatStopReplenish": {
+              "next": [
+                "WC4_InvasionSlot5_DefeatStop"
+              ]
             }
           }
         }
@@ -1713,8 +1893,102 @@
     },
     "入侵失败处理": {
       "label": "$opt.invasion_fail.label",
-      "default_case": "失败后重试1次",
+      "default_case": "失败后跳过打下一场",
       "cases": [
+        {
+          "name": "失败后跳过打下一场",
+          "label": "$opt.invasion_fail.skip",
+          "pipeline_override": {
+            "WC4_InvasionDefeatFirst": {
+              "action": "DoNothing",
+              "pre_delay": 0,
+              "post_delay": 0,
+              "focus": {
+                "Node.Action.Succeeded": "本场入侵失败，跳过不重试，退回补兵后继续攻打下一场入侵..."
+              },
+              "next": [
+                "WC4_InvasionDefeatRetryExhausted"
+              ]
+            },
+            "WC4_InvasionDefeatStop": {
+              "focus": {
+                "Node.Action.Succeeded": "当前入侵失败，已跳过（累计跳过 1 场），继续攻打下一场入侵..."
+              },
+              "next": [
+                "WC4_InvasionSlot1_Auto"
+              ]
+            },
+            "WC4_InvasionSlot1_DefeatFirst": {
+              "action": "DoNothing",
+              "pre_delay": 0,
+              "post_delay": 0,
+              "focus": {
+                "Node.Action.Succeeded": "当前入侵失败（累计 2 场），跳过不重试，准备继续下一场..."
+              },
+              "next": [
+                "WC4_InvasionSlot1_DefeatRetryExhausted"
+              ]
+            },
+            "WC4_InvasionSlot2_DefeatFirst": {
+              "action": "DoNothing",
+              "pre_delay": 0,
+              "post_delay": 0,
+              "focus": {
+                "Node.Action.Succeeded": "当前入侵失败（累计 3 场），跳过不重试，准备继续下一场..."
+              },
+              "next": [
+                "WC4_InvasionSlot2_DefeatRetryExhausted"
+              ]
+            },
+            "WC4_InvasionSlot3_DefeatFirst": {
+              "action": "DoNothing",
+              "pre_delay": 0,
+              "post_delay": 0,
+              "focus": {
+                "Node.Action.Succeeded": "当前入侵失败（累计 4 场），跳过不重试，准备继续下一场..."
+              },
+              "next": [
+                "WC4_InvasionSlot3_DefeatRetryExhausted"
+              ]
+            },
+            "WC4_InvasionSlot4_DefeatFirst": {
+              "action": "DoNothing",
+              "pre_delay": 0,
+              "post_delay": 0,
+              "focus": {
+                "Node.Action.Succeeded": "当前入侵失败（累计 5 场），跳过不重试，准备继续下一场..."
+              },
+              "next": [
+                "WC4_InvasionSlot4_DefeatRetryExhausted"
+              ]
+            },
+            "WC4_InvasionSlot5_DefeatFirst": {
+              "action": "DoNothing",
+              "pre_delay": 0,
+              "post_delay": 0,
+              "focus": {
+                "Node.Action.Succeeded": "当前入侵失败（累计 6 场），跳过不重试，准备继续下一场..."
+              },
+              "next": [
+                "WC4_InvasionSlot5_DefeatRetryExhausted"
+              ]
+            }
+          }
+        },
+        {
+          "name": "重试1次后跳过打下一场",
+          "label": "$opt.invasion_fail.retry_then_skip",
+          "pipeline_override": {
+            "WC4_InvasionDefeatStop": {
+              "focus": {
+                "Node.Action.Succeeded": "当前入侵重试后仍失败，已跳过（累计跳过 1 场），继续攻打下一场入侵..."
+              },
+              "next": [
+                "WC4_InvasionSlot1_Auto"
+              ]
+            }
+          }
+        },
         {
           "name": "失败后重试1次",
           "label": "$opt.invasion_fail.retry",
