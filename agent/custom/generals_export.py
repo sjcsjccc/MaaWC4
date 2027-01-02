@@ -28,10 +28,25 @@ ROSTER_CANDIDATES = [
 ]
 
 
+_ROSTER_CACHE: dict[Path, tuple[int, int, list[dict[str, Any]]]] = {}
+
+
 def load_roster() -> list[dict[str, Any]]:
     for path in ROSTER_CANDIDATES:
         if path.exists():
-            return json.loads(path.read_text(encoding="utf-8"))
+            try:
+                resolved = path.resolve()
+                st = resolved.stat()
+                cached = _ROSTER_CACHE.get(resolved)
+                if cached is not None and cached[0] == st.st_mtime_ns and cached[1] == st.st_size:
+                    return cached[2]
+            except OSError:
+                resolved = path
+                st = None
+            data = json.loads(path.read_text(encoding="utf-8"))
+            if st is not None:
+                _ROSTER_CACHE[resolved] = (st.st_mtime_ns, st.st_size, data)
+            return data
     return []
 
 

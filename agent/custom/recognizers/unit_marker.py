@@ -28,6 +28,15 @@ FACTION_HSV_RANGES: dict[str, list[tuple[tuple[int, int, int], tuple[int, int, i
     ],
 }
 
+_FACTION_HSV_ARRAYS: dict[str, tuple[tuple[np.ndarray, np.ndarray], ...]] = {
+    faction: tuple(
+        (np.array(lower, dtype=np.uint8), np.array(upper, dtype=np.uint8))
+        for lower, upper in bounds
+    )
+    for faction, bounds in FACTION_HSV_RANGES.items()
+}
+_MORPH_KERNEL = cv2.getStructuringElement(cv2.MORPH_ELLIPSE, (3, 3))
+
 
 @dataclass(frozen=True)
 class DetectedMarker:
@@ -45,22 +54,11 @@ class DetectedMarker:
         }
 
 
-def detect_unit_markers(
-    image: np.ndarray,
-    faction: str = "enemy",
-    roi: tuple[int, int, int, int] | None = None,
-    min_area: int = 60,
-    max_area: int = 8000,
-) -> list[DetectedMarker]:
-    """Detect colored unit/ring markers inside the playable map viewport."""
-    if image is None or image.size == 0 or image.ndim != 3:
-        return []
-
-    ranges = FACTION_HSV_RANGES.get(faction)
-    if not ranges:
-        return []
-
-    height, width = image.shape[:2]
+def _resolve_map_roi(
+    width: int,
+    height: int,
+    roi: tuple[int, int, int, int] | None,
+) -> tuple[int, int, int, int]:
     if roi and roi[2] > 0 and roi[3] > 0:
         rx, ry, rw, rh = roi
     else:
@@ -74,18 +72,28 @@ def detect_unit_markers(
     ry = max(0, min(height - 1, ry))
     rw = max(1, min(width - rx, rw))
     rh = max(1, min(height - ry, rh))
+    return rx, ry, rw, rh
 
-    crop = image[ry : ry + rh, rx : rx + rw]
-    hsv = cv2.cvtColor(crop, cv2.COLOR_BGR2HSV)
 
-    mask = np.zeros((rh, rw), dtype=np.uint8)
-    for lower, upper in ranges:
-        part = cv2.inRange(hsv, np.array(lower, dtype=np.uint8), np.array(upper, dtype=np.uint8))
-        mask = cv2.bitwise_or(mask, part)
+def _detect_from_hsv(
+    hsv: np.ndarray,
+    faction: str,
+    rx: int,
+    ry: int,
+    min_area: int,
+    max_area: int,
+) -> list[DetectedMarker]:
+    ranges = _FACTION_HSV_ARRAYS.get(faction)
+    if not ranges:
+        return []
 
-    kernel = cv2.getStructuringElement(cv2.MORPH_ELLIPSE, (3, 3))
-    mask = cv2.morphologyEx(mask, cv2.MORPH_OPEN, kernel)
-    mask = cv2.morphologyEx(mask, cv2.MORPH_CLOSE, kernel)
+    mask = cv2.inRange(hsv, ranges[0][0], ranges[0][1])
+    for lower_arr, upper_arr in ranges[1:]:
+        part = cv2.inRange(hsv, lower_arr, upper_arr)
+        cv2.bitwise_or(mask, part, dst=mask)
+
+    cv2.morphologyEx(mask, cv2.MORPH_OPEN, _MORPH_KERNEL, dst=mask)
+    cv2.morphologyEx(mask, cv2.MORPH_CLOSE, _MORPH_KERNEL, dst=mask)
 
     contours, _ = cv2.findContours(mask, cv2.RETR_EXTERNAL, cv2.CHAIN_APPROX_SIMPLE)
     markers: list[DetectedMarker] = []
@@ -109,6 +117,45 @@ def detect_unit_markers(
 
     markers.sort(key=lambda m: m.area, reverse=True)
     return markers
+
+
+def detect_unit_markers(
+    image: np.ndarray,
+    faction: str = "enemy",
+    roi: tuple[int, int, int, int] | None = None,
+    min_area: int = 60,
+    max_area: int = 8000,
+) -> list[DetectedMarker]:
+    """Detect colored unit/ring markers inside the playable map viewport."""
+    if image is None or image.size == 0 or image.ndim != 3:
+        return []
+    if faction not in _FACTION_HSV_ARRAYS:
+        return []
+
+    height, width = image.shape[:2]
+    rx, ry, rw, rh = _resolve_map_roi(width, height, roi)
+    hsv = cv2.cvtColor(image[ry : ry + rh, rx : rx + rw], cv2.COLOR_BGR2HSV)
+    return _detect_from_hsv(hsv, faction, rx, ry, min_area, max_area)
+
+
+def detect_unit_markers_multi(
+    image: np.ndarray,
+    factions: tuple[str, ...],
+    roi: tuple[int, int, int, int] | None = None,
+    min_area: int = 60,
+    max_area: int = 8000,
+) -> dict[str, list[DetectedMarker]]:
+    """Detect markers for multiple factions sharing a single BGR->HSV conversion."""
+    if image is None or image.size == 0 or image.ndim != 3:
+        return {f: [] for f in factions}
+
+    height, width = image.shape[:2]
+    rx, ry, rw, rh = _resolve_map_roi(width, height, roi)
+    hsv = cv2.cvtColor(image[ry : ry + rh, rx : rx + rw], cv2.COLOR_BGR2HSV)
+    return {
+        f: _detect_from_hsv(hsv, f, rx, ry, min_area, max_area)
+        for f in factions
+    }
 
 
 class UnitMarkerRecognizer(CustomRecognition):

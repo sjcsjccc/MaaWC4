@@ -219,6 +219,22 @@ def build_pipeline() -> dict[str, Any]:
     }
 
     # 2. Per-general modal scan loop (delimiter + dynamic anchor = WC4_GD_Start!)
+    # Flatten fallback chains directly into `next` lists instead of hopping through
+    # intermediate `DirectHit` relay nodes (`*_Miss`, `*Step`). MaaFramework evaluates
+    # all candidates in `next` against the SAME screencap, eliminating ~40+ redundant
+    # ADB/Shizuku screencaps per general while logging identical semantic nodes.
+    all_star_targets = [
+        f"WC4_GD_Star_{branch}_{star_num}"
+        for branch, _, _ in BRANCHES
+        for star_num in range(6, 0, -1)
+    ]
+    star_entry_chain = all_star_targets + ["WC4_GD_S1_Present", "WC4_GD_Close"]
+
+    # Quantized argmax face matching across 3 descending confidence tiers (0.94 -> 0.88 -> 0.80)
+    # Prevents first-match-wins collisions like `yamaguchi`(0.796) beating `darlan`(0.975)!
+    face_roi_offset = rel_title(200, 185, 285, 300)
+    face_tiers = [(1, 0.94), (2, 0.88), (3, 0.80)]
+
     nodes["WC4_GD_Start"] = {
         "doc": "单名将领详情扫描开始标记并锚定【将领信息】顶部居中标题（供日志导出脚本切分记录并省去重复模板匹配）",
         "recognition": "TemplateMatch",
@@ -228,26 +244,25 @@ def build_pipeline() -> dict[str, Any]:
         "action": "DoNothing",
         "pre_delay": 0,
         "post_delay": 0,
-        "next": [f"WC4_GD_FaceT1_{g['id']}" for g in roster] + ["WC4_GD_FaceT2Step"],
+        "next": [
+            f"WC4_GD_FaceT{t_idx}_{g['id']}"
+            for t_idx, _ in face_tiers
+            for g in roster
+        ] + star_entry_chain,
     }
 
-    # Quantized argmax face matching across 3 descending confidence tiers (0.94 -> 0.88 -> 0.80)
-    # Prevents first-match-wins collisions like `yamaguchi`(0.796) beating `darlan`(0.975)!
-    first_star_targets = ["WC4_GD_Star_infantry_6", "WC4_GD_Star_infantry_6_Miss"]
-    face_roi_offset = rel_title(200, 185, 285, 300)
-    face_tiers = [(1, 0.94), (2, 0.88), (3, 0.80)]
+    # Single shared star-scan hub referenced by all 309 face nodes (avoids duplicating
+    # 11,700+ JSON lines across 309 nodes while keeping total screencaps at ~22 vs 65).
+    nodes["WC4_GD_StarsEntry"] = {
+        "doc": "统一进入 6 兵种星级扁平扫描链（避免在 309 个头像节点中重复展开 38 项星级列表）",
+        "recognition": "DirectHit",
+        "action": "DoNothing",
+        "pre_delay": 0,
+        "post_delay": 0,
+        "next": list(star_entry_chain),
+    }
+
     for t_idx, thr in face_tiers:
-        if t_idx > 1:
-            step_next = [f"WC4_GD_FaceT{t_idx}_{g['id']}" for g in roster] + (
-                [f"WC4_GD_FaceT{t_idx + 1}Step"] if t_idx < len(face_tiers) else first_star_targets
-            )
-            nodes[f"WC4_GD_FaceT{t_idx}Step"] = {
-                "recognition": "DirectHit",
-                "action": "DoNothing",
-                "pre_delay": 0,
-                "post_delay": 0,
-                "next": step_next,
-            }
         for g in roster:
             gid = g["id"]
             nodes[f"WC4_GD_FaceT{t_idx}_{gid}"] = {
@@ -260,16 +275,17 @@ def build_pipeline() -> dict[str, Any]:
                 "action": "DoNothing",
                 "pre_delay": 0,
                 "post_delay": 0,
-                "next": first_star_targets,
+                "next": ["WC4_GD_StarsEntry"],
             }
 
-    # 6 branches x 6 star cells (sequential 6 -> 1: first lit cell == exact star count!)
+    # 6 branches x 6 star cells (checked 6 -> 1 on a single screencap; 0-star branches
+    # fall straight through to the next branch without burning extra screencaps).
     for b_idx, (branch, xs, y) in enumerate(BRANCHES):
-        next_branch_targets = (
-            [f"WC4_GD_Star_{BRANCHES[b_idx + 1][0]}_6"]
-            if b_idx + 1 < len(BRANCHES)
-            else ["WC4_GD_S1_Present", "WC4_GD_Close"]
-        )
+        after_branch_chain = [
+            f"WC4_GD_Star_{next_br}_{s}"
+            for next_br, _, _ in BRANCHES[b_idx + 1 :]
+            for s in range(6, 0, -1)
+        ] + ["WC4_GD_S1_Present", "WC4_GD_Close"]
         for star_num in range(6, 0, -1):
             cx = xs[star_num - 1]
             # Check copper/gold/silver lit pixels inside tight 20x20 box
@@ -292,50 +308,20 @@ def build_pipeline() -> dict[str, Any]:
                 "action": "DoNothing",
                 "pre_delay": 0,
                 "post_delay": 0,
-                "next": list(next_branch_targets),
+                "next": list(after_branch_chain),
             }
-            # Fallback to next lower star if this star is NOT lit
-            if star_num > 1:
-                nodes[f"WC4_GD_Star_{branch}_{star_num}_Miss"] = {
-                    "doc": f"{branch} 第 {star_num} 颗星未点亮，继续查第 {star_num - 1} 颗",
-                    "recognition": "DirectHit",
-                    "action": "DoNothing",
-                    "pre_delay": 0,
-                    "post_delay": 0,
-                    "next": [f"WC4_GD_Star_{branch}_{star_num - 1}"],
-                }
-                # Point previous node's fall-through cleanly via sequential next list
-                if star_num < 6:
-                    prev = nodes[f"WC4_GD_Star_{branch}_{star_num + 1}_Miss"]
-                    prev["next"] = [f"WC4_GD_Star_{branch}_{star_num}", f"WC4_GD_Star_{branch}_{star_num}_Miss"]
-            else:
-                # star_num == 1 miss -> 0 stars, proceed to next branch
-                nodes[f"WC4_GD_Star_{branch}_1_Miss"] = {
-                    "doc": f"{branch} 为 0 星",
-                    "recognition": "DirectHit",
-                    "action": "DoNothing",
-                    "pre_delay": 0,
-                    "post_delay": 0,
-                    "next": list(next_branch_targets),
-                }
-                prev = nodes[f"WC4_GD_Star_{branch}_2_Miss"]
-                prev["next"] = [f"WC4_GD_Star_{branch}_1", f"WC4_GD_Star_{branch}_1_Miss"]
-        # First node of branch falls through to _6_Miss if 6th star unlit
-        if b_idx > 0:
-            prev_b = BRANCHES[b_idx - 1][0]
-            for s in range(6, 0, -1):
-                nodes[f"WC4_GD_Star_{prev_b}_{s}"]["next"] = [f"WC4_GD_Star_{branch}_6", f"WC4_GD_Star_{branch}_6_Miss"]
-            nodes[f"WC4_GD_Star_{prev_b}_1_Miss"]["next"] = [f"WC4_GD_Star_{branch}_6", f"WC4_GD_Star_{branch}_6_Miss"]
-    # WC4_GD_Start & FaceT* nodes already point directly to star_6 / star_6_Miss above.
 
     # Split skill catalog into red-only (customizable) & blue-only (fixed or blue sibling)
     red_skills = [sk for sk in skills_catalog if sk.get("red_template")]
     blue_skills = [sk for sk in skills_catalog if sk.get("blue_template")]
 
-    # 3. 5 skill slots sequential scan
+    # 3. 5 skill slots sequential scan (flat fallback chains -> zero Step relay screencaps)
     for s_idx, cx in enumerate(SLOT_X, 1):
-        next_slot = f"WC4_GD_S{s_idx + 1}_Present" if s_idx < 5 else "WC4_GD_Close"
-        next_slot_miss = [next_slot, "WC4_GD_Close"] if s_idx < 5 else ["WC4_GD_Close"]
+        next_slot_miss = [f"WC4_GD_S{s_idx + 1}_Present", "WC4_GD_Close"] if s_idx < 5 else ["WC4_GD_Close"]
+        lv_chain = [f"WC4_GD_S{s_idx}_Lv_{lv}" for lv in (5, 4, 3, 2, 1)] + next_slot_miss
+        upg_chain = [f"WC4_GD_S{s_idx}_Upg"] + lv_chain
+        boost_chain = [f"WC4_GD_S{s_idx}_Boost"] + upg_chain
+
         skill_roi_offset = rel_title(
             cx - EMBLEM_HW - 6,
             EMBLEM_Y0 - 6,
@@ -379,7 +365,11 @@ def build_pipeline() -> dict[str, Any]:
             "action": "DoNothing",
             "pre_delay": 0,
             "post_delay": 0,
-            "next": [f"WC4_GD_S{s_idx}_Custom", f"WC4_GD_S{s_idx}_SkBlueStep"],
+            "next": (
+                [f"WC4_GD_S{s_idx}_Custom"]
+                + [f"WC4_GD_S{s_idx}_SkB_{sk['id']}" for sk in blue_skills]
+                + boost_chain
+            ),
         }
 
         nodes[f"WC4_GD_S{s_idx}_Custom"] = {
@@ -408,7 +398,7 @@ def build_pipeline() -> dict[str, Any]:
             "action": "DoNothing",
             "pre_delay": 0,
             "post_delay": 0,
-            "next": [f"WC4_GD_S{s_idx}_SkR_{sk['id']}" for sk in red_skills] + [f"WC4_GD_S{s_idx}_BoostStep"],
+            "next": [f"WC4_GD_S{s_idx}_SkR_{sk['id']}" for sk in red_skills] + boost_chain,
         }
 
         for sk in red_skills:
@@ -423,17 +413,8 @@ def build_pipeline() -> dict[str, Any]:
                 "action": "DoNothing",
                 "pre_delay": 0,
                 "post_delay": 0,
-                "next": [f"WC4_GD_S{s_idx}_BoostStep"],
+                "next": list(boost_chain),
             }
-
-        nodes[f"WC4_GD_S{s_idx}_SkBlueStep"] = {
-            "doc": f"技能槽 {s_idx} 为蓝底固定技能（仅检索蓝底模板库）",
-            "recognition": "DirectHit",
-            "action": "DoNothing",
-            "pre_delay": 0,
-            "post_delay": 0,
-            "next": [f"WC4_GD_S{s_idx}_SkB_{sk['id']}" for sk in blue_skills] + [f"WC4_GD_S{s_idx}_BoostStep"],
-        }
 
         for sk in blue_skills:
             sid = sk["id"]
@@ -447,16 +428,8 @@ def build_pipeline() -> dict[str, Any]:
                 "action": "DoNothing",
                 "pre_delay": 0,
                 "post_delay": 0,
-                "next": [f"WC4_GD_S{s_idx}_BoostStep"],
+                "next": list(boost_chain),
             }
-
-        nodes[f"WC4_GD_S{s_idx}_BoostStep"] = {
-            "recognition": "DirectHit",
-            "action": "DoNothing",
-            "pre_delay": 0,
-            "post_delay": 0,
-            "next": [f"WC4_GD_S{s_idx}_Boost", f"WC4_GD_S{s_idx}_UpgStep"],
-        }
 
         nodes[f"WC4_GD_S{s_idx}_Boost"] = {
             "doc": f"技能槽 {s_idx} 受勋章加成（绿字 Lv）",
@@ -470,15 +443,7 @@ def build_pipeline() -> dict[str, Any]:
             "action": "DoNothing",
             "pre_delay": 0,
             "post_delay": 0,
-            "next": [f"WC4_GD_S{s_idx}_UpgStep"],
-        }
-
-        nodes[f"WC4_GD_S{s_idx}_UpgStep"] = {
-            "recognition": "DirectHit",
-            "action": "DoNothing",
-            "pre_delay": 0,
-            "post_delay": 0,
-            "next": [f"WC4_GD_S{s_idx}_Upg", f"WC4_GD_S{s_idx}_LvStep"],
+            "next": list(upg_chain),
         }
 
         nodes[f"WC4_GD_S{s_idx}_Upg"] = {
@@ -493,15 +458,7 @@ def build_pipeline() -> dict[str, Any]:
             "action": "DoNothing",
             "pre_delay": 0,
             "post_delay": 0,
-            "next": [f"WC4_GD_S{s_idx}_LvStep"],
-        }
-
-        nodes[f"WC4_GD_S{s_idx}_LvStep"] = {
-            "recognition": "DirectHit",
-            "action": "DoNothing",
-            "pre_delay": 0,
-            "post_delay": 0,
-            "next": [f"WC4_GD_S{s_idx}_Lv_{lv}" for lv in (5, 4, 3, 2, 1)] + next_slot_miss,
+            "next": list(lv_chain),
         }
 
         for lv in (5, 4, 3, 2, 1):
@@ -518,7 +475,7 @@ def build_pipeline() -> dict[str, Any]:
                 "action": "DoNothing",
                 "pre_delay": 0,
                 "post_delay": 0,
-                "next": next_slot_miss,
+                "next": list(next_slot_miss),
             }
 
     # 4. Close modal using dynamic WC4_GD_Start, check right portrait BEFORE clicking!
@@ -528,6 +485,7 @@ def build_pipeline() -> dict[str, Any]:
         "action": "Click",
         "target": "WC4_GD_Start",
         "target_offset": rel_title(190, 118, 26, 26),
+        "pre_delay": 0,
         "post_delay": 450,
         "timeout": 3000,
         "next": [
@@ -566,6 +524,7 @@ def build_pipeline() -> dict[str, Any]:
         "roi": "WC4_GD_AfterCloseHq",
         "roi_offset": rel_hq(775, 320, 120, 190),
         "action": "Click",
+        "pre_delay": 0,
         "post_delay": 600,
         "next": [
             "WC4_GD_OpenNext",
@@ -578,6 +537,7 @@ def build_pipeline() -> dict[str, Any]:
         "action": "Click",
         "target": "WC4_GD_AfterCloseHq",
         "target_offset": rel_hq(620, 400, 40, 40),
+        "pre_delay": 0,
         "post_delay": 650,
         "timeout": 2500,
         "next": [

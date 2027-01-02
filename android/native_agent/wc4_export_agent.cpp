@@ -44,6 +44,7 @@
 #include <set>
 #include <sstream>
 #include <string>
+#include <string_view>
 #include <vector>
 
 #ifndef WC4_EXPORT_CLI_TEST
@@ -115,7 +116,7 @@ const std::array<const char*, 3> kTiers = {"gold", "silver", "bronze"};
 const std::array<const char*, 5> kEliteCats = {
     "infantry", "armor", "artillery", "navy", "air"};
 
-bool starts_with(const std::string& s, const std::string& prefix) {
+bool starts_with(std::string_view s, std::string_view prefix) {
     return s.size() >= prefix.size() && s.compare(0, prefix.size(), prefix) == 0;
 }
 
@@ -347,7 +348,7 @@ std::string json_escape(const std::string& s) {
     return out;
 }
 
-bool parse_hex4(const std::string& src, size_t pos, uint32_t& out) {
+bool parse_hex4(std::string_view src, size_t pos, uint32_t& out) {
     if (pos + 4 > src.size()) return false;
     uint32_t v = 0;
     for (size_t i = 0; i < 4; ++i) {
@@ -380,26 +381,82 @@ void append_utf8(std::string& out, uint32_t cp) {
     }
 }
 
+// Zero-allocation fast path for `"name":"<ascii_node>"` inside MaaFramework log lines.
+// Falls back to full JSON unescaping only if an escape sequence is present.
+std::string_view extract_json_str_view_fast(std::string_view src, std::string_view key, bool& needs_unescape) {
+    needs_unescape = false;
+    size_t search_from = 0;
+    while (search_from < src.size()) {
+        const size_t key_pos = src.find(key, search_from);
+        if (key_pos == std::string_view::npos) return {};
+        if (key_pos == 0 || src[key_pos - 1] != '"' ||
+            key_pos + key.size() >= src.size() || src[key_pos + key.size()] != '"') {
+            search_from = key_pos + 1;
+            continue;
+        }
+        const size_t quote_pos = key_pos - 1;
+        size_t bs = 0;
+        while (quote_pos > bs && src[quote_pos - 1 - bs] == '\\') ++bs;
+        if ((bs & 1u) != 0) {
+            search_from = key_pos + 1;
+            continue;
+        }
+        size_t colon = key_pos + key.size() + 1;
+        while (colon < src.size() && std::isspace(static_cast<unsigned char>(src[colon]))) ++colon;
+        if (colon >= src.size() || src[colon] != ':') {
+            search_from = key_pos + 1;
+            continue;
+        }
+        size_t cur = colon + 1;
+        while (cur < src.size() && std::isspace(static_cast<unsigned char>(src[cur]))) ++cur;
+        if (cur >= src.size() || src[cur] != '"') {
+            search_from = cur;
+            continue;
+        }
+        const size_t val_start = cur + 1;
+        size_t scan = val_start;
+        while (scan < src.size() && src[scan] != '"') {
+            if (src[scan] == '\\') {
+                needs_unescape = true;
+                return {};
+            }
+            ++scan;
+        }
+        return src.substr(val_start, scan - val_start);
+    }
+    return {};
+}
+
 // Extract string value for `"key": "value"` or `"key":"value"` from a JSON object snippet.
 // Loops over candidate matches so `"key"` inside an earlier string value without a trailing `:`
 // is skipped, and decodes standard JSON escapes including `\uXXXX` (and UTF-16 surrogate pairs).
-std::string extract_json_str(const std::string& src, const std::string& key) {
-    const std::string token = "\"" + key + "\"";
+std::string extract_json_str(std::string_view src, std::string_view key) {
+    bool needs_unescape = false;
+    std::string_view fast = extract_json_str_view_fast(src, key, needs_unescape);
+    if (!needs_unescape) {
+        return std::string(fast);
+    }
     size_t search_from = 0;
     while (search_from < src.size()) {
-        size_t pos = src.find(token, search_from);
-        if (pos == std::string::npos) return "";
+        size_t key_pos = src.find(key, search_from);
+        if (key_pos == std::string_view::npos) return "";
+        if (key_pos == 0 || src[key_pos - 1] != '"' ||
+            key_pos + key.size() >= src.size() || src[key_pos + key.size()] != '"') {
+            search_from = key_pos + 1;
+            continue;
+        }
+        size_t pos = key_pos - 1;
         // Skip escaped quotes such as `\"name\"` embedded in another string value.
         size_t bs = 0;
         while (pos > bs && src[pos - 1 - bs] == '\\') ++bs;
         if ((bs & 1u) != 0) {
-            search_from = pos + 1;
+            search_from = key_pos + 1;
             continue;
         }
-        size_t colon = pos + token.size();
+        size_t colon = key_pos + key.size() + 1;
         while (colon < src.size() && std::isspace(static_cast<unsigned char>(src[colon]))) ++colon;
         if (colon >= src.size() || src[colon] != ':') {
-            search_from = pos + 1;
+            search_from = key_pos + 1;
             continue;
         }
         size_t cur = colon + 1;
@@ -657,17 +714,17 @@ struct ParsedRun {
     std::map<std::string, GeneralDetail> details_by_id;
 };
 
-bool is_excluded_gen_id(const std::string& gid) {
-    static const std::array<const char*, 7> excluded = {
+bool is_excluded_gen_id(std::string_view gid) {
+    static constexpr std::array<std::string_view, 7> excluded = {
         "EnterHQ", "OpenRecruit", "AnchorRecruit", "Finish",
         "CloseRecruit", "Export", "Details"};
-    for (const char* p : excluded) {
+    for (std::string_view p : excluded) {
         if (starts_with(gid, p)) return true;
     }
     return false;
 }
 
-bool is_valid_id_chars(const std::string& s) {
+bool is_valid_id_chars(std::string_view s) {
     if (s.empty()) return false;
     for (unsigned char c : s) {
         if (!((c >= 'a' && c <= 'z') || (c >= '0' && c <= '9') || c == '_')) return false;
@@ -675,32 +732,32 @@ bool is_valid_id_chars(const std::string& s) {
     return true;
 }
 
-bool parse_gen_node(const std::string& node, std::string& out_gid) {
+bool parse_gen_node(std::string_view node, std::string_view& out_gid) {
     if (!starts_with(node, "WC4_ScanGen_")) return false;
-    std::string gid = node.substr(12);
+    std::string_view gid = node.substr(12);
     if (is_excluded_gen_id(gid) || !is_valid_id_chars(gid)) return false;
-    out_gid = std::move(gid);
+    out_gid = gid;
     return true;
 }
 
-bool parse_elite_node(const std::string& node, std::string& out_uid, int& out_lv) {
+bool parse_elite_node(std::string_view node, std::string_view& out_uid, int& out_lv) {
     if (!starts_with(node, "WC4_ScanElite_")) return false;
-    std::string rest = node.substr(14);
+    std::string_view rest = node.substr(14);
     size_t lv_pos = rest.rfind("_Lv");
-    if (lv_pos == std::string::npos) return false;
-    std::string uid = rest.substr(0, lv_pos);
-    std::string lv_str = rest.substr(lv_pos + 3);
+    if (lv_pos == std::string_view::npos) return false;
+    std::string_view uid = rest.substr(0, lv_pos);
+    std::string_view lv_str = rest.substr(lv_pos + 3);
     if (!is_valid_id_chars(uid)) return false;
     int lv_val = -2;
     if (lv_str == "Unknown") {
         lv_val = -1;
-    } else if (!lv_str.empty() && lv_str.size() <= 2 &&
-               std::all_of(lv_str.begin(), lv_str.end(),
-                           [](unsigned char c) { return std::isdigit(c); })) {
-        lv_val = std::stoi(lv_str);
+    } else if (lv_str.size() == 1 && lv_str[0] >= '1' && lv_str[0] <= '9') {
+        lv_val = lv_str[0] - '0';
+    } else if (lv_str.size() == 2 && lv_str[0] == '1' && lv_str[1] >= '0' && lv_str[1] <= '2') {
+        lv_val = 10 + (lv_str[1] - '0');
     }
     if (lv_val != -1 && (lv_val < 1 || lv_val > 12)) return false;
-    out_uid = std::move(uid);
+    out_uid = uid;
     out_lv = lv_val;
     return true;
 }
@@ -709,11 +766,12 @@ void flush_detail(
     GeneralDetail& cur,
     std::map<std::string, GeneralDetail>& details_by_id) {
     if (cur.id.empty()) return;
-    details_by_id[cur.id] = cur;
+    details_by_id[cur.id] = std::move(cur);
     cur = GeneralDetail{};
 }
 
-// Streaming marker search followed by parsing only the selected run.
+// Single-pass buffered streaming parser: zero tellg()/seekg() syscalls,
+// zero second disk read, and zero per-line heap allocations on non-escaped nodes.
 enum class ParseMode {
     kLatestAny,
     kOwnedGenerals,
@@ -725,27 +783,53 @@ ParsedRun parse_log(
     const std::string& log_path,
     ParseMode mode = ParseMode::kLatestAny) {
     ParsedRun res;
+    std::vector<char> io_buf(256 * 1024);
     std::ifstream ifs = open_ifstream_utf8(log_path, std::ios::binary);
     if (!ifs) return res;
+    ifs.rdbuf()->pubsetbuf(io_buf.data(), static_cast<std::streamsize>(io_buf.size()));
 
     // Same boundaries as agent/custom/log_parser.py. A Box invokes phases in
     // order, never through a standalone task entry. An abort may omit Finish.
-    std::streamoff start_off = 0;
     bool in_box = false;
     int phase = 0;
+    int d1 = -1;
+    int d2 = -1;
+    GeneralDetail cur_gd;
+    bool in_gd = false;
+
+    auto reset_run = [&](std::string_view marker) {
+        res.start_marker.assign(marker.data(), marker.size());
+        res.generals_finished = false;
+        res.elite_finished = false;
+        res.hq_level = 0;
+        res.owned_ids.clear();
+        res.elite_levels.clear();
+        res.details_by_id.clear();
+        d1 = -1;
+        d2 = -1;
+        cur_gd = GeneralDetail{};
+        in_gd = false;
+    };
+
     std::string line;
     line.reserve(2048);
-    while (true) {
-        const std::streamoff pos = ifs.tellg();
-        if (!std::getline(ifs, line)) break;
+    std::string unescaped_buf;
+    while (std::getline(ifs, line)) {
         if (line.find("PipelineTask node done") == std::string::npos) continue;
         if (line.find("CommandAction") != std::string::npos) continue;
-        const std::string node = extract_json_str(line, "name");
+
+        bool needs_unescape = false;
+        std::string_view node = extract_json_str_view_fast(line, "name", needs_unescape);
+        if (needs_unescape) {
+            unescaped_buf = extract_json_str(line, "name");
+            node = unescaped_buf;
+        }
+        if (node.empty()) continue;
+
         if (node == "WC4_ScanAccountBox" || node == "WC4_ScanOwnedGenerals" ||
             node == "WC4_ScanEliteForces" || node == "WC4_ScanBoxStartMarker") {
-            start_off = pos;
-            res.start_marker = node;
-            in_box = node == "WC4_ScanBoxStartMarker";
+            reset_run(node);
+            in_box = (node == "WC4_ScanBoxStartMarker");
             phase = 0;
             continue;
         }
@@ -762,43 +846,113 @@ ParsedRun parse_log(
         if (node == "WC4_ScanGenAnchorRecruit") next_phase = 1;
         else if (node == "WC4_GD_Entry") next_phase = 2;
         else if (node == "WC4_ScanEliteAnchor") next_phase = 3;
-        else {
-            std::string tmp_id;
-            int tmp_lv = 0;
-            if (phase == 0 && parse_gen_node(node, tmp_id)) phase = 1;
-            else if (parse_elite_node(node, tmp_id, tmp_lv)) phase = 3;
+        if (next_phase != 0) {
+            const bool follows_recruit = (phase == 1 && next_phase == 2);
+            const bool new_run = !(in_box && next_phase > phase) && !follows_recruit;
+            if (new_run) in_box = false;
+            if (new_run ||
+                (mode == ParseMode::kOwnedGenerals && next_phase == 1) ||
+                (mode == ParseMode::kEliteForces && next_phase == 3) ||
+                (mode == ParseMode::kGeneralDetails &&
+                 (next_phase == 1 || (next_phase == 2 && !follows_recruit)))) {
+                reset_run(node);
+            }
+            phase = next_phase;
             continue;
         }
 
-        const bool follows_recruit = phase == 1 && next_phase == 2;
-        const bool new_run = !(in_box && next_phase > phase) && !follows_recruit;
-        if (new_run) in_box = false;
-        if (new_run ||
-            (mode == ParseMode::kOwnedGenerals && next_phase == 1) ||
-            (mode == ParseMode::kEliteForces && next_phase == 3) ||
-            (mode == ParseMode::kGeneralDetails &&
-             (next_phase == 1 || (next_phase == 2 && !follows_recruit)))) {
-            start_off = pos;
-            res.start_marker = node;
+        if (node == "WC4_ScanGenFinish") {
+            res.generals_finished = true;
+            continue;
         }
-        phase = next_phase;
-    }
+        if (node == "WC4_ScanEliteFinish") {
+            res.elite_finished = true;
+            continue;
+        }
 
-    ifs.clear();
-    ifs.seekg(start_off);
+        if (starts_with(node, "WC4_GD_")) {
+            if (node == "WC4_GD_Start") {
+                if (in_gd) flush_detail(cur_gd, res.details_by_id);
+                cur_gd = GeneralDetail{};
+                for (const char* br : kStarBranches) cur_gd.stars[br] = 0;
+                in_gd = true;
+                continue;
+            }
+            if (node == "WC4_GD_Done") {
+                if (in_gd) flush_detail(cur_gd, res.details_by_id);
+                in_gd = false;
+                continue;
+            }
+            if (!in_gd) continue;
 
-    int d1 = -1;
-    int d2 = -1;
-    GeneralDetail cur_gd;
-    bool in_gd = false;
+            if (starts_with(node, "WC4_GD_FaceT") && node.size() > 14 &&
+                node[12] >= '1' && node[12] <= '3' && node[13] == '_') {
+                cur_gd.id.assign(node.data() + 14, node.size() - 14);
+                continue;
+            }
+            if (starts_with(node, "WC4_GD_Face_")) {
+                cur_gd.id.assign(node.data() + 12, node.size() - 12);
+                continue;
+            }
+            if (starts_with(node, "WC4_GD_Star_")) {
+                std::string_view rest = node.substr(12);
+                size_t us = rest.rfind('_');
+                if (us != std::string_view::npos && us + 2 == rest.size() &&
+                    rest[us + 1] >= '1' && rest[us + 1] <= '6') {
+                    std::string br(rest.substr(0, us));
+                    int star_num = rest[us + 1] - '0';
+                    auto sit = cur_gd.stars.find(br);
+                    if (sit != cur_gd.stars.end() && star_num > sit->second) {
+                        sit->second = star_num;
+                    }
+                }
+                continue;
+            }
+            if (starts_with(node, "WC4_GD_S") && node.size() > 10 &&
+                node[8] >= '1' && node[8] <= '5' && node[9] == '_') {
+                int s_idx = (node[8] - '1');
+                std::string_view tag = node.substr(10);
+                SkillSlot& slot = cur_gd.slots[s_idx];
+                if (tag == "Present") {
+                    slot.present = true;
+                } else if (tag == "Custom") {
+                    slot.is_custom = true;
+                } else if (tag == "Boost") {
+                    slot.medal_boosted = true;
+                } else if (tag == "Upg") {
+                    slot.upgradeable = true;
+                } else if (starts_with(tag, "Lv_") && tag.size() == 4 &&
+                           tag[3] >= '1' && tag[3] <= '5') {
+                    slot.level = tag[3] - '0';
+                } else if (starts_with(tag, "SkR_") || starts_with(tag, "SkB_")) {
+                    slot.id.assign(tag.data() + 4, tag.size() - 4);
+                }
+            }
+            continue;
+        }
 
-    while (std::getline(ifs, line)) {
-        if (line.find("PipelineTask node done") == std::string::npos) continue;
-        if (line.find("CommandAction") != std::string::npos) continue;
-        const std::string node = extract_json_str(line, "name");
-        if (node.empty()) continue;
-        if (node == "WC4_ScanGenFinish") res.generals_finished = true;
-        if (node == "WC4_ScanEliteFinish") res.elite_finished = true;
+        if (starts_with(node, "WC4_ScanGen_")) {
+            std::string_view gid;
+            if (parse_gen_node(node, gid)) {
+                if (phase == 0) phase = 1;
+                res.owned_ids.emplace(gid);
+            }
+            continue;
+        }
+
+        if (starts_with(node, "WC4_ScanElite_")) {
+            std::string_view uid;
+            int lv_val = -2;
+            if (parse_elite_node(node, uid, lv_val)) {
+                phase = 3;
+                std::string uid_str(uid);
+                auto it = res.elite_levels.find(uid_str);
+                if (it == res.elite_levels.end() || lv_val > it->second) {
+                    res.elite_levels[std::move(uid_str)] = lv_val;
+                }
+            }
+            continue;
+        }
 
         if (d1 < 0 && starts_with(node, "WC4_ScanBoxHqD1_") && node.size() == 17 &&
             node[16] >= '1' && node[16] <= '9') {
@@ -809,83 +963,6 @@ ParsedRun parse_log(
             node[16] >= '0' && node[16] <= '9') {
             d2 = node[16] - '0';
             continue;
-        }
-
-        {
-            std::string gid;
-            if (parse_gen_node(node, gid)) {
-                res.owned_ids.insert(std::move(gid));
-                continue;
-            }
-        }
-
-        {
-            std::string uid;
-            int lv_val = -2;
-            if (parse_elite_node(node, uid, lv_val)) {
-                auto it = res.elite_levels.find(uid);
-                if (it == res.elite_levels.end() || lv_val > it->second) {
-                    res.elite_levels[uid] = lv_val;
-                }
-                continue;
-            }
-        }
-
-        if (node == "WC4_GD_Start") {
-            if (in_gd) flush_detail(cur_gd, res.details_by_id);
-            cur_gd = GeneralDetail{};
-            for (const char* br : kStarBranches) cur_gd.stars[br] = 0;
-            in_gd = true;
-            continue;
-        }
-        if (node == "WC4_GD_Done") {
-            if (in_gd) flush_detail(cur_gd, res.details_by_id);
-            in_gd = false;
-            continue;
-        }
-        if (!in_gd) continue;
-
-        if (starts_with(node, "WC4_GD_FaceT") && node.size() > 14 &&
-            node[12] >= '1' && node[12] <= '3' && node[13] == '_') {
-            cur_gd.id = node.substr(14);
-            continue;
-        }
-        if (starts_with(node, "WC4_GD_Face_")) {
-            cur_gd.id = node.substr(12);
-            continue;
-        }
-        if (starts_with(node, "WC4_GD_Star_")) {
-            std::string rest = node.substr(12);
-            size_t us = rest.rfind('_');
-            if (us != std::string::npos && us + 2 == rest.size() &&
-                rest[us + 1] >= '1' && rest[us + 1] <= '6') {
-                std::string br = rest.substr(0, us);
-                int star_num = rest[us + 1] - '0';
-                if (cur_gd.stars.count(br) && star_num > cur_gd.stars[br]) {
-                    cur_gd.stars[br] = star_num;
-                }
-            }
-            continue;
-        }
-        if (starts_with(node, "WC4_GD_S") && node.size() > 10 &&
-            node[8] >= '1' && node[8] <= '5' && node[9] == '_') {
-            int s_idx = (node[8] - '1');
-            std::string tag = node.substr(10);
-            SkillSlot& slot = cur_gd.slots[s_idx];
-            if (tag == "Present") {
-                slot.present = true;
-            } else if (tag == "Custom") {
-                slot.is_custom = true;
-            } else if (tag == "Boost") {
-                slot.medal_boosted = true;
-            } else if (tag == "Upg") {
-                slot.upgradeable = true;
-            } else if (starts_with(tag, "Lv_") && tag.size() == 4 &&
-                       tag[3] >= '1' && tag[3] <= '5') {
-                slot.level = tag[3] - '0';
-            } else if (starts_with(tag, "SkR_") || starts_with(tag, "SkB_")) {
-                slot.id = tag.substr(4);
-            }
         }
     }
 
@@ -1964,10 +2041,21 @@ std::string build_cuba_stats_md(const CubaStatsData& data) {
 }
 
 #ifdef WC4_EXPORT_CLI_TEST
-bool parse_log_ts_epoch(const std::string& line, std::string& out_iso, int64_t& out_epoch) {
-    if (line.size() < 20 || line[0] != '[') return false;
+bool extract_raw_ts_19(std::string_view line, std::string& out_raw) {
+    if (line.size() < 21 || line[0] != '[') return false;
+    if (line[5] != '-' || line[8] != '-' || line[11] != ' ' ||
+        line[14] != ':' || line[17] != ':') {
+        return false;
+    }
+    if (line[20] != ']' && line[20] != '.') return false;
+    out_raw.assign(line.data() + 1, 19);
+    return true;
+}
+
+bool parse_raw_ts_epoch(std::string_view raw, std::string& out_iso, int64_t& out_epoch) {
+    if (raw.size() != 19) return false;
     int Y = 0, M = 0, D = 0, h = 0, m = 0, s = 0;
-    if (std::sscanf(line.c_str() + 1, "%4d-%2d-%2d %2d:%2d:%2d", &Y, &M, &D, &h, &m, &s) != 6) {
+    if (std::sscanf(raw.data(), "%4d-%2d-%2d %2d:%2d:%2d", &Y, &M, &D, &h, &m, &s) != 6) {
         return false;
     }
     char iso[32];
@@ -1986,77 +2074,111 @@ bool parse_log_ts_epoch(const std::string& line, std::string& out_iso, int64_t& 
 }
 
 bool export_cuba_log_stats(const std::string& log_path, const std::string& out_dir) {
-    std::ifstream ifs = open_ifstream_utf8(log_path);
+    std::vector<char> io_buf(256 * 1024);
+    std::ifstream ifs = open_ifstream_utf8(log_path, std::ios::binary);
     if (!ifs) {
         std::cerr << "[wc4-export] failed to open log: " << log_path << "\n";
         return false;
     }
-    std::vector<std::string> lines;
-    std::string line;
-    while (std::getline(ifs, line)) lines.push_back(line);
+    ifs.rdbuf()->pubsetbuf(io_buf.data(), static_cast<std::streamsize>(io_buf.size()));
 
-    size_t run_start = 0;
-    bool seen_done = false;
-    for (size_t i = 0; i < lines.size(); ++i) {
-        if (lines[i].find("PipelineTask node done") == std::string::npos ||
-            lines[i].find("CommandAction") != std::string::npos) continue;
-        std::string node = extract_json_str(lines[i], "name");
-        if (node.empty()) continue;
-        if (node == "WC4_CubaLogStart1") {
-            run_start = i;
-            seen_done = false;
-        } else if (node == "WC4_Conquest1943Cuba" && !seen_done) {
-            run_start = i;
-        } else if (starts_with(node, "WC4_CubaLogDone")) {
-            seen_done = true;
-        } else if (node == "WC4_CubaLoopDone" || node == "WC4_CubaRecoverExhausted") {
-            seen_done = false;
-        }
-    }
-    if (run_start > 0) {
-        size_t back_limit = (run_start > 6) ? (run_start - 6) : 0;
-        for (size_t i = run_start; i > back_limit; --i) {
-            size_t idx = i - 1;
-            if (lines[idx].find("PipelineTask node done") == std::string::npos ||
-                lines[idx].find("CommandAction") != std::string::npos) continue;
-            std::string node = extract_json_str(lines[idx], "name");
-            if (node == "WC4_CubaEnterRound" || node == "WC4_Conquest1943Cuba") {
-                run_start = idx;
-            }
-        }
-    }
+    // Single-pass O(1)-memory streaming parser with a 6-line lookback ring for
+    // WC4_CubaEnterRound / WC4_Conquest1943Cuba preceding WC4_CubaLogStart1.
+    struct RecentMeta {
+        uint64_t line_no = 0;
+        bool is_enter = false;
+        bool is_conquest = false;
+        std::string raw_ts;
+    };
+    std::array<RecentMeta, 6> ring {};
+    uint64_t line_no = 0;
 
     CubaStatsData data;
-    bool has_start = false;
-    int64_t start_epoch = 0;
-    int64_t last_epoch = 0;
-    std::string last_iso;
-    bool has_round_start = false;
-    int64_t round_start_epoch = 0;
+    std::string started_raw;
+    std::string last_raw;
+    std::string round_start_raw;
     std::string cur_outcome;
+    bool seen_done = false;
 
-    for (size_t i = run_start; i < lines.size(); ++i) {
-        if (lines[i].find("PipelineTask node done") == std::string::npos ||
-            lines[i].find("CommandAction") != std::string::npos) continue;
-        std::string node = extract_json_str(lines[i], "name");
+    auto reset_cuba_run = [&](const std::string& seed_start, const std::string& seed_round) {
+        data = CubaStatsData{};
+        started_raw = seed_start;
+        last_raw = seed_start;
+        round_start_raw = seed_round;
+        cur_outcome.clear();
+    };
+
+    std::string line;
+    line.reserve(2048);
+    std::string unescaped_buf;
+    std::string tmp_ts;
+    while (std::getline(ifs, line)) {
+        ++line_no;
+        RecentMeta& slot = ring[(line_no - 1) % ring.size()];
+        slot.line_no = line_no;
+        slot.is_enter = false;
+        slot.is_conquest = false;
+        slot.raw_ts.clear();
+
+        if (line.find("PipelineTask node done") == std::string::npos ||
+            line.find("CommandAction") != std::string::npos) {
+            continue;
+        }
+        bool needs_unescape = false;
+        std::string_view node = extract_json_str_view_fast(line, "name", needs_unescape);
+        if (needs_unescape) {
+            unescaped_buf = extract_json_str(line, "name");
+            node = unescaped_buf;
+        }
         if (!(starts_with(node, "WC4_Cuba") || node == "WC4_Conquest1943Cuba")) continue;
 
-        std::string ts_iso;
-        int64_t ep = 0;
-        bool has_ts = parse_log_ts_epoch(lines[i], ts_iso, ep);
-        if (has_ts) {
-            if (!has_start) {
-                has_start = true;
-                start_epoch = ep;
-                data.started_at = ts_iso;
+        const bool has_ts = extract_raw_ts_19(line, tmp_ts);
+        if (node == "WC4_CubaEnterRound") {
+            slot.is_enter = true;
+            if (has_ts) slot.raw_ts = tmp_ts;
+        } else if (node == "WC4_Conquest1943Cuba") {
+            slot.is_conquest = true;
+            if (has_ts) slot.raw_ts = tmp_ts;
+        }
+
+        if (node == "WC4_CubaLogStart1") {
+            // Inspect up to 6 preceding lines in the ring buffer (newest to oldest).
+            std::string seed_start;
+            std::string seed_round;
+            for (uint64_t back = 1; back <= ring.size() && back < line_no; ++back) {
+                const uint64_t prev_no = line_no - back;
+                const RecentMeta& prev = ring[(prev_no - 1) % ring.size()];
+                if (prev.line_no != prev_no || prev.raw_ts.empty()) continue;
+                if (prev.is_enter) {
+                    seed_start = prev.raw_ts;
+                    if (seed_round.empty()) seed_round = prev.raw_ts;
+                } else if (prev.is_conquest) {
+                    seed_start = prev.raw_ts;
+                }
             }
-            last_epoch = ep;
-            last_iso = ts_iso;
+            if (seed_start.empty() && has_ts) seed_start = tmp_ts;
+            reset_cuba_run(seed_start, seed_round);
+            seen_done = false;
+            if (has_ts) last_raw = tmp_ts;
+            continue;
+        }
+        if (node == "WC4_Conquest1943Cuba") {
+            if (!seen_done) {
+                reset_cuba_run(has_ts ? tmp_ts : std::string(), std::string());
+            } else if (has_ts) {
+                if (started_raw.empty()) started_raw = tmp_ts;
+                last_raw = tmp_ts;
+            }
+            continue;
+        }
+
+        if (has_ts) {
+            if (started_raw.empty()) started_raw = tmp_ts;
+            last_raw = tmp_ts;
         }
 
         if (node == "WC4_CubaEnterRound") {
-            has_round_start = has_ts;
-            round_start_epoch = ep;
+            round_start_raw = has_ts ? tmp_ts : std::string();
             cur_outcome.clear();
         } else if (node == "WC4_CubaVictoryBanner") {
             cur_outcome = "victory";
@@ -2065,27 +2187,39 @@ bool export_cuba_log_stats(const std::string& log_path, const std::string& out_d
         } else if (node == "WC4_CubaRecoverFromError") {
             ++data.recoveries;
         } else if (node == "WC4_CubaRoundComplete") {
+            std::string rs_iso, fin_iso;
+            int64_t rs_ep = 0, fin_ep = 0;
+            const bool has_rs = parse_raw_ts_epoch(round_start_raw, rs_iso, rs_ep);
+            const bool has_fin = has_ts && parse_raw_ts_epoch(tmp_ts, fin_iso, fin_ep);
             CubaRoundRec rec;
             rec.round = static_cast<int>(data.rounds.size()) + 1;
             rec.outcome = cur_outcome.empty() ? "unknown" : cur_outcome;
-            rec.duration_sec = (has_round_start && has_ts && ep >= round_start_epoch)
-                ? static_cast<int>(ep - round_start_epoch)
+            rec.duration_sec = (has_rs && has_fin && fin_ep >= rs_ep)
+                ? static_cast<int>(fin_ep - rs_ep)
                 : 0;
-            rec.finished_at = has_ts ? ts_iso : now_iso();
+            rec.finished_at = has_fin ? fin_iso : now_iso();
             data.rounds.push_back(std::move(rec));
             cur_outcome.clear();
-            has_round_start = false;
+            round_start_raw.clear();
+        } else if (starts_with(node, "WC4_CubaLogDone")) {
+            seen_done = true;
         } else if (node == "WC4_CubaLoopDone") {
             data.status = "completed";
+            seen_done = false;
         } else if (node == "WC4_CubaRecoverExhausted") {
             data.status = "recover_exhausted";
+            seen_done = false;
         }
     }
 
-    if (data.started_at.empty()) data.started_at = now_iso();
-    data.updated_at = last_iso.empty() ? now_iso() : last_iso;
+    std::string start_iso, last_iso;
+    int64_t start_epoch = 0, last_epoch = 0;
+    const bool has_start = parse_raw_ts_epoch(started_raw, start_iso, start_epoch);
+    const bool has_last = parse_raw_ts_epoch(last_raw, last_iso, last_epoch);
+    data.started_at = has_start ? start_iso : now_iso();
+    data.updated_at = has_last ? last_iso : now_iso();
     if (data.status != "running") data.finished_at = data.updated_at;
-    if (has_start && last_epoch >= start_epoch) {
+    if (has_start && has_last && last_epoch >= start_epoch) {
         data.total_duration_sec = static_cast<int>(last_epoch - start_epoch);
     }
 

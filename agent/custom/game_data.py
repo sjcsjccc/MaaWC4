@@ -7,7 +7,6 @@ recognition templates, pipelines, or exporter schemas.
 
 from __future__ import annotations
 
-import copy
 import json
 from functools import lru_cache
 from pathlib import Path
@@ -120,40 +119,58 @@ def summarize_general(general_id: str, variant: str | None = None) -> dict[str, 
 
 
 def enrich_account_box(payload: dict[str, Any]) -> dict[str, Any]:
-    """Return a deep copy of an `account_box.json` payload annotated with static stats.
+    """Return a copy of an `account_box.json` payload annotated with static stats.
 
     Leaves the caller's payload untouched and gracefully skips entries lacking remote stats
-    (such as `t90m` or `as90`).
+    (such as `t90m` or `as90`). Copies only mutated containers instead of full `copy.deepcopy`.
     """
-    enriched = copy.deepcopy(payload)
+    enriched = dict(payload)
 
-    gen_list = enriched.get("generals", {}).get("list", [])
-    for item in gen_list:
-        gid = item.get("id", "")
-        summary = summarize_general(gid)
-        if summary is not None:
-            item["stats"] = {
-                "name_en": summary["name_en"],
-                "rank": summary["rank"],
-                "stars": summary["stars"],
-                "available_variants": summary["available_variants"],
-                "skills": summary["skills"],
-            }
+    gen_orig = payload.get("generals")
+    if isinstance(gen_orig, dict):
+        gen_copy = dict(gen_orig)
+        gen_list_orig = gen_orig.get("list")
+        if isinstance(gen_list_orig, list):
+            new_gen_list: list[dict[str, Any]] = []
+            for item in gen_list_orig:
+                item_copy = dict(item)
+                gid = item_copy.get("id", "")
+                summary = summarize_general(gid)
+                if summary is not None:
+                    item_copy["stats"] = {
+                        "name_en": summary["name_en"],
+                        "rank": summary["rank"],
+                        "stars": summary["stars"],
+                        "available_variants": summary["available_variants"],
+                        "skills": summary["skills"],
+                    }
+                new_gen_list.append(item_copy)
+            gen_copy["list"] = new_gen_list
+        enriched["generals"] = gen_copy
 
-    elite_section = enriched.get("elite_forces", {})
-    for list_key in ("units", "unlocked_units"):
-        for unit in elite_section.get(list_key, []):
-            uid = unit.get("id", "")
-            lvl = unit.get("level", 0)
-            lookup_lvl = lvl if isinstance(lvl, int) and lvl > 0 else None
-            ef_info = get_elite_force_stats(uid, level=lookup_lvl)
-            if ef_info is None:
+    elite_orig = payload.get("elite_forces")
+    if isinstance(elite_orig, dict):
+        elite_copy = dict(elite_orig)
+        for list_key in ("units", "unlocked_units"):
+            orig_units = elite_orig.get(list_key)
+            if not isinstance(orig_units, list):
                 continue
-            unit["stats_available"] = ef_info["stats_available"]
-            if lookup_lvl is not None and ef_info.get("level_stats") is not None:
-                unit["stats"] = ef_info["level_stats"]["stats"]
-                unit["skills"] = ef_info["level_stats"]["skills"]
-            elif ef_info["stats_available"] and "levels" in ef_info and "1" in ef_info["levels"]:
-                unit["unlock_cost_pieces"] = ef_info["levels"]["1"]["cost_pieces"]
+            new_units: list[dict[str, Any]] = []
+            for unit in orig_units:
+                unit_copy = dict(unit)
+                uid = unit_copy.get("id", "")
+                lvl = unit_copy.get("level", 0)
+                lookup_lvl = lvl if isinstance(lvl, int) and lvl > 0 else None
+                ef_info = get_elite_force_stats(uid, level=lookup_lvl)
+                if ef_info is not None:
+                    unit_copy["stats_available"] = ef_info["stats_available"]
+                    if lookup_lvl is not None and ef_info.get("level_stats") is not None:
+                        unit_copy["stats"] = ef_info["level_stats"]["stats"]
+                        unit_copy["skills"] = ef_info["level_stats"]["skills"]
+                    elif ef_info["stats_available"] and "levels" in ef_info and "1" in ef_info["levels"]:
+                        unit_copy["unlock_cost_pieces"] = ef_info["levels"]["1"]["cost_pieces"]
+                new_units.append(unit_copy)
+            elite_copy[list_key] = new_units
+        enriched["elite_forces"] = elite_copy
 
     return enriched

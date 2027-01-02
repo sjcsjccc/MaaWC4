@@ -116,6 +116,22 @@ def load_skill_templates() -> list[dict[str, Any]]:
     return loaded
 
 
+@lru_cache(maxsize=1)
+def _load_default_skill_matrix() -> tuple[tuple[int, int], np.ndarray] | None:
+    """Precompute transposed zero-mean unit-norm float32 matrix `(H*W, N)` for L2-resident BLAS SGEMM."""
+    stpls = load_skill_templates()
+    if not stpls:
+        return None
+    shape0 = stpls[0]["gold"].shape
+    if any(item["gold"].shape != shape0 for item in stpls):
+        return None
+    mat = np.stack([item["gold"].astype(np.float32).ravel() for item in stpls], axis=0)
+    mat -= mat.mean(axis=1, keepdims=True)
+    norms = np.linalg.norm(mat, axis=1, keepdims=True)
+    np.divide(mat, norms, out=mat, where=norms > 1e-12)
+    return shape0, np.ascontiguousarray(mat.T)
+
+
 def _normalize_to_720p(image: np.ndarray) -> np.ndarray:
     h, w = image.shape[:2]
     if h == 720:
@@ -135,23 +151,39 @@ def find_modal_center_x(
     if tpl is None:
         return None
     strip = img_720[95:175, :]
-    if strip.shape[0] < tpl.shape[0] or strip.shape[1] < tpl.shape[1]:
+    sh, sw = strip.shape[:2]
+    th, tw = tpl.shape[:2]
+    if sh < th or sw < tw:
         return None
+
+    # Fast path: the modal title is horizontally near screen center on both 16:9 and 20:9.
+    # Search a narrow center band (~3x fewer pixels) first, falling back to full width if shifted.
+    band_half = max(220, tw)
+    cx_mid = sw // 2
+    bx0 = max(0, cx_mid - band_half)
+    bx1 = min(sw, cx_mid + band_half)
+    if bx1 - bx0 >= tw:
+        res_band = cv2.matchTemplate(strip[:, bx0:bx1], tpl, cv2.TM_CCOEFF_NORMED)
+        _, band_val, _, band_loc = cv2.minMaxLoc(res_band)
+        if band_val >= threshold:
+            return int(bx0 + band_loc[0] + tw // 2), float(band_val)
+
     res = cv2.matchTemplate(strip, tpl, cv2.TM_CCOEFF_NORMED)
     _, max_val, _, max_loc = cv2.minMaxLoc(res)
     if max_val < threshold:
         return None
-    cx = max_loc[0] + tpl.shape[1] // 2
+    cx = max_loc[0] + tw // 2
     return int(cx), float(max_val)
 
 
 def _count_components(mask: np.ndarray) -> int:
     n, _, stats, _ = cv2.connectedComponentsWithStats(mask)
-    return sum(
-        1
-        for i in range(1, n)
-        if 12 <= stats[i][2] <= 36 and 12 <= stats[i][3] <= 36 and 100 <= stats[i][4] <= 800
-    )
+    if n <= 1:
+        return 0
+    w = stats[1:, 2]
+    h = stats[1:, 3]
+    a = stats[1:, 4]
+    return int(np.count_nonzero((w >= 12) & (w <= 36) & (h >= 12) & (h <= 36) & (a >= 100) & (a <= 800)))
 
 
 def detect_stars(
@@ -161,22 +193,34 @@ def detect_stars(
     hsv: np.ndarray | None = None,
 ) -> dict[str, dict[str, int]]:
     """Count lit (copper/silver/gold) stars and visible empty dark stars across all 6 cells."""
-    hsv_img = hsv if hsv is not None else cv2.cvtColor(img_720, cv2.COLOR_BGR2HSV)
+    iw = img_720.shape[1]
+    if hsv is not None:
+        hsv_img = hsv
+        base_x = 0
+        base_y = 0
+    else:
+        # Convert only the star-grid bounding region (~106k px) instead of the entire 720p frame (~922k px).
+        base_x = max(0, center_x - 70)
+        end_x = min(iw, center_x + 475)
+        base_y = 180
+        hsv_img = cv2.cvtColor(img_720[base_y:376, base_x:end_x], cv2.COLOR_BGR2HSV)
+
     # Estimate clean background V from right edge of the top infantry cell
-    bg_x0 = max(0, min(img_720.shape[1] - 40, center_x + 120))
-    bg_v = float(np.median(hsv_img[195:225, bg_x0 : bg_x0 + 40, 2]))
+    bg_x0 = max(base_x, min(iw - 40, center_x + 120)) - base_x
+    bg_v = float(np.median(hsv_img[195 - base_y : 225 - base_y, bg_x0 : bg_x0 + 40, 2]))
 
     out: dict[str, dict[str, int]] = {}
-    iw = img_720.shape[1]
     for branch, (ox0, y0, ox1, y1) in STAR_CELL_OFFSETS:
         x0 = max(0, center_x + ox0)
         x1 = min(iw, center_x + ox1)
         if x1 <= x0:
             out[branch] = {"current": 0, "empty_visible": 0}
             continue
-        shsv = hsv_img[y0:y1, x0:x1]
-        lit_mask = ((shsv[:, :, 2] > 125) & ((shsv[:, :, 1] < 80) | (shsv[:, :, 1] > 120))).astype(np.uint8)
-        dark_mask = (shsv[:, :, 2] < bg_v - 14.0).astype(np.uint8)
+        shsv = hsv_img[y0 - base_y : y1 - base_y, x0 - base_x : x1 - base_x]
+        v_ch = shsv[:, :, 2]
+        s_ch = shsv[:, :, 1]
+        lit_mask = ((v_ch > 125) & ((s_ch < 80) | (s_ch > 120))).astype(np.uint8)
+        dark_mask = (v_ch < bg_v - 14.0).astype(np.uint8)
         out[branch] = {
             "current": _count_components(lit_mask),
             "empty_visible": _count_components(dark_mask),
@@ -189,21 +233,32 @@ def _read_skill_level(
     cx: int,
     lv_templates: dict[int, np.ndarray],
     threshold: float,
+    *,
+    v_roi: np.ndarray | None = None,
 ) -> tuple[int | None, float]:
-    roi = img_720[538:565, cx + 2 : cx + 27]
-    if roi.size == 0 or not lv_templates:
+    if not lv_templates:
         return None, 0.0
-    hsv = cv2.cvtColor(roi, cv2.COLOR_BGR2HSV)
-    mask = (hsv[:, :, 2] > 165).astype(np.uint8) * 255
+    if v_roi is not None:
+        if v_roi.size == 0:
+            return None, 0.0
+        mask = (v_roi > 165).astype(np.uint8) * 255
+    else:
+        roi = img_720[538:565, cx + 2 : cx + 27]
+        if roi.size == 0:
+            return None, 0.0
+        v = cv2.max(cv2.max(roi[:, :, 0], roi[:, :, 1]), roi[:, :, 2])
+        mask = (v > 165).astype(np.uint8) * 255
+
+    mh, mw = mask.shape
+    max_th = max(t.shape[0] for t in lv_templates.values())
+    max_tw = max(t.shape[1] for t in lv_templates.values())
+    pad_y = max(0, (max_th - mh) + 2)
+    pad_x = max(0, (max_tw - mw) + 2)
+    padded = cv2.copyMakeBorder(mask, 2, pad_y + 2, 2, pad_x + 2, cv2.BORDER_CONSTANT, value=0)
 
     best_lv: int | None = None
     best_score = -1.0
     for lv, tpl in lv_templates.items():
-        mh, mw = mask.shape
-        th, tw = tpl.shape
-        pad_y = max(0, (th - mh) + 2)
-        pad_x = max(0, (tw - mw) + 2)
-        padded = cv2.copyMakeBorder(mask, 2, pad_y + 2, 2, pad_x + 2, cv2.BORDER_CONSTANT, value=0)
         res = cv2.matchTemplate(padded, tpl, cv2.TM_CCOEFF_NORMED)
         score = float(res.max())
         if score > best_score:
@@ -241,6 +296,59 @@ def _match_skill_emblem(
     if best_score < threshold:
         return None, max(0.0, best_score)
     return best_item, best_score
+
+
+def _match_skill_emblems_batched(
+    patches: list[np.ndarray],
+    skill_templates: list[dict[str, Any]],
+    wt_info: tuple[tuple[int, int], np.ndarray],
+    threshold: float,
+) -> list[tuple[dict[str, Any] | None, float]]:
+    """Exact TM_CCOEFF_NORMED for all active slots x all skill templates via 1 integral + BLAS SGEMM."""
+    (th, tw), wt = wt_info
+    n = len(patches)
+    ph, pw = patches[0].shape
+    oh = ph - th + 1
+    ow = pw - tw + 1
+    inv_area = 1.0 / float(th * tw)
+
+    P = np.asarray(patches, dtype=np.float32)
+    s1 = np.zeros((n, ph + 1, pw + 1), dtype=np.float64)
+    s2 = np.zeros((n, ph + 1, pw + 1), dtype=np.float64)
+    np.cumsum(P, axis=1, out=s1[:, 1:, 1:])
+    np.cumsum(s1[:, 1:, 1:], axis=2, out=s1[:, 1:, 1:])
+    P2 = P.astype(np.float64)
+    P2 *= P2
+    np.cumsum(P2, axis=1, out=s2[:, 1:, 1:])
+    np.cumsum(s2[:, 1:, 1:], axis=2, out=s2[:, 1:, 1:])
+
+    b1 = s1[:, th:, tw:] - s1[:, :-th, tw:] - s1[:, th:, :-tw] + s1[:, :-th, :-tw]
+    b2 = s2[:, th:, tw:] - s2[:, :-th, tw:] - s2[:, th:, :-tw] + s2[:, :-th, :-tw]
+    var = np.maximum(b2 - (b1 * b1) * inv_area, 0.0)
+    denom = np.sqrt(var)
+    inv_denom = np.zeros_like(denom, dtype=np.float32)
+    nz = denom > 1e-6
+    inv_denom[nz] = (1.0 / denom[nz]).astype(np.float32)
+
+    X = np.empty((n, oh, ow, th, tw), dtype=np.float32)
+    for dy in range(oh):
+        for dx in range(ow):
+            X[:, dy, dx] = P[:, dy : dy + th, dx : dx + tw]
+
+    dots = (X.reshape(n * oh * ow, th * tw) @ wt).reshape(n, oh, ow, wt.shape[1])
+    dots *= inv_denom[:, :, :, None]
+    max_per_tpl = dots.max(axis=(1, 2))  # (n, num_templates)
+
+    out: list[tuple[dict[str, Any] | None, float]] = []
+    for i in range(n):
+        row = max_per_tpl[i]
+        best_idx = int(np.argmax(row))
+        best_score = float(row[best_idx])
+        if best_score < threshold:
+            out.append((None, max(0.0, best_score)))
+        else:
+            out.append((skill_templates[best_idx], best_score))
+    return out
 
 
 def _build_skill_stats_lookup(title_en: str, level: int | None) -> dict[str, Any] | None:
@@ -291,38 +399,78 @@ def analyze_general_detail(
     else:
         center_x, anchor_score = anchor_hit
 
-    hsv = cv2.cvtColor(img_720, cv2.COLOR_BGR2HSV)
-    stars = detect_stars(img_720, center_x, hsv=hsv)
+    stars = detect_stars(img_720, center_x)
 
-    stpls = skill_templates if skill_templates is not None else load_skill_templates()
+    use_default_stpls = skill_templates is None
+    stpls = load_skill_templates() if use_default_stpls else skill_templates
     ltpls = lv_templates if lv_templates is not None else load_lv_templates()
 
-    skills: list[dict[str, Any]] = []
+    # Convert only the skill-row strip (y=425..565) to HSV instead of the whole 720p frame.
+    strip_x0 = max(0, center_x + SLOT_OFFSETS_X[0] - 50)
+    strip_x1 = min(iw, center_x + SLOT_OFFSETS_X[-1] + 58)
+    strip_y0 = 425
+    skill_hsv = (
+        cv2.cvtColor(img_720[strip_y0:565, strip_x0:strip_x1], cv2.COLOR_BGR2HSV)
+        if strip_x1 > strip_x0
+        else None
+    )
+
+    active_slots: list[tuple[int, int, bool, bool, bool, int | None, float]] = []
     for idx, off_x in enumerate(SLOT_OFFSETS_X, 1):
         cx = center_x + off_x
-        if cx - 50 < 0 or cx + 58 > iw:
+        if skill_hsv is None or cx - 50 < 0 or cx + 58 > iw:
             continue
 
-        banner = hsv[425:485, cx - 48 : cx + 48]
-        red_px = int((((banner[:, :, 0] < 12) | (banner[:, :, 0] > 168)) & (banner[:, :, 1] > 120) & (banner[:, :, 2] > 90)).sum())
-        blue_px = int(((banner[:, :, 0] >= 95) & (banner[:, :, 0] <= 120) & (banner[:, :, 1] > 120) & (banner[:, :, 2] > 110)).sum())
+        lx = cx - strip_x0
+        banner = skill_hsv[425 - strip_y0 : 485 - strip_y0, lx - 48 : lx + 48]
+        bh, bs, bv = banner[:, :, 0], banner[:, :, 1], banner[:, :, 2]
+        red_px = int(np.count_nonzero(((bh < 12) | (bh > 168)) & (bs > 120) & (bv > 90)))
+        blue_px = int(np.count_nonzero((bh >= 95) & (bh <= 120) & (bs > 120) & (bv > 110)))
         if max(red_px, blue_px) < 250:
             continue
 
         is_customizable = red_px > blue_px
 
-        lv_hsv = hsv[535:565, cx - 25 : cx + 25]
-        green_txt = int(((lv_hsv[:, :, 0] >= 40) & (lv_hsv[:, :, 0] <= 80) & (lv_hsv[:, :, 1] > 130) & (lv_hsv[:, :, 2] > 150)).sum())
-        white_txt = int(((lv_hsv[:, :, 1] < 45) & (lv_hsv[:, :, 2] > 180)).sum())
+        lv_hsv = skill_hsv[535 - strip_y0 : 565 - strip_y0, lx - 25 : lx + 25]
+        lh, ls, lv_v = lv_hsv[:, :, 0], lv_hsv[:, :, 1], lv_hsv[:, :, 2]
+        green_txt = int(np.count_nonzero((lh >= 40) & (lh <= 80) & (ls > 130) & (lv_v > 150)))
+        white_txt = int(np.count_nonzero((ls < 45) & (lv_v > 180)))
         medal_boosted = green_txt > white_txt
 
-        arr_hsv = hsv[535:560, cx + 30 : cx + 58]
-        arr_px = int(((arr_hsv[:, :, 0] >= 40) & (arr_hsv[:, :, 0] <= 80) & (arr_hsv[:, :, 1] > 150) & (arr_hsv[:, :, 2] > 150)).sum())
+        arr_hsv = skill_hsv[535 - strip_y0 : 560 - strip_y0, lx + 30 : lx + 58]
+        ah, as_, av = arr_hsv[:, :, 0], arr_hsv[:, :, 1], arr_hsv[:, :, 2]
+        arr_px = int(np.count_nonzero((ah >= 40) & (ah <= 80) & (as_ > 150) & (av > 150)))
         upgradeable = arr_px >= 60
 
-        level, lv_score = _read_skill_level(img_720, cx, ltpls, threshold=lv_threshold)
-        matched, skill_score = _match_skill_emblem(img_720, cx, stpls, threshold=skill_threshold)
+        v_roi = skill_hsv[538 - strip_y0 : 565 - strip_y0, lx + 2 : lx + 27, 2]
+        level, lv_score = _read_skill_level(img_720, cx, ltpls, threshold=lv_threshold, v_roi=v_roi)
+        active_slots.append((idx, cx, is_customizable, medal_boosted, upgradeable, level, lv_score))
 
+    # Match all active skill emblems in a single batched BLAS SGEMM when shapes match the cached library.
+    matched_results: list[tuple[dict[str, Any] | None, float]] = []
+    if active_slots and stpls:
+        wt_info = _load_default_skill_matrix() if use_default_stpls else None
+        if wt_info is not None:
+            th, tw = wt_info[0]
+            patches = [
+                _gold_luminance(img_720[EMBLEM_Y0 - 6 : EMBLEM_Y1 + 6, cx - EMBLEM_HALF_W - 6 : cx + EMBLEM_HALF_W + 6])
+                for _, cx, *_ in active_slots
+            ]
+            p0_shape = patches[0].shape
+            if p0_shape[0] >= th and p0_shape[1] >= tw and all(p.shape == p0_shape for p in patches):
+                matched_results = _match_skill_emblems_batched(patches, stpls, wt_info, skill_threshold)
+        if not matched_results:
+            matched_results = [
+                _match_skill_emblem(img_720, cx, stpls, threshold=skill_threshold)
+                for _, cx, *_ in active_slots
+            ]
+    else:
+        matched_results = [(None, 0.0)] * len(active_slots)
+
+    skills: list[dict[str, Any]] = []
+    for (idx, _cx, is_customizable, medal_boosted, upgradeable, level, lv_score), (matched, skill_score) in zip(
+        active_slots, matched_results
+    ):
         entry: dict[str, Any] = {
             "slot": idx,
             "id": matched["id"] if matched else None,

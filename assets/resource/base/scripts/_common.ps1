@@ -140,12 +140,14 @@ function Read-DoneLinesSinceMarker {
         [string]$MarkerName
     )
     $enc = [System.Text.Encoding]::UTF8
-    $startLine = -1
+    $collecting = $false
     $inBox = $false
     $phase = 0
     $phases = @{ WC4_ScanGenAnchorRecruit = 1; WC4_GD_Entry = 2; WC4_ScanEliteAnchor = 3 }
+    $result = [System.Collections.Generic.List[string]]::new()
 
-    # Pass 1: streaming scan (FileShare.ReadWrite so active maafw.log locks never fail)
+    # Single-pass streaming scan (FileShare.ReadWrite so active maafw.log locks never fail;
+    # eliminates the second full-file disk read & UTF-8 decode).
     $fs = [System.IO.FileStream]::new(
         $LogPath,
         [System.IO.FileMode]::Open,
@@ -155,16 +157,18 @@ function Read-DoneLinesSinceMarker {
     try {
         $sr = [System.IO.StreamReader]::new($fs, $enc, $true)
         try {
-            $idx = 0
             while ($null -ne ($ln = $sr.ReadLine())) {
-                if ($ln.Contains('PipelineTask node done') -and -not $ln.Contains('CommandAction') -and
-                    $ln -cmatch '"name":"(WC4_[^"]+)"') {
+                if (-not $ln.Contains('PipelineTask node done') -or $ln.Contains('CommandAction')) {
+                    continue
+                }
+                if ($ln -cmatch '"name":"(WC4_[^"]+)"') {
                     $node = $Matches[1]
                     # Task entry nodes and out-of-order phases supersede even an unfinished Box.
                     if ($node -in @('WC4_ScanAccountBox','WC4_ScanOwnedGenerals','WC4_ScanEliteForces','WC4_ScanBoxStartMarker')) {
                         $inBox = $node -eq 'WC4_ScanBoxStartMarker'
                         $phase = 0
-                        $startLine = -1
+                        $collecting = $false
+                        $result.Clear()
                     } elseif ($node -eq 'WC4_ScanBoxFinish') {
                         $inBox = $false
                         $phase = 0
@@ -173,7 +177,8 @@ function Read-DoneLinesSinceMarker {
                     } elseif ($phases.ContainsKey($node)) {
                         $nextPhase = $phases[$node]
                         if (-not ($inBox -and $nextPhase -gt $phase) -and -not ($phase -eq 1 -and $nextPhase -eq 2)) {
-                            $startLine = -1
+                            $collecting = $false
+                            $result.Clear()
                             $inBox = $false
                         }
                         $phase = $nextPhase
@@ -182,9 +187,14 @@ function Read-DoneLinesSinceMarker {
                     } elseif ($node -cmatch '^WC4_ScanElite_([a-z0-9_]+)_Lv([1-9]|1[0-2]|Unknown)$') {
                         $phase = 3
                     }
-                    if ($node -eq $MarkerName) { $startLine = $idx }
+                    if ($node -eq $MarkerName) {
+                        $collecting = $true
+                        $result.Clear()
+                    }
                 }
-                $idx++
+                if ($collecting) {
+                    $result.Add($ln)
+                }
             }
         } finally {
             $sr.Dispose()
@@ -193,33 +203,7 @@ function Read-DoneLinesSinceMarker {
         $fs.Dispose()
     }
 
-    if ($startLine -lt 0) { throw "No $MarkerName in the latest scan. Previous reports kept." }
-    $endLine = $idx
-    # Only read the range seen in pass 1, even if another task has since started.
-    $result = [System.Collections.Generic.List[string]]::new()
-    $fs2 = [System.IO.FileStream]::new(
-        $LogPath,
-        [System.IO.FileMode]::Open,
-        [System.IO.FileAccess]::Read,
-        [System.IO.FileShare]::ReadWrite
-    )
-    try {
-        $sr2 = [System.IO.StreamReader]::new($fs2, $enc, $true)
-        try {
-            $idx = 0
-            while ($idx -lt $endLine -and $null -ne ($ln = $sr2.ReadLine())) {
-                if ($idx -ge $startLine -and $ln.Contains('PipelineTask node done') -and -not $ln.Contains('CommandAction')) {
-                    $result.Add($ln)
-                }
-                $idx++
-            }
-        } finally {
-            $sr2.Dispose()
-        }
-    } finally {
-        $fs2.Dispose()
-    }
-
+    if (-not $collecting) { throw "No $MarkerName in the latest scan. Previous reports kept." }
     return ,$result
 }
 

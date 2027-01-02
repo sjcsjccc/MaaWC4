@@ -71,15 +71,16 @@ def analyze_battle_hud(
 
     tx, ty, tw, th = layout.top_bar
     top_strip = image[ty : ty + th, tx : tx + tw]
-    top_hsv = cv2.cvtColor(top_strip, cv2.COLOR_BGR2HSV)
-    # Dark metallic HUD bar pixels have relatively low brightness (V < 95)
-    dark_ratio = float(np.mean(top_hsv[:, :, 2] < 95))
+    # Dark metallic HUD bar pixels have V = max(B, G, R) < 95, which is identically
+    # (0 <= B <= 94) & (0 <= G <= 94) & (0 <= R <= 94) — zero BGR->HSV division overhead.
+    dark_mask = cv2.inRange(top_strip, (0, 0, 0), (94, 94, 94))
+    dark_ratio = cv2.countNonZero(dark_mask) / float(top_strip.shape[0] * top_strip.shape[1])
 
     bx, by, bw, bh = layout.next_turn_btn_roi
     corner_patch = image[by : by + bh, bx : bx + bw]
     corner_gray = cv2.cvtColor(corner_patch, cv2.COLOR_BGR2GRAY)
     edges = cv2.Canny(corner_gray, 60, 160)
-    corner_edge_density = float(np.mean(edges > 0))
+    corner_edge_density = cv2.countNonZero(edges) / float(edges.size)
 
     in_battle = dark_ratio >= dark_ratio_threshold and corner_edge_density >= corner_edge_threshold
     detail: dict[str, Any] = {

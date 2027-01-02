@@ -15,6 +15,7 @@ import os
 import re
 import shutil
 import socket
+from concurrent.futures import ThreadPoolExecutor
 from dataclasses import dataclass
 from pathlib import Path
 from typing import Optional
@@ -349,8 +350,12 @@ def discover_targets(
                 )
             )
 
-    # 3. Fallback: Probe listening localhost ports for installed MuMu / LDPlayer / Nox / MEmu instances.
+    # 3. Fallback: Probe listening localhost ports concurrently (Windows TCP SYN timeout
+    # would otherwise serialize 16 x 50ms = ~800ms on closed ports), preserving deterministic order.
     if probe_local_ports:
+        probe_candidates: list[tuple[EmulatorProfile, Path, int, int, str]] = []
+        probe_ports: list[int] = []
+        probe_port_set: set[int] = set()
         for profile in EMULATOR_PROFILES:
             if profile.key == "bluestacks":
                 continue
@@ -361,7 +366,21 @@ def discover_targets(
                 addr = f"127.0.0.1:{port}"
                 if addr in seen:
                     continue
-                if _is_local_port_open(port):
+                probe_candidates.append((profile, prof_adb, idx, port, addr))
+                if port not in probe_port_set:
+                    probe_port_set.add(port)
+                    probe_ports.append(port)
+
+        if probe_ports:
+            if len(probe_ports) == 1:
+                open_ports = {probe_ports[0]} if _is_local_port_open(probe_ports[0]) else set()
+            else:
+                with ThreadPoolExecutor(max_workers=min(16, len(probe_ports))) as pool:
+                    open_ports = {
+                        port for port, is_open in zip(probe_ports, pool.map(_is_local_port_open, probe_ports)) if is_open
+                    }
+            for profile, prof_adb, idx, port, addr in probe_candidates:
+                if port in open_ports and addr not in seen:
                     seen.add(addr)
                     targets.append(
                         EmulatorTarget(
