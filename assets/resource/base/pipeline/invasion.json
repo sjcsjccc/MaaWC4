@@ -25,6 +25,8 @@
       "[JumpBack]WC4_NavCloseRecruitModal",
       "[JumpBack]WC4_NavCancelConfirmDialog",
       "[JumpBack]WC4_NavCloseGenericModal",
+      "[JumpBack]WC4_InvasionFindAfterSweep",
+      "WC4_InvasionSweepOnlyToAnchorA1",
       "[JumpBack]WC4_InvasionFindInDomination",
       "[JumpBack]WC4_InvasionEnterDomination",
       "WC4_InvasionDomAnchorA1",
@@ -52,6 +54,8 @@
       "[JumpBack]WC4_NavCloseRecruitModal",
       "[JumpBack]WC4_NavCancelConfirmDialog",
       "[JumpBack]WC4_NavCloseGenericModal",
+      "[JumpBack]WC4_InvasionFindAfterSweep",
+      "WC4_InvasionSweepOnlyToAnchorA2",
       "[JumpBack]WC4_InvasionFindInDomination",
       "[JumpBack]WC4_InvasionEnterDomination",
       "WC4_InvasionDomAnchorA2",
@@ -106,7 +110,7 @@
     "next": []
   },
   "WC4_InvasionFindInDomination": {
-    "doc": "在统治界面右侧任务栏查找红色双剑【入侵】图标并点击",
+    "doc": "在统治界面右侧任务栏查找普通红色双剑【入侵】图标并点击（已由前置节点跳过顶部带绿色字样的【入侵扫荡】项）",
     "recognition": "TemplateMatch",
     "template": [
       "invasion/icon_invasion.png"
@@ -122,6 +126,465 @@
     "post_delay": 1200,
     "next": [
       "WC4_InvasionConfirmStart"
+    ],
+    "order_by": "Vertical",
+    "index": 0
+  },
+  "WC4_InvasionFindAfterSweep": {
+    "doc": "入侵满 100 次后顶部会出现带绿色字样的【入侵扫荡】行：检测到首个入侵图标右侧为绿色文字且下方存在第 2 个普通入侵图标时，跳过扫荡直接点击下方普通入侵",
+    "recognition": "And",
+    "all_of": [
+      {
+        "sub_name": "inv0",
+        "recognition": "TemplateMatch",
+        "template": [
+          "invasion/icon_invasion.png"
+        ],
+        "roi": [
+          -255,
+          0,
+          125,
+          645
+        ],
+        "threshold": 0.78,
+        "order_by": "Vertical",
+        "index": 0
+      },
+      {
+        "recognition": "ColorMatch",
+        "roi": "inv0",
+        "roi_offset": [
+          64,
+          15,
+          65,
+          -10
+        ],
+        "method": 4,
+        "lower": [
+          [
+            0,
+            130,
+            0
+          ]
+        ],
+        "upper": [
+          [
+            115,
+            255,
+            115
+          ]
+        ],
+        "count": 60
+      },
+      {
+        "recognition": "TemplateMatch",
+        "template": [
+          "invasion/icon_invasion.png"
+        ],
+        "roi": [
+          -255,
+          0,
+          125,
+          645
+        ],
+        "threshold": 0.78,
+        "order_by": "Vertical",
+        "index": 1
+      }
+    ],
+    "box_index": 2,
+    "action": "Click",
+    "post_delay": 1200,
+    "focus": {
+      "Node.Action.Succeeded": "检测到顶部【入侵扫荡】项，自动跳过并进入下方普通入侵关卡..."
+    },
+    "next": [
+      "WC4_InvasionConfirmStart"
+    ]
+  },
+  "WC4_InvasionSweepOnlyToAnchorA1": {
+    "doc": "首屏仅见【入侵扫荡】而未露出下方普通入侵时，跳过扫荡并向下滚动右侧任务栏查找（A1）",
+    "recognition": "And",
+    "all_of": [
+      {
+        "sub_name": "inv0",
+        "recognition": "TemplateMatch",
+        "template": [
+          "invasion/icon_invasion.png"
+        ],
+        "roi": [
+          -255,
+          0,
+          125,
+          645
+        ],
+        "threshold": 0.78,
+        "order_by": "Vertical",
+        "index": 0
+      },
+      {
+        "recognition": "ColorMatch",
+        "roi": "inv0",
+        "roi_offset": [
+          64,
+          15,
+          65,
+          -10
+        ],
+        "method": 4,
+        "lower": [
+          [
+            0,
+            130,
+            0
+          ]
+        ],
+        "upper": [
+          [
+            115,
+            255,
+            115
+          ]
+        ],
+        "count": 60
+      }
+    ],
+    "box_index": 0,
+    "action": "DoNothing",
+    "pre_delay": 0,
+    "post_delay": 0,
+    "next": [
+      "WC4_InvasionDomAnchorA1"
+    ]
+  },
+  "WC4_InvasionSweepOnlyToScroll2_A1": {
+    "doc": "第 1 次滚动后当前屏仅见【入侵扫荡】无普通入侵，跳过扫荡继续向下滚动第 2 屏（A1）",
+    "recognition": "And",
+    "all_of": [
+      {
+        "sub_name": "inv0",
+        "recognition": "TemplateMatch",
+        "template": [
+          "invasion/icon_invasion.png"
+        ],
+        "roi": [
+          -255,
+          0,
+          125,
+          645
+        ],
+        "threshold": 0.78,
+        "order_by": "Vertical",
+        "index": 0
+      },
+      {
+        "recognition": "ColorMatch",
+        "roi": "inv0",
+        "roi_offset": [
+          64,
+          15,
+          65,
+          -10
+        ],
+        "method": 4,
+        "lower": [
+          [
+            0,
+            130,
+            0
+          ]
+        ],
+        "upper": [
+          [
+            115,
+            255,
+            115
+          ]
+        ],
+        "count": 60
+      }
+    ],
+    "box_index": 0,
+    "action": "DoNothing",
+    "pre_delay": 0,
+    "post_delay": 0,
+    "next": [
+      "WC4_InvasionDomScroll2_A1"
+    ]
+  },
+  "WC4_InvasionSweepOnlyToScroll3_A1": {
+    "doc": "第 2 次滚动后当前屏仅见【入侵扫荡】无普通入侵，跳过扫荡继续向下滚动第 3 屏（A1）",
+    "recognition": "And",
+    "all_of": [
+      {
+        "sub_name": "inv0",
+        "recognition": "TemplateMatch",
+        "template": [
+          "invasion/icon_invasion.png"
+        ],
+        "roi": [
+          -255,
+          0,
+          125,
+          645
+        ],
+        "threshold": 0.78,
+        "order_by": "Vertical",
+        "index": 0
+      },
+      {
+        "recognition": "ColorMatch",
+        "roi": "inv0",
+        "roi_offset": [
+          64,
+          15,
+          65,
+          -10
+        ],
+        "method": 4,
+        "lower": [
+          [
+            0,
+            130,
+            0
+          ]
+        ],
+        "upper": [
+          [
+            115,
+            255,
+            115
+          ]
+        ],
+        "count": 60
+      }
+    ],
+    "box_index": 0,
+    "action": "DoNothing",
+    "pre_delay": 0,
+    "post_delay": 0,
+    "next": [
+      "WC4_InvasionDomScroll3_A1"
+    ]
+  },
+  "WC4_InvasionSweepOnlyToAnchorA2": {
+    "doc": "首屏仅见【入侵扫荡】而未露出下方普通入侵时，跳过扫荡并向下滚动右侧任务栏查找（A2）",
+    "recognition": "And",
+    "all_of": [
+      {
+        "sub_name": "inv0",
+        "recognition": "TemplateMatch",
+        "template": [
+          "invasion/icon_invasion.png"
+        ],
+        "roi": [
+          -255,
+          0,
+          125,
+          645
+        ],
+        "threshold": 0.78,
+        "order_by": "Vertical",
+        "index": 0
+      },
+      {
+        "recognition": "ColorMatch",
+        "roi": "inv0",
+        "roi_offset": [
+          64,
+          15,
+          65,
+          -10
+        ],
+        "method": 4,
+        "lower": [
+          [
+            0,
+            130,
+            0
+          ]
+        ],
+        "upper": [
+          [
+            115,
+            255,
+            115
+          ]
+        ],
+        "count": 60
+      }
+    ],
+    "box_index": 0,
+    "action": "DoNothing",
+    "pre_delay": 0,
+    "post_delay": 0,
+    "next": [
+      "WC4_InvasionDomAnchorA2"
+    ]
+  },
+  "WC4_InvasionSweepOnlyToScroll2_A2": {
+    "doc": "第 1 次滚动后当前屏仅见【入侵扫荡】无普通入侵，跳过扫荡继续向下滚动第 2 屏（A2）",
+    "recognition": "And",
+    "all_of": [
+      {
+        "sub_name": "inv0",
+        "recognition": "TemplateMatch",
+        "template": [
+          "invasion/icon_invasion.png"
+        ],
+        "roi": [
+          -255,
+          0,
+          125,
+          645
+        ],
+        "threshold": 0.78,
+        "order_by": "Vertical",
+        "index": 0
+      },
+      {
+        "recognition": "ColorMatch",
+        "roi": "inv0",
+        "roi_offset": [
+          64,
+          15,
+          65,
+          -10
+        ],
+        "method": 4,
+        "lower": [
+          [
+            0,
+            130,
+            0
+          ]
+        ],
+        "upper": [
+          [
+            115,
+            255,
+            115
+          ]
+        ],
+        "count": 60
+      }
+    ],
+    "box_index": 0,
+    "action": "DoNothing",
+    "pre_delay": 0,
+    "post_delay": 0,
+    "next": [
+      "WC4_InvasionDomScroll2_A2"
+    ]
+  },
+  "WC4_InvasionSweepOnlyToScroll3_A2": {
+    "doc": "第 2 次滚动后当前屏仅见【入侵扫荡】无普通入侵，跳过扫荡继续向下滚动第 3 屏（A2）",
+    "recognition": "And",
+    "all_of": [
+      {
+        "sub_name": "inv0",
+        "recognition": "TemplateMatch",
+        "template": [
+          "invasion/icon_invasion.png"
+        ],
+        "roi": [
+          -255,
+          0,
+          125,
+          645
+        ],
+        "threshold": 0.78,
+        "order_by": "Vertical",
+        "index": 0
+      },
+      {
+        "recognition": "ColorMatch",
+        "roi": "inv0",
+        "roi_offset": [
+          64,
+          15,
+          65,
+          -10
+        ],
+        "method": 4,
+        "lower": [
+          [
+            0,
+            130,
+            0
+          ]
+        ],
+        "upper": [
+          [
+            115,
+            255,
+            115
+          ]
+        ],
+        "count": 60
+      }
+    ],
+    "box_index": 0,
+    "action": "DoNothing",
+    "pre_delay": 0,
+    "post_delay": 0,
+    "next": [
+      "WC4_InvasionDomScroll3_A2"
+    ]
+  },
+  "WC4_InvasionSweepOnlyAllDone": {
+    "doc": "第 3 次滚动后仍仅见【入侵扫荡】而无普通入侵关卡，视为全部普通入侵已清空并结束任务",
+    "recognition": "And",
+    "all_of": [
+      {
+        "sub_name": "inv0",
+        "recognition": "TemplateMatch",
+        "template": [
+          "invasion/icon_invasion.png"
+        ],
+        "roi": [
+          -255,
+          0,
+          125,
+          645
+        ],
+        "threshold": 0.78,
+        "order_by": "Vertical",
+        "index": 0
+      },
+      {
+        "recognition": "ColorMatch",
+        "roi": "inv0",
+        "roi_offset": [
+          64,
+          15,
+          65,
+          -10
+        ],
+        "method": 4,
+        "lower": [
+          [
+            0,
+            130,
+            0
+          ]
+        ],
+        "upper": [
+          [
+            115,
+            255,
+            115
+          ]
+        ],
+        "count": 60
+      }
+    ],
+    "box_index": 0,
+    "action": "DoNothing",
+    "pre_delay": 0,
+    "post_delay": 0,
+    "next": [
+      "WC4_InvasionAllDone"
     ]
   },
   "WC4_InvasionConfirmStart": {
@@ -1235,6 +1698,8 @@
     "post_delay": 0,
     "next": [
       "WC4_InvasionVictory",
+      "[JumpBack]WC4_InvasionFindAfterSweep",
+      "WC4_InvasionSweepOnlyToScroll2_A1",
       "[JumpBack]WC4_InvasionFindInDomination",
       "WC4_InvasionDomScroll2_A1",
       "WC4_InvasionDefeatFirst"
@@ -1286,6 +1751,8 @@
     "post_delay": 0,
     "next": [
       "WC4_InvasionVictory",
+      "[JumpBack]WC4_InvasionFindAfterSweep",
+      "WC4_InvasionSweepOnlyToScroll3_A1",
       "[JumpBack]WC4_InvasionFindInDomination",
       "WC4_InvasionDomScroll3_A1",
       "WC4_InvasionDefeatFirst"
@@ -1337,6 +1804,8 @@
     "post_delay": 0,
     "next": [
       "WC4_InvasionVictory",
+      "[JumpBack]WC4_InvasionFindAfterSweep",
+      "WC4_InvasionSweepOnlyAllDone",
       "[JumpBack]WC4_InvasionFindInDomination",
       "WC4_InvasionAllDone",
       "WC4_InvasionDefeatFirst"
@@ -1408,6 +1877,8 @@
     "post_delay": 0,
     "next": [
       "WC4_InvasionVictoryAfterRetry",
+      "[JumpBack]WC4_InvasionFindAfterSweep",
+      "WC4_InvasionSweepOnlyToScroll2_A2",
       "[JumpBack]WC4_InvasionFindInDomination",
       "WC4_InvasionDomScroll2_A2",
       "WC4_InvasionDefeatRetryExhausted"
@@ -1459,6 +1930,8 @@
     "post_delay": 0,
     "next": [
       "WC4_InvasionVictoryAfterRetry",
+      "[JumpBack]WC4_InvasionFindAfterSweep",
+      "WC4_InvasionSweepOnlyToScroll3_A2",
       "[JumpBack]WC4_InvasionFindInDomination",
       "WC4_InvasionDomScroll3_A2",
       "WC4_InvasionDefeatRetryExhausted"
@@ -1510,6 +1983,8 @@
     "post_delay": 0,
     "next": [
       "WC4_InvasionVictoryAfterRetry",
+      "[JumpBack]WC4_InvasionFindAfterSweep",
+      "WC4_InvasionSweepOnlyAllDone",
       "[JumpBack]WC4_InvasionFindInDomination",
       "WC4_InvasionAllDone",
       "WC4_InvasionDefeatRetryExhausted"

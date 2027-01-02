@@ -2097,6 +2097,189 @@ def test_daily_green_task_scroll_and_general_shortage(zh_resource) -> None:
     assert ctrl3.ui_state == "dom"  # Never leaves a modal open!
 
 
+def test_invasion_skips_sweep_row(zh_resource) -> None:
+    """Verify Auto-Invasion skips the green-text '入侵扫荡' (Invasion Sweep) row unlocked after 100 invasions:
+    - Case A: Sweep + normal invasion on same screen -> clicks normal invasion (index 1), never clicks Sweep.
+    - Case B: Only Sweep visible at bottom of Page 0 -> scrolls down without clicking Sweep, then clicks normal invasion.
+    - Case C: Only Sweep remains (0 normal invasions left) -> never clicks Sweep, exits cleanly as AllDone.
+    - Case D: Defeat + Retry (Attempt 2) with Sweep present -> Attempt 2 also skips Sweep and retries normal invasion.
+    """
+    import cv2
+    import numpy as np
+    from maa.controller import CustomController
+    from maa.tasker import Tasker
+
+    img_root = PROJECT_ROOT / "assets" / "resource" / "base" / "image"
+
+    def _imread(rel: str) -> np.ndarray:
+        return cv2.imdecode(np.fromfile(str(img_root / rel), dtype=np.uint8), cv2.IMREAD_COLOR)
+
+    tpl_troops = _imread("domination/icon_troops.png")
+    tpl_inv = _imread("invasion/icon_invasion.png")
+    tpl_victory = _imread("battle/banner_victory.png")
+    tpl_defeat = _imread("battle/banner_failure.png")
+    tpl_pause = _imread("battle/btn_pause.png")
+
+    def _paste(canvas: np.ndarray, tpl: np.ndarray, x: int, y: int) -> None:
+        h, w = canvas.shape[:2]
+        th, tw = tpl.shape[:2]
+        x0, y0 = max(0, x), max(0, y)
+        x1, y1 = min(w, x + tw), min(h, y + th)
+        if x1 > x0 and y1 > y0:
+            canvas[y0:y1, x0:x1] = tpl[y0 - y : y1 - y, x0 - x : x1 - x]
+
+    def _render_dom(rows: list[tuple[str, int]], width: int = 1280) -> np.ndarray:
+        """rows: list of ('sweep'|'normal', y_top) where icon_invasion is placed at (width-218, y_top)."""
+        canvas = np.full((720, width, 3), 24, dtype=np.uint8)
+        _paste(canvas, tpl_troops, width - 318, 12)
+        canvas[0:640, width - 250 : width] = (52, 38, 28)
+        for kind, y0 in rows:
+            ix = width - 218
+            _paste(canvas, tpl_inv, ix, y0)
+            if kind == "sweep":
+                # Simulate green '入侵扫荡' text pixels to the right of the icon (BGR green ~250 px)
+                cv2.rectangle(canvas, (ix + 82, y0 + 30), (ix + 142, y0 + 42), (70, 195, 75), -1)
+        return canvas
+
+    frame_victory = np.full((720, 1280, 3), 24, dtype=np.uint8)
+    _paste(frame_victory, tpl_victory, 360, 80)
+
+    frame_defeat = np.full((720, 1280, 3), 24, dtype=np.uint8)
+    _paste(frame_defeat, tpl_defeat, 314, 320)
+
+    frame_battle = np.full((720, 1280, 3), 24, dtype=np.uint8)
+    _paste(frame_battle, tpl_pause, 1202, 10)
+
+    class _SweepSimCtrl(CustomController):
+        def __init__(self, pages: list[list[tuple[str, int]]], outcomes: list[str]) -> None:
+            super().__init__()
+            self.pages = pages
+            self.outcomes = list(outcomes)
+            self.page_idx = 0
+            self.in_battle = False
+            self.outcome_frame: np.ndarray | None = None
+            self.clicked_rows: list[tuple[int, str, int]] = []
+            self.swipes = 0
+            self._dx = 0
+            self._dy = 0
+            self._moved = False
+
+        def connect(self) -> bool:
+            return True
+
+        def request_uuid(self) -> str:
+            return "sim-invasion-sweep"
+
+        def screencap(self) -> np.ndarray:
+            if self.outcome_frame is not None:
+                return self.outcome_frame
+            if self.in_battle:
+                # Immediately finish battle into scripted victory/defeat banner
+                res_kind = self.outcomes.pop(0) if self.outcomes else "victory"
+                self.in_battle = False
+                self.outcome_frame = frame_victory if res_kind == "victory" else frame_defeat
+                return self.outcome_frame
+            rows = self.pages[min(self.page_idx, len(self.pages) - 1)]
+            return _render_dom(rows)
+
+        def touch_down(self, contact: int, x: int, y: int, pressure: int) -> bool:
+            self._dx, self._dy = x, y
+            self._moved = False
+            return True
+
+        def touch_move(self, contact: int, x: int, y: int, pressure: int) -> bool:
+            if abs(y - self._dy) > 40 or abs(x - self._dx) > 40:
+                self._moved = True
+            return True
+
+        def touch_up(self, contact: int) -> bool:
+            if self._moved:
+                self.swipes += 1
+                if self.page_idx < len(self.pages) - 1:
+                    self.page_idx += 1
+                return True
+            return self.click(self._dx, self._dy)
+
+        def click(self, x: int, y: int) -> bool:
+            if self.outcome_frame is not None:
+                # Dismiss victory/defeat banner -> return to Domination (reset scroll to page 0)
+                if self.outcome_frame is frame_victory:
+                    # Remove one normal invasion from pages
+                    for idx, pg in enumerate(self.pages):
+                        self.pages[idx] = [r for r in pg if r[0] != "normal"]
+                self.outcome_frame = None
+                self.page_idx = 0
+                return True
+            # Click on Domination sidebar
+            rows = self.pages[min(self.page_idx, len(self.pages) - 1)]
+            for kind, y0 in rows:
+                if y0 <= y <= y0 + 64:
+                    self.clicked_rows.append((self.page_idx, kind, y0))
+                    if kind == "normal":
+                        self.in_battle = True
+                    break
+            return True
+
+    fast_inv = _zero_delay_override(
+        zh_resource,
+        extra={
+            "WC4_InvasionFindAfterSweep": {"next": ["WC4_InvasionBattleLoop"]},
+            "WC4_InvasionFindInDomination": {"next": ["WC4_InvasionBattleLoop"]},
+            "WC4_InvasionPostBattleReplenish": {"next": ["WC4_InvasionRoundDone"]},
+            "WC4_InvasionDefeatRetryReplenish": {"next": ["WC4_InvasionAttempt2"]},
+            "WC4_InvasionDefeatStopReplenish": {"next": ["WC4_InvasionDefeatStop"]},
+            "WC4_InvasionDomScroll1_A1": {"duration": 50, "end_hold": 0},
+            "WC4_InvasionDomScroll2_A1": {"duration": 50, "end_hold": 0},
+            "WC4_InvasionDomScroll3_A1": {"duration": 50, "end_hold": 0},
+            "WC4_InvasionDomScroll1_A2": {"duration": 50, "end_hold": 0},
+            "WC4_InvasionDomScroll2_A2": {"duration": 50, "end_hold": 0},
+            "WC4_InvasionDomScroll3_A2": {"duration": 50, "end_hold": 0},
+        },
+        prefixes=("WC4_Invasion", "WC4_Nav"),
+    )
+
+    # Case A + C: Sweep at y=286 + normal at y=391 -> wins normal invasion, then only Sweep remains -> AllDone!
+    ctrl_a = _SweepSimCtrl(
+        pages=[[("sweep", 286), ("normal", 391)]],
+        outcomes=["victory"],
+    )
+    assert ctrl_a.post_connection().wait().succeeded
+    ta = Tasker()
+    assert ta.bind(zh_resource, ctrl_a)
+    ja = ta.post_task("WC4_InvasionAuto", fast_inv).wait()
+    assert ja.succeeded
+    na = [n.name for n in ja.get().nodes]
+    assert "WC4_InvasionFindAfterSweep" in na
+    assert "WC4_InvasionFindInDomination" not in na
+    assert "WC4_InvasionSweepOnlyAllDone" in na
+    assert na[-1] == "WC4_InvasionAllDone"
+    assert ctrl_a.clicked_rows == [(0, "normal", 391)]
+
+    # Case B + D: Page 0 has ONLY Sweep at bottom (y=550); Page 1 has Sweep (y=180) + Normal (y=286).
+    # Attempt 1 scrolls -> clicks Normal -> Defeat -> Attempt 2 scrolls -> skips Sweep -> retries Normal -> Victory -> AllDone!
+    ctrl_b = _SweepSimCtrl(
+        pages=[
+            [("sweep", 550)],
+            [("sweep", 180), ("normal", 286)],
+        ],
+        outcomes=["defeat", "victory"],
+    )
+    assert ctrl_b.post_connection().wait().succeeded
+    tb = Tasker()
+    assert tb.bind(zh_resource, ctrl_b)
+    jb = tb.post_task("WC4_InvasionAuto", fast_inv).wait()
+    assert jb.succeeded
+    nb = [n.name for n in jb.get().nodes]
+    assert "WC4_InvasionSweepOnlyToAnchorA1" in nb
+    assert "WC4_InvasionSweepOnlyToAnchorA2" in nb
+    assert "WC4_InvasionDefeatFirst" in nb
+    assert "WC4_InvasionVictoryAfterRetry" in nb
+    assert nb[-1] == "WC4_InvasionAllDone"
+    assert all(kind == "normal" for _, kind, _ in ctrl_b.clicked_rows)
+    assert len(ctrl_b.clicked_rows) == 2
+
+
+
 
 
 
