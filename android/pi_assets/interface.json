@@ -2,7 +2,7 @@
   "interface_version": 2,
   "name": "MaaWC4",
   "label": "$app.label_android",
-  "version": "0.3.2",
+  "version": "0.3.3",
   "github": "https://github.com/sjcsjccc/MaaWC4",
   "description": "$app.description_android",
   "welcome": "使用说明（红米/澎湃 OS）：\n1. 先安装并激活 Shizuku（开发者选项开启 USB 调试、无线调试、USB 调试安全设置）。\n2. 推荐使用【后台模式 720P 虚拟屏】，并同时勾选「启动游戏」与「1943挑战征服-古巴挂机跳过」。\n3. 前台模式也已兼容 20:9 全面屏，可直接从大厅/征服页/战场内任意位置启动。",

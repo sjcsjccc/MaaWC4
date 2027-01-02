@@ -1,6 +1,6 @@
 [project]
 name = "maawc4"
-version = "0.3.2"
+version = "0.3.3"
 description = "World Conqueror 4 automation assistant built on MaaFramework for Android emulators and devices"
 requires-python = ">=3.9"
 dependencies = [
