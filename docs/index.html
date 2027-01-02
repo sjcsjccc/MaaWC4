@@ -1,0 +1,710 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>MaaWC4 — 《世界征服者4》自动化战术助手</title>
+  <meta name="description" content="基于 MaaFramework 构建的《世界征服者4》(World Conqueror 4) 双端自动化助手：1943 古巴挑战征服挂机、日常收菜、自动入侵清图、103 将领与 47 精英部队账号 Box 全量盘点。" />
+  <meta property="og:title" content="MaaWC4 — 《世界征服者4》自动化战术助手" />
+  <meta property="og:description" content="Windows 桌面版 (MFAAvalonia) 与 Android 手机版 (MaaFwApp + Shizuku 免 Root 虚拟屏) 双端自动化助手，纯视觉识别与模拟触控，AGPL-3.0 开源。" />
+  <meta property="og:type" content="website" />
+  <meta name="theme-color" content="#0b0f0d" />
+  <link rel="icon" type="image/svg+xml" href="./favicon.svg" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@500;600;700&family=JetBrains+Mono:wght@400;500;600&family=Noto+Sans+SC:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="./styles.css" />
+</head>
+<body>
+  <div class="tactical-bg" aria-hidden="true">
+    <div class="grid-overlay"></div>
+    <div class="radial-glow glow-gold"></div>
+    <div class="radial-glow glow-green"></div>
+  </div>
+
+  <!-- Navigation -->
+  <header class="site-header" id="top">
+    <div class="container nav-inner">
+      <a href="#top" class="brand" aria-label="MaaWC4 Home">
+        <span class="brand-emblem">
+          <svg viewBox="0 0 64 64" width="32" height="32" aria-hidden="true">
+            <rect width="64" height="64" rx="14" fill="#121a15" stroke="#d9a441" stroke-opacity="0.45" stroke-width="2" />
+            <circle cx="32" cy="32" r="20" fill="none" stroke="#d9a441" stroke-opacity="0.3" stroke-width="1.5" stroke-dasharray="4 3" />
+            <path d="M32 11 L36.4 24.2 L50 24.4 L39.1 32.6 L43.2 46 L32 38 L20.8 46 L24.9 32.6 L14 24.4 L27.6 24.2 Z" fill="#e8b85a" />
+            <circle cx="32" cy="32" r="4" fill="#121a15" />
+          </svg>
+        </span>
+        <span class="brand-text">
+          <span class="brand-name">MaaWC4</span>
+          <span class="brand-version">v0.3.4</span>
+        </span>
+      </a>
+
+      <nav class="nav-links" id="nav-links" aria-label="Primary Navigation">
+        <a href="#features" data-i18n="nav.features">作战模块</a>
+        <a href="#box-ecosystem" data-i18n="nav.box">Box 盘点</a>
+        <a href="#quickstart" data-i18n="nav.quickstart">双端部署</a>
+        <a href="#telemetry" data-i18n="nav.telemetry">性能与架构</a>
+        <a href="#faq" data-i18n="nav.faq">常见问题</a>
+      </nav>
+
+      <div class="nav-actions">
+        <button type="button" class="lang-toggle" id="lang-toggle" aria-label="Switch Language">
+          <span class="lang-chip" data-lang-chip="zh">中文</span>
+          <span class="lang-sep">/</span>
+          <span class="lang-chip" data-lang-chip="en">EN</span>
+        </button>
+        <a class="btn btn-sm btn-ghost" href="https://github.com/sjcsjccc/MaaWC4" target="_blank" rel="noopener noreferrer">
+          <svg viewBox="0 0 24 24" width="16" height="16" fill="currentColor" aria-hidden="true">
+            <path d="M12 2C6.48 2 2 6.58 2 12.23c0 4.52 2.87 8.35 6.84 9.7.5.1.68-.22.68-.49 0-.24-.01-.88-.01-1.73-2.78.62-3.37-1.37-3.37-1.37-.45-1.18-1.11-1.5-1.11-1.5-.91-.64.07-.63.07-.63 1 .07 1.53 1.06 1.53 1.06.89 1.56 2.34 1.11 2.91.85.09-.66.35-1.11.63-1.37-2.22-.26-4.55-1.14-4.55-5.08 0-1.12.39-2.04 1.03-2.76-.1-.26-.45-1.3.1-2.71 0 0 .84-.28 2.75 1.05a9.35 9.35 0 0 1 5 0c1.91-1.33 2.75-1.05 2.75-1.05.55 1.41.2 2.45.1 2.71.64.72 1.03 1.64 1.03 2.76 0 3.95-2.34 4.82-4.57 5.07.36.32.68.94.68 1.9 0 1.37-.01 2.48-.01 2.82 0 .27.18.6.69.49A10.22 10.22 0 0 0 22 12.23C22 6.58 17.52 2 12 2Z" />
+          </svg>
+          <span>GitHub</span>
+        </a>
+        <button type="button" class="menu-toggle" id="menu-toggle" aria-label="Toggle Menu" aria-expanded="false">
+          <span></span><span></span><span></span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main>
+    <!-- Hero Section -->
+    <section class="hero">
+      <div class="container hero-grid">
+        <div class="hero-copy">
+          <div class="op-badge">
+            <span class="pulse-dot"></span>
+            <span class="mono" data-i18n="hero.badge">OPERATION MAA-WC4 · RELEASE v0.3.4 · AGPL-3.0</span>
+          </div>
+          <h1 class="hero-title">
+            <span data-i18n="hero.title1">《世界征服者4》</span><br />
+            <span class="text-gold" data-i18n="hero.title2">全自动视觉指挥中枢</span>
+          </h1>
+          <p class="hero-desc" data-i18n="hero.desc">
+            基于 MaaFramework 构建的双端开源自动化助手（谷歌国际服）。覆盖 1943 挑战征服古巴挂机、多屏日常收菜、自动入侵清图与 103 将领 / 47 精英部队 Box 盘点，同时支持 Windows 模拟器与 Android 免 Root 后台虚拟屏。
+          </p>
+
+          <div class="hero-cta">
+            <a class="btn btn-primary" href="https://github.com/sjcsjccc/MaaWC4/releases/latest" target="_blank" rel="noopener noreferrer">
+              <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                <path d="M12 3v12m0 0 4-4m-4 4-4-4M4 17v2a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-2" stroke-linecap="round" stroke-linejoin="round" />
+              </svg>
+              <span data-i18n="hero.download">下载最新版 (Releases)</span>
+            </a>
+            <a class="btn btn-secondary" href="#quickstart">
+              <span data-i18n="hero.guide">快速部署指南</span>
+              <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                <path d="M5 12h14m-6-6 6 6-6 6" stroke-linecap="round" stroke-linejoin="round" />
+              </svg>
+            </a>
+          </div>
+
+          <div class="platform-pills">
+            <span class="pill" data-i18n="hero.pill.win">Windows · MFAAvalonia</span>
+            <span class="pill" data-i18n="hero.pill.android">Android · Shizuku 免 Root 虚拟屏</span>
+            <span class="pill" data-i18n="hero.pill.mac">macOS · PlayCover 纯资源包</span>
+            <span class="pill pill-safe" data-i18n="hero.pill.safe">纯视觉识别 · 零内存修改</span>
+          </div>
+
+          <div class="hero-metrics">
+            <div class="metric-card">
+              <div class="metric-val mono">103</div>
+              <div class="metric-label" data-i18n="metric.generals">将领全量星级/技能识别</div>
+            </div>
+            <div class="metric-card">
+              <div class="metric-val mono">47</div>
+              <div class="metric-label" data-i18n="metric.elites">精英部队 Lv.1-12 采集</div>
+            </div>
+            <div class="metric-card">
+              <div class="metric-val mono">~10<span class="unit">m</span></div>
+              <div class="metric-label" data-i18n="metric.cuba">1943 古巴加速单局躺赢</div>
+            </div>
+            <div class="metric-card">
+              <div class="metric-val mono text-green">32.4×</div>
+              <div class="metric-label" data-i18n="metric.speed">v0.3.4 视觉识别最高提速</div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Interactive Command Deck Preview -->
+        <div class="command-deck reticle-box" aria-label="Interactive Command Deck">
+          <div class="deck-header">
+            <div class="deck-title-group">
+              <span class="status-led"></span>
+              <span class="mono deck-code">HQ // COMMAND DECK · PI v2</span>
+            </div>
+            <span class="mono deck-device" data-i18n="deck.device">ADB 127.0.0.1:16384 · 720P</span>
+          </div>
+
+          <div class="deck-section-label mono" data-i18n="deck.presetLabel">SELECT PRESET // 一键场景预设</div>
+          <div class="preset-tabs" role="tablist">
+            <button type="button" class="preset-btn active" data-preset="cuba_overnight" role="tab" aria-selected="true" data-i18n="deck.preset.cubaOvernight">古巴通宵挂机</button>
+            <button type="button" class="preset-btn" data-preset="daily_all_in_one" role="tab" aria-selected="false" data-i18n="deck.preset.dailyAll">每日一条龙</button>
+            <button type="button" class="preset-btn" data-preset="account_box" role="tab" aria-selected="false" data-i18n="deck.preset.box">Box 全量盘点</button>
+            <button type="button" class="preset-btn" data-preset="cuba_single" role="tab" aria-selected="false" data-i18n="deck.preset.cubaSingle">古巴单局</button>
+          </div>
+
+          <div class="deck-body">
+            <div class="deck-preset-desc" id="deck-preset-desc"></div>
+
+            <div class="deck-tasks-wrap">
+              <div class="deck-subhead mono" data-i18n="deck.queue">TASK PIPELINE // 任务队列</div>
+              <ul class="deck-task-list" id="deck-task-list"></ul>
+            </div>
+
+            <div class="deck-telemetry-box">
+              <div class="deck-subhead mono" id="deck-output-title">LIVE TELEMETRY // 实时战报推送</div>
+              <div class="deck-log" id="deck-log"></div>
+            </div>
+          </div>
+
+          <div class="deck-footer mono">
+            <span data-i18n="deck.footerLeft">ENGINE: MaaFramework v5.14.3 · Zero-Python Native C++17</span>
+            <span class="text-green" data-i18n="deck.footerRight">● SELF-HEAL READY (3/3)</span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Core Capabilities -->
+    <section class="section" id="features">
+      <div class="container">
+        <div class="section-head">
+          <div class="section-kicker mono" data-i18n="features.kicker">01 // TACTICAL MODULES</div>
+          <h2 class="section-title" data-i18n="features.title">四大核心作战模块</h2>
+          <p class="section-subtitle" data-i18n="features.subtitle">
+            全部核心流程基于纯 JSON Pipeline 与双端原生 C++17 导出组件实现，开箱即用、免装 Python，从挂机刷资源到日常清图与账号盘点一站闭环。
+          </p>
+        </div>
+
+        <div class="feature-grid">
+          <!-- Module 1 -->
+          <article class="feature-card reticle-box reveal">
+            <div class="feature-top">
+              <span class="module-id mono">MOD-01</span>
+              <span class="tag tag-gold" data-i18n="f1.tag">主力刷资源</span>
+            </div>
+            <h3 data-i18n="f1.title">1943 挑战征服 · 古巴全自动挂机</h3>
+            <p class="feature-lead" data-i18n="f1.desc">
+              支持从主大厅、征服页、战场内或结算页任意界面一键启动，全自动双校验选定古巴开局并加速跳过至结算，实测单局约 10 分钟稳定躺赢。
+            </p>
+            <ul class="feature-list">
+              <li data-i18n="f1.li1">古巴国旗与 <code>&gt;&gt;</code> 加速按钮采用 <code>green_mask</code> 掩码，抗海洋、城名与兵种血圈干扰</li>
+              <li data-i18n="f1.li2">自动清理开局简报、各国参战、历史事件与「结束回合」全部弹窗</li>
+              <li data-i18n="f1.li3">支持单局停止、指定局数（1~999）或通宵无限循环，可自选保护手打存档</li>
+              <li data-i18n="f1.li4"><code>on_error</code> 闪退/超时自动拉起续跑（最多 3 次）+ 双端实时战报写入 <code>cuba_stats.json/.md</code></li>
+            </ul>
+          </article>
+
+          <!-- Module 2 -->
+          <article class="feature-card reticle-box reveal">
+            <div class="feature-top">
+              <span class="module-id mono">MOD-02</span>
+              <span class="tag tag-green" data-i18n="f2.tag">日常减负</span>
+            </div>
+            <h3 data-i18n="f2.title">日常收菜 &amp; 四屏自适应派遣</h3>
+            <p class="feature-lead" data-i18n="f2.desc">
+              覆盖启动清弹窗、多账号 1~4 号位自动选号登录、统治奇观收取、多屏绿色任务动态派遣与多选框全量通行证领奖。
+            </p>
+            <ul class="feature-list">
+              <li data-i18n="f2.li1">4 屏（首屏 + 向下滚动 3 次）动态扫描，按绿标纵坐标精准定位，绝不误点倒计时中任务</li>
+              <li data-i18n="f2.li2">滚动后自动顺手收取新露出的 <code>00:00:00</code> 已完成派遣，将领不足安全跳过</li>
+              <li data-i18n="f2.li3">PI v2 多选框自由勾选：商店免费精英礼包、每日任务/精英战令、成就、战争与征服通行证</li>
+              <li data-i18n="f2.li4">多账号启动【选择账户】弹窗自动登录，单账号用户零干扰</li>
+            </ul>
+          </article>
+
+          <!-- Module 3 -->
+          <article class="feature-card reticle-box reveal">
+            <div class="feature-top">
+              <span class="module-id mono">MOD-03</span>
+              <span class="tag tag-red" data-i18n="f3.tag">智能清图</span>
+            </div>
+            <h3 data-i18n="f3.title">自动入侵 · 兵种配将与失败跳过</h3>
+            <p class="feature-lead" data-i18n="f3.desc">
+              自动遍历统治界面入侵关卡，识别步/坦/炮/海兵种部署最高级部队与指定主将，开启 AI 自动战斗与加速直至全部清空。
+            </p>
+            <ul class="feature-list">
+              <li data-i18n="f3.li1">纯 JSON 联合识别自动跳过满百次解锁的【入侵扫荡】行，中英双语通用免 OCR</li>
+              <li data-i18n="f3.li2">v0.3.4 新增「战败自动跳过打下一场」（默认）与「重试 1 次后跳过」，最多连续跳过 5 场不卡死</li>
+              <li data-i18n="f3.li3">支持四大兵种主将头像自定义选择、战后自动补兵及单场/清空全部双模式</li>
+              <li data-i18n="f3.li4">接入每槽独立 <code>on_error</code> 闪退/超时自愈与有限步结算防空点保护</li>
+            </ul>
+          </article>
+
+          <!-- Module 4 -->
+          <article class="feature-card reticle-box reveal">
+            <div class="feature-top">
+              <span class="module-id mono">MOD-04</span>
+              <span class="tag tag-blue" data-i18n="f4.tag">资产盘点</span>
+            </div>
+            <h3 data-i18n="f4.title">账号 Box 全量盘点 &amp; AI 配将生态</h3>
+            <p class="feature-lead" data-i18n="f4.desc">
+              一键采集指挥官等级、103 位金/银/铜将领（含实机星级与 49 种技能等级）及 47 种精英部队（Lv.1~Lv.12），双端离线原生写出完整档案。
+            </p>
+            <ul class="feature-list">
+              <li data-i18n="f4.li1">Windows 内置 <code>wc4export.exe</code>、Android 内置 <code>libwc4export.so</code>，同一套 C++17 零依赖引擎</li>
+              <li data-i18n="f4.li2">原子双文件落盘防残缺，空报告保护防止异常中断覆盖已有 Box 数据</li>
+              <li data-i18n="f4.li3">自动产出 <code>account_box.json</code>、<code>.md</code> 以及一键发帖/问 AI 卡片 <code>account_box_card.md</code></li>
+              <li data-i18n="f4.li4">配套 <code>tools/box_advisor.py</code> 生成自定义目标 AI 提示词、MaaMCP 紧凑 JSON 与矢量 SVG 战力卡</li>
+            </ul>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <!-- Account Box Showcase -->
+    <section class="section section-alt" id="box-ecosystem">
+      <div class="container">
+        <div class="section-head">
+          <div class="section-kicker mono" data-i18n="box.kicker">02 // ACCOUNT BOX &amp; AI ADVISOR</div>
+          <h2 class="section-title" data-i18n="box.title">盘点一次，多格式直出社区求助与 AI 配将</h2>
+          <p class="section-subtitle" data-i18n="box.subtitle">
+            无论是去贴吧 / NGA / B站求助配将，还是直接丢给 DeepSeek / Gemini / ChatGPT / Claude 或 MaaMCP 做阵容规划，MaaWC4 已经把数据整理成最省心、最低 Token 的格式。
+          </p>
+        </div>
+
+        <div class="box-showcase">
+          <div class="box-left">
+            <div class="box-format-tabs" role="tablist">
+              <button type="button" class="format-tab active" data-format="card" role="tab" aria-selected="true" data-i18n="box.tab.card">社区求助卡片 (.md)</button>
+              <button type="button" class="format-tab" data-format="prompt" role="tab" aria-selected="false" data-i18n="box.tab.prompt">AI 配将提示词</button>
+              <button type="button" class="format-tab" data-format="json" role="tab" aria-selected="false" data-i18n="box.tab.json">MaaMCP 紧凑 JSON</button>
+            </div>
+
+            <div class="code-panel reticle-box">
+              <div class="code-panel-bar">
+                <span class="mono" id="box-preview-filename">account_box_card.md</span>
+                <span class="mono text-gold" id="box-preview-cmd">wc4export.exe / libwc4export.so</span>
+              </div>
+              <pre class="code-preview mono" id="box-preview-content"></pre>
+            </div>
+          </div>
+
+          <div class="box-right">
+            <div class="svg-card-preview reticle-box">
+              <div class="svg-card-top-bar"></div>
+              <div class="svg-card-head">
+                <div>
+                  <div class="svg-card-title" data-i18n="box.svgTitle">《世界征服者4》账号 Box 战力卡片</div>
+                  <div class="svg-card-sub mono" data-i18n="box.svgSub">tools/box_advisor.py --format svg</div>
+                </div>
+                <span class="tag tag-gold mono">SVG VECTOR</span>
+              </div>
+              <div class="svg-kpi-row">
+                <div class="svg-kpi">
+                  <span data-i18n="box.kpi.hq">指挥官等级</span>
+                  <strong class="mono text-cyan">Lv.50</strong>
+                </div>
+                <div class="svg-kpi">
+                  <span data-i18n="box.kpi.gen">已有将领</span>
+                  <strong class="mono text-gold">38 / 103</strong>
+                </div>
+                <div class="svg-kpi">
+                  <span data-i18n="box.kpi.gold">金将数量</span>
+                  <strong class="mono text-amber">24</strong>
+                </div>
+                <div class="svg-kpi">
+                  <span data-i18n="box.kpi.elite">精英部队</span>
+                  <strong class="mono text-green">35 / 47</strong>
+                </div>
+              </div>
+              <div class="svg-role-block">
+                <div class="svg-role-label" data-i18n="box.role.tank">坦克 (11)</div>
+                <div class="svg-role-items" data-i18n="box.role.tankVal">古德里安 [6★装|装甲突击5/闪击战5/鼓舞5] · 曼施泰因 · 罗科索夫斯基 · 隆美尔 · 巴顿</div>
+              </div>
+              <div class="svg-role-block">
+                <div class="svg-role-label" data-i18n="box.role.art">火炮 (8)</div>
+                <div class="svg-role-items" data-i18n="box.role.artVal">科涅夫 [6★炮|炮兵领导者5/精准5/鼓舞5] · 朱可夫 · 布鲁克 · 克鲁格</div>
+              </div>
+              <div class="svg-role-block">
+                <div class="svg-role-label text-green" data-i18n="box.role.elite">主力精英梯队 (Lv.5+)</div>
+                <div class="svg-role-items" data-i18n="box.role.eliteVal">虎王坦克 Lv.9 · 古斯塔夫重炮 Lv.7 · B-4榴弹炮 Lv.9 · 鹰眼部队 Lv.8 · 黎塞留级 Lv.6</div>
+              </div>
+              <div class="svg-card-foot mono" data-i18n="box.svgFoot">
+                * 示意卡片：真实扫描将输出你的全部实机星级、49 种技能与 47 支精英等级
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Dual-Platform Deployment -->
+    <section class="section" id="quickstart">
+      <div class="container">
+        <div class="section-head">
+          <div class="section-kicker mono" data-i18n="qs.kicker">03 // DEPLOYMENT &amp; QUICKSTART</div>
+          <h2 class="section-title" data-i18n="qs.title">全平台部署与快速上手</h2>
+          <p class="section-subtitle" data-i18n="qs.subtitle">
+            从 Windows 电脑模拟器到 Android 免 Root 后台虚拟屏，再到 macOS PlayCover 与开发者源码调试，按你的设备切换对应指南。
+          </p>
+        </div>
+
+        <div class="platform-tabs" role="tablist">
+          <button type="button" class="platform-tab active" data-platform="windows" role="tab" aria-selected="true">
+            <span class="mono">01</span>
+            <span data-i18n="qs.tab.win">Windows 电脑端 (模拟器)</span>
+          </button>
+          <button type="button" class="platform-tab" data-platform="android" role="tab" aria-selected="false">
+            <span class="mono">02</span>
+            <span data-i18n="qs.tab.android">Android 手机端 (免 Root)</span>
+          </button>
+          <button type="button" class="platform-tab" data-platform="dev" role="tab" aria-selected="false">
+            <span class="mono">03</span>
+            <span data-i18n="qs.tab.dev">纯资源包 &amp; 开发者 CLI</span>
+          </button>
+        </div>
+
+        <!-- Windows Panel -->
+        <div class="platform-panel active" data-panel="windows">
+          <div class="steps-grid">
+            <div class="step-card reticle-box">
+              <div class="step-num mono">STEP 01</div>
+              <h3 data-i18n="qs.win.s1.title">下载解压成品包</h3>
+              <p data-i18n="qs.win.s1.desc">
+                前往 GitHub Releases 下载 <code>MaaWC4-win-x64-v*.zip</code>，解压到不含特殊字符的本地目录（需系统安装 .NET 10 Runtime）。
+              </p>
+            </div>
+            <div class="step-card reticle-box">
+              <div class="step-num mono">STEP 02</div>
+              <h3 data-i18n="qs.win.s2.title">设置 16:9 横屏与 ADB</h3>
+              <p data-i18n="qs.win.s2.desc">
+                将模拟器分辨率统一设为 <code>1280×720</code> 或 <code>1920×1080</code> 横屏并开启 ADB 调试，MuMu 12 / 雷电 9 自动启用高速内存截图。
+              </p>
+            </div>
+            <div class="step-card reticle-box">
+              <div class="step-num mono">STEP 03</div>
+              <h3 data-i18n="qs.win.s3.title">选择预设一键开跑</h3>
+              <p data-i18n="qs.win.s3.desc">
+                双击 <code>MFAAvalonia.exe</code> 连接设备，在顶部预设中选择「每日一条龙」或「1943 古巴通宵无限挂机」，点击开始即可。
+              </p>
+            </div>
+          </div>
+
+          <div class="table-wrap reticle-box">
+            <div class="table-head-bar">
+              <span class="mono" data-i18n="qs.win.emuTitle">EMULATOR COMPATIBILITY MATRIX // 多模拟器支持一览</span>
+              <span class="mono text-green" data-i18n="qs.win.emuSub">16:9 Landscape · Auto ADB Discovery</span>
+            </div>
+            <table class="tactical-table">
+              <thead>
+                <tr>
+                  <th data-i18n="qs.tbl.emu">模拟器</th>
+                  <th data-i18n="qs.tbl.adb">ADB 开关位置</th>
+                  <th data-i18n="qs.tbl.port">默认端口</th>
+                  <th data-i18n="qs.tbl.note">特性说明</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td><strong data-i18n="qs.emu.mumu">MuMu 模拟器 12</strong> <span class="tag tag-gold" data-i18n="qs.emu.rec">推荐</span></td>
+                  <td data-i18n="qs.emu.mumuAdb">默认开启，无需手动配置</td>
+                  <td class="mono">16384 (+32)</td>
+                  <td data-i18n="qs.emu.mumuNote">自动启用 MaaFramework EmulatorExtras 高速内存截图</td>
+                </tr>
+                <tr>
+                  <td><strong data-i18n="qs.emu.ld">雷电模拟器 9</strong> <span class="tag tag-gold" data-i18n="qs.emu.rec">推荐</span></td>
+                  <td data-i18n="qs.emu.ldAdb">设置 → 其他设置 → 开启 ADB 调试</td>
+                  <td class="mono">5555 (+2)</td>
+                  <td data-i18n="qs.emu.ldNote">自动启用 MaaFramework EmulatorExtras 高速内存截图</td>
+                </tr>
+                <tr>
+                  <td><strong data-i18n="qs.emu.bs">蓝叠 BlueStacks 5</strong></td>
+                  <td data-i18n="qs.emu.bsAdb">设置 → 高级 → 开启 Android 调试桥</td>
+                  <td class="mono">5555 (conf)</td>
+                  <td data-i18n="qs.emu.bsNote">动态读取配置文件，多开端口自动识别</td>
+                </tr>
+                <tr>
+                  <td><strong data-i18n="qs.emu.nox">夜神 / 逍遥模拟器</strong></td>
+                  <td data-i18n="qs.emu.noxAdb">默认开启 ADB</td>
+                  <td class="mono">62001 / 21503</td>
+                  <td data-i18n="qs.emu.noxNote">保持 16:9 横屏即可直接连接运行</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+
+        <!-- Android Panel -->
+        <div class="platform-panel" data-panel="android">
+          <div class="steps-grid steps-grid-4">
+            <div class="step-card reticle-box">
+              <div class="step-num mono">STEP 01</div>
+              <h3 data-i18n="qs.and.s1.title">安装 APK</h3>
+              <p data-i18n="qs.and.s1.desc">下载 <code>MaaWC4-android-arm64-v8a-v*.apk</code>，安装至 Android 9+ 64 位手机。</p>
+            </div>
+            <div class="step-card reticle-box">
+              <div class="step-num mono">STEP 02</div>
+              <h3 data-i18n="qs.and.s2.title">激活 Shizuku</h3>
+              <p data-i18n="qs.and.s2.desc">开启开发者选项「USB 调试」与「无线调试」，配对激活 Shizuku 并授权 MaaWC4。</p>
+            </div>
+            <div class="step-card reticle-box">
+              <div class="step-num mono">STEP 03</div>
+              <h3 data-i18n="qs.and.s3.title">权限与保活</h3>
+              <p data-i18n="qs.and.s3.desc">授予通知权限与电池无限制白名单；小米/红米澎湃 OS 务必开启「USB 调试（安全设置）」。</p>
+            </div>
+            <div class="step-card reticle-box">
+              <div class="step-num mono">STEP 04</div>
+              <h3 data-i18n="qs.and.s4.title">后台虚拟屏开挂</h3>
+              <p data-i18n="qs.and.s4.desc">连接 Shizuku 后选用 720P 后台虚拟屏，同时勾选「启动游戏」与挂机任务，前台照常刷手机。</p>
+            </div>
+          </div>
+
+          <div class="mode-compare">
+            <div class="mode-card reticle-box mode-highlight">
+              <div class="mode-badge mono" data-i18n="qs.and.bgBadge">RECOMMENDED // 推荐模式</div>
+              <h3 data-i18n="qs.and.bgTitle">后台模式（720P 虚拟屏）</h3>
+              <p data-i18n="qs.and.bgDesc">
+                在系统独立虚拟显示器中运行《世界征服者4》，完全不占用当前屏幕！前台可正常聊天、看视频或锁屏待机。启动前请先从最近任务中划掉前台运行中的游戏，并同时勾选「启动游戏」。
+              </p>
+            </div>
+            <div class="mode-card reticle-box">
+              <div class="mode-badge mono" data-i18n="qs.and.fgBadge">FOREGROUND // 前台模式</div>
+              <h3 data-i18n="qs.and.fgTitle">前台模式（悬浮球 + 20:9 全面屏适配）</h3>
+              <p data-i18n="qs.and.fgDesc">
+                直接操作当前手机屏幕，支持悬浮球一键启停与状态查看，核心识别与触控区域已全面适配 20:9 全面屏，挂机战报与账号 Box 直接写出至 <code>/sdcard/Download/MaaWC4_*</code>。
+              </p>
+            </div>
+          </div>
+        </div>
+
+        <!-- Dev & Resource Panel -->
+        <div class="platform-panel" data-panel="dev">
+          <div class="dev-grid">
+            <div class="dev-card reticle-box">
+              <h3 data-i18n="qs.dev.resTitle">跨平台纯资源包（含 macOS PlayCover）</h3>
+              <p data-i18n="qs.dev.resDesc">
+                每次发布同步提供轻量纯资源包 <code>MaaWC4-resource-v*.zip</code>（仅含 <code>interface.json</code> 与 <code>resource/</code>），内置 macOS PlayCover 控制器条目，便于 macOS / Linux / MXU / MaaFwApp 直接导入与快速热更。
+              </p>
+              <div class="dev-note" data-i18n="qs.dev.mpe">
+                仓库内置 <code>.vscode/extensions.json</code>，在 VS Code 中安装官方 <strong>Maa Pipeline Support</strong> 后即可通过内置 <strong>MaaPipelineEditor (MPE)</strong> 可视化编辑节点拓扑与 ROI。
+              </div>
+            </div>
+
+            <div class="dev-card reticle-box">
+              <div class="cmd-head">
+                <h3 data-i18n="qs.dev.cliTitle">本地构建、调试与 Box 工具链</h3>
+                <button type="button" class="copy-btn mono" id="copy-cli-btn" data-i18n="qs.dev.copy">复制命令</button>
+              </div>
+              <pre class="code-preview mono" id="dev-cli-code"># 1. 安装依赖并运行工程自检
+python -m venv .venv
+.\.venv\Scripts\python.exe -m pip install -r requirements.txt
+.\.venv\Scripts\python.exe -m pytest -v
+
+# 2. 命令行调试单个 Pipeline（支持多模拟器筛选）
+.\.venv\Scripts\python.exe tools\run_cli.py --list-devices
+.\.venv\Scripts\python.exe tools\run_cli.py --task WC4_Conquest1943Cuba --emulator mumu
+
+# 3. 离线生成 AI 配将提示词 / MaaMCP JSON / SVG 战力卡
+.\.venv\Scripts\python.exe tools\box_advisor.py account_box.json --format ai-prompt --goal "1943挑战征服速通"
+.\.venv\Scripts\python.exe tools\box_advisor.py account_box.json --format svg</pre>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Engineering Telemetry & Benchmarks -->
+    <section class="section section-alt" id="telemetry">
+      <div class="container">
+        <div class="section-head">
+          <div class="section-kicker mono" data-i18n="tel.kicker">04 // ENGINEERING TELEMETRY · v0.3.4</div>
+          <h2 class="section-title" data-i18n="tel.title">硬核性能优化与稳健工程架构</h2>
+          <p class="section-subtitle" data-i18n="tel.subtitle">
+            v0.3.4 针对视觉热路径、日志解析与多模拟器探测完成系统级重构，把长时间挂机和全量盘点的每一毫秒压榨到极致。
+          </p>
+        </div>
+
+        <div class="telemetry-grid">
+          <div class="bench-panel reticle-box reveal">
+            <div class="bench-head mono" data-i18n="tel.benchTitle">BENCHMARK // v0.3.4 实测加速对比</div>
+            <div class="bench-list">
+              <div class="bench-item">
+                <div class="bench-meta">
+                  <span data-i18n="tel.b1.name">离线头像粗筛 + 多线程复核</span>
+                  <span class="mono"><span class="muted">1445.9ms → 44.6ms</span> <strong class="text-green">32.4×</strong></span>
+                </div>
+                <div class="bench-bar"><div class="bench-fill" style="--w: 100%"></div></div>
+              </div>
+              <div class="bench-item">
+                <div class="bench-meta">
+                  <span data-i18n="tel.b2.name">古巴战报流式日志解析</span>
+                  <span class="mono"><span class="muted">125.3ms → 9.1ms</span> <strong class="text-green">13.7×</strong></span>
+                </div>
+                <div class="bench-bar"><div class="bench-fill" style="--w: 84%"></div></div>
+              </div>
+              <div class="bench-item">
+                <div class="bench-meta">
+                  <span data-i18n="tel.b3.name">14 端口多模拟器并发探测</span>
+                  <span class="mono"><span class="muted">660.9ms → 53.3ms</span> <strong class="text-green">12.4×</strong></span>
+                </div>
+                <div class="bench-bar"><div class="bench-fill" style="--w: 79%"></div></div>
+              </div>
+              <div class="bench-item">
+                <div class="bench-meta">
+                  <span data-i18n="tel.b4.name">49 种技能徽章 BLAS SGEMM 批量匹配</span>
+                  <span class="mono"><span class="muted">23.2ms → 4.9ms</span> <strong class="text-gold">4.7×</strong></span>
+                </div>
+                <div class="bench-bar"><div class="bench-fill fill-gold" style="--w: 62%"></div></div>
+              </div>
+              <div class="bench-item">
+                <div class="bench-meta">
+                  <span data-i18n="tel.b5.name">单将领详情扫描截图帧数</span>
+                  <span class="mono"><span class="muted" data-i18n="tel.b5.val">65 帧 → 21 帧</span> <strong class="text-gold">3.1×</strong></span>
+                </div>
+                <div class="bench-bar"><div class="bench-fill fill-gold" style="--w: 52%"></div></div>
+              </div>
+            </div>
+          </div>
+
+          <div class="pillars-grid reveal">
+            <div class="pillar-card reticle-box">
+              <div class="pillar-icon mono">01</div>
+              <h3 data-i18n="tel.p1.title">零侵入纯视觉路线</h3>
+              <p data-i18n="tel.p1.desc">仅依赖外部画面截图识别与系统级模拟触控，绝不读取或修改游戏内存、绝不篡改客户端、绝不拦截或伪造网络封包。</p>
+            </div>
+            <div class="pillar-card reticle-box">
+              <div class="pillar-icon mono">02</div>
+              <h3 data-i18n="tel.p2.title">双端共用 C++17 原生引擎</h3>
+              <p data-i18n="tel.p2.desc">Windows <code>wc4export.exe</code> 与 Android <code>libwc4export.so</code> 共用单遍流式扫描与 O(1) 环形缓冲实现，免装 Python 即可实时战报与盘点。</p>
+            </div>
+            <div class="pillar-card reticle-box">
+              <div class="pillar-icon mono">03</div>
+              <h3 data-i18n="tel.p3.title">闪退自愈与原子写盘</h3>
+              <p data-i18n="tel.p3.desc">主挂机循环内置 <code>on_error</code> 自动重拉游戏归位（最多连续 3 次），导出采用双文件暂存原子替换，彻底杜绝损坏旧数据。</p>
+            </div>
+            <div class="pillar-card reticle-box">
+              <div class="pillar-icon mono">04</div>
+              <h3 data-i18n="tel.p4.title">端到端 CI 与仿真测试</h3>
+              <p data-i18n="tel.p4.desc">配备跨平台黄金样本契约测试、C++ Tasker 状态机仿真与 GitHub Actions 双端自动构建，每次发版均经过自动化回归验证。</p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Release Highlights & FAQ -->
+    <section class="section" id="faq">
+      <div class="container faq-release-grid">
+        <!-- Changelog Timeline -->
+        <div>
+          <div class="section-kicker mono" data-i18n="rel.kicker">05 // RECENT OPERATIONS</div>
+          <h2 class="section-title section-title-sm" data-i18n="rel.title">近期版本演进</h2>
+          <div class="timeline">
+            <div class="timeline-item">
+              <div class="timeline-dot"></div>
+              <div class="timeline-meta mono">v0.3.4 · 2027-01-02</div>
+              <h3 data-i18n="rel.v034.title">入侵战败自动跳过 + 全链路极限提速</h3>
+              <p data-i18n="rel.v034.desc">自动入侵新增战败后跳过打下一场（最多连续跳过 5 场）；将领扫描提速 3.1×、BLAS 技能识别提速 4.7×、离线头像粗筛 32.4×、多模拟器端口探测 12.4×。</p>
+            </div>
+            <div class="timeline-item">
+              <div class="timeline-dot"></div>
+              <div class="timeline-meta mono">v0.3.3 · 2027-01-02</div>
+              <h3 data-i18n="rel.v033.title">多账号自动选号登录</h3>
+              <p data-i18n="rel.v033.desc">支持启动与闪退自愈时自动处理【选择账户】弹窗，可在全局设置中选择第 1~4 个账户并带越界安全回退。</p>
+            </div>
+            <div class="timeline-item">
+              <div class="timeline-dot"></div>
+              <div class="timeline-meta mono">v0.3.2 · 2027-01-02</div>
+              <h3 data-i18n="rel.v032.title">日常 4 屏动态派遣 &amp; 入侵扫荡跳过</h3>
+              <p data-i18n="rel.v032.desc">绿色派遣升级 4 屏自适应滚动扫描不误点；纯 JSON 自动识别并跳过满百次解锁的【入侵扫荡】行。</p>
+            </div>
+            <div class="timeline-item">
+              <div class="timeline-dot"></div>
+              <div class="timeline-meta mono">v0.3.1 · 2026-12-31</div>
+              <h3 data-i18n="rel.v031.title">古巴双端实时战报 &amp; AI 配将卡片生态</h3>
+              <p data-i18n="rel.v031.desc">双端自动推送/落盘 <code>cuba_stats</code> 战报；新增 <code>account_box_card.md</code> 与 <code>box_advisor.py</code>（AI 提示词 / MaaMCP / SVG 卡）及多模拟器统一发现。</p>
+            </div>
+            <div class="timeline-item">
+              <div class="timeline-dot"></div>
+              <div class="timeline-meta mono">v0.3.0 · 2026-12-31</div>
+              <h3 data-i18n="rel.v030.title">PI v2 体验大升级 &amp; Windows 原生 C++ 导出</h3>
+              <p data-i18n="rel.v030.desc">引入任务分组、4 套一键预设、中英双语界面、<code>wc4export.exe</code>、<code>green_mask</code> 掩码、闪退 <code>on_error</code> 自愈与跨平台纯资源包。</p>
+            </div>
+          </div>
+          <a class="text-link mono" href="https://github.com/sjcsjccc/MaaWC4/blob/main/CHANGELOG.md" target="_blank" rel="noopener noreferrer" data-i18n="rel.all">
+            查看完整更新日志 (CHANGELOG.md) →
+          </a>
+        </div>
+
+        <!-- FAQ Accordion -->
+        <div>
+          <div class="section-kicker mono" data-i18n="faq.kicker">06 // FIELD MANUAL · FAQ</div>
+          <h2 class="section-title section-title-sm" data-i18n="faq.title">常见疑问与避坑指南</h2>
+          <div class="faq-list">
+            <details class="faq-item reticle-box" open>
+              <summary data-i18n="faq.q1">古巴挂机会不会覆盖我手打的征服存档？</summary>
+              <p data-i18n="faq.a1">默认选项为「自动覆盖开始新局」以便通宵连刷；如果你有正在手打的重要征服存档，只需在「1943挑战征服-古巴挂机跳过」的「已有征服存档处理」选项中改为「保留存档并停止」，检测到存档即会安全停机。</p>
+            </details>
+            <details class="faq-item reticle-box">
+              <summary data-i18n="faq.q2">为什么支持谷歌国际服，是否会封号或修改游戏？</summary>
+              <p data-i18n="faq.a2">MaaWC4 面向谷歌国际服（<code>com.easytech.wc4.android</code>），严格基于外部图像识别与系统模拟触控，不修改内存、不篡改客户端、不拦截或伪造网络封包。仍请遵守游戏用户协议并自行评估使用风险。</p>
+            </details>
+            <details class="faq-item reticle-box">
+              <summary data-i18n="faq.q3">从 v0.2.10 或更早版本如何平滑升级？</summary>
+              <p data-i18n="faq.a3">新版默认使用 GitHub Releases 检查更新。若旧版未收到提醒，可在更新设置中切换下载源至 GitHub；Windows 建议退出后备份 <code>config</code> 并用新版完整 ZIP 覆盖，Android 直接覆盖安装同签名新版 APK 即可。</p>
+            </details>
+            <details class="faq-item reticle-box">
+              <summary data-i18n="faq.q4">小米 / 红米手机用 Shizuku 连接失败或无法点击？</summary>
+              <p data-i18n="faq.a4">小米 / 红米（MIUI / 澎湃 OS）在开发者选项中除「USB 调试」和「无线调试」外，必须同时开启「USB 调试（安全设置）」，并在应用信息中给予 MaaWC4 通知权限与电池无限制白名单。</p>
+            </details>
+            <details class="faq-item reticle-box">
+              <summary data-i18n="faq.q5">遇到卡死或未识别如何高效反馈？</summary>
+              <p data-i18n="faq.a5">点击客户端日志目录，打包 <code>debug/maafw.log</code> 及报错时间点截图，前往 GitHub Issues 提交即可；也可使用社区工具 MaaLogAnalyzer 可视化排查节点轨迹。</p>
+            </details>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Bottom CTA Banner -->
+    <section class="cta-banner">
+      <div class="container">
+        <div class="cta-box reticle-box">
+          <div>
+            <div class="section-kicker mono" data-i18n="cta.kicker">READY FOR DEPLOYMENT</div>
+            <h2 data-i18n="cta.title">解放双手，把精力留给真正的战略决策</h2>
+            <p data-i18n="cta.desc">完全开源免费（AGPL-3.0），欢迎下载体验、提交反馈或在 GitHub 上点亮 Star 支持项目持续演进。</p>
+          </div>
+          <div class="cta-actions">
+            <a class="btn btn-primary" href="https://github.com/sjcsjccc/MaaWC4/releases/latest" target="_blank" rel="noopener noreferrer" data-i18n="cta.download">前往 Releases 下载</a>
+            <a class="btn btn-secondary" href="https://github.com/sjcsjccc/MaaWC4/issues" target="_blank" rel="noopener noreferrer" data-i18n="cta.issues">提交反馈 / Issues</a>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- Footer -->
+  <footer class="site-footer">
+    <div class="container">
+      <div class="disclaimer-box">
+        <strong data-i18n="footer.disclaimerTitle">免责声明：</strong>
+        <span data-i18n="footer.disclaimer">本项目仅基于外部画面图像识别与系统模拟触控，用于学习 MaaFramework 自动化框架与技术交流，不修改游戏内存、不篡改游戏客户端、不拦截或伪造网络封包。请遵守游戏用户协议，使用本项目产生的一切风险由使用者自行承担。</span>
+      </div>
+
+      <div class="footer-grid">
+        <div class="footer-col">
+          <div class="footer-brand mono">MaaWC4 · v0.3.4</div>
+          <p class="footer-meta" data-i18n="footer.authors">
+            由 <a href="https://github.com/sjcsjccc" target="_blank" rel="noopener noreferrer">@sjcsjccc</a> 与 <a href="https://github.com/MORTEN-Gaming" target="_blank" rel="noopener noreferrer">@MORTEN-Gaming</a> 共同开发 · 采用 GNU AGPL-3.0 协议开源。
+          </p>
+        </div>
+
+        <div class="footer-col">
+          <div class="footer-label mono" data-i18n="footer.thanks">OPEN SOURCE ACKNOWLEDGEMENTS // 开源致谢</div>
+          <div class="thanks-links">
+            <a href="https://github.com/MaaXYZ/MaaFramework" target="_blank" rel="noopener noreferrer">MaaFramework (LGPL-3.0)</a>
+            <a href="https://github.com/MaaXYZ/MFAAvalonia" target="_blank" rel="noopener noreferrer">MFAAvalonia (GPL-3.0)</a>
+            <a href="https://github.com/Aliothmoon/MaaFwApp" target="_blank" rel="noopener noreferrer">MaaFwApp (AGPL-3.0)</a>
+            <a href="https://github.com/RikkaApps/Shizuku" target="_blank" rel="noopener noreferrer">Shizuku</a>
+          </div>
+        </div>
+      </div>
+    </div>
+  </footer>
+
+  <script src="./app.js"></script>
+</body>
+</html>
