@@ -5,6 +5,7 @@
       "WC4_NavAbortInBattle",
       "WC4_DailyDismissWonderReward",
       "WC4_DailyDismissTaskReward",
+      "[JumpBack]WC4_NavSelectAccount",
       "[JumpBack]WC4_NavTapTitleStart",
       "[JumpBack]WC4_NavCloseRecruitModal",
       "[JumpBack]WC4_NavCancelConfirmDialog",

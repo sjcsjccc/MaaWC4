@@ -2279,6 +2279,134 @@ def test_invasion_skips_sweep_row(zh_resource) -> None:
     assert len(ctrl_b.clicked_rows) == 2
 
 
+def test_multi_account_selection_startup_and_nav(zh_resource) -> None:
+    """Verify multi-account '选择账户' modal is handled in WC4_StartUp, WC4_NavSelectAccount, and global_option."""
+    import cv2
+    import numpy as np
+    from maa.controller import CustomController
+    from maa.tasker import Tasker
+
+    img_root = PROJECT_ROOT / "assets" / "resource" / "base" / "image"
+
+    def _imread(rel: str) -> np.ndarray:
+        return cv2.imdecode(np.fromfile(str(img_root / rel), dtype=np.uint8), cv2.IMREAD_COLOR)
+
+    tpl_title_acc = _imread("startup/title_select_account.png")
+    tpl_btn_enter = _imread("startup/btn_account_enter.png")
+    tpl_lobby = _imread("lobby/btn_domination.png")
+    tpl_dom = _imread("domination/icon_troops.png")
+
+    def _paste(canvas: np.ndarray, tpl: np.ndarray, x: int, y: int) -> None:
+        th, tw = tpl.shape[:2]
+        canvas[y : y + th, x : x + tw] = tpl
+
+    def _make_account_frame(width: int = 1600, rows: int = 2) -> np.ndarray:
+        canvas = np.full((720, width, 3), 24, dtype=np.uint8)
+        tx = (width - tpl_title_acc.shape[1]) // 2
+        _paste(canvas, tpl_title_acc, tx, 94)
+        for r in range(rows):
+            _paste(canvas, tpl_btn_enter, tx + 329, 160 + r * 96)
+        return canvas
+
+    frame_acc_20_9 = _make_account_frame(width=1600, rows=2)
+    frame_acc_16_9 = _make_account_frame(width=1280, rows=2)
+    frame_lobby = np.full((720, 1280, 3), 24, dtype=np.uint8)
+    _paste(frame_lobby, tpl_lobby, 160, 480)
+    frame_dom = np.full((720, 1280, 3), 24, dtype=np.uint8)
+    _paste(frame_dom, tpl_dom, 960, 12)
+
+    class _SeqAccCtrl(CustomController):
+        def __init__(self, frames: list[np.ndarray]) -> None:
+            super().__init__()
+            self.frames = frames
+            self.idx = 0
+            self.clicks: list[tuple[int, int]] = []
+            self._x = 0
+            self._y = 0
+
+        def connect(self) -> bool:
+            return True
+
+        def request_uuid(self) -> str:
+            return "sim-select-account"
+
+        def screencap(self) -> np.ndarray:
+            return self.frames[min(self.idx, len(self.frames) - 1)]
+
+        def touch_down(self, contact: int, x: int, y: int, pressure: int) -> bool:
+            self._x, self._y = x, y
+            return True
+
+        def touch_move(self, contact: int, x: int, y: int, pressure: int) -> bool:
+            return True
+
+        def touch_up(self, contact: int) -> bool:
+            self.clicks.append((self._x, self._y))
+            if self.idx < len(self.frames) - 1:
+                self.idx += 1
+            return True
+
+    fast_acc = _zero_delay_override(
+        zh_resource,
+        prefixes=("WC4_SelectAccount", "WC4_Nav", "WC4_Daily", "WC4_Enter", "WC4_AtMainLobby", "WC4_TapToStart"),
+    )
+
+    # 1. Default index=0 clicks Account #1 (y in 160..191) on 20:9 and reaches lobby
+    c1 = _SeqAccCtrl([frame_acc_20_9, frame_lobby])
+    assert c1.post_connection().wait().succeeded
+    t1 = Tasker()
+    assert t1.bind(zh_resource, c1)
+    j1 = t1.post_task("WC4_SelectAccount", fast_acc).wait()
+    assert j1.succeeded
+    assert [n.name for n in j1.get().nodes][-1] == "WC4_AtMainLobby"
+    assert len(c1.clicks) == 1 and 160 <= c1.clicks[0][1] <= 191
+
+    # 2. Global option override index=1 clicks Account #2 (y in 256..287) on 16:9
+    c2 = _SeqAccCtrl([frame_acc_16_9, frame_lobby])
+    assert c2.post_connection().wait().succeeded
+    t2 = Tasker()
+    assert t2.bind(zh_resource, c2)
+    j2 = t2.post_task("WC4_SelectAccount", {**fast_acc, "WC4_SelectAccountClick": {"index": 1, "post_delay": 0}}).wait()
+    assert j2.succeeded
+    assert len(c2.clicks) == 1 and 256 <= c2.clicks[0][1] <= 287
+
+    # 3. Out-of-range account index (index=3 on a 2-account screen) safely falls back to Account #1
+    c3 = _SeqAccCtrl([frame_acc_16_9, frame_lobby])
+    assert c3.post_connection().wait().succeeded
+    t3 = Tasker()
+    assert t3.bind(zh_resource, c3)
+    j3 = t3.post_task("WC4_SelectAccount", {**fast_acc, "WC4_SelectAccountClick": {"index": 3, "post_delay": 0}}).wait()
+    assert j3.succeeded
+    assert "WC4_SelectAccountClickFallback" in [n.name for n in j3.get().nodes]
+    assert len(c3.clicks) == 1 and 160 <= c3.clicks[0][1] <= 191
+
+    # 4. Universal entry: WC4_DailyRoutine starting from Select Account -> Lobby -> Domination
+    c4 = _SeqAccCtrl([frame_acc_16_9, frame_lobby, frame_dom])
+    assert c4.post_connection().wait().succeeded
+    t4 = Tasker()
+    assert t4.bind(zh_resource, c4)
+    j4 = t4.post_task(
+        "WC4_DailyRoutine",
+        {
+            **fast_acc,
+            "WC4_EnterDomination": {"post_delay": 0},
+            "WC4_DailyDominationStart": {"post_delay": 0, "next": []},
+        },
+    ).wait()
+    assert j4.succeeded
+    n4 = [n.name for n in j4.get().nodes]
+    assert "WC4_NavSelectAccount" in n4
+    assert "WC4_NavSelectAccountClick" in n4
+    assert n4[-1] == "WC4_DailyDominationStart"
+
+    # 5. Verify global_option '多账号登录选择' exists in both assets and android interface.json
+    for rel in ("assets/interface.json", "android/pi_assets/interface.json"):
+        iface = json.loads((PROJECT_ROOT / rel).read_text(encoding="utf-8"))
+        assert "多账号登录选择" in iface.get("global_option", [])
+        assert "多账号登录选择" in iface["option"]
+
+
+
 
 
 

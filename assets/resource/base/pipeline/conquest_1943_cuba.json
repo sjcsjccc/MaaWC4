@@ -148,6 +148,7 @@
       "WC4_CubaAlreadyInBattle",
       "WC4_ConfirmOverwriteSave",
       "WC4_ConfirmStartCuba",
+      "[JumpBack]WC4_NavSelectAccount",
       "[JumpBack]WC4_NavTapTitleStart",
       "[JumpBack]WC4_NavDismissRewardPopup",
       "[JumpBack]WC4_NavCloseRecruitModal",

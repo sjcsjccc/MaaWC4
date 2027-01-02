@@ -51,6 +51,13 @@
   "opt.global_pace.safe": "Safe (Slower Devices)",
   "opt.global_pace.fast": "Fast (High-Performance Devices)",
 
+  "opt.global_account.label": "Multi-Account Selection",
+  "opt.global_account.desc": "Account slot (top to bottom) to enter automatically when the Select Account popup appears on launch or crash recovery. Ignored on single-account installs.",
+  "opt.global_account.slot1": "Account #1 (Default)",
+  "opt.global_account.slot2": "Account #2",
+  "opt.global_account.slot3": "Account #3",
+  "opt.global_account.slot4": "Account #4",
+
   "opt.cuba_after.label": "After Settlement",
   "opt.cuba_after.stop": "Stop after 1 round",
   "opt.cuba_after.count": "Run N rounds",

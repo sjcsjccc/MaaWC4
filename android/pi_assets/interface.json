@@ -40,7 +40,8 @@
     }
   ],
   "global_option": [
-    "全局切页节奏"
+    "全局切页节奏",
+    "多账号登录选择"
   ],
   "group": [
     {
@@ -334,6 +335,61 @@
             },
             "WC4_ScanBoxEnterHQFromLobby": {
               "post_delay": 400
+            }
+          }
+        }
+      ]
+    },
+    "多账号登录选择": {
+      "label": "$opt.global_account.label",
+      "description": "$opt.global_account.desc",
+      "default_case": "第 1 个账户（默认）",
+      "cases": [
+        {
+          "name": "第 1 个账户（默认）",
+          "label": "$opt.global_account.slot1",
+          "pipeline_override": {
+            "WC4_SelectAccountClick": {
+              "index": 0
+            },
+            "WC4_NavSelectAccountClick": {
+              "index": 0
+            }
+          }
+        },
+        {
+          "name": "第 2 个账户",
+          "label": "$opt.global_account.slot2",
+          "pipeline_override": {
+            "WC4_SelectAccountClick": {
+              "index": 1
+            },
+            "WC4_NavSelectAccountClick": {
+              "index": 1
+            }
+          }
+        },
+        {
+          "name": "第 3 个账户",
+          "label": "$opt.global_account.slot3",
+          "pipeline_override": {
+            "WC4_SelectAccountClick": {
+              "index": 2
+            },
+            "WC4_NavSelectAccountClick": {
+              "index": 2
+            }
+          }
+        },
+        {
+          "name": "第 4 个账户",
+          "label": "$opt.global_account.slot4",
+          "pipeline_override": {
+            "WC4_SelectAccountClick": {
+              "index": 3
+            },
+            "WC4_NavSelectAccountClick": {
+              "index": 3
             }
           }
         }

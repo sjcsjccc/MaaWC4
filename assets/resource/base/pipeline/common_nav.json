@@ -20,6 +20,92 @@
     },
     "next": []
   },
+  "WC4_NavSelectAccount": {
+    "doc": "通用归位（供 [JumpBack]）：若多账号启动/闪退重拉后停在【选择账户】界面，自动点击对应账户进入游戏（兼容 16:9 与 20:9）",
+    "recognition": "And",
+    "all_of": [
+      {
+        "sub_name": "title",
+        "recognition": "TemplateMatch",
+        "template": [
+          "startup/title_select_account.png"
+        ],
+        "roi": [
+          0,
+          75,
+          0,
+          75
+        ],
+        "threshold": 0.78
+      },
+      {
+        "recognition": "TemplateMatch",
+        "template": [
+          "startup/btn_account_enter.png"
+        ],
+        "roi": "title",
+        "roi_offset": [
+          300,
+          46,
+          22,
+          451
+        ],
+        "threshold": 0.8
+      }
+    ],
+    "box_index": 0,
+    "action": "DoNothing",
+    "pre_delay": 0,
+    "post_delay": 0,
+    "max_hit": 5,
+    "next": [
+      "WC4_NavSelectAccountClick",
+      "WC4_NavSelectAccountClickFallback"
+    ]
+  },
+  "WC4_NavSelectAccountClick": {
+    "doc": "通用归位：按全局选项点击【选择账户】中指定序号账号的绿色【进入】按钮",
+    "recognition": "TemplateMatch",
+    "template": [
+      "startup/btn_account_enter.png"
+    ],
+    "roi": "WC4_NavSelectAccount",
+    "roi_offset": [
+      300,
+      46,
+      22,
+      451
+    ],
+    "threshold": 0.8,
+    "order_by": "Vertical",
+    "index": 0,
+    "action": "Click",
+    "post_delay": 2500,
+    "focus": {
+      "Node.Action.Succeeded": "通用归位：检测到【选择账户】界面，自动点击【进入】登录账号..."
+    },
+    "next": []
+  },
+  "WC4_NavSelectAccountClickFallback": {
+    "doc": "通用归位：所选账号序号超出实际数量时自动回退点击第 1 个账户的【进入】按钮",
+    "recognition": "TemplateMatch",
+    "template": [
+      "startup/btn_account_enter.png"
+    ],
+    "roi": "WC4_NavSelectAccount",
+    "roi_offset": [
+      300,
+      46,
+      22,
+      451
+    ],
+    "threshold": 0.8,
+    "order_by": "Vertical",
+    "index": 0,
+    "action": "Click",
+    "post_delay": 2500,
+    "next": []
+  },
   "WC4_NavTapTitleStart": {
     "doc": "通用归位（供 [JumpBack]）：若游戏停在开屏标题界面，自动点击进入主大厅（兼容 16:9 与 20:9）",
     "recognition": "TemplateMatch",

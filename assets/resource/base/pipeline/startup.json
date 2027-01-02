@@ -1,6 +1,6 @@
 {
   "WC4_StartUp": {
-    "doc": "启动世界征服者4谷歌国际服，自动点击标题界面进入主大厅并确认就绪后结束（若已在游戏内/统治/战场则直接完成）",
+    "doc": "启动世界征服者4谷歌国际服，自动处理多账号【选择账户】弹窗并点击标题界面进入主大厅（若已在游戏内/统治/战场则直接完成）",
     "action": "StartApp",
     "package": "com.easytech.wc4.android",
     "post_delay": 3000,
@@ -8,6 +8,7 @@
     "next": [
       "WC4_AtMainLobby",
       "WC4_StartUpAlreadyInGame",
+      "WC4_SelectAccount",
       "WC4_TapToStart",
       "WC4_ClosePopup"
     ]
@@ -24,7 +25,12 @@
       "startup/title_start.png",
       "startup/title_start_text.png"
     ],
-    "roi": [0, 260, 0, 420],
+    "roi": [
+      0,
+      260,
+      0,
+      420
+    ],
     "threshold": 0.78,
     "action": "Click",
     "post_delay": 2000,
@@ -32,6 +38,104 @@
     "next": [
       "WC4_AtMainLobby",
       "WC4_StartUpAlreadyInGame",
+      "WC4_SelectAccount",
+      "WC4_ClosePopup",
+      "WC4_TapToStart"
+    ]
+  },
+  "WC4_SelectAccount": {
+    "doc": "检测多账号启动时弹出的【选择账户】窗口（联合校验标题与右侧绿色【进入】按钮，兼容 16:9 与 20:9）",
+    "recognition": "And",
+    "all_of": [
+      {
+        "sub_name": "title",
+        "recognition": "TemplateMatch",
+        "template": [
+          "startup/title_select_account.png"
+        ],
+        "roi": [
+          0,
+          75,
+          0,
+          75
+        ],
+        "threshold": 0.78
+      },
+      {
+        "recognition": "TemplateMatch",
+        "template": [
+          "startup/btn_account_enter.png"
+        ],
+        "roi": "title",
+        "roi_offset": [
+          300,
+          46,
+          22,
+          451
+        ],
+        "threshold": 0.8
+      }
+    ],
+    "box_index": 0,
+    "action": "DoNothing",
+    "pre_delay": 0,
+    "post_delay": 0,
+    "next": [
+      "WC4_SelectAccountClick",
+      "WC4_SelectAccountClickFallback"
+    ]
+  },
+  "WC4_SelectAccountClick": {
+    "doc": "在【选择账户】窗口中按从上到下顺序点击指定账号的绿色【进入】按钮（默认第 1 个账户，可在全局选项中切换）",
+    "recognition": "TemplateMatch",
+    "template": [
+      "startup/btn_account_enter.png"
+    ],
+    "roi": "WC4_SelectAccount",
+    "roi_offset": [
+      300,
+      46,
+      22,
+      451
+    ],
+    "threshold": 0.8,
+    "order_by": "Vertical",
+    "index": 0,
+    "action": "Click",
+    "post_delay": 2500,
+    "focus": {
+      "Node.Action.Succeeded": "检测到多账号【选择账户】弹窗，自动点击【进入】登录账号..."
+    },
+    "next": [
+      "WC4_AtMainLobby",
+      "WC4_StartUpAlreadyInGame",
+      "WC4_SelectAccount",
+      "WC4_ClosePopup",
+      "WC4_TapToStart"
+    ]
+  },
+  "WC4_SelectAccountClickFallback": {
+    "doc": "当所选账号序号超出当前设备已有账号数量时，自动回退点击第 1 个账户的【进入】按钮",
+    "recognition": "TemplateMatch",
+    "template": [
+      "startup/btn_account_enter.png"
+    ],
+    "roi": "WC4_SelectAccount",
+    "roi_offset": [
+      300,
+      46,
+      22,
+      451
+    ],
+    "threshold": 0.8,
+    "order_by": "Vertical",
+    "index": 0,
+    "action": "Click",
+    "post_delay": 2500,
+    "next": [
+      "WC4_AtMainLobby",
+      "WC4_StartUpAlreadyInGame",
+      "WC4_SelectAccount",
       "WC4_ClosePopup",
       "WC4_TapToStart"
     ]
@@ -49,6 +153,7 @@
     "next": [
       "WC4_AtMainLobby",
       "WC4_StartUpAlreadyInGame",
+      "WC4_SelectAccount",
       "WC4_ClosePopup",
       "WC4_TapToStart"
     ]
@@ -82,7 +187,12 @@
     "template": [
       "common/btn_exit_red.png"
     ],
-    "roi": [-210, -100, 0, 0],
+    "roi": [
+      -210,
+      -100,
+      0,
+      0
+    ],
     "threshold": 0.8,
     "action": "Click",
     "post_delay": 1200,

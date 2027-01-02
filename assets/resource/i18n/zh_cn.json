@@ -51,6 +51,13 @@
   "opt.global_pace.safe": "稳健兼容（慢机推荐）",
   "opt.global_pace.fast": "疾速响应（高性能机）",
 
+  "opt.global_account.label": "多账号登录选择",
+  "opt.global_account.desc": "当游戏启动或闪退重拉弹出【选择账户】窗口时自动点击进入的账户顺序（从上到下）；单账号用户不受影响。",
+  "opt.global_account.slot1": "第 1 个账户（默认）",
+  "opt.global_account.slot2": "第 2 个账户",
+  "opt.global_account.slot3": "第 3 个账户",
+  "opt.global_account.slot4": "第 4 个账户",
+
   "opt.cuba_after.label": "古巴结算后动作",
   "opt.cuba_after.stop": "单局结算后停止",
   "opt.cuba_after.count": "循环指定次数",

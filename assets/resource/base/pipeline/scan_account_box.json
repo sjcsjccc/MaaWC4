@@ -8,6 +8,7 @@
       "WC4_NavAbortInBattle",
       "WC4_ScanBoxCloseEliteDetail",
       "WC4_ScanBoxCloseRecruitToHQ",
+      "[JumpBack]WC4_NavSelectAccount",
       "[JumpBack]WC4_NavTapTitleStart",
       "[JumpBack]WC4_NavDismissRewardPopup",
       "[JumpBack]WC4_NavCancelConfirmDialog",

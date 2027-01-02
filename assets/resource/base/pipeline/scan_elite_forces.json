@@ -4,6 +4,7 @@
     "next": [
       "WC4_NavAbortInBattle",
       "WC4_ScanEliteCloseDetail",
+      "[JumpBack]WC4_NavSelectAccount",
       "[JumpBack]WC4_NavTapTitleStart",
       "[JumpBack]WC4_NavDismissRewardPopup",
       "[JumpBack]WC4_NavCloseRecruitModal",
